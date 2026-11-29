@@ -42,6 +42,20 @@ public sealed class SummaryWriterTests
         => Assert.Equal("1. Mục một\nĐoạn một.\n- Ý một\n- Ý hai",
             SummaryWriter.Tidy("\n1. Mục một\r\nĐoạn một.  \n\n- Ý một\n \t\n- Ý hai\n\n\n"));
 
+    [Fact]
+    public void Unnamed_voices_are_named_in_the_rules_only_as_this_transcript_has_them()
+    {
+        // Lộc 29/11/2026: the rule's example "Người nói 1", "Người nói 2" came back in a draft where every voice was named.
+        static TranscriptLine Line(string speaker) => new("r", Start, speaker, "Ý kiến.");
+        var named = SummaryWriter.RulesFor([Line("Hoàng Đức Lộc"), Line("Trần Việt Hải")]);
+        Assert.DoesNotContain("Người nói", named);
+
+        var some = SummaryWriter.RulesFor([Line("Hoàng Đức Lộc"), Line("Người nói 3"), Line("Người nói 3"), Line("Người nói")]);
+        Assert.Contains("\"Người nói\", \"Người nói 3\" là giọng chưa biết tên", some);
+        Assert.DoesNotContain("Người nói 1", some);
+        Assert.DoesNotContain("Người nói 2", some);
+    }
+
     private sealed class ScriptedModel(Func<string, string> answer) : ILanguageModel
     {
         internal readonly List<string> Prompts = [];
