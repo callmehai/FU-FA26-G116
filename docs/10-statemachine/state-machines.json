@@ -272,7 +272,8 @@
     "states": [
       "Pending",
       "InProgress",
-      "Done"
+      "Done",
+      "Deleted"
     ],
     "edges": [
       [
@@ -281,16 +282,44 @@
         "Chair starts any Pending item\n[meeting InProgress,\nno other item InProgress]"
       ],
       [
+        "Pending",
+        "Deleted",
+        "Chair or Secretary deletes item\n[meeting Draft..InProgress]"
+      ],
+      [
         "InProgress",
         "Done",
-        "Chair completes item\nor ends meeting"
+        "Chair completes item\nor meeting ends"
       ]
     ],
-    "initial": "Secretary adds agenda item",
-    "source": "UC23a–26, UC77; BR69–72, 159, 238",
+    "initial": "Chair or Secretary adds agenda item",
+    "source": "UC23a–26, UC77; BR58–62, 69–72, 159, 238",
     "provisional": false,
+    "positions": {
+      "Deleted": [
+        820,
+        400
+      ]
+    },
+    "routes": {
+      "2": {
+        "pins": [
+          1,
+          0.5,
+          0.5,
+          0
+        ],
+        "points": [
+          [
+            950,
+            260
+          ]
+        ]
+      }
+    },
     "final_states": [
-      "Done"
+      "Done",
+      "Deleted"
     ]
   },
   {
