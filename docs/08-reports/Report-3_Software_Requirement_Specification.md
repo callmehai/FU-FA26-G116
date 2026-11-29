@@ -53,7 +53,7 @@ TrustCabinet is an Internal Meeting and Document Management System that interact
 
 - Resend Email handles outbound email delivery, including password-reset messages, meeting invitations, and other meeting-related communications.
 
-Through these interactions, TrustCabinet acts as the central point connecting meeting participants, meeting records, documents, voting results, and post-meeting minutes, while external services are used only for specific supporting functions outside the main system boundary.
+Through these interactions, TrustCabinet acts as the central point connecting meeting participants, meeting records, documents, voting results, and post-meeting minutes, while external services are used only for specific supporting functions outside the main system boundary. TrustCabinet sends the draft minutes and approval request to the Chair, who returns an approval decision or a reason for returning the draft. Participants with access to the meeting can read the issued minutes.
 
 Figure 1: Context Diagram
 
