@@ -8,6 +8,7 @@ import { Resampler } from '../speech/wav'
 // Always a file of our own origin: Vite would inline a file this small as a data: URL, which the test server's CSP
 // (script-src 'self') refuses to run as a worklet.
 import speechTapUrl from '../speech/speechTap.worklet.js?url&no-inline'
+import type { ReaderMessage } from './roomMicReader.worker'
 import { TakeRoller } from './takeRoller'
 import { openChosenMic } from './micChoice'
 import {
@@ -45,10 +46,131 @@ interface MicSource {
   release: () => void
 }
 
+/** How the mic's samples reach the take: its loudness for the meter, and how to stop it. */
+interface Tap {
+  level: () => number
+  release: () => void
+}
+
+/** The meter's scale: -60 dBFS reads empty, -10 full. */
+const meterLevel = (samples: Float32Array) => Math.max(0, Math.min(1, (levelDb(samples) + 60) / 50))
+
+/** Chromium's reader of a track's raw frames. Not in the DOM library: the standard puts it in workers only. */
+type TrackProcessorConstructor = new (init: { track: MediaStreamTrack }) => { readonly readable: ReadableStream<AudioData> }
+
+/** A reader that has not delivered its first frame by then is given up for the AudioContext. */
+const READER_START_MS = 3000
+/** Skipped capture is reported in the console at most this often. */
+const GAP_REPORT_MS = 5000
+
 /**
- * The laptop's mic as 16 kHz blocks. Automatic gain is off, as on every mic the app opens (ADR-0090): it overloaded
- * the room mic on a loud voice after a quiet one, and in a hybrid meeting the people online heard it. The far end of
- * the table comes out quieter; the speech worker evens the take out before transcribing it.
+ * ADR-0091 — the mic read frame by frame in a worker (Chrome, Edge, Opera). The samples stay on the mic's own clock and
+ * off the page's thread. On an AudioContext, in the call room of a hybrid meeting, Chrome dropped whole 10 ms frames
+ * after a few minutes, heard as crackling ("nổ"). Null where the browser has no such reader, or when it does not start:
+ * the caller falls back to the AudioContext.
+ */
+async function readWithWorker(
+  track: MediaStreamTrack,
+  onBlock: (samples: Float32Array) => void,
+  onFailed: () => void,
+): Promise<Tap | null> {
+  const Processor = (globalThis as { MediaStreamTrackProcessor?: TrackProcessorConstructor }).MediaStreamTrackProcessor
+  if (!Processor || typeof Worker === 'undefined') return null
+  // A copy of its own, so stopping the reader never touches the track the call room sends.
+  const copy = track.clone()
+  let worker: Worker
+  try {
+    const { readable } = new Processor({ track: copy })
+    worker = new Worker(new URL('./roomMicReader.worker.ts', import.meta.url), { type: 'module' })
+    worker.postMessage({ readable }, [readable])
+  } catch {
+    copy.stop()
+    return null
+  }
+  let level = 0
+  let resampler: Resampler | null = null
+  let reportedAt = 0
+  const started = await new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => resolve(false), READER_START_MS)
+    worker.onerror = () => {
+      clearTimeout(timer)
+      resolve(false)
+    }
+    worker.onmessage = (event: MessageEvent<ReaderMessage>) => {
+      const message = event.data
+      if (message.kind === 'started') {
+        resampler = new Resampler(message.sampleRate, SAMPLE_RATE)
+        clearTimeout(timer)
+        resolve(true)
+      } else if (message.kind === 'block' && resampler) {
+        level = meterLevel(message.samples)
+        onBlock(resampler.push(message.samples))
+      } else if (message.kind === 'gap' && Date.now() - reportedAt >= GAP_REPORT_MS) {
+        // The browser dropped audio before it reached the app: kept in the console to read when a take crackles.
+        reportedAt = Date.now()
+        console.warn(
+          `[mic phòng] trình duyệt bỏ mất âm thanh: ${message.count} lần, tổng ${Math.round(message.missingMs)} ms`,
+        )
+      } else if (message.kind === 'failed') {
+        // Before the first frame it is the AudioContext's turn; after it, the take has lost its mic.
+        if (resampler) onFailed()
+        else {
+          clearTimeout(timer)
+          resolve(false)
+        }
+      }
+    }
+  })
+  if (!started) {
+    worker.onmessage = null
+    worker.terminate()
+    copy.stop()
+    return null
+  }
+  return {
+    level: () => level,
+    release: () => {
+      worker.onmessage = null
+      worker.terminate()
+      copy.stop()
+    },
+  }
+}
+
+/** The mic through an AudioContext and the speech-tap worklet: Safari, Firefox, and wherever the worker cannot start. */
+async function readWithContext(stream: MediaStream, onBlock: (samples: Float32Array) => void): Promise<Tap> {
+  const context = new AudioContext()
+  try {
+    await context.audioWorklet.addModule(speechTapUrl)
+  } catch (error) {
+    void context.close()
+    throw error
+  }
+  const tap = new AudioWorkletNode(context, 'speech-tap')
+  const resampler = new Resampler(context.sampleRate, SAMPLE_RATE)
+  let level = 0
+  tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
+    level = meterLevel(event.data)
+    onBlock(resampler.push(event.data))
+  }
+  context.createMediaStreamSource(stream).connect(tap)
+  // WebKit only runs the nodes that lead to the speakers: the tap goes on to them through a silent gain.
+  const silent = context.createGain()
+  silent.gain.value = 0
+  tap.connect(silent).connect(context.destination)
+  void context.resume()
+  return {
+    level: () => level,
+    release: () => {
+      tap.port.onmessage = null
+      void context.close()
+    },
+  }
+}
+
+/**
+ * The laptop's mic as 16 kHz blocks. Automatic gain is off, as on every mic the app opens (ADR-0090). Read in a worker
+ * where the browser can (ADR-0091), through an AudioContext otherwise.
  */
 async function openMic(
   onBlock: (samples: Float32Array) => void,
@@ -57,38 +179,22 @@ async function openMic(
 ): Promise<MicSource> {
   // The mic picked in the call room or on the mic card; a choice that is gone falls back to the default.
   const stream = await openChosenMic(MIC_PROCESSING, deviceId)
-  const context = new AudioContext()
+  const track = stream.getAudioTracks()[0] ?? null
+  let tap: Tap
   try {
-    await context.audioWorklet.addModule(speechTapUrl)
+    tap = (track && (await readWithWorker(track, onBlock, onEnded))) || (await readWithContext(stream, onBlock))
   } catch (error) {
     stream.getTracks().forEach((track) => track.stop())
-    void context.close()
     throw error
   }
-  const tap = new AudioWorkletNode(context, 'speech-tap')
-  const resampler = new Resampler(context.sampleRate, SAMPLE_RATE)
-  let level = 0
-  tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
-    const samples = resampler.push(event.data)
-    level = Math.max(0, Math.min(1, (levelDb(event.data) + 60) / 50))
-    onBlock(samples)
-  }
-  context.createMediaStreamSource(stream).connect(tap)
-  // WebKit only runs the nodes that lead to the speakers: the tap goes on to them through a silent gain.
-  const silent = context.createGain()
-  silent.gain.value = 0
-  tap.connect(silent).connect(context.destination)
-  const track = stream.getAudioTracks()[0] ?? null
   track?.addEventListener('ended', onEnded)
-  void context.resume()
   return {
-    level: () => level,
+    level: tap.level,
     track,
     release: () => {
       track?.removeEventListener('ended', onEnded)
-      tap.port.onmessage = null
+      tap.release()
       stream.getTracks().forEach((track) => track.stop())
-      void context.close()
     },
   }
 }
