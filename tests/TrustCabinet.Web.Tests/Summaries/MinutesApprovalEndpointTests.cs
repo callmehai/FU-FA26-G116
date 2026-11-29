@@ -369,6 +369,19 @@ public sealed class MinutesApprovalEndpointTests(SummaryFixture f) : IClassFixtu
             });
         }
 
+        // No audit row, no file (MSG403); the row count stays at two.
+        f.Failures.FailSave = true;
+        try
+        {
+            await AssertCode(await member.GetAsync($"/api/minutes/{id}/export?format=pdf"), 500, "MSG403");
+        }
+        finally
+        {
+            f.Failures.FailSave = false;
+        }
+        await using (var db = f.Db())
+            Assert.Equal(2, await db.AuditLog.CountAsync(a => a.ObjectId == id && a.Action == AuditActions.MinutesDownloaded));
+
         var (normal, normalIssued) = await IssuedMinutes();
         var normalId = Id(normalIssued);
         using var reader = f.Client(normal.Member);

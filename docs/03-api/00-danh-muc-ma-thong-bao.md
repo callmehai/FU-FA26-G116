@@ -658,7 +658,7 @@ cho cùng tình huống: `MSG295` (sửa chữ mà không phải Thư ký), `MSG
 | `MSG400` | 409 | `POST …/minutes`, `PUT /api/minutes/{id}`, `POST /api/minutes/{id}/submit` | Biên bản đã gửi duyệt hoặc đã ban hành (SCRUM-33); bản bị trả lại thì sửa và gửi lại được | `Biên bản đã gửi duyệt hoặc đã ban hành, không sửa được nữa.` | BE |
 | `MSG401` | 409 | `PUT /api/minutes/{id}`, `POST /api/minutes/{id}/submit`, `…/approve`, `…/reject` | `updatedAt` gửi lên khác bản trên server: có người vừa lưu hoặc vừa đổi trạng thái | `Biên bản vừa được người khác sửa. Tải lại để xem bản mới nhất.` | BE |
 | `MSG402` | 400 | `PUT /api/minutes/{id}` | Nội dung trống (không còn chữ sau khi lọc HTML), quá 300.000 ký tự, hoặc thẻ lồng sâu quá 64 tầng | `Nội dung biên bản không hợp lệ.` | BE |
-| `MSG403` | 500 | `GET …/minutes`, `GET /api/minutes/{id}`, `GET /api/minutes/{id}/export` | Lỗi database khi đọc hoặc dựng file | `Không tải được biên bản.` | BE |
+| `MSG403` | 500 | `GET …/minutes`, `GET /api/minutes/{id}`, `GET /api/minutes/{id}/export` | Lỗi database khi đọc hoặc dựng file, hoặc không ghi được nhật ký `minutes.downloaded` của cuộc họp `Internal` (SCRUM-282) | `Không tải được biên bản.` | BE |
 | `MSG404` | 503 | `POST …/minutes`, `PUT /api/minutes/{id}`, `POST /api/minutes/{id}/submit`, `…/approve`, `…/reject`, `…/corrections` | Lỗi database khi lưu; trạng thái không đổi, không ai nhận thông báo | `Không lưu được biên bản. Vui lòng thử lại.` | BE |
 | `MSG405` | 403 | `GET /api/minutes/{id}/export` | Cuộc họp Mật: biên bản chỉ xem trên màn hình, kể cả Chủ toạ, Thư ký | `Biên bản của cuộc họp Mật không được tải về.` | BE |
 | `MSG406` | 400 | `GET /api/minutes/{id}/export` | `format` không phải `docx` hay `pdf` | `Chỉ tải biên bản dạng Word (docx) hoặc PDF.` | BE |

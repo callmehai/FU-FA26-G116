@@ -201,7 +201,10 @@ duyệt. Với cuộc họp `Secret`, server chặn `download=true` và FE ẩn 
 blob đó (hoặc gọi `content` không có `download`); lần đó được ghi kiểm toán là `document.viewed`, vì server không
 phân biệt được. Đây là rủi ro đã biết khi không chuyển đổi tệp trên server (ADR-0018), không phải lỗ hổng sửa được ở
 endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server, không đóng dấu tên người
-xem).
+xem). Cùng giới hạn đó áp cho Khách ở cuộc họp `Internal` (ADR-0089): `download=true` bị `MSG485` và nút Tải về bị ẩn,
+nhưng lần xem vẫn đưa đúng byte gốc; khác `Secret`, lần xem `Internal` **không** ghi kiểm toán (bảng ở ADR-0089), nên
+Khách lưu blob của lần xem thì không để lại dấu vết. Muốn có dấu vết thì phải ghi kiểm toán lần xem của Khách ở mức
+`Internal` — việc của PO quyết định, chưa làm trong SCRUM-282 (review PR #573).
 
 **Nhật ký kiểm toán** (BR-010, BR-011): cuộc họp `Secret` ghi một dòng `AuditLogEntry` cho mỗi lần
 xem thành công — `action` `document.viewed` (tài liệu Mật không tải được); cuộc họp `Internal` ghi một dòng cho mỗi lần
