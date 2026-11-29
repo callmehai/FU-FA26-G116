@@ -10,9 +10,8 @@ import { rememberSpeed, storedSpeed } from '../recordings/playerSpeed'
  * eCab mixes sentences said at the same time; one audio element plays one at a time, so here they follow each other
  * and nothing anyone said is lost. A sentence another mic heard louder (wholly someone else's) is that person's
  * sentence again and is left out of the track. Each sentence's audio is fetched on demand through its signed link;
- * one out of the record, or left out, plays alone from its own ▶ and never runs on into the track. So does any sentence
- * played with `alone` (the record filtered to one speaker): it stops at its end instead of running on into someone
- * else's.
+ * one out of the record, or left out, plays alone from its own ▶ and never runs on into the track. A record filtered to
+ * one speaker passes that speaker's sentences only, so its track runs from one of theirs to the next, past the others'.
  */
 
 /** Where one sentence sits on the spoken track, in ms. */
@@ -37,11 +36,8 @@ export interface ClipPlayer {
   waveform: number[]
   toggle: () => void
   seek: (ms: number) => void
-  /**
-   * From this sentence on; one out of the record plays alone, and with `alone` any sentence does. `then`: the sentences
-   * played after it, in order, before stopping — a paragraph heard whole while the record is filtered to one speaker.
-   */
-  playFrom: (clip: SpeechClip, options?: { alone?: boolean; then?: SpeechClip[] }) => void
+  /** From this sentence on along the track; one out of the record plays alone. */
+  playFrom: (clip: SpeechClip) => void
   speed: number
   setSpeed: (speed: number) => void
   volume: number
@@ -74,10 +70,8 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
 
   const audio = useRef<HTMLAudioElement | null>(null)
   const links = useRef(new Map<string, { url: string; until: number }>())
-  // What is loaded into the element: a place on the track, or a sentence out of the record played alone. `alone`: it
-  // stops at its own end even though it has a place on the track.
-  // `rest`: the sentences still to play after it before stopping (a paragraph played alone).
-  const loaded = useRef<{ clip: SpeechClip; at: number | null; alone: boolean; rest: SpeechClip[] } | null>(null)
+  // What is loaded into the element: a place on the track, or (`at` null) a sentence out of the record played alone.
+  const loaded = useRef<{ clip: SpeechClip; at: number | null } | null>(null)
   const request = useRef(0)
   const [positionMs, setPositionMs] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -116,7 +110,7 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
 
   /** Plays `clip` from `offset` ms into it; `at` is its place on the track, null when it plays alone. */
   const start = useCallback(
-    async (clip: SpeechClip, at: number | null, offset: number, alone = false, rest: SpeechClip[] = []) => {
+    async (clip: SpeechClip, at: number | null, offset: number) => {
       const mine = ++request.current
       const el = element()
       setError(null)
@@ -126,7 +120,7 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
         const url = await link(clip.id)
         if (mine !== request.current) return
         if (loaded.current?.clip.id !== clip.id || el.src !== new URL(url, location.href).href) el.src = url
-        loaded.current = { clip, at, alone: alone || at === null, rest }
+        loaded.current = { clip, at }
         el.playbackRate = settings.current.speed
         el.volume = settings.current.volume
         el.muted = settings.current.muted
@@ -190,13 +184,12 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
   }, [currentId, element, placeAt, playing, positionMs, start, totalMs])
 
   const playFrom = useCallback(
-    (clip: SpeechClip, options?: { alone?: boolean; then?: SpeechClip[] }) => {
+    (clip: SpeechClip) => {
       const at = placeOf.get(clip.id)
-      const rest = (options?.then ?? []).filter((c) => c.hasAudio)
       if (at !== undefined) {
         setPositionMs(at)
-        void start(clip, at, 0, options?.alone || rest.length > 0, rest)
-      } else if (clip.hasAudio) void start(clip, null, 0, true, rest)
+        void start(clip, at, 0)
+      } else if (clip.hasAudio) void start(clip, null, 0)
     },
     [placeOf, start],
   )
@@ -224,17 +217,8 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
     const onEnded = () => {
       cancelAnimationFrame(frame)
       const current = loaded.current
-      // A paragraph played alone goes on with its own next sentence, wherever the others' sentences fall between.
-      const [following, ...more] = current?.rest ?? []
-      if (following) {
-        const place = placesRef.current.find((p) => p.clip.id === following.id)
-        if (place) setPositionMs(place.at)
-        void start(following, place?.at ?? null, 0, true, more)
-        if (more[0]) void link(more[0].id).catch(() => undefined)
-        return
-      }
       const list = placesRef.current
-      const index = current?.at != null && !current.alone ? list.findIndex((p) => p.clip.id === current.clip.id) : -1
+      const index = current?.at != null ? list.findIndex((p) => p.clip.id === current.clip.id) : -1
       const next = index >= 0 ? list[index + 1] : undefined
       if (next) {
         setPositionMs(next.at)
