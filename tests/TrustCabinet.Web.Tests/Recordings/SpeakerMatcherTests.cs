@@ -87,15 +87,31 @@ public sealed class SpeakerMatcherTests
     }
 
     [Fact]
-    public void A_second_voice_that_does_not_sound_like_the_first_is_not_given_the_same_name()
+    public void A_second_voice_that_does_not_sound_like_the_first_is_suggested_but_never_named()
     {
-        // Both voices pass Lan's two samples, but they are far apart (cosine 0.6 < 0.7): two people, one of whom
-        // never enrolled. Only the surer one is suggested as Lan.
+        // Both voices pass Lan's two samples, but they are far apart (cosine 0.6 < 0.7): Lan split in two, or someone
+        // who never enrolled. Only the surer one is named; the other is suggested as Lan for the Secretary to confirm
+        // (Lộc's second voice at 0.709, 29/11/2026, had no suggestion at all).
         var result = Suggest(
             [new("SPEAKER_00", 1000, [1f, 0f]), new("SPEAKER_01", 1000, [0.6f, 0.8f])],
             C(Lan, [1f, 0f]), C(Lan, [0.6f, 0.8f]));
         Assert.Equal(Lan, result["SPEAKER_00"].UserId);
-        Assert.False(result.ContainsKey("SPEAKER_01"));
+        Assert.True(result["SPEAKER_00"].Sure);
+        Assert.Equal(Lan, result["SPEAKER_01"].UserId);
+        Assert.False(result["SPEAKER_01"].Sure);
+        // The picker then shows it as the same person as the named voice.
+        Assert.Equal("SPEAKER_00", SpeakerMatcher.SameAs([.. result.Select(kv => (kv.Key, (Guid?)kv.Value.UserId,
+            (double?)kv.Value.Score, kv.Key == "SPEAKER_00" ? (Guid?)Lan : null))])["SPEAKER_01"]);
+    }
+
+    [Fact]
+    public void A_split_voice_whose_best_match_is_someone_else_is_not_suggested_as_the_named_person()
+    {
+        // SPEAKER_01 scores Lan 0.75 but Minh higher: it is Minh's, whatever it scores against Lan.
+        var result = SpeakerMatcher.Suggest(
+            [new("SPEAKER_00", 1000, [1f, 0f, 0f]), new("SPEAKER_01", 1000, [0.75f, 0f, 0.6614f])],
+            [C(Lan, [1f, 0f, 0f]), C(Minh, [0.6f, 0f, 0.8f])], 0.6, 0.05, 0.8, 0.7, 0.9);
+        Assert.Equal(Minh, result["SPEAKER_01"].UserId);
     }
 
     [Fact]
