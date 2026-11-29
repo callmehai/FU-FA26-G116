@@ -912,8 +912,9 @@ public sealed class RecUnitRound1Tests
         transcript.Segments.Add(new TranscriptSegment { TranscriptId = transcript.Id, Position = 1, StartMs = 1_000, EndMs = 4_000, Text = "Lượt một.", SpeakerLabel = "SPEAKER_00", WordStartsMs = [1_000, 2_000] });
         transcript.Segments.Add(new TranscriptSegment
         {
+            // Every word was said in take 2 and clamped to the line's end (a word at 9 000 would be take 1's, and keep the voice).
             TranscriptId = transcript.Id, Position = 2, StartMs = 9_000, EndMs = 10_000, Text = "Lượt hai bị xóa",
-            WordStartsMs = [9_000, 10_000, 10_000, 10_000], SpeakerLabel = "SPEAKER_01",
+            WordStartsMs = [10_000, 10_000, 10_000, 10_000], SpeakerLabel = "SPEAKER_01",
         });
         transcript.Segments.Add(new TranscriptSegment { TranscriptId = transcript.Id, Position = 3, StartMs = 16_000, EndMs = 20_000, Text = "Lượt ba.", SpeakerLabel = "SPEAKER_00", WordStartsMs = [16_000, 17_000] });
         transcript.Speakers.Add(new TranscriptSpeaker { TranscriptId = transcript.Id, Label = "SPEAKER_00", SpeechMs = 7_000 });
@@ -989,7 +990,7 @@ public sealed class RecUnitRound1Tests
 
         var line = Assert.Single(transcript.Segments);
         Assert.Equal("ba bốn", line.Text);
-        Assert.Equal([11_000L, 13_000L], line.WordStartsMs);
+        Assert.Equal([11_000L, 13_000L], line.WordStartsMs!);
     }
 
     [Fact(DisplayName = "RoomTakeService.DeleteTakeAsync/UTC011: a line ending where the erased take starts keeps its whole text")]
@@ -1032,7 +1033,7 @@ public sealed class RecUnitRound1Tests
         var line = Assert.Single(transcript.Segments);
         Assert.Equal("một hai ba", line.Text);
         Assert.Equal((2_000L, 6_000L), (line.StartMs, line.EndMs));
-        Assert.Equal([2_000L, 3_000L, 5_000L], line.WordStartsMs);
+        Assert.Equal([2_000L, 3_000L, 5_000L], line.WordStartsMs!);
     }
 
     [Fact(DisplayName = "RoomTakeService.DeleteTakeAsync/UTC013: a line wholly inside the erased take goes with its voice")]
@@ -1067,7 +1068,7 @@ public sealed class RecUnitRound1Tests
         var line = Assert.Single(transcript.Segments);
         Assert.Equal("bốn năm sáu", line.Text);
         Assert.Equal((12_000L, 16_000L), (line.StartMs, line.EndMs));
-        Assert.Equal([12_000L, 13_000L, 15_000L], line.WordStartsMs);
+        Assert.Equal([12_000L, 13_000L, 15_000L], line.WordStartsMs!);
     }
 
     [Fact(DisplayName = "RoomTakeService.DeleteTakeAsync/UTC015: a line spanning the erased take loses only the words said in it")]
@@ -1084,7 +1085,7 @@ public sealed class RecUnitRound1Tests
 
         var line = Assert.Single(transcript.Segments);
         Assert.Equal("một hai năm sáu", line.Text);
-        Assert.Equal([8_000L, 9_000L, 10_000L, 11_000L], line.WordStartsMs);
+        Assert.Equal([8_000L, 9_000L, 10_000L, 11_000L], line.WordStartsMs!);
     }
 
     [Fact(DisplayName = "RoomTakeService.DeleteTakeAsync/UTC016: a line starting inside the erased take keeps the words said after it")]

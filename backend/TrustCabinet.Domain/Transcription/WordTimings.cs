@@ -41,6 +41,32 @@ public static class WordTimings
     }
 
     /// <summary>
+    /// SCRUM-284 — which words of a line were said in the take from <paramref name="takeStart"/> to
+    /// <paramref name="takeEnd"/> (end excluded), by when each began. Lines stored before word times were kept as measured
+    /// have the words said across a take boundary clamped to the line's edge: two or more words at the very time of an
+    /// edge that is a boundary of this take are those words, said in the take on the other side of that edge. A single
+    /// word there is taken at its time: one word starting on the exact millisecond of a boundary is as likely as one word
+    /// clamped there, and the half-open rule then keeps a take's first word with it.
+    /// </summary>
+    public static bool[] SaidIn(IReadOnlyList<long> starts, long lineStart, long lineEnd, long takeStart, long takeEnd)
+    {
+        var atStart = starts.Count(t => t == lineStart);
+        var atEnd = starts.Count(t => t == lineEnd);
+        var said = new bool[starts.Count];
+        for (var i = 0; i < starts.Count; i++)
+        {
+            var t = starts[i];
+            if (atEnd > 1 && t == lineEnd && (lineEnd == takeStart || lineEnd == takeEnd))
+                said[i] = lineEnd == takeStart; // clamped from the take after the line
+            else if (atStart > 1 && t == lineStart && (lineStart == takeStart || lineStart == takeEnd))
+                said[i] = lineStart == takeEnd; // clamped from the take before the line
+            else
+                said[i] = t >= takeStart && t < takeEnd;
+        }
+        return said;
+    }
+
+    /// <summary>
     /// A per-mic sentence's word times, in ms from its start: its segments' times one after the other, as its text
     /// joins their words. Null when it was edited, or when any segment has none.
     /// </summary>

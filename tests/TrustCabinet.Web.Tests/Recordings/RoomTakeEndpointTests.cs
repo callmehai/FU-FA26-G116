@@ -484,9 +484,9 @@ public sealed class RoomTakeEndpointTests(RecordingFixture fixture) : IClassFixt
     {
         // Line 2 is placed in take 2 (it holds most of it) but its first two words were said in take 1.
         var said = await SaidAfterCutting(new(511, "vi", "gipformer-1.5-68m-int8@abc123def456", "", [
-            new(10, 3010, "SPEAKER_00", "Lượt một bị xóa đây.", WordStartsMs: [10L, 60L, 120L, 180L]),
-            new(200, 380, "SPEAKER_01", "Xin chào mọi người vào họp", WordStartsMs: [200L, 225L, 260L, 290L, 320L]),
-            new(397, 3397, "SPEAKER_01", "Lượt ba đây nhé.", WordStartsMs: [397L, 420L, 450L])],
+            new(10, 3010, "SPEAKER_00", "Lượt một bị xóa đây.", WordStartsMs: [10L, 60L, 120L, 180L, 220L]),
+            new(200, 380, "SPEAKER_01", "Xin chào mọi người vào họp", WordStartsMs: [200L, 225L, 260L, 290L, 320L, 350L]),
+            new(397, 3397, "SPEAKER_01", "Lượt ba đây nhé.", WordStartsMs: [397L, 420L, 450L, 480L])],
             [new("SPEAKER_00", 273, []), new("SPEAKER_01", 91, [])]), cut: 1);
 
         Assert.DoesNotContain("bị xóa", said);
@@ -500,7 +500,7 @@ public sealed class RoomTakeEndpointTests(RecordingFixture fixture) : IClassFixt
     {
         // Line 2 is placed in take 2 but its last two words were said in take 3.
         var said = await SaidAfterCutting(new(511, "vi", "gipformer-1.5-68m-int8@abc123def456", "", [
-            new(10, 3010, "SPEAKER_00", "Lượt một đây nhé.", WordStartsMs: [10L, 60L, 120L]),
+            new(10, 3010, "SPEAKER_00", "Lượt một đây nhé.", WordStartsMs: [10L, 60L, 120L, 180L]),
             new(300, 420, "SPEAKER_00", "Phần này vẫn giữ rồi bỏ", WordStartsMs: [300L, 320L, 340L, 360L, 390L, 410L]),
             new(397, 3397, "SPEAKER_01", "Lượt ba bị xóa đây.", WordStartsMs: [397L, 420L, 450L, 480L, 500L])],
             [new("SPEAKER_00", 273, []), new("SPEAKER_01", 91, [])]), cut: 3);
@@ -529,7 +529,7 @@ public sealed class RoomTakeEndpointTests(RecordingFixture fixture) : IClassFixt
             new(10, 3010, "SPEAKER_00", "Lượt một đây.", WordStartsMs: [10L, 100L, 200L]),
             new(100, 280, "SPEAKER_00", "Phần này vẫn được giữ lại rồi bỏ", WordStartsMs: [100L, 110L, 120L, 140L, 160L, 190L, 230L, 260L]),
             new(259, 3259, "SPEAKER_01", "Lượt hai bị xóa đây.", WordStartsMs: [259L, 280L, 300L, 330L, 350L]),
-            new(397, 3397, "SPEAKER_00", "Lượt ba đây nhé.", WordStartsMs: [397L, 420L, 450L])],
+            new(397, 3397, "SPEAKER_00", "Lượt ba đây nhé.", WordStartsMs: [397L, 420L, 450L, 480L])],
             [new("SPEAKER_00", 273, []), new("SPEAKER_01", 91, [])]);
         await ProcessAll();
 
@@ -565,9 +565,9 @@ public sealed class RoomTakeEndpointTests(RecordingFixture fixture) : IClassFixt
     public async Task The_text_file_saved_after_the_first_take_is_cut_holds_nothing_said_in_it()
     {
         var (_, secretary, room) = await RecordedThreeTakes(new(511, "vi", "gipformer-1.5-68m-int8@abc123def456", "", [
-            new(10, 3010, "SPEAKER_00", "Lượt một bị xóa đây.", WordStartsMs: [10L, 60L, 120L, 180L]),
-            new(200, 380, "SPEAKER_01", "Xin chào mọi người vào họp", WordStartsMs: [200L, 225L, 260L, 290L, 320L]),
-            new(397, 3397, "SPEAKER_01", "Lượt ba đây nhé.", WordStartsMs: [397L, 420L, 450L])],
+            new(10, 3010, "SPEAKER_00", "Lượt một bị xóa đây.", WordStartsMs: [10L, 60L, 120L, 180L, 220L]),
+            new(200, 380, "SPEAKER_01", "Xin chào mọi người vào họp", WordStartsMs: [200L, 225L, 260L, 290L, 320L, 350L]),
+            new(397, 3397, "SPEAKER_01", "Lượt ba đây nhé.", WordStartsMs: [397L, 420L, 450L, 480L])],
             [new("SPEAKER_00", 273, []), new("SPEAKER_01", 91, [])]));
         using var _ = secretary;
 

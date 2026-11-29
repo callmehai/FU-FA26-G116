@@ -324,11 +324,15 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
     }
 
     /// <summary>
-    /// Takes the erased take's lines out and moves the later ones up by its length; edits, names and positions stay. A
-    /// transcript still being made is made again from the shorter file as well: its result would place lines wrongly.
-    /// Its lines of the last finished run are cut all the same, so the run that replaces them finds the Secretary's
-    /// corrections where the shorter file has them (ADR-0077).
+    /// Takes the erased take's words out and moves the later ones up by its length; edits, names and positions stay. A
+    /// line with the worker's word times loses exactly the words said in the erased take, wherever the line was placed
+    /// (SCRUM-284: a line straddling two takes kept the erased take's words, or lost the kept take's). A line without them
+    /// (corrected by hand, or from an older worker) goes whole when it starts in the erased take, and is otherwise kept
+    /// whole. A transcript still being made is made again from the shorter file as well: its result would place lines
+    /// wrongly. Its lines of the last finished run are cut all the same, so the run that replaces them finds the
+    /// Secretary's corrections where the shorter file has them (ADR-0077).
     /// </summary>
+    /// <returns>The lines taken out whole.</returns>
     private static int CutTranscript(Transcript transcript, RecordingTake gone, DateTimeOffset now)
     {
         transcript.UpdatedAt = now;
@@ -341,24 +345,35 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
         }
         var start = gone.OffsetMs;
         var end = gone.OffsetMs + gone.DurationMs;
-        var dropped = transcript.Segments.Where(s => s.StartMs >= start && s.StartMs < end).ToList();
-        foreach (var segment in dropped) transcript.Segments.Remove(segment);
-        foreach (var segment in transcript.Segments)
+        // On the shorter file: before the take as it was, inside it to where it began, after it earlier by its length.
+        long Moved(long ms) => ms < start ? ms : ms >= end ? ms - gone.DurationMs : start;
+        var dropped = 0;
+        foreach (var segment in transcript.Segments.ToList())
         {
-            if (segment.StartMs >= end)
+            var words = segment.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var starts = WordTimings.Of(segment.Text, segment.WordStartsMs);
+            var said = starts is null
+                ? null
+                : WordTimings.SaidIn(starts, segment.StartMs, segment.EndMs, start, end);
+            var goes = said is null ? segment.StartMs >= start && segment.StartMs < end : said.All(x => x);
+            if (goes)
             {
-                segment.StartMs -= gone.DurationMs;
-                segment.EndMs -= gone.DurationMs;
-                // Its words move with it: they are on the recording's clock too.
-                segment.WordStartsMs = segment.WordStartsMs?.Select(ms => ms - gone.DurationMs).ToArray();
+                transcript.Segments.Remove(segment);
+                dropped++;
+                continue;
             }
-            // A line running on past the take's start ends where the take began, or later by what is left after it.
-            else if (segment.EndMs > start)
+            if (said is not null && said.Any(x => x))
             {
-                segment.EndMs = segment.EndMs > end ? segment.EndMs - gone.DurationMs : start;
-                // Its words said in the erased take now start where it ends, not after it.
-                segment.WordStartsMs = WordTimings.Within(segment.WordStartsMs, segment.StartMs, segment.EndMs);
+                var kept = Enumerable.Range(0, words.Length).Where(i => !said[i]).ToArray();
+                segment.Text = string.Join(' ', kept.Select(i => words[i]));
+                segment.WordConfidence = segment.WordConfidence is { } scores && scores.Length == words.Length
+                    ? [.. kept.Select(i => scores[i])] : null;
+                starts = [.. kept.Select(i => starts![i])];
             }
+            // Its words move with it: they are on the recording's clock too.
+            segment.WordStartsMs = starts?.Select(Moved).ToArray() ?? segment.WordStartsMs;
+            segment.StartMs = Moved(segment.StartMs);
+            segment.EndMs = Math.Max(segment.StartMs, Moved(segment.EndMs));
         }
         var spoke = transcript.Segments.GroupBy(s => s.SpeakerLabel).ToDictionary(g => g.Key, g => g.Sum(s => s.EndMs - s.StartMs));
         foreach (var speaker in transcript.Speakers.ToList())
@@ -367,7 +382,7 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
             // A voice heard only in the erased take is gone with it, name and suggestion included.
             else transcript.Speakers.Remove(speaker);
         }
-        return dropped.Count;
+        return dropped;
     }
 
     private async Task PublishAsync(Guid meetingId, CancellationToken ct)
