@@ -17,8 +17,8 @@ namespace TrustCabinet.Application.Recordings;
 /// </summary>
 public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepository recordings, IUnitOfWork unitOfWork,
     IRecordingStorage storage, IRecordingPlaybackSigner signer, IAuditService audit, ISpeechChangePublisher publisher,
-    ICombinedRecordingService combined, IAudioTranscoder transcoder, TimeProvider clock, IOptions<RecordingOptions> options,
-    ILogger<RecordingService> logger)
+    ICombinedRecordingService combined, IAudioTranscoder transcoder, IPlaybackCopies playbackCopies, TimeProvider clock,
+    IOptions<RecordingOptions> options, ILogger<RecordingService> logger)
     : IRecordingService
 {
     public async Task<RecordingOutcome> ListAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
@@ -122,7 +122,14 @@ public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepo
             var (meeting, failure) = await ReadAsync(token => ReadableMeetingAsync(recording.MeetingId, actorId, token), ct);
             if (meeting is null) return new(failure);
             if (recording.Status != RecordingStatus.Available) return new(RecordingFailure.NotFound);
-            return new(Data: signer.Sign(recordingId, clock.GetUtcNow()));
+            var playback = signer.Sign(recordingId, clock.GetUtcNow());
+            // ADR-0094: a WAV plays from its light copy once it is made; until then from the file, and the player asks again.
+            return playbackCopies.Check(new(recording.StoragePath, recording.ContentType, recording.FileName)) switch
+            {
+                PlaybackCopyState.Ready => new(Data: playback with { Url = playback.Url + "&copy=1" }),
+                PlaybackCopyState.Preparing => new(Data: playback with { Preparing = true }),
+                _ => new(Data: playback),
+            };
         }
         catch (PersistenceException ex)
         {

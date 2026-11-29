@@ -200,7 +200,8 @@ public sealed class FakeRecordingStorage(FakeUnitOfWork? unitOfWork = null) : IR
 
     public void SealWav(string storagePath) { }
 
-    public Stream OpenRead(string storagePath) => new MemoryStream(Files[storagePath], writable: false);
+    public Stream OpenRead(string storagePath) => Files.TryGetValue(storagePath, out var bytes)
+        ? new MemoryStream(bytes, writable: false) : throw new FileNotFoundException("No such file.", storagePath);
 
     public void Delete(string storagePath)
     {
@@ -424,5 +425,43 @@ public sealed class FakeAudioTranscoder : IAudioTranscoder
         return Task.FromResult(Available);
     }
 
-    public Task<Stream> OpenMp3Async(Stream source, CancellationToken ct) => Task.FromResult(source);
+    public int? LastKbps { get; private set; }
+
+    public Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null)
+    {
+        LastKbps = kbps;
+        return Task.FromResult(source);
+    }
+}
+
+/// <summary>The light copies (ADR-0094) as the services see them: in the state a test sets, every file checked kept.</summary>
+public sealed class FakePlaybackCopies : IPlaybackCopies
+{
+    public PlaybackCopyState State { get; set; } = PlaybackCopyState.NotNeeded;
+    public List<StoredRecordingFile> Checked { get; } = [];
+
+    public PlaybackCopyState Check(StoredRecordingFile file)
+    {
+        Checked.Add(file);
+        return State;
+    }
+
+    public Task<bool> MakeNextAsync(CancellationToken ct) => Task.FromResult(false);
+}
+
+/// <summary>Light copies (ADR-0094) in memory, by the path of the file each was made from.</summary>
+public sealed class FakePlaybackCopyStore : IPlaybackCopyStore
+{
+    public Dictionary<string, byte[]> Copies { get; } = [];
+
+    public Stream? OpenFresh(string storagePath) => Copies.TryGetValue(storagePath, out var bytes) ? new MemoryStream(bytes) : null;
+
+    public bool HasFresh(string storagePath) => Copies.ContainsKey(storagePath);
+
+    public async Task SaveAsync(string storagePath, Stream mp3, CancellationToken ct)
+    {
+        using var copy = new MemoryStream();
+        await mp3.CopyToAsync(copy, ct);
+        Copies[storagePath] = copy.ToArray();
+    }
 }

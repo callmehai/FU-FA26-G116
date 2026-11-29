@@ -85,6 +85,8 @@ export interface RoomTakeSaved {
 export interface RecordingPlayback {
   url: string
   expiresAt: string
+  /** The light copy (ADR-0094) is being made: `url` plays the stored file meanwhile; ask again shortly for one that loads faster. */
+  preparing?: boolean
 }
 
 export interface RecordingMutationResponse {

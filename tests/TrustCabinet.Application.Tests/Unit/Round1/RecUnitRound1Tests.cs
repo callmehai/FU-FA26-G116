@@ -68,7 +68,7 @@ public sealed class RecUnitRound1Tests
         var transcoder = new FakeAudioTranscoder();
         var log = new R1Logger<RecordingService>();
         var service = new RecordingService(meetings, recordings, uow, storage, new FakeRecordingSigner(), audit,
-            publisher, combined, transcoder, new FixedClock(Now), Options.Create(new RecordingOptions()), log);
+            publisher, combined, transcoder, new FakePlaybackCopies(), new FixedClock(Now), Options.Create(new RecordingOptions()), log);
         return new(meetings, recordings, uow, files, storage, audit, publisher, combined, transcoder, log, service,
             meeting, chair, secretary, member);
     }

@@ -77,7 +77,9 @@ public sealed record RoomTakeOpened(Guid RecordingId, int PartSize, long MaxByte
 /// </summary>
 public sealed record RoomTakeSaved(Guid? RecordingId, bool Appended);
 
-public sealed record RecordingPlayback(string Url, DateTimeOffset ExpiresAt);
+/// <param name="Preparing">The light copy of this recording (ADR-0094) is being made: the link plays the stored file
+/// meanwhile, and asking again in a few seconds gives one that loads faster.</param>
+public sealed record RecordingPlayback(string Url, DateTimeOffset ExpiresAt, bool Preparing = false);
 
 public sealed record StoredRecordingFile(string StoragePath, string ContentType, string FileName);
 
@@ -193,7 +195,24 @@ public interface IAudioTranscoder
     /// and so does a failure. Throws <see cref="AudioTranscodeException"/> when the conversion cannot start or yields
     /// nothing, before a byte is returned, so the caller can still answer with an error instead of a broken file.
     /// </summary>
-    Task<Stream> OpenMp3Async(Stream source, CancellationToken ct);
+    /// <param name="kbps">The bitrate; <see cref="RecordingOptions.Mp3Kbps"/>, a download's, when not given.</param>
+    Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null);
+}
+
+/// <summary>
+/// ADR-0094 — the light copy a stored WAV is played from: MP3 at <see cref="RecordingOptions.PlaybackKbps"/>, kept next to
+/// the file it was made from. It goes with that file: <see cref="IRecordingStorage.Delete"/> removes both, and the orphan
+/// sweep removes a copy whose file is gone, so a voice is never kept longer, or after an erasure, through its copy.
+/// </summary>
+public interface IPlaybackCopyStore
+{
+    /// <summary>The copy of <paramref name="storagePath"/>, or null when there is none or the file changed after it.</summary>
+    Stream? OpenFresh(string storagePath);
+
+    bool HasFresh(string storagePath);
+
+    /// <summary>Writes the copy whole before it can be opened: a copy half written is never played.</summary>
+    Task SaveAsync(string storagePath, Stream mp3, CancellationToken ct);
 }
 
 public sealed class AudioTranscodeException(string message, Exception? inner = null) : Exception(message, inner);
@@ -232,6 +251,13 @@ public static class RecordingRules
 
     /// <summary>ADR-0069: a file stored as MP3 is downloaded as it is; any other is converted on the way out.</summary>
     public static bool IsMp3(string contentType) => Extensions.TryGetValue(contentType, out var extension) && extension == ".mp3";
+
+    /// <summary>
+    /// ADR-0094 — uncompressed audio, 32 KB a second at 16 kHz, is played from a light copy: over a slow link the player
+    /// waited about five seconds at every click. A compressed upload is played as it is.
+    /// </summary>
+    public static bool NeedsPlaybackCopy(string contentType)
+        => Extensions.TryGetValue(contentType, out var extension) && extension == ".wav";
 
     /// <summary>The name a download is saved under: the recording's own, ending in .mp3.</summary>
     public static string Mp3FileName(string fileName)

@@ -75,6 +75,15 @@ public class TrustCabinetApiFactory : WebApplicationFactory<Program>
                 services.Remove(combined);
             }
 
+            // And the light copies recordings are played from (ADR-0094): tests make them through MakeNextAsync.
+            var playbackCopies = services.SingleOrDefault(descriptor =>
+                descriptor.ServiceType == typeof(IHostedService)
+                && descriptor.ImplementationType == typeof(PlaybackCopyWorker));
+            if (playbackCopies is not null)
+            {
+                services.Remove(playbackCopies);
+            }
+
             // And the retention job (ADR-0067): tests call each rule themselves.
             var dataRetention = services.SingleOrDefault(descriptor =>
                 descriptor.ServiceType == typeof(IHostedService)
