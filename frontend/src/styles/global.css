@@ -6031,9 +6031,6 @@ a.library-crumb:hover { color: var(--brand); text-decoration: underline; text-un
 .find-scroll-target { scroll-margin-top: 16px; }
 .find-locked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt); }
 .find-locked-note { margin-left: auto; color: var(--muted-ink); font-size: 13px; }
-.find-role { flex: none; min-width: 84px; color: var(--muted-ink); font-size: 13px; text-align: right; }
-.find-role-chair { color: var(--brand); font-weight: 600; }
-.find-move { display: inline-flex; flex: none; width: 72px; gap: 2px; }
 
 @media (max-width: 960px) {
   .find-layout { grid-template-columns: minmax(0, 1fr); }

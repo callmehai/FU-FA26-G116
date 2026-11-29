@@ -29,7 +29,7 @@ public static class MeetingSlotEndpoints
     internal sealed record DraftBody(
         string? Title, string? PlannedStartTime, string? PlannedEndTime, string? Mode, string? Location, string? OnlineLink,
         string? Sensitivity, string? Description, Guid[]? UserIds, bool? IncludeMe, int? BufferMinutes,
-        Guid[]? AcceptedBusyUserIds);
+        Guid[]? AcceptedBusyUserIds, Dictionary<Guid, string>? Roles = null);
 
     public static void MapMeetingSlotEndpoints(this IEndpointRouteBuilder app)
     {
@@ -64,7 +64,7 @@ public static class MeetingSlotEndpoints
         {
             var input = new SlotDraftInput(body?.Title, body?.PlannedStartTime, body?.PlannedEndTime, body?.Mode,
                 body?.Location, body?.OnlineLink, body?.Sensitivity, body?.Description, body?.UserIds, body?.IncludeMe,
-                body?.BufferMinutes, body?.AcceptedBusyUserIds);
+                body?.BufferMinutes, body?.AcceptedBusyUserIds, body?.Roles);
             var outcome = await service.CreateDraftAsync(CapabilityGate.GatedUserId(context.User), input, ct);
             if (outcome.Failure != MeetingSlotFailure.None) return Failure(outcome.Failure, outcome.Errors);
 

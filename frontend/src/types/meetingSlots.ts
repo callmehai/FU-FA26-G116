@@ -1,3 +1,4 @@
+import type { MeetingRole } from './participant'
 import type { ShareLevel } from './calendarSharing'
 import type { MeetingMode, Sensitivity } from './meeting'
 
@@ -73,6 +74,8 @@ export interface SlotDraftRequest {
   sensitivity: Sensitivity
   description: string
   userIds: string[]
+  /** Each person's role by user id, the caller included: exactly one Chair. Left out, the first invitee chairs and the caller is Secretary. */
+  roles?: Record<string, MeetingRole>
   includeMe: boolean
   bufferMinutes: number
   acceptedBusyUserIds: string[]

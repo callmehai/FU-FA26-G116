@@ -10,8 +10,8 @@ namespace TrustCabinet.Web.Tests.CalendarSharing;
 
 /// <summary>
 /// UC-81b — POST /api/calendar/slots/draft: the slot is rechecked against the same shared data as the search (BR-148), a
-/// Secret meeting never blocks it, and the meeting is created in Draft through UC-13 with the first invitee as Chair, the
-/// rest as Members and the finder as Secretary (UC-81b).
+/// Secret meeting never blocks it, and the meeting is created in Draft through UC-13 with the roles the page chose, or,
+/// without them, the first invitee as Chair, the rest as Members and the finder as Secretary (UC-81b).
 /// </summary>
 public sealed class SlotDraftEndpointTests(CalendarSharingFixture f) : IClassFixture<CalendarSharingFixture>
 {
@@ -75,6 +75,67 @@ public sealed class SlotDraftEndpointTests(CalendarSharingFixture f) : IClassFix
         Assert.Equal(MeetingRole.Member, roster[p.Organizer2]);
         Assert.Equal(MeetingRole.Secretary, roster[p.Organizer]);
         Assert.Equal(p.Organizer, (await db.Meetings.AsNoTracking().SingleAsync(m => m.Id == id)).CreatedById);
+    }
+
+    [Fact]
+    public async Task The_roles_chosen_on_the_page_are_kept_with_one_Chair_and_any_number_of_Secretaries()
+    {
+        // Hải 29/11/2026: the arrows only picked who chairs, and the finder was always the one Secretary.
+        var p = await f.Seed();
+        await f.AddShare(p.Owner, p.Organizer);
+        using var organizer = f.Client(p.Organizer);
+        var draft = new
+        {
+            title = "Họp triển khai quý IV", plannedStartTime = Iso(At(Monday, 9)), plannedEndTime = Iso(At(Monday, 10)),
+            mode = "InPerson", location = "Phòng 301", sensitivity = "Normal", description = "",
+            userIds = new[] { p.Owner, p.Owner2, p.Organizer2 }, includeMe = false, bufferMinutes = 30,
+            acceptedBusyUserIds = Array.Empty<Guid>(),
+            roles = new Dictionary<Guid, string>
+            {
+                [p.Owner] = "Secretary", [p.Owner2] = "Chair", [p.Organizer2] = "Secretary", [p.Organizer] = "Member",
+            },
+        };
+
+        var body = await AssertCode(await organizer.PostAsJsonAsync("/api/calendar/slots/draft", draft), 201, "MSG29");
+        var id = body.GetProperty("meeting").GetProperty("id").GetGuid();
+
+        await using var db = f.Db();
+        var roster = await db.MeetingParticipants.AsNoTracking().Where(x => x.MeetingId == id)
+            .ToDictionaryAsync(x => x.UserId, x => x.Role);
+        Assert.Equal(MeetingRole.Secretary, roster[p.Owner]);
+        Assert.Equal(MeetingRole.Chair, roster[p.Owner2]);
+        Assert.Equal(MeetingRole.Secretary, roster[p.Organizer2]);
+        Assert.Equal(MeetingRole.Member, roster[p.Organizer]);
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("two")]
+    [InlineData("stranger")]
+    [InlineData("unknown")]
+    public async Task Roles_without_exactly_one_Chair_or_outside_the_roster_answer_MSG277(string wrong)
+    {
+        var p = await f.Seed();
+        using var organizer = f.Client(p.Organizer);
+        var roles = wrong switch
+        {
+            "none" => new Dictionary<Guid, string> { [p.Owner] = "Member", [p.Organizer] = "Secretary" },
+            "two" => new Dictionary<Guid, string> { [p.Owner] = "Chair", [p.Organizer] = "Chair" },
+            "stranger" => new Dictionary<Guid, string> { [p.Owner] = "Chair", [Guid.NewGuid()] = "Member" },
+            _ => new Dictionary<Guid, string> { [p.Owner] = "Chair", [p.Organizer] = "Guest" },
+        };
+        var draft = new
+        {
+            title = "Họp", plannedStartTime = Iso(At(Monday, 9)), plannedEndTime = Iso(At(Monday, 10)), mode = "InPerson",
+            location = "", sensitivity = "Normal", description = "", userIds = new[] { p.Owner }, includeMe = false,
+            bufferMinutes = 30, acceptedBusyUserIds = Array.Empty<Guid>(), roles,
+        };
+        var before = await MeetingsCreatedBy(p.Organizer);
+
+        var body = await AssertCode(await organizer.PostAsJsonAsync("/api/calendar/slots/draft", draft), 400, "MSG277");
+
+        Assert.Equal(MeetingSlotRules.RolesError, body.GetProperty("errors").GetProperty("roles").GetString());
+        Assert.Equal(before, await MeetingsCreatedBy(p.Organizer));
     }
 
     [Fact]

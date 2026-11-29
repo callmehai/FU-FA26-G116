@@ -106,6 +106,7 @@ từ giờ bắt đầu đầu tiên **trên lưới bước** của buổi đó
   "plannedEndTime": "2026-11-10T09:00:00+07:00",
   "mode": "InPerson", "location": "Phòng 301", "onlineLink": null, "sensitivity": "Normal", "description": "",
   "userIds": ["…chair", "…member"],
+  "roles": { "…chair": "Chair", "…member": "Secretary", "…người gọi": "Member" },
   "includeMe": true,
   "bufferMinutes": 30,
   "acceptedBusyUserIds": ["…member"]
@@ -113,7 +114,11 @@ từ giờ bắt đầu đầu tiên **trên lưới bước** của buổi đó
 ```
 
 - Các trường cuộc họp giống `POST /api/meetings` ([05-quan-ly-cuoc-hop.md](05-quan-ly-cuoc-hop.md)), trừ `participants`: roster do
-  server dựng (UC-81b) — `userIds[0]` làm **Chủ toạ**, các người sau làm **Thành viên**, người gọi làm **Thư ký**.
+  server dựng từ `userIds` và người gọi.
+- `roles` (không bắt buộc): vai của từng người theo user id, gồm cả người gọi: `Chair`, `Secretary` hoặc `Member`. Phải có
+  **đúng một Chủ toạ**; Thư ký được nhiều người. Người không có trong `roles` là Thành viên. Không gửi `roles` thì như cũ (UC-81b):
+  `userIds[0]` làm **Chủ toạ**, các người sau làm **Thành viên**, người gọi làm **Thư ký**. Màn Tìm giờ họp luôn gửi `roles`
+  (Hải 29/11/2026: chọn vai bằng danh sách thả xuống thay cho nút lên/xuống).
 - `includeMe`, `bufferMinutes` (mặc định `false`, `30`): như lúc tìm.
 - `acceptedBusyUserIds` (mặc định `[]`): người đã hiện **bận hoặc chưa biết** ở khung này lúc tìm (`busyUserIds ∪ unknownUserIds`).
   Chỉ được gồm người trong `userIds` hoặc người gọi.
@@ -121,7 +126,8 @@ từ giờ bắt đầu đầu tiên **trên lưới bước** của buổi đó
 ### 3.2 Xử lý
 
 1. Không có `MeetingCreator` → `403 MSG448`.
-2. `userIds` không 1–10 / trùng / rỗng / có người gọi → `400 MSG277` (`errors.userIds`). Giờ sai định dạng (ISO có offset), giờ bắt
+2. `userIds` không 1–10 / trùng / rỗng / có người gọi → `400 MSG277` (`errors.userIds`). `roles` có người ngoài `userIds` và
+   người gọi, có vai khác `Chair`/`Secretary`/`Member`, hoặc không đúng một Chủ toạ → `400 MSG277` (`errors.roles`). Giờ sai định dạng (ISO có offset), giờ bắt
    đầu không sau hiện tại hoặc sau ngày cuối một lần tìm có thể tới (hôm nay + 365 + 30 ngày), kết thúc không sau bắt đầu hoặc dài
    quá 8 giờ, `bufferMinutes` sai, `acceptedBusyUserIds` có người lạ → `400 MSG31` (`errors` theo tên trường). Các kiểm này chạy
    **trước** mọi phép tính trên giờ, nên giờ ở hai đầu lịch (năm 0001, 9999) cũng chỉ ra `400`, và không hỏi được ngày quá khứ.
@@ -137,7 +143,7 @@ từ giờ bắt đầu đầu tiên **trên lưới bước** của buổi đó
 | HTTP | Mã | Khi |
 |---|---|---|
 | 400 | `MSG31` | Giá trị cuộc họp sai (thiếu tiêu đề, giờ bắt đầu đã qua kể từ lúc tìm…) hoặc giờ/đệm/`acceptedBusyUserIds` sai, kèm `errors` |
-| 400 | `MSG277` | Danh sách người mời sai, hoặc có người không tồn tại / bị vô hiệu hoá, kèm `errors`. Key luôn theo body đã gửi: `userIds` (cả danh sách) hoặc `userIds[i]` (người thứ `i` trong `userIds`) — không bao giờ `participants[…]` |
+| 400 | `MSG277` | Danh sách người mời sai, hoặc có người không tồn tại / bị vô hiệu hoá, kèm `errors`. Key luôn theo body đã gửi: `userIds` (cả danh sách), `userIds[i]` (người thứ `i` trong `userIds`) hoặc `roles` — không bao giờ `participants[…]` |
 | 401 | — | Không đăng nhập |
 | 403 | `MSG448` | Không có quyền tạo cuộc họp (UC-81b EX-2) |
 | 409 | `MSG446` | Khung không còn trống (UC-81b EX-1) — câu giống nhau dù có họp không được tiết lộ hay không |
