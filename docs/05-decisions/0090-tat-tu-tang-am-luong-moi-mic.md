@@ -1,6 +1,6 @@
 # ADR-0090: Tắt tự tăng âm lượng (AGC) trên mọi mic, kể cả mic phòng
 
-- **Trạng thái:** Chấp nhận — Hải 29/11/2026
+- **Trạng thái:** Chấp nhận — Hải 29/11/2026; phần mic phòng và giọng mẫu thay thế bởi [ADR-0092](0092-bat-lai-tu-tang-am-luong-mic-phong.md)
 - **Ngày:** 2026-11-29
 - **Người quyết định:** Hải (PO)
 - **Liên quan:** [ADR-0029](0029-ghi-am-theo-micro-tung-nguoi.md) (micro từng người đã tắt AGC),
