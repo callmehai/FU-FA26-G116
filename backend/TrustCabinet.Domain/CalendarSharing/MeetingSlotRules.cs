@@ -1,4 +1,5 @@
 using System.Globalization;
+using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Meetings;
 
 namespace TrustCabinet.Domain.CalendarSharing;
@@ -34,6 +35,7 @@ public static class MeetingSlotRules
     public static readonly TimeOnly DefaultLunchEnd = new(13, 0);
 
     public const string UserIdsError = "Chọn từ 1 đến 10 người, không trùng và không chọn chính mình.";
+    public const string RolesError = "Chọn đúng một Chủ toạ; mỗi người là Chủ toạ, Thư ký hoặc Thành viên.";
     public const string UserUnavailableError = "Người dùng không tồn tại hoặc đã ngừng hoạt động.";
     public const string DurationError = "Thời lượng từ 15 phút đến 8 giờ, bội số của 5 phút.";
     public const string DurationTooLongError = "Thời lượng dài hơn một buổi làm việc. Rút ngắn hoặc bỏ nghỉ trưa.";
@@ -128,6 +130,31 @@ public static class MeetingSlotRules
             && userIds.Distinct().Count() == userIds.Count
             && !userIds.Contains(Guid.Empty)
             && !userIds.Contains(finderId);
+
+    /// <summary>
+    /// UC-81b — each person's role in the draft: the finder and every invitee. Without <paramref name="roles"/> the first
+    /// invitee chairs, the others are Members and the finder is Secretary, as UC-81b first had it. With it, the page chose
+    /// (Hải 29/11/2026: the arrows only picked who chairs, and the finder was always the one Secretary): a person it does
+    /// not name is a Member. Null when a role names someone outside the roster, is not Chair, Secretary or Member, or the
+    /// roster does not have exactly one Chair; Secretaries may be several, as in UC-13.
+    /// </summary>
+    public static IReadOnlyList<(Guid UserId, MeetingRole Role)>? Roster(IReadOnlyList<Guid> userIds, Guid finderId,
+        IReadOnlyDictionary<Guid, string>? roles)
+    {
+        List<Guid> people = [.. userIds, finderId];
+        if (roles is null)
+            return [.. people.Select(id => (id, id == finderId ? MeetingRole.Secretary : id == userIds[0] ? MeetingRole.Chair : MeetingRole.Member))];
+        if (roles.Keys.Any(id => !people.Contains(id))) return null;
+        var roster = new List<(Guid, MeetingRole)>(people.Count);
+        foreach (var id in people)
+        {
+            if (!roles.TryGetValue(id, out var name)) roster.Add((id, MeetingRole.Member));
+            else if (Enum.TryParse<MeetingRole>(name, false, out var role) && Enum.IsDefined(role) && name == role.ToString()
+                && role is MeetingRole.Chair or MeetingRole.Secretary or MeetingRole.Member) roster.Add((id, role));
+            else return null;
+        }
+        return roster.Count(r => r.Item2 == MeetingRole.Chair) == 1 ? roster : null;
+    }
 
     /// <summary>"Cách cuộc họp khác" (UC-81a): 0 to 4 hours in steps of 5 minutes.</summary>
     public static bool ValidBuffer(int minutes) => minutes is >= 0 and <= MaxBuffer && minutes % Grain == 0;

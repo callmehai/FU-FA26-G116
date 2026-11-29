@@ -60,6 +60,7 @@ public sealed class MeetingSlotService(
     public async Task<SlotDraftOutcome> CreateDraftAsync(Guid actorId, SlotDraftInput input, CancellationToken ct = default)
     {
         Guid[] userIds = [];
+        IReadOnlyList<(Guid UserId, MeetingRole Role)> roster = [];
         try
         {
             var refused = await unitOfWork.ExecuteAsync<SlotDraftOutcome?>(async token =>
@@ -70,6 +71,10 @@ public sealed class MeetingSlotService(
                 if (!MeetingSlotRules.ValidInvitees(userIds, actorId))
                     return new(MeetingSlotFailure.InvalidInvitees,
                         Errors: new Dictionary<string, string> { ["userIds"] = MeetingSlotRules.UserIdsError });
+                if (MeetingSlotRules.Roster(userIds, actorId, input.Roles) is not { } chosen)
+                    return new(MeetingSlotFailure.InvalidInvitees,
+                        Errors: new Dictionary<string, string> { ["roles"] = MeetingSlotRules.RolesError });
+                roster = chosen;
 
                 var slotErrors = new Dictionary<string, string>(StringComparer.Ordinal);
                 var startOk = MeetingSlotRules.TryParseTimestamp(input.PlannedStartTime, out var start);
@@ -103,14 +108,9 @@ public sealed class MeetingSlotService(
             return new(MeetingSlotFailure.ReadFailed);
         }
 
-        // UC-81b: the first invitee chairs, the rest are Members, the finder is the Secretary. UC-13 steps 5–6 check the
-        // values (MSG31), the roster (MSG277) and save the Draft (MSG35).
-        var seeds = new List<ParticipantSeed>(userIds.Length + 1)
-        {
-            new(userIds[0], nameof(MeetingRole.Chair)),
-        };
-        seeds.AddRange(userIds.Skip(1).Select(id => new ParticipantSeed(id, nameof(MeetingRole.Member))));
-        seeds.Add(new ParticipantSeed(actorId, nameof(MeetingRole.Secretary)));
+        // UC-81b: each person in the role chosen (MeetingSlotRules.Roster), the invitees first in the order sent, then the
+        // finder. UC-13 steps 5–6 check the values (MSG31), the roster (MSG277) and save the Draft (MSG35).
+        var seeds = roster.Select(r => new ParticipantSeed(r.UserId, r.Role.ToString())).ToList();
         var meeting = new MeetingInput(input.Title, input.PlannedStartTime, input.PlannedEndTime, input.Mode, input.Location,
             input.OnlineLink, input.Sensitivity, input.Description);
         var created = await meetings.CreateAsync(meeting, actorId, seeds, ct);

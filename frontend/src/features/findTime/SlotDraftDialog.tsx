@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Dialog } from '../../components/Dialog'
 import { Icon } from '../../components/Icon'
 import { SegmentedControl } from '../../components/SegmentedControl'
+import { Select } from '../../components/Select'
 import { errorMessage, isApiError } from '../../lib/errors'
 import {
   MEETING_MODES,
@@ -15,6 +16,7 @@ import {
   type Sensitivity,
 } from '../../types/meeting'
 import type { Slot } from '../../types/meetingSlots'
+import { MEETING_ROLES, MEETING_ROLE_LABEL, type MeetingRole } from '../../types/participant'
 import { Person } from '../participants/Person'
 import type { Invitee } from './InviteePicker'
 import { clockOf, dayLabel } from './slotRules'
@@ -28,12 +30,23 @@ const DESCRIPTION_MAX = 4000
 const MODE_OPTIONS = MEETING_MODES.map((value) => ({ value, label: MEETING_MODE_LABEL[value] }))
 const SENSITIVITY_OPTIONS = SENSITIVITIES.map((value) => ({ value, label: SENSITIVITY_LABEL[value] }))
 const FORM_ID = 'slot-draft-form'
+const ROLE_OPTIONS = MEETING_ROLES.map((value) => ({ value, label: MEETING_ROLE_LABEL[value] }))
 
-type Field = 'title' | 'location' | 'onlineLink' | 'description' | 'plannedStartTime' | 'userIds'
+type Field = 'title' | 'location' | 'onlineLink' | 'description' | 'plannedStartTime' | 'userIds' | 'roles'
+
+/** Who does what at first: the first person searched chairs, the finder takes the minutes, as UC-81b first had it. */
+function firstRoles(invitees: Invitee[], me: Invitee): Record<string, MeetingRole> {
+  return Object.fromEntries([
+    ...invitees.map((p, i): [string, MeetingRole] => [p.id, i === 0 ? 'Chair' : 'Member']),
+    [me.id, 'Secretary'],
+  ])
+}
 
 /**
- * UC-81b — a Draft meeting from a found slot. The time is the slot's and does not change here; the roster follows
- * UC-81b — the first person chairs, the rest are Members, the caller is Secretary — and the arrows pick who chairs.
+ * UC-81b — a Draft meeting from a found slot. The time is the slot's and does not change here. Each person, the finder
+ * included, gets a role from a list, as in the meeting form (RosterField): exactly one Chair, as many Secretaries as
+ * wanted (Hải 29/11/2026: arrows only moved who chairs, and the finder was always the one Secretary). It starts as UC-81b
+ * had it: the first person searched chairs, the finder is Secretary.
  * The server rechecks the slot against the same shared data as the search (BR-148): someone who became busy since
  * answers 409 MSG446 and the page searches again.
  */
@@ -50,7 +63,7 @@ export function SlotDraftDialog({
 }: {
   slot: Slot
   day: string
-  /** In the order searched; the first one chairs unless reordered. */
+  /** In the order searched; the first one chairs unless another is picked. */
   invitees: Invitee[]
   me: Invitee
   includeMe: boolean
@@ -60,7 +73,9 @@ export function SlotDraftDialog({
   /** 409 MSG446, with the server's sentence. */
   onTaken: (message: string) => void
 }) {
-  const [order, setOrder] = useState(invitees)
+  const [roles, setRoles] = useState(() => firstRoles(invitees, me))
+  /** "X chuyển thành Thành viên.", after making someone else Chair; gone with the next change. */
+  const [demoted, setDemoted] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [mode, setMode] = useState<MeetingMode>('InPerson')
   const [sensitivity, setSensitivity] = useState<Sensitivity>('Normal')
@@ -73,14 +88,22 @@ export function SlotDraftDialog({
   const [pending, setPending] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
 
+  const people = [...invitees, me]
+  const initial = firstRoles(invitees, me)
   const dirty =
-    !!title.trim() || !!location.trim() || !!onlineLink.trim() || !!description.trim() || order[0]?.id !== invitees[0]?.id
+    !!title.trim() ||
+    !!location.trim() ||
+    !!onlineLink.trim() ||
+    !!description.trim() ||
+    people.some((p) => roles[p.id] !== initial[p.id])
 
-  function move(index: number, by: -1 | 1) {
-    const next = [...order]
-    ;[next[index], next[index + by]] = [next[index + by], next[index]]
-    setOrder(next)
+  // As RosterField: one Chair, so making someone Chair hands the previous one "Thành viên", and a line says so.
+  function setRole(id: string, role: MeetingRole) {
+    const previous = role === 'Chair' ? people.find((p) => p.id !== id && roles[p.id] === 'Chair') : undefined
+    setDemoted(previous ? `${previous.id === me.id ? 'Bạn' : previous.fullName} chuyển thành Thành viên.` : null)
+    setRoles((current) => ({ ...current, ...(previous ? { [previous.id]: 'Member' as const } : {}), [id]: role }))
     setRowErrors({})
+    setErrors((current) => ({ ...current, roles: undefined }))
   }
 
   function cancel() {
@@ -93,6 +116,7 @@ export function SlotDraftDialog({
     event.preventDefault()
     const local: Partial<Record<Field, string>> = {}
     if (!title.trim()) local.title = 'Tên cuộc họp không được để trống.'
+    if (people.filter((p) => roles[p.id] === 'Chair').length !== 1) local.roles = 'Chọn một Chủ toạ.'
     setErrors(local)
     setFormError(null)
     if (Object.keys(local).length > 0) return
@@ -110,7 +134,8 @@ export function SlotDraftDialog({
         onlineLink: mode === 'InPerson' ? null : onlineLink.trim() || null,
         sensitivity,
         description,
-        userIds: order.map((p) => p.id),
+        userIds: invitees.map((p) => p.id),
+        roles,
         includeMe,
         bufferMinutes,
         acceptedBusyUserIds: accepted,
@@ -128,10 +153,10 @@ export function SlotDraftDialog({
         let other: string | null = null
         for (const [key, message] of Object.entries(err.body?.errors ?? {})) {
           const row = /^userIds\[(\d+)\]$/.exec(key)
-          if (row && order[Number(row[1])]) rows[order[Number(row[1])].id] = message
+          if (row && invitees[Number(row[1])]) rows[invitees[Number(row[1])].id] = message
           else if (key === 'title' || key === 'location' || key === 'onlineLink' || key === 'description')
             next[key] = message
-          else if (key === 'userIds') next.userIds = message
+          else if (key === 'userIds' || key === 'roles') next[key] = message
           // The slot's own time (passed since the search) has no field here: say it in the form's message.
           else other = message
         }
@@ -208,51 +233,34 @@ export function SlotDraftDialog({
 
             <div className="field" data-field="userIds">
               <span>Thành phần tham dự</span>
-              <ol className="roster-list find-roster" aria-label="Thành phần tham dự">
-                {order.map((person, index) => (
+              <ul className="roster-list find-roster" aria-label="Thành phần tham dự">
+                {people.map((person) => (
                   <li key={person.id} className={rowErrors[person.id] ? 'roster-row roster-row-invalid' : 'roster-row'}>
                     <div className="roster-row-main">
-                      <Person name={person.fullName} email={person.email} />
+                      <Person
+                        name={person.id === me.id ? `${person.fullName} (Tôi)` : person.fullName}
+                        email={person.email}
+                      />
                       {rowErrors[person.id] && <small className="field-error">{rowErrors[person.id]}</small>}
                     </div>
-                    <span className={index === 0 ? 'find-role find-role-chair' : 'find-role'}>
-                      {index === 0 ? 'Chủ toạ' : 'Thành viên'}
-                    </span>
-                    <span className="find-move">
-                      <button
-                        type="button"
-                        className="icon-button icon-button-sm"
-                        aria-label={`Đưa ${person.fullName} lên`}
-                        disabled={index === 0}
-                        onClick={() => move(index, -1)}
-                      >
-                        <Icon name="chevronUp" size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-button icon-button-sm"
-                        aria-label={`Đưa ${person.fullName} xuống`}
-                        disabled={index === order.length - 1}
-                        onClick={() => move(index, 1)}
-                      >
-                        <Icon name="chevronDown" size={16} />
-                      </button>
-                    </span>
+                    <div className="roster-role">
+                      <Select
+                        value={roles[person.id]}
+                        options={ROLE_OPTIONS}
+                        onChange={(role) => setRole(person.id, role)}
+                        label={`Vai trò của ${person.fullName}`}
+                      />
+                    </div>
                   </li>
                 ))}
-                <li className="roster-row">
-                  <div className="roster-row-main">
-                    <Person name={`${me.fullName} (Tôi)`} email={me.email} />
-                  </div>
-                  <span className="find-role">Thư ký</span>
-                  <span className="find-move" />
-                </li>
-              </ol>
-              {errors.userIds ? (
-                <small className="field-error">{errors.userIds}</small>
-              ) : (
-                <small className="field-hint">Người đầu danh sách làm Chủ toạ. Bạn là Thư ký.</small>
-              )}
+              </ul>
+              {errors.roles || errors.userIds ? (
+                <small className="field-error">{errors.roles ?? errors.userIds}</small>
+              ) : demoted ? (
+                <small className="field-hint" role="status">
+                  {demoted}
+                </small>
+              ) : null}
             </div>
           </div>
 

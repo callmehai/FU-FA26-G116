@@ -55,8 +55,9 @@ public sealed record SlotSearchOutcome(
     IReadOnlyDictionary<string, string>? Errors = null);
 
 /// <summary>
-/// UC-81b: the meeting fields of UC-13, the invitees in order (the first becomes Chair, UC-81b) and what the slot looked
-/// like when it was found: the buffer used and who was already busy or unknown then.
+/// UC-81b: the meeting fields of UC-13, the invitees in order, each person's role (<c>Roles</c>, by user id, the finder
+/// included; without it the first invitee chairs and the finder is Secretary) and what the slot looked like when it was
+/// found: the buffer used and who was already busy or unknown then.
 /// </summary>
 public sealed record SlotDraftInput(
     string? Title,
@@ -70,7 +71,8 @@ public sealed record SlotDraftInput(
     IReadOnlyList<Guid>? UserIds,
     bool? IncludeMe,
     int? BufferMinutes,
-    IReadOnlyList<Guid>? AcceptedBusyUserIds);
+    IReadOnlyList<Guid>? AcceptedBusyUserIds,
+    IReadOnlyDictionary<Guid, string>? Roles = null);
 
 /// <summary>A failure before the meeting was created, or the result of UC-13's creation.</summary>
 public sealed record SlotDraftOutcome(
