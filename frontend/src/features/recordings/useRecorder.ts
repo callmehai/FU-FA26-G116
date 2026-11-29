@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { MIC_PROCESSING } from '../../lib/micProcessing'
+import { ROOM_MIC_PROCESSING } from '../../lib/micProcessing'
 import { levelDb } from '../speech/clipCutter'
 import { openChosenMic } from './micChoice'
 
@@ -49,10 +49,11 @@ function micErrorMessage(error: unknown) {
 
 /**
  * The microphone on its own: the meeting page, where everyone sits in one room around the Secretary's laptop.
- * `deviceId` is the mic chosen in `MicSelect`. Automatic gain off, as every mic the app opens (ADR-0090).
+ * `deviceId` is the mic chosen in `MicSelect`. Processed as the room mic (ROOM_MIC_PROCESSING, ADR-0092): a voice sample
+ * recorded here is matched against room takes.
  */
 export async function openMic(deviceId?: string): Promise<RecordingInput> {
-  const stream = await openChosenMic(MIC_PROCESSING, deviceId)
+  const stream = await openChosenMic(ROOM_MIC_PROCESSING, deviceId)
   return { stream, release: () => stream.getTracks().forEach((track) => track.stop()) }
 }
 

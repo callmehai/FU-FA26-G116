@@ -1,7 +1,7 @@
 import { completeRoomTake, beginRoomTake, sendRoomPart } from '../../api/recordings'
 import { ApiError } from '../../api/client'
 import { errorMessage, isApiError } from '../../lib/errors'
-import { MIC_PROCESSING } from '../../lib/micProcessing'
+import { ROOM_MIC_PROCESSING } from '../../lib/micProcessing'
 import type { RoomTakeSaved } from '../../types/recording'
 import { levelDb, SAMPLE_RATE } from '../speech/clipCutter'
 import { Resampler } from '../speech/wav'
@@ -169,7 +169,7 @@ async function readWithContext(stream: MediaStream, onBlock: (samples: Float32Ar
 }
 
 /**
- * The laptop's mic as 16 kHz blocks. Automatic gain is off, as on every mic the app opens (ADR-0090). Read in a worker
+ * The laptop's mic as 16 kHz blocks, with automatic gain on (ROOM_MIC_PROCESSING, ADR-0092). Read in a worker
  * where the browser can (ADR-0091), through an AudioContext otherwise.
  */
 async function openMic(
@@ -178,7 +178,7 @@ async function openMic(
   deviceId?: string,
 ): Promise<MicSource> {
   // The mic picked in the call room or on the mic card; a choice that is gone falls back to the default.
-  const stream = await openChosenMic(MIC_PROCESSING, deviceId)
+  const stream = await openChosenMic(ROOM_MIC_PROCESSING, deviceId)
   const track = stream.getAudioTracks()[0] ?? null
   let tap: Tap
   try {
