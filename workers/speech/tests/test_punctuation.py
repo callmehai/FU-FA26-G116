@@ -7,13 +7,22 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from speech import pipeline  # noqa: E402
-from speech.punctuation import Punctuator, WordPiece, apply_tags, passage, sentence_starts  # noqa: E402
+from speech.punctuation import (  # noqa: E402
+    Punctuator,
+    WordPiece,
+    apply_tags,
+    case_edit,
+    passage,
+    sentence_starts,
+    sure_cases,
+)
 
 LABELS = ["$KEEP", "$TRANSFORM_CASE_CAPITAL", "$APPEND_,", "$APPEND_.", "$APPEND_?", "$MERGE_SPACE"]
 
 
 class ScriptedSession:
-    """Stands in for the ONNX session: tags each word from a table, and records what it was fed."""
+    """Stands in for the ONNX session: tags each word from a table, surely (a logit of 10 against 0: p ≈ 0.9998), and
+    records what it was fed."""
 
     def __init__(self, tags_by_word: dict[int, str]) -> None:
         self.tags_by_word = tags_by_word  # token id -> tag
@@ -26,7 +35,7 @@ class ScriptedSession:
         logits = np.zeros((1, len(offsets), len(LABELS)), dtype=np.float32)
         for position, offset in enumerate(offsets):
             tag = self.tags_by_word.get(int(ids[offset]), "$KEEP")
-            logits[0, position, LABELS.index(tag)] = 1.0
+            logits[0, position, LABELS.index(tag)] = 10.0
         return [logits]
 
 
@@ -92,7 +101,7 @@ class PunctuatorTests(unittest.TestCase):
                 logits = super().run(outputs, feeds)
                 if len(self.calls) == 2:
                     logits[0][0, 4] = 0
-                    logits[0][0, 4, LABELS.index("$TRANSFORM_CASE_CAPITAL")] = 1.0
+                    logits[0][0, 4, LABELS.index("$TRANSFORM_CASE_CAPITAL")] = 10.0
                 return logits
 
         session = Later({ids("chào"): "$APPEND_,"})
@@ -106,6 +115,46 @@ class PunctuatorTests(unittest.TestCase):
         # Windows start at 0, 3, 6: each one re-reads the last word of the window before.
         starts = [len(call["input_offsets"][0]) - 1 for call in session.calls]
         self.assertEqual(starts, [4, 4, 3])
+
+
+CAP = "$TRANSFORM_CASE_CAPITAL"
+UP = "$TRANSFORM_CASE_UPPER"
+
+
+class SureCasesTests(unittest.TestCase):
+    """Meeting of 29/11/2026: a list of screen names read out came back "Đăng Nhập Nội Bộ Năng Suất Xác Thực"."""
+
+    def test_crowded_capitals_the_tagger_is_unsure_of_are_left_out(self):
+        words = "đăng nhập nội bộ năng suất xác thực".split()
+        tags = ["$KEEP", CAP, CAP, CAP, CAP, CAP, CAP, CAP, CAP]
+        probabilities = [1.0] + [0.7] * 8
+        self.assertEqual(sure_cases(words, tags, probabilities, least=0.95), [None] * 8)
+
+    def test_crowded_capitals_the_tagger_is_sure_of_are_kept(self):
+        words = "về hà nội thành phố hồ chí minh".split()
+        tags = ["$KEEP", "$KEEP", CAP, CAP, "$KEEP", "$KEEP", CAP, CAP, CAP]
+        probabilities = [1.0, 0.9, 1.0, 1.0, 0.9, 0.9, 0.99, 0.99, 0.99]
+        self.assertEqual(sure_cases(words, tags, probabilities, least=0.95),
+                         [None, CAP, CAP, None, None, CAP, CAP, CAP])
+
+    def test_a_name_on_its_own_keeps_its_capital_however_sure(self):
+        # Across the team's transcripts the tagger names "Huy", "Khánh", "Google" at 0.6–0.9.
+        words = "anh huy gửi lại cho tôi bản đó nhé".split()
+        tags = ["$KEEP", "$KEEP", CAP] + ["$KEEP"] * 7
+        probabilities = [1.0, 0.9, 0.65] + [0.9] * 7
+        self.assertEqual(sure_cases(words, tags, probabilities, least=0.95), [None, CAP] + [None] * 7)
+
+    def test_two_capitals_close_together_are_not_a_crowd(self):
+        words = "hải và khánh nói".split()
+        tags = ["$KEEP", CAP, "$KEEP", CAP, "$KEEP"]
+        probabilities = [1.0, 0.7, 0.9, 0.7, 0.9]
+        self.assertEqual(sure_cases(words, tags, probabilities, least=0.95), [CAP, None, CAP, None])
+
+    def test_only_a_word_without_vietnamese_letters_goes_all_capitals(self):
+        self.assertEqual(case_edit("vdf", UP), UP)
+        self.assertIsNone(case_edit("và", UP))
+        self.assertEqual(case_edit("và", CAP), CAP)
+        self.assertIsNone(case_edit("và", "$KEEP"))
 
 
 class SentenceStartTests(unittest.TestCase):
