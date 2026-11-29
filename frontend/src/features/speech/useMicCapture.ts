@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { isApiError } from '../../lib/errors'
 import { ClipCutter, SAMPLE_RATE } from './clipCutter'
 import { clipStore, type StoredClip } from './clipStore'
+import { PERSONAL_MIC } from './personalMic'
 import { encodeWav, Resampler } from './wav'
 // Always a file of our own origin: Vite would inline a file this small as a data: URL, which the test server's CSP
 // (script-src 'self') refuses to run as a worklet.
@@ -260,16 +261,8 @@ export function useMicCapture(
       setState('starting')
       setError(null)
       try {
-        // Echo cancellation keeps the call's loudspeaker out; automatic gain stays off, or a quiet owner's mic is
-        // lifted to the level of the neighbour it overhears (AI-eCabinet, crosstalk between personal mics).
         const opened = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-            echoCancellation: true,
-            autoGainControl: false,
-            noiseSuppression: true,
-            channelCount: 1,
-          },
+          audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), ...PERSONAL_MIC },
         })
         // Switched off, left or taken over while the browser asked: close() ran before there was a mic to stop.
         if (closed) {

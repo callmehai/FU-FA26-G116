@@ -39,6 +39,7 @@ import type { RoomRecorder } from '../../recordings/useRoomRecorder'
 import { DevicePicker, MicLevel } from './devices'
 import { RoomView, type LobbyMic } from './RoomView'
 import {
+  CALL_MIC,
   ROOM_OPTIONS,
   callEnd,
   deviceErrorMessage,
@@ -638,7 +639,7 @@ function useMicPreview(enabled: boolean, deviceId: string) {
     if (!enabled) return
     let cancelled = false
     let opened: LocalAudioTrack | undefined
-    createLocalAudioTrack(deviceId ? { deviceId } : undefined)
+    createLocalAudioTrack({ ...CALL_MIC, ...(deviceId ? { deviceId } : {}) })
       .then((created) => {
         if (cancelled) return created.stop()
         opened = created
