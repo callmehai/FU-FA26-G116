@@ -16,22 +16,22 @@
       [
         "Draft",
         "WaitingApproval",
-        "Organizer submits\n[eligible approver selected]"
+        "Member submits\n[eligible Approver selected]"
       ],
       [
         "WaitingApproval",
         "Approved",
-        "Assigned approver approves"
+        "Assigned Approver approves"
       ],
       [
         "Approved",
         "Published",
-        "Organizer publishes\n[active Chair and Secretary assigned]"
+        "Member publishes\n[active Chair & Secretary assigned]"
       ],
       [
         "Published",
         "InProgress",
-        "Chair starts\n[required participants assigned]"
+        "Chair or Secretary starts\n[active Chair & Secretary assigned]"
       ],
       [
         "InProgress",
@@ -41,56 +41,56 @@
       [
         "WaitingApproval",
         "Rejected",
-        "Approver rejects\n[reason provided]"
+        "Assigned Approver rejects\n[reason provided]"
       ],
       [
         "Rejected",
         "WaitingApproval",
-        "Organizer resubmits"
+        "Member resubmits"
       ],
       [
         "WaitingApproval",
         "Draft",
-        "Approver returns to draft"
+        "Member returns to draft\n[Approver unavailable]"
       ],
       [
         "Rejected",
         "Draft",
-        "Approver returns to draft"
+        "Member returns to draft"
       ],
       [
         "Published",
         "Published",
-        "Organizer reschedules"
+        "Member reschedules"
       ],
       [
         "Draft",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels [reason]\nor System [24h after planned start]"
       ],
       [
         "WaitingApproval",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels\n[reason] / System 24h"
       ],
       [
         "Rejected",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels\n[reason] / System 24h"
       ],
       [
         "Approved",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels\n[reason] / System 24h"
       ],
       [
         "Published",
         "Cancelled",
-        "Organizer cancels [reason]\nor System cancels\n[24h after planned end]"
+        "Member cancels [reason]\nor System cancels\n[24h after planned start]"
       ]
     ],
-    "initial": "Organizer creates meeting",
-    "source": "UC14–22; BR35,38–40,124–127,130–132,158–159; UC75; BR297–302; BR460 (auto-end, ADR-0062)",
+    "initial": "Member creates meeting",
+    "source": "UC14–22; BR35,38–40,124–127,130–132,158–159; UC75; BR297–302; BR460; ADR-0062, ADR-0075",
     "provisional": false,
     "positions": {
       "Rejected": [
@@ -175,11 +175,11 @@
         ],
         "points": [
           [
-            310,
+            280,
             784
           ],
           [
-            310,
+            280,
             816
           ]
         ]
@@ -272,7 +272,8 @@
     "states": [
       "Pending",
       "InProgress",
-      "Done"
+      "Done",
+      "Deleted"
     ],
     "edges": [
       [
@@ -281,16 +282,44 @@
         "Chair starts any Pending item\n[meeting InProgress,\nno other item InProgress]"
       ],
       [
+        "Pending",
+        "Deleted",
+        "Chair or Secretary deletes item\n[meeting Draft..InProgress]"
+      ],
+      [
         "InProgress",
         "Done",
-        "Chair completes item\nor ends meeting"
+        "Chair completes item\nor meeting ends"
       ]
     ],
-    "initial": "Secretary adds agenda item",
-    "source": "UC23a–26, UC77; BR69–72, 159, 238",
+    "initial": "Chair or Secretary adds agenda item",
+    "source": "UC23a–26, UC77; BR58–62, 69–72, 159, 238",
     "provisional": false,
+    "positions": {
+      "Deleted": [
+        820,
+        400
+      ]
+    },
+    "routes": {
+      "2": {
+        "pins": [
+          1,
+          0.5,
+          0.5,
+          0
+        ],
+        "points": [
+          [
+            950,
+            260
+          ]
+        ]
+      }
+    },
     "final_states": [
-      "Done"
+      "Done",
+      "Deleted"
     ]
   },
   {
