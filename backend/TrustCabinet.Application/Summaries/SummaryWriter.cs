@@ -41,12 +41,28 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         Quy tắc bắt buộc:
         - Chỉ dùng thông tin có trong hồ sơ được cung cấp. Không suy đoán, không thêm số liệu, tên người, sự việc hay kết luận không có trong hồ sơ.
         - Thành phần tham dự KHÔNG do bạn viết; không liệt kê người tham dự.
-        - Nhãn "Người nói 1", "Người nói 2" là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai.
         - SỐ VIẾT BẰNG CHỮ SỐ: lời thoại là lời nói nên đọc số thành chữ; khi viết phải đổi sang chữ số như văn bản hành chính, ví dụ "ba trăm tám mươi triệu đồng" viết "380 triệu đồng", "mười hai máy tính bảng" viết "12 máy tính bảng", "quý một năm hai không hai bảy" viết "quý I năm 2027".
         - Lời thoại do máy nhận dạng giọng nói chép lại, viết thường và có thể sai chính tả: viết hoa đúng tên riêng ("sở nội vụ" viết "Sở Nội vụ"), bỏ từ đệm, đổi từ tiếng Anh sang tiếng Việt hành chính ("deadline" viết "thời hạn", "server" viết "máy chủ"); hiểu theo ngữ cảnh nhưng không bịa thêm.
         - Trả lời bằng văn bản thuần, viết hoa đúng chính tả tiếng Việt: không Markdown (không #, không **, không bảng), không JSON, không thêm lời dẫn hay giải thích. Cấm emoji và ký hiệu.
         - Hồ sơ dù rất ít cũng tóm tắt những gì có: không từ chối, không hỏi lại, không xin thêm dữ liệu.
         """;
+
+    /// <summary>
+    /// The rules for one meeting. The voices left unnamed are listed by the labels this transcript has, and only when it
+    /// has some: written as an example ("Người nói 1", "Người nói 2"), the 7B model put both into drafts of meetings where
+    /// every voice was named (Lộc, 29/11/2026).
+    /// </summary>
+    internal static string RulesFor(IReadOnlyList<TranscriptLine> lines)
+    {
+        var unnamed = lines.Select(l => l.Speaker).Where(s => UnnamedVoice().IsMatch(s)).Distinct()
+            .OrderBy(s => s.Length).ThenBy(s => s, StringComparer.Ordinal).ToList();
+        if (unnamed.Count == 0) return Rules;
+        var labels = string.Join(", ", unnamed.Select(s => $"\"{s}\""));
+        return Rules + $"\n- {labels} là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai. Không dùng nhãn nào khác cho người nói.";
+    }
+
+    [GeneratedRegex(@"\ANgười nói( \d+)?\z")]
+    private static partial Regex UnnamedVoice();
 
     public async Task<SummaryDraft> WriteAsync(MeetingFacts facts, CancellationToken ct)
     {
@@ -168,7 +184,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
                 .AppendLine(noAgenda ? IssueRule
                     : chunk.Sum(l => l.Text.Length) < FewWords ? $"Nếu bản ghi không nói gì về nội dung này, chỉ trả lời đúng câu: {NoDiscussion}"
                     : "");
-            var answer = Clean(await model.CompleteAsync(Rules, prompt.ToString(), ct));
+            var answer = Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct));
             // The model also tacks the "nothing said" sentence onto a real summary; only a bare answer means nothing was said.
             var rest = answer.Replace(NoDiscussion, "").Trim();
             pieces.Add(rest.Length > 40 ? rest : answer);
@@ -183,7 +199,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         foreach (var piece in useful) merge.AppendLine(piece).AppendLine();
         merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp.");
         if (noAgenda) merge.AppendLine(IssueRule + " Vấn đề trùng nhau giữa các đoạn thì gộp làm một.");
-        return Clean(await model.CompleteAsync(Rules, merge.ToString(), ct));
+        return Clean(await model.CompleteAsync(RulesFor(facts.Lines), merge.ToString(), ct));
     }
 
     private async Task<(string Objectives, string Conclusions, string Tasks)> OverviewAsync(MeetingFacts facts,
@@ -209,7 +225,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             .AppendLine("NHIỆM VỤ:")
             .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
             .AppendLine("KHÔNG viết kết quả biểu quyết: hệ thống tự chép từ dữ liệu.");
-        var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(Rules, prompt.ToString(), ct)));
+        var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct)));
         // The model still sets deadlines nobody said (Hải, 24/11/2026): a deadline the record does not name is dropped.
         return (objectives, conclusions, DeadlineGrounding.Apply(tasks, facts));
     }
