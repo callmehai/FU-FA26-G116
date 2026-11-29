@@ -43,4 +43,10 @@ public sealed class RecordingOptions
 
     /// <summary>MP3 bitrate of a download, in kbit/s. Mono speech stays clear at 64: about 29 MB an hour.</summary>
     public int Mp3Kbps { get; set; } = 64;
+
+    /// <summary>
+    /// ADR-0094 — MP3 bitrate of the light copy a WAV is played from, in kbit/s: 4 KB a second against the WAV's 32, and
+    /// speech recorded at 16 kHz loses nothing a listener checking the transcript needs.
+    /// </summary>
+    public int PlaybackKbps { get; set; } = 32;
 }

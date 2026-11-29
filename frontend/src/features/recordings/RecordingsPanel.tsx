@@ -35,6 +35,8 @@ import { RECORDINGS_EVENTS } from './useRoomRecordings'
 const ACCEPT = '.mp3,.m4a,.aac,.wav,.webm,.ogg,audio/*'
 /** Same pace as an open transcript (TranscriptView). */
 const TRANSCRIPT_POLL_MS = 4000
+/** How often an open recording asks whether its light copy (ADR-0094) is ready; an hour of WAV takes the server seconds. */
+const COPY_CHECK_MS = 5000
 
 type LoadState = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'loaded'; data: RecordingList }
 
@@ -347,6 +349,10 @@ function RecordingRow({
 
   // Where the player was when the file grew, to carry on from there once the longer file is loaded.
   const resume = useRef<{ ms: number; playing: boolean } | null>(null)
+  // ADR-0094: while the light copy is made, the link is asked for again every few seconds; once it is ready the player
+  // moves to it where it was, and every later click loads in a moment instead of about five seconds.
+  const [copyCheck, setCopyCheck] = useState(0)
+  const handledCheck = useRef(0)
 
   // The player's signed link is fetched each time the row opens: one from an earlier opening may have expired. And
   // again when the file grows (a room-mic take appended, ADR-0041): the player would keep the shorter file it loaded.
@@ -355,12 +361,19 @@ function RecordingRow({
   useEffect(() => {
     if (!open || deleted) return
     let gone = false
+    let wait: ReturnType<typeof setTimeout> | undefined
+    // Asked again only for the copy: a check that finds none yet, or none at all (no converter), leaves the player on
+    // the file it plays.
+    const recheck = copyCheck !== handledCheck.current
+    handledCheck.current = copyCheck
     void Promise.resolve().then(async () => {
       if (gone) return
       setPlayback((shown) => (shown?.kind === 'ready' ? shown : { kind: 'loading' }))
       try {
-        const url = (await getRecordingPlayback(recording.id)).url
+        const { url, preparing } = await getRecordingPlayback(recording.id)
         if (gone) return
+        if (preparing) wait = setTimeout(() => setCopyCheck((n) => n + 1), COPY_CHECK_MS)
+        if (recheck && (preparing || !url.includes('&copy=1'))) return
         const element = audio.current
         if (element?.currentSrc) resume.current = { ms: element.currentTime * 1000, playing: !element.paused }
         setPlayback({ kind: 'ready', url })
@@ -370,8 +383,9 @@ function RecordingRow({
     })
     return () => {
       gone = true
+      clearTimeout(wait)
     }
-  }, [open, deleted, recording.id, recording.byteSize])
+  }, [open, deleted, recording.id, recording.byteSize, copyCheck])
 
   const toast = useToast()
   // A signed link followed by the browser itself: a recording can be hundreds of megabytes. Always saved as MP3

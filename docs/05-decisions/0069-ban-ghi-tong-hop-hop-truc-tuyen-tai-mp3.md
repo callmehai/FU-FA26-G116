@@ -1,6 +1,6 @@
 # ADR-0069: Bản ghi tổng hợp cho họp trực tuyến, tải bản ghi dạng MP3
 
-- **Trạng thái:** Đề xuất — PO (Hải) 20/11/2026
+- **Trạng thái:** Đề xuất — PO (Hải) 20/11/2026; việc nghe từ một bản MP3 nhẹ giữ sẵn: [ADR-0094](0094-ban-nghe-nhe-cho-ban-ghi-wav.md)
 - **Ngày:** 2026-11-20
 - **Người quyết định:** Hải (PO)
 - **Liên quan:** [ADR-0040](0040-cach-ghi-am-theo-hinh-thuc-hop.md) (cách ghi theo hình thức họp),

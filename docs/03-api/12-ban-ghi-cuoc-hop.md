@@ -189,17 +189,28 @@ hiện trên máy người khác khi chưa tải lại trang). Sự kiện khôn
 Thẻ `<audio>` không gửi được bearer token, nên FE xin một **link ký sẵn** rồi gán vào `src`:
 
 ```json
-{ "url": "/api/recordings/…/audio?expires=1761210000&signature=…", "expiresAt": "…" }
+{ "url": "/api/recordings/…/audio?expires=1761210000&signature=…", "expiresAt": "…", "preparing": false }
 ```
 
 Link sống `Recordings:PlaybackUrlMinutes` (mặc định 120 phút), ký HMAC-SHA256 bằng khoá dẫn xuất
 (HKDF) từ `Authentication:SigningKey` với nhãn riêng — không cần cấu hình thêm bí mật. Quyền nghe
 được kiểm ở bước xin link.
 
+**Bản nghe nhẹ** ([ADR-0094](../05-decisions/0094-ban-nghe-nhe-cho-ban-ghi-wav.md)). Bản ghi lưu dạng WAV (mic phòng,
+bản tổng hợp, WAV tải lên) được nghe từ một bản MP3 mono `Recordings:PlaybackKbps` kbit/s làm sẵn, nhỏ hơn khoảng 8 lần:
+
+- bản nhẹ đã có: `url` thêm `&copy=1`, `preparing: false`;
+- chưa có: `url` phát tệp gốc, `preparing: true`, và server xếp bản ghi vào hàng làm bản nhẹ (một worker, mỗi lần một
+  bản). FE hỏi lại mỗi 5 giây; khi có `&copy=1` thì chuyển player sang link mới, giữ chỗ đang nghe;
+- tệp đã nén (mp3, m4a, webm, ogg), hoặc server không có ffmpeg: phát tệp gốc, `preparing: false`.
+
 ### `GET /api/recordings/{recordingId}/audio?expires=…&signature=…`
 
 Không cần đăng nhập; trả tệp với `Range` (tua được), `Cache-Control: private, no-store`. Sai chữ ký,
 hết hạn, hoặc bản ghi đã xoá: `404` không body.
+
+Có `&copy=1` (không nằm trong chữ ký, vì cùng một tiếng) thì trả bản nghe nhẹ, `Content-Type: audio/mpeg`, có `Range`.
+Bản nhẹ không còn (tệp vừa được thay khi thêm hay xoá lượt) thì trả tệp gốc.
 
 Với link tải (`&download=1`) thì trả **MP3** ([ADR-0069](../05-decisions/0069-ban-ghi-tong-hop-hop-truc-tuyen-tai-mp3.md)):
 `Content-Type: audio/mpeg`, `Content-Disposition: attachment` với tên bản ghi đổi đuôi thành `.mp3`. Tệp đang lưu là MP3
@@ -256,6 +267,7 @@ sớm nhất trong các nguồn: `retainUntil` của bản ghi mic phòng (BR-11
 | `IdleTakeHours` | `12` | Lượt mic phòng không nhận phần nào lâu hơn thì server tự lưu |
 | `FfmpegPath` | `ffmpeg` (trên PATH) | ffmpeg chuyển bản ghi sang MP3 khi tải (ADR-0069); image cài sẵn |
 | `Mp3Kbps` | `64` | Bitrate MP3 mono khi tải, khoảng 29 MB mỗi giờ |
+| `PlaybackKbps` | `32` | Bitrate bản nghe nhẹ của bản ghi WAV (ADR-0094), khoảng 14 MB mỗi giờ |
 
 ## Gỡ băng (SCRUM-31)
 

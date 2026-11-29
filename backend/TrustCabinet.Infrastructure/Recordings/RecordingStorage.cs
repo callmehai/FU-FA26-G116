@@ -9,9 +9,16 @@ namespace TrustCabinet.Infrastructure.Recordings;
 /// <summary>
 /// Recordings on the local disk. Files are named by a fresh id, never by the uploaded name, so a client cannot
 /// choose where its bytes land or overwrite someone else's.
+/// <para>
+/// A file's light copy (ADR-0094) is <c>playback/&lt;its path&gt;.mp3</c> under the same root, on the same volume.
+/// Deleting the file deletes it, and the orphan sweep is shown a copy only once its file is gone.
+/// </para>
 /// </summary>
-public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : IRecordingStorage
+public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : IRecordingStorage, IPlaybackCopyStore
 {
+    internal const string CopyFolder = "playback";
+    private const string CopySuffix = ".mp3";
+
     private string Root => Path.GetFullPath(options.Value.StorageRoot);
 
     public async Task<(string StoragePath, long ByteSize)> SaveAsync(Stream content, string extension, long maxBytes,
@@ -142,7 +149,54 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
     {
         if (string.IsNullOrEmpty(storagePath)) return;
         File.Delete(Resolve(storagePath));
+        // File.Delete throws when the folder is missing, as playback/ is until a first copy is made.
+        if (!IsCopy(storagePath) && Resolve(CopyOf(storagePath)) is var copy && File.Exists(copy)) File.Delete(copy);
     }
+
+    public Stream? OpenFresh(string storagePath)
+    {
+        if (!HasFresh(storagePath)) return null;
+        try
+        {
+            return new FileStream(Resolve(CopyOf(storagePath)), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
+                81920, true);
+        }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    public bool HasFresh(string storagePath)
+    {
+        var copy = new FileInfo(Resolve(CopyOf(storagePath)));
+        var file = new FileInfo(Resolve(storagePath));
+        // A file written after its copy was made (a combined recording rebuilt in place) is played as it is until a new copy is.
+        return copy.Exists && file.Exists && copy.Length > 0 && copy.LastWriteTimeUtc >= file.LastWriteTimeUtc;
+    }
+
+    public async Task SaveAsync(string storagePath, Stream mp3, CancellationToken ct)
+    {
+        var target = Resolve(CopyOf(storagePath));
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        // Named so that, left behind by a crash, the orphan sweep finds no file it belongs to and removes it.
+        var partial = Resolve(CopyOf($"{storagePath}.{Guid.NewGuid():N}.partial"));
+        try
+        {
+            await using (var file = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
+                await mp3.CopyToAsync(file, ct);
+            File.Move(partial, target, overwrite: true);
+        }
+        catch
+        {
+            File.Delete(partial);
+            throw;
+        }
+    }
+
+    private static string CopyOf(string storagePath) => $"{CopyFolder}/{storagePath}{CopySuffix}";
+
+    private static bool IsCopy(string storagePath) => storagePath.StartsWith(CopyFolder + "/", StringComparison.Ordinal);
 
     public IEnumerable<StoredAudioFile> ListWrittenBefore(DateTimeOffset cutoff)
     {
@@ -160,7 +214,11 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
             if (!full.StartsWith(prefix, StringComparison.Ordinal)) continue;
             var file = new FileInfo(full);
             if (file.LinkTarget is not null || file.LastWriteTimeUtc >= before) continue;
-            yield return new(Path.GetRelativePath(root, full).Replace('\\', '/'), file.Length);
+            var relative = Path.GetRelativePath(root, full).Replace('\\', '/');
+            // A copy goes with its file (Delete); shown to the sweep only when that file is gone, as no row names it.
+            if (IsCopy(relative) && relative.EndsWith(CopySuffix, StringComparison.Ordinal)
+                && File.Exists(Resolve(relative[(CopyFolder.Length + 1)..^CopySuffix.Length]))) continue;
+            yield return new(relative, file.Length);
         }
     }
 

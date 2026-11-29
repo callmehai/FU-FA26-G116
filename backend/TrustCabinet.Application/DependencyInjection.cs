@@ -190,6 +190,7 @@ public static class DependencyInjection
     /// <summary>
     /// <see cref="RecordingOptions"/>, the storage and the signers are the infrastructure project's to supply.
     /// <see cref="SpeechClipGate"/> is one for the whole server: it limits the sentences sent to the speech worker.
+    /// <see cref="PlaybackCopies"/> too: its queue of light copies to make (ADR-0094) lives in memory.
     /// </summary>
     private static void AddRecordings(IServiceCollection services)
     {
@@ -197,6 +198,7 @@ public static class DependencyInjection
         services.AddScoped<IRoomTakeService, RoomTakeService>();
         services.AddScoped<ICombinedRecordingService, CombinedRecordingService>();
         services.AddSingleton<SpeechClipGate>();
+        services.AddSingleton<IPlaybackCopies, PlaybackCopies>();
         services.AddScoped<ISpeechClipService, SpeechClipService>();
     }
 

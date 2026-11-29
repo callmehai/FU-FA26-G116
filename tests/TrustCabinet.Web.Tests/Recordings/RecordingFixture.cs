@@ -149,12 +149,14 @@ public sealed class RecordingFixture : IAsyncLifetime
         internal bool Available = true;
         internal bool Fail;
         internal int Calls;
+        internal int? LastKbps;
 
         public Task<bool> IsAvailableAsync(CancellationToken ct) => Task.FromResult(Available);
 
-        public async Task<Stream> OpenMp3Async(Stream source, CancellationToken ct)
+        public async Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null)
         {
             Calls++;
+            LastKbps = kbps;
             await using (source)
             {
                 if (Fail) throw new AudioTranscodeException("Injected conversion failure.");

@@ -49,6 +49,7 @@ builder.Services.AddHostedService<NotificationWorker>();
 builder.Services.AddHostedService<CallRoomJanitor>();
 builder.Services.AddHostedService<RecordingRetentionWorker>();
 builder.Services.AddHostedService<CombinedRecordingWorker>();
+builder.Services.AddHostedService<PlaybackCopyWorker>();
 // SCRUM-99: cancels meetings nobody started a day after their planned start (BR-029).
 builder.Services.AddHostedService<MeetingOverdueWorker>();
 // ADR-0067: orphaned audio, drafts of cancelled meetings, old notifications, guest codes and email bodies.
