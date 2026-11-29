@@ -115,5 +115,107 @@ class FoldSmallVoiceTests(unittest.TestCase):
         self.assertEqual(self.engine({}, {})._fold_small_voices([], turns), turns)
 
 
+class WordVoiceTests(unittest.TestCase):
+    """ADR-0095: who said each word of a turn, from short windows compared with the voices already found."""
+
+    def test_a_word_takes_the_mean_of_the_windows_over_it(self):
+        # Windows of 1 s at 0, 0.5 and 1.0; scores against two voices.
+        scores = np.array([[0.9, 0.1], [0.5, 0.5], [0.1, 0.9]])
+        got = pipeline.word_scores([0.2, 0.7, 1.2, 2.5], [0.0, 0.5, 1.0], 1.0, scores)
+        np.testing.assert_allclose(got[0], [0.9, 0.1])  # only the first window covers 0.2
+        np.testing.assert_allclose(got[1], [0.7, 0.3])  # the first two cover 0.7
+        np.testing.assert_allclose(got[2], [0.3, 0.7])  # the last two cover 1.2
+        np.testing.assert_allclose(got[3], [0.1, 0.9])  # past every window: the nearest one
+
+    def test_another_voice_needs_the_margin(self):
+        scores = np.array([[0.6, 0.65], [0.5, 0.7], [0.7, 0.2]])
+        self.assertEqual(pipeline.word_voices(scores, own=0, margin=0.08), [0, 1, 0])
+
+    def test_runs(self):
+        self.assertEqual(pipeline.word_runs([0, 0, 1, 1, 1, 0]), [(0, 2), (2, 5), (5, 6)])
+        self.assertEqual(pipeline.word_runs([]), [])
+
+    def test_a_one_word_run_goes_back_to_its_neighbours(self):
+        starts = [0.0, 0.4, 0.8, 1.2, 1.6, 2.0]
+        self.assertEqual(pipeline.settle_runs([0, 0, 0, 1, 0, 0], starts, 2.4, 2, 0.8), [0] * 6)
+
+    def test_a_quick_answer_between_two_turns_stays(self):
+        # A says three words, B answers in two words over a second, A goes on: three runs, each long enough.
+        starts = [0.0, 0.4, 0.8, 1.2, 1.8, 2.4, 2.8, 3.2]
+        voices = [0, 0, 0, 1, 1, 0, 0, 0]
+        self.assertEqual(pipeline.settle_runs(voices, starts, 3.6, 2, 0.8), voices)
+
+    def test_a_short_run_joins_the_longer_neighbour(self):
+        # The middle run of two words lasts 0.4 s: it joins the run after it, which lasts longer.
+        starts = [0.0, 0.5, 1.0, 1.2, 1.4, 1.8, 2.2, 2.6]
+        self.assertEqual(pipeline.settle_runs([0, 0, 1, 1, 2, 2, 2, 2], starts, 3.0, 2, 0.8),
+                         [0, 0, 2, 2, 2, 2, 2, 2])
+
+    def test_one_voice_is_left_alone(self):
+        self.assertEqual(pipeline.settle_runs([1, 1], [0.0, 0.3], 0.6, 2, 0.8), [1, 1])
+
+    def test_a_turn_is_cut_with_its_words_times_and_scores(self):
+        words = ["tao", "định", "mua", "siêu", "dễ", "có", "nên", "không"]
+        starts = [0.1, 0.4, 0.7, 1.2, 1.5, 2.1, 2.4, 2.7]
+        sure = [90, 80, 70, 60, 50, 40, 30, 20]
+        parts = pipeline.split_turn(words, starts, sure, 3.0, [0, 0, 0, 1, 1, 0, 0, 0])
+        self.assertEqual([(p[0], p[1], p[2], p[3]) for p in parts],
+                         [(0.0, 1.2, 0, "tao định mua"), (1.2, 2.1, 1, "siêu dễ"), (2.1, 3.0, 0, "có nên không")])
+        np.testing.assert_allclose(parts[0][4], [0.1, 0.4, 0.7])
+        np.testing.assert_allclose(parts[1][4], [0.0, 0.3])
+        np.testing.assert_allclose(parts[2][4], [0.0, 0.3, 0.6])
+        self.assertEqual([p[5] for p in parts], [[90, 80, 70], [60, 50], [40, 30, 20]])
+
+    def test_a_turn_without_scores_is_cut_without_them(self):
+        parts = pipeline.split_turn(["a", "b"], [0.0, 1.0], None, 2.0, [0, 1])
+        self.assertEqual([p[5] for p in parts], [None, None])
+
+
+class RefineSpeakerTests(unittest.TestCase):
+    """The engine cuts a piece where its words' voice changes, and leaves alone a piece it cannot judge."""
+
+    def engine(self, vectors_by_second):
+        engine = object.__new__(pipeline.Engine)
+        # A window's audio holds its start in samples; its embedding is looked up by the whole second it starts in.
+        engine._embed = lambda audio: vectors_by_second[int(audio[0] // pipeline.SAMPLE_RATE)]
+        engine._check = lambda: None
+        return engine
+
+    @staticmethod
+    def piece(start, end, label):
+        return (start, end, label, np.arange(round((end - start) * pipeline.SAMPLE_RATE), dtype=np.float32))
+
+    def test_a_quick_answer_inside_a_turn_becomes_its_own_line(self):
+        a, b = unit(1, 0), unit(0, 1)
+        # Windows starting in seconds 0–1 sound like A, 2 like B, 3 and on like A again.
+        engine = self.engine({0: a, 1: a, 2: b, 3: a, 4: a, 5: a})
+        pieces = [self.piece(10.0, 16.0, "SPEAKER_00"), self.piece(17.0, 19.0, "SPEAKER_01")]
+        raws = ["một hai ba bốn năm sáu bảy tám", "chín mười"]
+        timings = [[0.0, 0.6, 1.2, 2.6, 3.1, 4.6, 5.0, 5.5], [0.0, 1.0]]
+        sure = [[90] * 8, [80, 80]]
+        out = engine._refine_speakers(pieces, raws, timings, sure, {"SPEAKER_00": a, "SPEAKER_01": b})
+        self.assertEqual([(p[0], p[1], p[2]) for p in out[0]],
+                         [(10.0, 12.6, "SPEAKER_00"), (12.6, 14.6, "SPEAKER_01"), (14.6, 16.0, "SPEAKER_00"),
+                          (17.0, 19.0, "SPEAKER_01")])
+        self.assertEqual(out[1], ["một hai ba", "bốn năm", "sáu bảy tám", "chín mười"])
+
+    def test_a_piece_with_no_other_voice_nearby_stays_whole(self):
+        a, b = unit(1, 0), unit(0, 1)
+        engine = self.engine({second: b for second in range(10)})
+        pieces = [self.piece(0.0, 6.0, "SPEAKER_00"), self.piece(30.0, 32.0, "SPEAKER_01")]
+        raws = ["một hai ba bốn năm", "sáu bảy"]
+        timings = [[0.0, 1.0, 2.0, 3.0, 4.0], [0.0, 1.0]]
+        out = engine._refine_speakers(pieces, raws, timings, [None, None], {"SPEAKER_00": a, "SPEAKER_01": b})
+        self.assertEqual(out[0], pieces)
+
+    def test_a_piece_without_word_times_stays_whole(self):
+        a, b = unit(1, 0), unit(0, 1)
+        engine = self.engine({second: b for second in range(10)})
+        pieces = [self.piece(0.0, 6.0, "SPEAKER_00"), self.piece(7.0, 9.0, "SPEAKER_01")]
+        out = engine._refine_speakers(pieces, ["một hai ba bốn", "năm sáu"], [None, [0.0, 1.0]], [None, None],
+                                      {"SPEAKER_00": a, "SPEAKER_01": b})
+        self.assertEqual(out[0], pieces)
+
+
 if __name__ == "__main__":
     unittest.main()

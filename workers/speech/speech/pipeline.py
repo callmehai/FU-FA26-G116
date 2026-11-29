@@ -156,6 +156,28 @@ DEFAULT_CLUSTER_THRESHOLD = 0.72
 # when the caller states the number of speakers.
 MERGE_THRESHOLD = 0.8
 
+# --- Speakers word by word (ADR-0095) ------------------------------------------------------------
+# The clustering above hears voices in 3-second windows, so people taking turns within those seconds (one says a
+# sentence, another answers "có", the first goes on) come out as one turn of whoever filled most of the windows
+# (bug report 25/11/2026: "Khánh, Hải, Khánh" in three seconds written as one person). Once the recogniser has timed
+# the words of a turn, shorter windows judge who said each word: they are too noisy to cluster (WINDOW_S), but here
+# each one is only compared with voices already found, embedded from up to SPEAKER_EMBED_MAX_S of their speech, and
+# only with the turn's own voice and those heard around it. A word goes to another voice when that one is closer than
+# the turn's own by REFINE_MARGIN; a run of words too short to be a turn of its own goes back to its neighbours; the
+# turn is then cut where the voice changes, its text and word times with it. 0 turns it off (eval/meeting_bench.py).
+REFINE_WORDS = 1
+REFINE_WINDOW_S = 1.5
+REFINE_HOP_S = 0.5
+REFINE_MARGIN = 0.08
+# A run shorter than both of these is not a turn: one word, or a breath the windows scored oddly.
+REFINE_MIN_RUN_WORDS = 2
+REFINE_MIN_RUN_S = 0.8
+# Turns shorter than this, or with fewer words than two runs need, are left whole.
+REFINE_MIN_PIECE_S = 1.5
+# The voices a turn's words may go to: its own, and up to REFINE_MAX_OTHERS heard within REFINE_NEIGHBOUR_S of it.
+REFINE_NEIGHBOUR_S = 5.0
+REFINE_MAX_OTHERS = 3
+
 # --- Progress (speech/progress.py) --------------------------------------------------------------
 # The VAD reports how far it got once every this many windows (32 ms each): every half minute of audio.
 PROGRESS_EVERY_WINDOWS = 1000
@@ -547,6 +569,81 @@ def spans_to_turns(spans: list[tuple[int, int, int]], labels: np.ndarray) -> lis
     return turns
 
 
+def word_scores(starts: list[float], begins: list[float], window_s: float, scores: np.ndarray) -> np.ndarray:
+    """(words × voices): for each word, by when it begins, the mean of the scores of the windows that cover it.
+
+    `begins` are the windows' starts and `scores` (windows × voices) their likeness to each voice, all in seconds into
+    one turn. A word no window covers (past the last one) takes the window whose middle is nearest.
+    """
+    at = np.asarray(begins, dtype=np.float64)
+    out = np.empty((len(starts), scores.shape[1]), dtype=np.float64)
+    for index, start in enumerate(starts):
+        covering = (at <= start) & (start < at + window_s)
+        if not covering.any():
+            covering = np.zeros(at.size, dtype=bool)
+            covering[int(np.argmin(np.abs(at + window_s / 2 - start)))] = True
+        out[index] = scores[covering].mean(axis=0)
+    return out
+
+
+def word_voices(scores: np.ndarray, own: int, margin: float) -> list[int]:
+    """Each word's voice (a column of `scores`): another than `own` only when it is closer than `own` by `margin`."""
+    voices = []
+    for row in scores:
+        best = int(np.argmax(row))
+        voices.append(best if best != own and row[best] - row[own] >= margin else own)
+    return voices
+
+
+def word_runs(voices: list[int]) -> list[tuple[int, int]]:
+    """(first, stop) word indices of each run of one voice, in order."""
+    runs: list[tuple[int, int]] = []
+    for index, voice in enumerate(voices):
+        if runs and voices[runs[-1][0]] == voice:
+            runs[-1] = (runs[-1][0], index + 1)
+        else:
+            runs.append((index, index + 1))
+    return runs
+
+
+def settle_runs(voices: list[int], starts: list[float], end: float, min_words: int, min_s: float) -> list[int]:
+    """The words' voices once every run is long enough to be a turn: the shortest run under `min_words` words or
+    `min_s` seconds (from its first word to the next run's, or to `end`) takes the voice of its longer neighbour, again
+    until none is left. One word heard as someone else is a window scored oddly far more often than a turn."""
+    voices = list(voices)
+
+    def length(run: tuple[int, int]) -> float:
+        first, stop = run
+        return (starts[stop] if stop < len(starts) else end) - starts[first]
+
+    while len(runs := word_runs(voices)) > 1:
+        short = [run for run in runs if run[1] - run[0] < min_words or length(run) < min_s]
+        if not short:
+            break
+        run = min(short, key=length)
+        index = runs.index(run)
+        neighbour = max((runs[i] for i in (index - 1, index + 1) if 0 <= i < len(runs)), key=length)
+        for i in range(*run):
+            voices[i] = voices[neighbour[0]]
+    return voices
+
+
+def split_turn(words: list[str], starts: list[float], sure: list[float] | None, duration: float,
+               voices: list[int]) -> list[tuple[float, float, int, str, list[float], list[float] | None]]:
+    """A turn cut where its words' voice changes: (from, to, voice, raw text, word starts, word scores) per part, the
+    times in seconds into the turn and each part's word starts from its own beginning. A part begins when its first
+    word does (the first part at 0) and ends where the next one begins (the last at `duration`)."""
+    runs = word_runs(voices)
+    parts = []
+    for number, (first, stop) in enumerate(runs):
+        begin = 0.0 if number == 0 else starts[first]
+        finish = starts[stop] if stop < len(starts) else duration
+        parts.append((begin, finish, voices[first], " ".join(words[first:stop]),
+                      [start - begin for start in starts[first:stop]],
+                      None if sure is None else list(sure[first:stop])))
+    return parts
+
+
 def merge_turns(turns: list[tuple[int, int, int]]) -> list[tuple[int, int, int]]:
     """Join back-to-back turns of one speaker, so a relabelled turn is not cut mid-sentence."""
     merged: list[tuple[int, int, int]] = []
@@ -806,6 +903,59 @@ class Engine:
             folded.append((start, end, label))
         return merge_turns(folded)
 
+    def _refine_speakers(self, pieces: list[tuple[float, float, str | None, np.ndarray]], raws: list[str],
+                         timings: list[list[float] | None], sureness: list[list[float] | None],
+                         voices: dict[str, np.ndarray]):
+        """The pieces (with their raw text, word starts and scores) cut where the voice changes word by word
+        (REFINE_WORDS): a turn left whole by the 3-second windows may hold someone else's quick answer."""
+        out_pieces, out_raws, out_timings, out_sure = [], [], [], []
+        window, hop = int(REFINE_WINDOW_S * SAMPLE_RATE), int(REFINE_HOP_S * SAMPLE_RATE)
+        split = 0
+        for index, piece in enumerate(pieces):
+            start, end, label, audio = piece
+            words, starts = raws[index].split(), timings[index]
+            others = self._heard_around(pieces, index)
+            if (label not in voices or starts is None or len(words) < 2 * int(REFINE_MIN_RUN_WORDS)
+                    or end - start < REFINE_MIN_PIECE_S or not others):
+                out_pieces.append(piece)
+                out_raws.append(raws[index])
+                out_timings.append(starts)
+                out_sure.append(sureness[index])
+                continue
+            candidates = [label, *others]
+            matrix = np.stack([voices[candidate] for candidate in candidates])
+            begins = window_starts(audio.size, window, hop)
+            scores = np.stack([matrix @ self._checked(self._embed, audio[b : b + window]) for b in begins])
+            chosen = settle_runs(
+                word_voices(word_scores(starts, [b / SAMPLE_RATE for b in begins], REFINE_WINDOW_S, scores), 0,
+                            REFINE_MARGIN),
+                starts, end - start, int(REFINE_MIN_RUN_WORDS), REFINE_MIN_RUN_S)
+            parts = split_turn(words, starts, sureness[index], end - start, chosen)
+            split += len(parts) - 1
+            for begin, finish, voice, raw, times, sure in parts:
+                out_pieces.append((start + begin, start + finish, candidates[voice],
+                                   audio[round(begin * SAMPLE_RATE) : round(finish * SAMPLE_RATE)]))
+                out_raws.append(raw)
+                out_timings.append(times)
+                out_sure.append(sure)
+        if split:
+            log.info("cut %d turns word by word where the voice changed", split)
+        return out_pieces, out_raws, out_timings, out_sure
+
+    @staticmethod
+    def _heard_around(pieces: list[tuple[float, float, str | None, np.ndarray]], index: int) -> list[str]:
+        """The other voices of the pieces within REFINE_NEIGHBOUR_S of one piece, nearest first, at most
+        REFINE_MAX_OTHERS."""
+        start, end, label, _ = pieces[index]
+        gaps: dict[str, float] = {}
+        for other_start, other_end, other, _ in pieces:
+            if other is None or other == label:
+                continue
+            gap = max(0.0, other_start - end, start - other_end)
+            if gap <= REFINE_NEIGHBOUR_S:
+                gaps[other] = min(gap, gaps.get(other, math.inf))
+        return sorted(gaps, key=gaps.get)[: int(REFINE_MAX_OTHERS)]
+
     def _diarize(self, regions: list[tuple[int, np.ndarray]], speakers: int | None) -> list[tuple[int, int, int]]:
         """(start sample, end sample, cluster) turns over the VAD's speech regions."""
         window, hop = int(WINDOW_S * SAMPLE_RATE), int(HOP_S * SAMPLE_RATE)
@@ -946,6 +1096,17 @@ class Engine:
                         turns_by_label[label].append(part)
 
         raws, timings, sureness = self._transcribe_pieces([piece[3] for piece in pieces])
+        if REFINE_WORDS and len(turns_by_label) > 1:
+            voices = {label: self._voice(turns) for label, turns in turns_by_label.items()}
+            cut = self._refine_speakers(pieces, raws, timings, sureness, voices)
+            if len(cut[0]) != len(pieces):
+                pieces, raws, timings, sureness = cut
+                # The voices and the loudness follow the pieces as cut: a quick answer is its speaker's speech now.
+                turns_by_label = defaultdict(list)
+                for _, _, label, part in pieces:
+                    turns_by_label[label].append(part)
+                levels = [rms_dbfs(raw[round(start * SAMPLE_RATE) : round(start * SAMPLE_RATE) + part.size])
+                          for start, _, _, part in pieces]
         texts, restored_context = self._readable(pieces, raws, context)
         segments = []
         for (start, end, label, part), sentence, loudness, timing, sure in zip(pieces, texts, levels, timings, sureness):
