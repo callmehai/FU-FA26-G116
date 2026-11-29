@@ -39,6 +39,8 @@ SAMPLE_RATE = 16000
 # 45% more time in the recogniser (a whole run on a Mac M1: RTF 0.133 → 0.137 on 50 minutes, 0.139 → 0.153 on 8), a
 # 190 MB larger file and about 150 MB more memory per process (peak 1.49 → 1.63 GB).
 ASR_FILES = {part: f"gipformer/{part}.onnx" for part in ("encoder", "decoder", "joiner")}
+# pyannote segmentation-3.0 (ADR-0096): who of up to three local speakers is active, frame by frame, in 10 s of audio.
+SEGMENTATION_FILE = "pyannote/segmentation-3.0.onnx"
 # Longest piece handed to the recogniser at once; the VAD cuts speech at this length, and a
 # longer turn is split again. The transducer degrades and memory grows on very long inputs.
 MAX_CHUNK_S = 25.0
@@ -177,6 +179,21 @@ REFINE_MIN_PIECE_S = 1.5
 # The voices a turn's words may go to: its own, and up to REFINE_MAX_OTHERS heard within REFINE_NEIGHBOUR_S of it.
 REFINE_NEIGHBOUR_S = 5.0
 REFINE_MAX_OTHERS = 3
+# ADR-0096. The windows above still missed a person's answer of 1–1.5 s between two parts of another's turn (the
+# "pyraminx" exchange of 24/11/2026): no 1.5 s window holds only that answer. pyannote segmentation-3.0 instead says,
+# every 17 ms of a 10-second chunk, which of up to three local speakers is talking, and marks two at once. The words of
+# one local speaker of a chunk are judged together, on all their audio (the two parts of the first person's turn as one
+# piece of speech), against the same voices as above; a group under REFINE_MIN_GROUP_S keeps the turn's voice. 0 goes
+# back to the windows.
+REFINE_SEGMENTS = 1
+REFINE_MIN_GROUP_S = 0.5
+# The words the model cannot judge (silence, two at once, a group too short) take the windows' answer; 0 keeps the
+# turn's voice for them.
+REFINE_SEGMENT_FALLBACK = 1
+# The model's frames (its config): 10 s windows, a frame every 270 samples, each heard over 991 samples.
+SEGMENT_WINDOW = 160_000
+SEGMENT_FRAME_SHIFT = 270
+SEGMENT_FRAME_SIZE = 991
 
 # --- Progress (speech/progress.py) --------------------------------------------------------------
 # The VAD reports how far it got once every this many windows (32 ms each): every half minute of audio.
@@ -324,6 +341,7 @@ def model_ids(hashes: dict[str, str]) -> dict[str, str]:
         "embedding": f"eres2net-base-200k@{short('eres2net_base.onnx')}",
         "vad": f"silero-vad@{short('silero_vad.onnx')}",
         "punctuation": f"vibert-capu-int8@{short(punctuation.MODEL_FILE)}",
+        "segmentation": f"pyannote-segmentation-3.0@{short(SEGMENTATION_FILE)}",
     }
 
 
@@ -628,6 +646,61 @@ def settle_runs(voices: list[int], starts: list[float], end: float, min_words: i
     return voices
 
 
+def local_speakers(classes: np.ndarray) -> np.ndarray:
+    """Each frame's local speaker (0–2) from pyannote's powerset class: -1 for silence, -2 for two speakers at once.
+
+    segmentation-3.0 scores seven classes per frame: nobody, speaker 1, 2 or 3 alone, or a pair of them."""
+    out = np.full(classes.shape, -2, dtype=np.int64)
+    out[classes == 0] = -1
+    for speaker in range(3):
+        out[classes == speaker + 1] = speaker
+    return out
+
+
+def frame_centres(frames: int) -> np.ndarray:
+    """The middle of each of a chunk's frames, in samples from the chunk's start."""
+    return np.arange(frames) * SEGMENT_FRAME_SHIFT + SEGMENT_FRAME_SIZE // 2
+
+
+def word_groups(starts: list[float], duration: float, chunks: list[np.ndarray], longest_s: float = 1.0
+                ) -> list[tuple[int, int] | None]:
+    """Each word's (chunk, local speaker): the one heard alone most often from the word's start to the next word's (or
+    the turn's end, at most `longest_s` later); None when only silence or two at once is heard there.
+
+    `chunks[c]` holds the local speaker of every frame of the c-th SEGMENT_WINDOW of the turn."""
+    window_s = SEGMENT_WINDOW / SAMPLE_RATE
+    out: list[tuple[int, int] | None] = []
+    for index, start in enumerate(starts):
+        end = min(starts[index + 1] if index + 1 < len(starts) else duration, start + longest_s)
+        end = max(end, start + SEGMENT_FRAME_SHIFT / SAMPLE_RATE)
+        heard: dict[tuple[int, int], int] = defaultdict(int)
+        for chunk, speakers in enumerate(chunks):
+            centres = chunk * window_s + frame_centres(speakers.size) / SAMPLE_RATE
+            inside = (centres >= start) & (centres < end) & (speakers >= 0)
+            for speaker in speakers[inside]:
+                heard[(chunk, int(speaker))] += 1
+        out.append(max(heard, key=heard.get) if heard else None)
+    return out
+
+
+def group_spans(chunks: list[np.ndarray], group: tuple[int, int], length: int) -> list[tuple[int, int]]:
+    """The sample spans of a turn (`length` samples) where one local speaker of one chunk talks alone, each frame
+    standing for the SEGMENT_FRAME_SHIFT samples around its middle, neighbouring frames joined."""
+    chunk, speaker = group
+    centres = chunk * SEGMENT_WINDOW + frame_centres(chunks[chunk].size)
+    spans: list[tuple[int, int]] = []
+    half = SEGMENT_FRAME_SHIFT // 2
+    for centre in centres[chunks[chunk] == speaker]:
+        begin, end = max(0, int(centre) - half), min(length, int(centre) + half)
+        if begin >= end:
+            continue
+        if spans and begin <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], end))
+        else:
+            spans.append((begin, end))
+    return spans
+
+
 def split_turn(words: list[str], starts: list[float], sure: list[float] | None, duration: float,
                voices: list[int]) -> list[tuple[float, float, int, str, list[float], list[float] | None]]:
     """A turn cut where its words' voice changes: (from, to, voice, raw text, word starts, word scores) per part, the
@@ -734,6 +807,7 @@ class Engine:
         self._clip_vad_config.num_threads = 1
         self._clip_max_gain_db = float(os.environ.get("SPEECH_CLIP_MAX_GAIN_DB") or CLIP_MAX_GAIN_DB)
         # SPEECH_PUNCTUATION=0 turns it off, to compare with and without; the model is still pinned.
+        self._segmenter = self._load_segmenter(root, threads)
         self._punctuator = (
             punctuation.Punctuator.load(root)
             if os.environ.get("SPEECH_PUNCTUATION", "1").lower() not in ("0", "false", "off")
@@ -909,7 +983,6 @@ class Engine:
         """The pieces (with their raw text, word starts and scores) cut where the voice changes word by word
         (REFINE_WORDS): a turn left whole by the 3-second windows may hold someone else's quick answer."""
         out_pieces, out_raws, out_timings, out_sure = [], [], [], []
-        window, hop = int(REFINE_WINDOW_S * SAMPLE_RATE), int(REFINE_HOP_S * SAMPLE_RATE)
         split = 0
         for index, piece in enumerate(pieces):
             start, end, label, audio = piece
@@ -924,12 +997,12 @@ class Engine:
                 continue
             candidates = [label, *others]
             matrix = np.stack([voices[candidate] for candidate in candidates])
-            begins = window_starts(audio.size, window, hop)
-            scores = np.stack([matrix @ self._checked(self._embed, audio[b : b + window]) for b in begins])
-            chosen = settle_runs(
-                word_voices(word_scores(starts, [b / SAMPLE_RATE for b in begins], REFINE_WINDOW_S, scores), 0,
-                            REFINE_MARGIN),
-                starts, end - start, int(REFINE_MIN_RUN_WORDS), REFINE_MIN_RUN_S)
+            heard = self._voices_by_segment(audio, starts, end - start, matrix) if REFINE_SEGMENTS else None
+            if heard is None or (REFINE_SEGMENT_FALLBACK and None in heard):
+                windows = self._voices_by_windows(audio, starts, matrix)
+                heard = windows if heard is None else [w if h is None else h for h, w in zip(heard, windows)]
+            heard = [0 if voice is None else voice for voice in heard]
+            chosen = settle_runs(heard, starts, end - start, int(REFINE_MIN_RUN_WORDS), REFINE_MIN_RUN_S)
             parts = split_turn(words, starts, sureness[index], end - start, chosen)
             split += len(parts) - 1
             for begin, finish, voice, raw, times, sure in parts:
@@ -941,6 +1014,51 @@ class Engine:
         if split:
             log.info("cut %d turns word by word where the voice changed", split)
         return out_pieces, out_raws, out_timings, out_sure
+
+    @staticmethod
+    def _load_segmenter(root: Path, threads: int):
+        """pyannote segmentation-3.0 on onnxruntime (the pinned file, checked by manifest.verify)."""
+        import onnxruntime  # imported here so the unit tests run without the native library
+
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = threads
+        options.inter_op_num_threads = 1
+        return onnxruntime.InferenceSession(str(root / SEGMENTATION_FILE), options, providers=["CPUExecutionProvider"])
+
+    def _segment(self, audio: np.ndarray) -> list[np.ndarray]:
+        """The local speaker of every frame of each SEGMENT_WINDOW of a turn (the last one padded with silence)."""
+        count = max(1, math.ceil(audio.size / SEGMENT_WINDOW))
+        batch = np.zeros((count, 1, SEGMENT_WINDOW), dtype=np.float32)
+        for chunk in range(count):
+            part = audio[chunk * SEGMENT_WINDOW : (chunk + 1) * SEGMENT_WINDOW]
+            batch[chunk, 0, : part.size] = part
+        self._check()
+        scores = self._segmenter.run(None, {"x": batch})[0]
+        return [local_speakers(np.argmax(chunk, axis=-1)) for chunk in scores]
+
+    def _voices_by_segment(self, audio: np.ndarray, starts: list[float], duration: float,
+                           matrix: np.ndarray) -> list[int | None]:
+        """Each word's voice (a row of `matrix`, 0 the turn's own): the voice of the local speaker the word was heard
+        from, judged on all that speaker's audio in its chunk; None where the model hears only silence or two at once,
+        or that speaker's audio is too short to judge."""
+        chunks = self._segment(audio)
+        groups = word_groups(starts, duration, chunks)
+        judged: dict[tuple[int, int], int] = {}
+        for group in {group for group in groups if group is not None}:
+            spans = group_spans(chunks, group, audio.size)
+            if sum(end - begin for begin, end in spans) < REFINE_MIN_GROUP_S * SAMPLE_RATE:
+                continue
+            speech = np.concatenate([audio[begin:end] for begin, end in spans])
+            judged[group] = word_voices((matrix @ self._checked(self._embed, speech))[None, :], 0, REFINE_MARGIN)[0]
+        return [judged.get(group) if group is not None else None for group in groups]
+
+    def _voices_by_windows(self, audio: np.ndarray, starts: list[float], matrix: np.ndarray) -> list[int]:
+        """Each word's voice (a row of `matrix`, 0 the turn's own) from the REFINE_WINDOW_S windows over its start."""
+        window, hop = int(REFINE_WINDOW_S * SAMPLE_RATE), int(REFINE_HOP_S * SAMPLE_RATE)
+        begins = window_starts(audio.size, window, hop)
+        scores = np.stack([matrix @ self._checked(self._embed, audio[b : b + window]) for b in begins])
+        return word_voices(word_scores(starts, [b / SAMPLE_RATE for b in begins], REFINE_WINDOW_S, scores), 0,
+                           REFINE_MARGIN)
 
     @staticmethod
     def _heard_around(pieces: list[tuple[float, float, str | None, np.ndarray]], index: int) -> list[str]:
