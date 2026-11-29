@@ -4,7 +4,7 @@ import { ApiError } from '../../api/client'
 import { isApiError } from '../../lib/errors'
 import { ClipCutter, SAMPLE_RATE } from './clipCutter'
 import { clipStore, type StoredClip } from './clipStore'
-import { PERSONAL_MIC } from './personalMic'
+import { MIC_PROCESSING } from '../../lib/micProcessing'
 import { encodeWav, Resampler } from './wav'
 // Always a file of our own origin: Vite would inline a file this small as a data: URL, which the test server's CSP
 // (script-src 'self') refuses to run as a worklet.
@@ -262,7 +262,7 @@ export function useMicCapture(
       setError(null)
       try {
         const opened = await navigator.mediaDevices.getUserMedia({
-          audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), ...PERSONAL_MIC },
+          audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), ...MIC_PROCESSING },
         })
         // Switched off, left or taken over while the browser asked: close() ran before there was a mic to stop.
         if (closed) {
