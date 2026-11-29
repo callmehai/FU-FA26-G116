@@ -225,6 +225,18 @@ Các bước xử lý một bản ghi:
    với 2 luồng, và WER trên cuộc họp thật 300 giây gần như không đổi (13,90% → 14,06%, chênh 2 từ trên 1216).
    Model giải mã có **từ khoá ưu tiên** (hotwords): các từ dự án nói bằng tiếng Anh như report, commit, deploy được
    cộng điểm, xem [Từ khoá ưu tiên](#từ-khoá-ưu-tiên-hotwords).
+
+   **Xét lại người nói theo từng từ**
+   ([ADR-0095](../../docs/05-decisions/0095-tach-nguoi-noi-theo-tung-tu.md)). Khung 3 giây của bước 4 nhập một câu chen
+   1–2 giây vào lượt của người đang nói. Khi đã có mốc giờ từng từ, mỗi lượt từ 1,5 giây có giọng khác nói trong vòng
+   5 giây được xét lại như sau:
+   - Trượt khung 1,5 giây, mỗi lần dịch 0,5 giây, dọc theo lượt. Mỗi khung chỉ được **so** với vector giọng tổng thể
+     của lượt và của tối đa 3 giọng nói gần đó, không gom nhóm lại.
+   - Mỗi từ lấy điểm trung bình của các khung phủ lên nó, và chỉ đổi sang giọng khác khi giọng đó gần hơn ít nhất 0,08.
+   - Đoạn dưới 2 từ hoặc dưới 0,8 giây trả về giọng của đoạn dài hơn bên cạnh.
+   - Lượt được cắt ở chỗ giọng đổi, cắt cả chữ, mốc giờ và độ chắc từng từ.
+
+   `REFINE_WORDS=0` tắt bước này.
 7. **Dấu câu và chữ hoa** bằng viBERT-capu. Model gắn cho mỗi từ một thao tác (giữ nguyên, viết hoa,
    thêm `,` `.` `:` `?`) và đọc lại tối đa ba lần. Model luôn đọc chữ thường: chữ hoa nó gắn được giữ riêng và
    chỉ đặt vào ở cuối, cộng thêm chữ hoa cho từ đầu mỗi câu (sau `.` `?` `!`). Đọc lại chính chữ hoa của mình, model
@@ -562,8 +574,17 @@ lượt theo cả lượt, người đó còn một giọng 17 phút, vẫn 8 gi
 | far-test | 20,4% → **20,2%** | 18 → 18 / 18 | 0/3 → 1/3 |
 | vivos-room | 27,4% → 27,4% | 52 → 52 / 61 | — |
 
-Chưa xử lý: hai người nói đan nhau trong 2–3 giây (một câu chen, một tiếng "có") vẫn ra một lượt của một người, vì
-giọng được xét theo khung 3 giây; cần một model chia đoạn theo khung ngắn (pyannote segmentation) mới tách được.
+Hai người nói đan nhau trong 2–3 giây (một câu chen, một tiếng "có") từng ra một lượt của một người, vì giọng được xét
+theo khung 3 giây. Từ 30/11/2026, bước xét lại theo từng từ ([ADR-0095](../../docs/05-decisions/0095-tach-nguoi-noi-theo-tung-tu.md))
+tách được câu chen từ khoảng 0,8 giây và hai từ trở lên. Đo trên bộ tổng hợp, chạy cả chuyển chữ:
+
+| Bộ | DER trước → sau | Gán nhầm người | WER | RTF |
+|---|--:|--:|--:|--:|
+| far-test (3 cuộc, 8–9 phút) | 20,2% → **19,5%** | 7,2% → 6,6% | 11,0% → 11,0% | 0,078 → 0,080 |
+| far-hard (2 cuộc, 13 phút, 25% nói chồng) | 18,6% → **17,7%** | 8,0% → 7,0% | 10,5% → 10,5% | 0,080 → 0,085 |
+
+Chưa xử lý: hai người nói **cùng lúc** vẫn ra một giọng cho mỗi từ, vì máy chuyển chữ chỉ ra một chuỗi từ. Muốn tách
+phần đó thì cần một model chia đoạn theo khung ngắn (pyannote segmentation).
 
 ## Hiệu năng
 
