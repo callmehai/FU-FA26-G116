@@ -752,6 +752,8 @@ prejoin ──bấm "Vào phòng"──▶ joining ──POST join──▶ conn
     adaptiveStream: true,          // mặc định false — phải bật
     dynacast: true,                // mặc định false — phải bật
     publishDefaults: { simulcast: true },
+    // SCRUM-283: mở mic giống luồng nhận dạng (tắt AGC), để trình duyệt dùng chung một capture
+    audioCaptureDefaults: CALL_MIC, // = { ...PERSONAL_MIC, voiceIsolation: false }, dùng cả cho mic ở sảnh chờ
     videoCaptureDefaults: { resolution: VideoPresets.h720.resolution },
   }
   ```

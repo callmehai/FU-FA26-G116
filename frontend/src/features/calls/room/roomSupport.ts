@@ -1,6 +1,7 @@
 import { DisconnectReason, MediaDeviceFailure, type Participant, type RoomOptions, VideoPresets } from 'livekit-client'
 import type { CallParticipantMetadata, MeetingRole } from '../../../types/call'
 import type { CallEnd } from '../../recordings/hybridMic'
+import { PERSONAL_MIC } from '../../speech/personalMic'
 import type { GuestMeeting } from '../../../types/guest'
 import type { Meeting } from '../../../types/meeting'
 
@@ -13,6 +14,13 @@ export function sendsRoomMic(meeting: Meeting | GuestMeeting, role: MeetingRole)
 }
 
 /**
+ * The call's mic, in the lobby and in the room: opened as the per-mic capture opens it (PERSONAL_MIC), not with
+ * livekit-client's defaults (automatic gain and voice isolation on). Two captures of one mic with different processing
+ * clipped it on some machines, and automatic gain moves the system's mic level, which stays moved (SCRUM-283).
+ */
+export const CALL_MIC = { ...PERSONAL_MIC, voiceIsolation: false }
+
+/**
  * Module-level on purpose: a new options object per render would give the Room a new
  * configuration. adaptiveStream and dynacast are off by default in livekit-client; both matter
  * once a room has more than a handful of people.
@@ -21,6 +29,7 @@ export const ROOM_OPTIONS: RoomOptions = {
   adaptiveStream: true,
   dynacast: true,
   publishDefaults: { simulcast: true },
+  audioCaptureDefaults: CALL_MIC,
   videoCaptureDefaults: { resolution: VideoPresets.h720.resolution },
 }
 
