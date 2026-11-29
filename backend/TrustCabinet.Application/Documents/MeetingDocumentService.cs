@@ -69,6 +69,9 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
         if (meeting is null) return new(DocumentReadFailure.NotFound);
         if (file is null) return new(DocumentReadFailure.NotFound);
         if (download && meeting.Sensitivity == Sensitivity.Secret) return new(DocumentReadFailure.DownloadForbidden);
+        // ADR-0089: a Guest reads an Internal meeting's documents online only (BR-081).
+        if (download && reader.Guest is not null && meeting.Sensitivity == Sensitivity.Internal)
+            return new(DocumentReadFailure.GuestDownloadForbidden);
 
         Stream content;
         try
@@ -83,7 +86,15 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
             return new(ex is FileNotFoundException ? DocumentReadFailure.FileMissing : DocumentReadFailure.ReadFailed);
         }
 
-        if (meeting.Sensitivity == Sensitivity.Secret)
+        // A Secret meeting's views and an Internal meeting's downloads are audited (BR-010, ADR-0089); only a view of a
+        // Secret meeting reaches here, and only an internal user downloads from an Internal one (both refused above).
+        var auditAction = meeting.Sensitivity switch
+        {
+            Sensitivity.Secret => AuditActions.DocumentViewed,
+            Sensitivity.Internal when download => AuditActions.DocumentDownloaded,
+            _ => null,
+        };
+        if (auditAction is not null)
         {
             // Recorded only once the file is actually there to hand over, and before it is: no
             // audit row, no content (BR-011).
@@ -94,8 +105,7 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
                     ? new { meetingId, fileName = file.FileName, sensitivity = meeting.Sensitivity.ToString(),
                         guestInvitationId = guest.InvitationId }
                     : new { meetingId, fileName = file.FileName, sensitivity = meeting.Sensitivity.ToString() };
-                // Only a view reaches here: downloading a Secret meeting's document was refused above (BR-081).
-                await audit.RecordAsync(AuditActions.DocumentViewed,
+                await audit.RecordAsync(auditAction,
                     AuditActions.MeetingDocumentObjectType, meetingDocumentId, reader.UserId, details, ct);
             }
             catch (Exception ex)

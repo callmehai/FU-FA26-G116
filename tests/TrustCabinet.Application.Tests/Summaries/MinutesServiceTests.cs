@@ -21,6 +21,7 @@ public sealed class MinutesServiceTests
     private readonly FakeMeetingSummaryRepository _summaries = new();
     private readonly FakeNotificationRepository _notifications = new();
     private readonly FakeAuditLog _audit = new();
+    private readonly FakeAuditService _auditService = new();
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly FakeMeetingRepository _meetings = new();
     private readonly FakeEmailMessageRepository _emails = new();
@@ -50,7 +51,7 @@ public sealed class MinutesServiceTests
 
     private MinutesService Service() => new(_minutes, _sources, _summarySources, _summaries, new FakeMinutesRenderer(),
         _notifications, _audit, _unitOfWork, _meetings, new FixedClock(Now), NullLogger<MinutesService>.Instance, _emails,
-        Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }));
+        Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }), _auditService);
 
     private MeetingMinutes Revision(MinutesStatus status, int number = 1, Guid? supersedes = null)
     {

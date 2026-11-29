@@ -99,10 +99,14 @@ public sealed class GuestSessionTests(GuestAccessFixture f) : IClassFixture<Gues
         Assert.False(session.TryGetProperty("sensitivity", out _));
         Assert.False(session.GetProperty("meeting").TryGetProperty("sensitivity", out _));
 
-        await using (var db = f.Db())
-            await db.Meetings.Where(m => m.Id == s.MeetingId)
-                .ExecuteUpdateAsync(set => set.SetProperty(m => m.Sensitivity, Domain.Enums.Sensitivity.Secret));
-        Assert.False((await Expect(await client.GetAsync("/api/guest-access/session"), 200)).GetProperty("canDownload").GetBoolean());
+        // Online only on an Internal meeting too (ADR-0089, MSG485), as on a Secret one (MSG159).
+        foreach (var level in new[] { Domain.Enums.Sensitivity.Internal, Domain.Enums.Sensitivity.Secret })
+        {
+            await using (var db = f.Db())
+                await db.Meetings.Where(m => m.Id == s.MeetingId)
+                    .ExecuteUpdateAsync(set => set.SetProperty(m => m.Sensitivity, level));
+            Assert.False((await Expect(await client.GetAsync("/api/guest-access/session"), 200)).GetProperty("canDownload").GetBoolean());
+        }
     }
 
     [Fact]

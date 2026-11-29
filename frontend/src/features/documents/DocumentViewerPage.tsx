@@ -202,7 +202,7 @@ function Viewer({
   }
   const { download, busyId } = useDocumentDownload(meeting.id, onStale)
   const pdf = isPdf(doc)
-  // A guest is not told the sensitivity (UC-04); their session says whether downloading is allowed (MSG159).
+  // A guest is not told the sensitivity (UC-04); their session says whether downloading is allowed (MSG159, MSG485).
   const sensitivity = 'sensitivity' in meeting ? meeting.sensitivity : null
   const guestScope = useGuest()
   const canDownload = guestScope ? guestScope.session.canDownload : sensitivity !== 'Secret'
@@ -251,7 +251,7 @@ function Viewer({
             <span className="viewer-download-label">Tải về</span>
           </button>
         ) : (
-          <OnlineOnly />
+          <OnlineOnly guest={!!guestScope} />
         )}
       </header>
 

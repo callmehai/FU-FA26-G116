@@ -94,6 +94,28 @@ public sealed class GuestDocumentAccessTests(GuestAccessFixture f) : IClassFixtu
     }
 
     [Fact]
+    public async Task Guest_reads_an_internal_meetings_documents_online_but_cannot_download_them()
+    {
+        var s = await f.Seed(MeetingStatus.Published);
+        await SetMeeting(s, sensitivity: Sensitivity.Internal);
+        var document = await AddDocument(s, "Nội bộ.pdf");
+        var (guest, _) = await f.SignIn(s);
+
+        Assert.False((await Expect(await guest.GetAsync("/api/guest-access/session"), 200)).GetProperty("canDownload").GetBoolean());
+        using (var view = await guest.GetAsync(Content(s.MeetingId, document)))
+        {
+            Assert.Equal(HttpStatusCode.OK, view.StatusCode);
+            Assert.Equal(SampleFiles.Pdf("Nội bộ.pdf"), await view.Content.ReadAsByteArrayAsync());
+        }
+        // ADR-0089, BR-081: online only, refused before the file is opened, and nothing to audit.
+        var refused = await Expect(await guest.GetAsync(Content(s.MeetingId, document) + "?download=true"), 403, "MSG485");
+        Assert.Equal("Khách mời chỉ được xem trực tuyến, không được tải tài liệu của cuộc họp Nội bộ.",
+            refused.GetProperty("message").GetString());
+        await using var db = f.Db();
+        Assert.False(await db.AuditLog.AnyAsync(a => a.ObjectId == document));
+    }
+
+    [Fact]
     public async Task Guest_cannot_reach_another_meetings_documents_or_change_any()
     {
         var s = await f.Seed(MeetingStatus.InProgress);

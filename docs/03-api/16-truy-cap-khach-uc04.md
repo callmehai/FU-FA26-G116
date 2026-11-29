@@ -117,8 +117,8 @@ FE còn token thì gọi endpoint này trước: `200` thì vào thẳng cuộc 
 }
 ```
 
-`canDownload` là `false` khi cuộc họp Mật (tải về bị từ chối bằng `MSG159`): FE ẩn nút "Tải về" thay vì để Khách
-bấm rồi mới bị từ chối. Độ mật không được gửi; server vẫn kiểm lại ở endpoint tải về.
+`canDownload` là `false` khi cuộc họp Mật (tải về bị từ chối bằng `MSG159`) hoặc Nội bộ (`MSG485`, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)): FE ẩn nút
+"Tải về" thay vì để Khách bấm rồi mới bị từ chối. Độ mật không được gửi; server vẫn kiểm lại ở endpoint tải về.
 
 `404/MSG378` khi phiên hết hạn, đã đăng xuất, lời mời bị thu hồi hoặc cuộc họp không còn
 `Published`/`InProgress` — FE xoá token và hiện màn kết thúc / mở lại link.
@@ -210,7 +210,7 @@ Không ghi mã OTP, link token hay access token vào log, audit hay `email_messa
   Tài liệu, Biểu quyết, Thành phần tham dự và câu hỏi "Bạn có tham dự cuộc họp này?" (UC-31). Tài liệu mở ở
   `/guest/{invitationId}/documents/{meetingDocumentId}`, có bảng Góp ý như thành viên (từ 02/11/2026, xem
   [Khách góp ý](11-tai-lieu-cuoc-hop.md#khách-góp-ý)); tab Tài liệu có nhóm Biểu quyết với "Đã đọc"/"Chưa đọc" của
-  chính Khách. Cuộc họp Mật (`canDownload = false`)
+  chính Khách. Cuộc họp Mật hoặc Nội bộ (`canDownload = false`)
   không có nút "Tải về". Tab Thành phần tham dự không hiện email: BE trả `email = null` cho mọi dòng trừ dòng của
   chính Khách, và tìm kiếm của Khách không so email (PO 01/11/2026).
 - Mã sai (`MSG126`): 6 ô được xoá, con trỏ về ô 1; khi `remainingAttempts` ≤ 2 (từ lần sai thứ 3) câu lỗi ghi thêm

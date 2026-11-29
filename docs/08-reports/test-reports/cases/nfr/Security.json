@@ -46,16 +46,16 @@
     {
       "id": "TC-SEC-004",
       "requirement": "Document security levels",
-      "scenario": "Secret document is not reachable through a guessed download link",
+      "scenario": "Secret and Internal document download rules are enforced and audited",
       "role": "Member (other)",
-      "given": "A Secret document attached to a meeting Member D is not on; its download link copied from an authorised browser",
-      "when": "Signed in as Member D, open the copied link and call the file API; then as a participant view and download it",
-      "then": "No file bytes are returned (404); the attempt does not appear as a successful access in the audit log; the participant may view it online (audited as document.viewed) but not download it (403 MSG159)",
+      "given": "A Secret document attached to a meeting Member D is not on, its download link copied from an authorised browser; an Internal meeting with a PDF, issued minutes and a verified Guest invitation",
+      "when": "Signed in as Member D, open the copied link and call the file API; as a participant view and download the Secret file; as the Guest view and download the Internal file; as an internal participant download the Internal file and its minutes",
+      "then": "No file bytes are returned to the outsider (404) and nothing is audited for them; the Secret participant may view online (audited as document.viewed) but not download (403 MSG159); the Internal Guest views online (200, not audited) but cannot download (403 MSG485); the Internal participant downloads (200) and document.downloaded / minutes.downloaded are written before the file",
       "priority": "Critical",
-      "aiNote": "Measured: outsider download 404 MSG156, view 404, no audit row for the outsider; participant view 200, download 403 MSG159; document.viewed rows recorded. · Evidence: QA run SYS-NFR 20261122-184055 · Re-run on a clean local database: same result, QA run SYS-NFR 20261123-070126-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+      "aiNote": "Measured: outsider download 404 MSG156, view 404, no audit row for the outsider; participant view 200, download 403 MSG159; document.viewed rows recorded. · Evidence: QA run SYS-NFR 20261122-184055 · Re-run on a clean local database: same result, QA run SYS-NFR 20261123-070126-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Internal level (ADR-0089, SCRUM-282) measured 2026-11-29 on a local build of the SCRUM-282 branch: Guest view 200 with no audit row, Guest download 403 MSG485, guest session canDownload false; Member download 200 with one document.downloaded row (meetingId, fileName, sensitivity Internal, actor, IP); Member minutes download as PDF and Word 200 with two minutes.downloaded rows (format pdf, docx); both events filterable in Nhật ký hệ thống; a Normal meeting writes neither. Evidence: Playwright run scrum-282 (7/7 passed) and the integration tests MeetingDocumentReadEndpointsTests, GuestDocumentAccessTests, MinutesApprovalEndpointTests.",
       "status": "Pass",
-      "date": "2026-11-23",
-      "tester": "Nguyễn Trường Huy"
+      "date": "2026-11-29",
+      "tester": "Hoàng Đức Lộc"
     },
     {
       "id": "TC-SEC-005",

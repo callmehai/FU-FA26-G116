@@ -23,7 +23,9 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   bịa phần còn lại. Biên bản theo mẫu không cần câu nói: mẫu điền từ hồ sơ cuộc họp và Thư ký viết tiếp. Bản nháp đã
   tạo trước đó vẫn sửa được như cũ.
 - Server kiểm tra lại quyền ở mọi request.
-- Biên bản của cuộc họp Mật không ai tải được, kể cả Chủ toạ, Thư ký (`MSG405`).
+- Biên bản của cuộc họp Mật không ai tải được, kể cả Chủ toạ, Thư ký (`MSG405`). Tải biên bản (Word hay PDF) của cuộc
+  họp Nội bộ ghi một dòng nhật ký `minutes.downloaded` trước khi trả tệp; không ghi được thì không trả tệp (`MSG403`).
+  Cuộc họp Thường không ghi ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282).
 - Khách không bao giờ thấy biên bản (PO 07/11/2026): Khách không phải người tham dự mà chính sách đọc cuộc họp tính.
 
 ## Dự thảo — `/api/meetings/{id}/summary`

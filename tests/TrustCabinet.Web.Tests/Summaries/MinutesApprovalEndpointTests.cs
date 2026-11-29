@@ -340,6 +340,56 @@ public sealed class MinutesApprovalEndpointTests(SummaryFixture f) : IClassFixtu
         await AssertCode(await secretary.GetAsync($"/api/minutes/{Id(issued)}/export?format=pdf"), 403, "MSG405");
     }
 
+    [Fact]
+    public async Task Downloading_an_internal_meetings_minutes_is_audited_and_a_normal_ones_is_not()
+    {
+        var (s, issued) = await IssuedMinutes(Sensitivity.Internal);
+        using var member = f.Client(s.Member);
+        var id = Id(issued);
+
+        using (var pdf = await member.GetAsync($"/api/minutes/{id}/export?format=pdf"))
+        {
+            Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
+            Assert.Equal("application/pdf", pdf.Content.Headers.ContentType!.MediaType);
+        }
+        Assert.Equal(HttpStatusCode.OK, (await member.GetAsync($"/api/minutes/{id}/export")).StatusCode);
+        await using (var db = f.Db())
+        {
+            var rows = await db.AuditLog.Where(a => a.ObjectId == id && a.Action == AuditActions.MinutesDownloaded).ToListAsync();
+            // ADR-0089 (BR-010): one row per download, saying which format left the system.
+            Assert.Equal(["docx", "pdf"], rows.Select(r => JsonDocument.Parse(r.Details).RootElement.GetProperty("format").GetString())
+                .Order());
+            Assert.All(rows, row =>
+            {
+                Assert.Equal(AuditActions.MinutesObjectType, row.ObjectType);
+                Assert.Equal(s.Member, row.ActorId);
+                var details = JsonDocument.Parse(row.Details).RootElement;
+                Assert.Equal(s.MeetingId, details.GetProperty("meetingId").GetGuid());
+                Assert.Equal("Internal", details.GetProperty("sensitivity").GetString());
+            });
+        }
+
+        // No audit row, no file (MSG403); the row count stays at two.
+        f.Failures.FailSave = true;
+        try
+        {
+            await AssertCode(await member.GetAsync($"/api/minutes/{id}/export?format=pdf"), 500, "MSG403");
+        }
+        finally
+        {
+            f.Failures.FailSave = false;
+        }
+        await using (var db = f.Db())
+            Assert.Equal(2, await db.AuditLog.CountAsync(a => a.ObjectId == id && a.Action == AuditActions.MinutesDownloaded));
+
+        var (normal, normalIssued) = await IssuedMinutes();
+        var normalId = Id(normalIssued);
+        using var reader = f.Client(normal.Member);
+        Assert.Equal(HttpStatusCode.OK, (await reader.GetAsync($"/api/minutes/{normalId}/export")).StatusCode);
+        await using (var db = f.Db())
+            Assert.False(await db.AuditLog.AnyAsync(a => a.ObjectId == normalId && a.Action == AuditActions.MinutesDownloaded));
+    }
+
     private static async Task<JsonElement> AssertOk(HttpResponseMessage response)
     {
         var raw = await response.Content.ReadAsStringAsync();

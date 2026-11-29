@@ -252,7 +252,7 @@ internal sealed class GuestAccessService(IGuestSessionRepository sessions, IGues
         Meeting(session.Invitation.Meeting), session.Invitation.Email, session.Invitation.InvitedName,
         session.Invitation.SelfDeclaredDisplayName, session.Invitation.SelfDeclaredJobTitle,
         session.Invitation.SelfDeclaredDisplayName is not null,
-        session.Invitation.Meeting.Sensitivity != Sensitivity.Secret);
+        session.Invitation.Meeting.Sensitivity == Sensitivity.Normal);
 
     internal static GuestMeetingView Meeting(Meeting m)
         => new(m.Id, m.Title, m.Status.ToString(), m.PlannedStartTime, m.PlannedEndTime);

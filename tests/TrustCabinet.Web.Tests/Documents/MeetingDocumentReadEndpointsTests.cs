@@ -210,6 +210,35 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
         Assert.Single(await Audit(id));
     }
 
+    [Fact]
+    public async Task Internal_meeting_downloads_are_audited_before_the_file_and_views_are_not()
+    {
+        var s = await fixture.Seed(sensitivity: Sensitivity.Internal);
+        var bytes = SampleFiles.Pdf("internal");
+        var id = await AddDocument(s.MeetingId, s.Secretary, "Nội bộ.pdf", bytes);
+        using var client = fixture.Client(s.Member);
+
+        // Viewing an Internal meeting's document is not audited; only Secret views are (BR-011).
+        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id)));
+        Assert.Empty(await Audit(id));
+
+        // ADR-0089: an internal user may download it, and the download leaves a trace (BR-010).
+        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id, download: true)));
+        var downloaded = Assert.Single(await Audit(id));
+        Assert.Equal(AuditActions.DocumentDownloaded, downloaded.Action);
+        Assert.Equal(AuditActions.MeetingDocumentObjectType, downloaded.ObjectType);
+        Assert.Equal(s.Member, downloaded.ActorId);
+        var details = JsonDocument.Parse(downloaded.Details).RootElement;
+        Assert.Equal(s.MeetingId, details.GetProperty("meetingId").GetGuid());
+        Assert.Equal("Nội bộ.pdf", details.GetProperty("fileName").GetString());
+        Assert.Equal("Internal", details.GetProperty("sensitivity").GetString());
+
+        // No audit row, no file.
+        fixture.SaveFailure.FailAudit = true;
+        await AssertCode(await client.GetAsync(s.ContentUrl(id, download: true)), 503, "MSG160");
+        Assert.Single(await Audit(id));
+    }
+
     /// <summary>A vote of the meeting linking <paramref name="documents"/>, written straight to the database.</summary>
     private async Task<Guid> AddVote(DocumentFixture.Scenario s, VotingStatus status, params Guid[] documents)
     {

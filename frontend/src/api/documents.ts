@@ -22,8 +22,8 @@ const base = (meetingId: string) => `/api/meetings/${meetingId}/documents`
 export const getMeetingDocuments = (meetingId: string) => api.get<MeetingDocumentList>(base(meetingId))
 
 /**
- * UC-35b: the original file. `download` is the AF-1 download — 403 MSG159 for a Secret meeting;
- * a view is audited for Secret meetings. 503 MSG158 (view) / MSG160 (download): retry.
+ * UC-35b: the original file. `download` is the AF-1 download — 403 MSG159 for a Secret meeting, 403 MSG485 for a
+ * guest on an Internal one (ADR-0089); a view is audited for Secret meetings, a download for Internal ones. 503 MSG158 (view) / MSG160 (download): retry.
  */
 export const getMeetingDocumentContent = (meetingId: string, meetingDocumentId: string, download = false) =>
   api.blob(`${base(meetingId)}/${meetingDocumentId}/content${download ? '?download=true' : ''}`)

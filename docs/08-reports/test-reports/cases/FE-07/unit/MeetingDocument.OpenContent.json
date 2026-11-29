@@ -92,14 +92,14 @@
             "Meeting Published (Internal sensitivity); reader is a verified Guest of this meeting; M1 is a PDF in the meeting."
           ],
           "inputs": "meetingDocumentId: M1; download: true.",
-          "return": "Failure DownloadForbidden (HTTP 403, MSG485); the file is not opened.",
+          "return": "Failure GuestDownloadForbidden (HTTP 403, MSG485); the file is not opened.",
           "exception": "N/A",
           "log": "No audit row.",
           "type": "Abnormal",
           "note": "UC-35b · BR-055 · BR-081 · MSG485",
           "round1": "Passed",
-          "date1": "2026-11-27",
-          "tester1": "Phạm Gia Khánh"
+          "date1": "2026-11-29",
+          "tester1": "Hoàng Đức Lộc"
         },
         {
           "id": "UTC007",
@@ -113,8 +113,8 @@
           "type": "Normal",
           "note": "UC-35b · BR-010 · BR-081",
           "round1": "Passed",
-          "date1": "2026-11-27",
-          "tester1": "Phạm Gia Khánh"
+          "date1": "2026-11-29",
+          "tester1": "Hoàng Đức Lộc"
         }
       ]
     }

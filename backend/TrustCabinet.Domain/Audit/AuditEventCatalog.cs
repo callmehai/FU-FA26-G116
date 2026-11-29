@@ -72,12 +72,14 @@ public static class AuditEventCatalog
         new(AuditActions.CallGuestAdmitted, "Khách vào phòng họp", Participants),
 
         new(AuditActions.DocumentViewed, "Xem tài liệu cuộc họp Mật", Documents),
+        new(AuditActions.DocumentDownloaded, "Tải về tài liệu cuộc họp Nội bộ", Documents),
         new(AuditActions.PersonalLibraryRead, "Quản trị đọc kho tài liệu cá nhân", Documents),
 
         new(AuditActions.VoteDraftDeletedOnMeetingEnd, "Xoá biểu quyết nháp khi kết thúc họp", Votes),
         new(AuditActions.VoteDraftDeletedOnMeetingCancel, "Xoá biểu quyết nháp khi huỷ họp", Votes),
 
         new(AuditActions.MinutesIssued, "Ban hành biên bản", Minutes),
+        new(AuditActions.MinutesDownloaded, "Tải về biên bản cuộc họp Nội bộ", Minutes),
 
         new(AuditActions.RecordingUploaded, "Tải lên bản ghi", Recordings),
         new(AuditActions.RecordingErased, "Xoá âm thanh bản ghi", Recordings),

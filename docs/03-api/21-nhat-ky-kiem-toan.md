@@ -136,6 +136,8 @@ khoá nào là hệ thống. Chỗ ghi mới dùng `guestInvitationId`.
 | `guest.verified` | BR-009–BR-011 | Khách / `GuestSession` | `meetingId`, `guestInvitationId` |
 | `meeting.<thao tác>` | BR-022, BR-023 | Người chuyển trạng thái, hệ thống khi tự huỷ / `Meeting` | `historyId`, `fromStatus`, `toStatus`, `reason`, người duyệt / người tổ chức cũ và mới nếu có |
 | `minutes.issued` | BR-009–BR-011 | Chủ toạ / `MeetingMinutes` | `meetingId`, `revisionNumber`, `supersedesId` (bản đính chính) |
+| `document.downloaded` | BR-010, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md) (SCRUM-282) | Thành viên nội bộ / `MeetingDocument` | `meetingId`, `fileName`, `sensitivity` (`Internal`); chỉ cuộc họp Nội bộ, ghi trước khi trả tệp |
+| `minutes.downloaded` | BR-010, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md) (SCRUM-282) | Người tải / `MeetingMinutes` | `meetingId`, `sensitivity` (`Internal`), `format` (`docx` hoặc `pdf`); chỉ cuộc họp Nội bộ, ghi trước khi trả tệp |
 
 Ghi từ trước SCRUM-16 và cũng hiện trong màn nhật ký (`AuditEventCatalog`):
 

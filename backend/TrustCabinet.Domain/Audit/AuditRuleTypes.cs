@@ -197,10 +197,16 @@ public static class AuditActions
     public const string VoteObjectType = "VotingSession";
 
     /// <summary>
-    /// UC-35b — a document of a Secret meeting was opened in the viewer (BR-009–BR-011). There is no "downloaded" twin: a
-    /// Secret meeting's documents cannot be downloaded (BR-081), and the other levels are not audited (ADR-0057).
+    /// UC-35b — a document of a Secret meeting was opened in the viewer (BR-009–BR-011). A Secret meeting's documents
+    /// cannot be downloaded (BR-081).
     /// </summary>
     public const string DocumentViewed = "document.viewed";
+
+    /// <summary>
+    /// UC-35b AF-1, ADR-0089 — an internal user downloaded a document of an Internal meeting (BR-010). A Guest cannot
+    /// (MSG485), and a Normal meeting's downloads are not audited.
+    /// </summary>
+    public const string DocumentDownloaded = "document.downloaded";
 
     /// <summary>
     /// What <c>AuditLogEntry.ObjectType</c> carries for the two above. The <c>ObjectId</c> is the
@@ -242,6 +248,9 @@ public static class AuditActions
 
     /// <summary>BR-009–BR-011 — the Chair approved minutes, which issues them (BR-137, BR-138); a correction is issued the same way.</summary>
     public const string MinutesIssued = "minutes.issued";
+
+    /// <summary>UC-69, UC-71, ADR-0089 — someone downloaded the minutes of an Internal meeting as Word or PDF (BR-010).</summary>
+    public const string MinutesDownloaded = "minutes.downloaded";
 
     public const string MinutesObjectType = "MeetingMinutes";
 

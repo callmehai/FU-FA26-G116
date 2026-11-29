@@ -45,7 +45,8 @@ const GROUPS = [
  * Status, sensitivity and the caller's role come from the meeting, which the list does not repeat.
  * `onMeetingStale` re-reads it when an answer says it changed (role lost, meeting ended, now Secret).
  * A guest (UC-04, SCRUM-123) only reads: their meeting carries no role or sensitivity, so they manage
- * nothing; their session says whether downloading is allowed (MSG159 on a Secret meeting), the server checks again.
+ * nothing; their session says whether downloading is allowed (MSG159 on a Secret meeting, MSG485 on an Internal one),
+ * the server checks again.
  */
 export function DocumentsPanel({
   meeting,
@@ -82,7 +83,7 @@ export function DocumentsPanel({
       {variant === 'room' && (
         <>
           <h2 className="room-panel-title">Tài liệu{total !== null && ` (${total})`}</h2>
-          {!canDownload && <OnlineOnly />}
+          {!canDownload && <OnlineOnly guest={!!guest} />}
         </>
       )}
       {state.kind === 'gone' && <p className="cell-sub">Bạn không còn xem được tài liệu của cuộc họp này.</p>}
