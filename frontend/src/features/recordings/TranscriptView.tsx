@@ -305,24 +305,28 @@ export function TranscriptView({
               // A folded take keeps only its line.
               if (isFolded && !startsTake) return null
               return (
-                <li key={run[0].id} className={isFolded ? 'tl-group is-folded' : 'tl-group'}>
+                <Fragment key={run[0].id}>
+                  {/* Its own item, so it stays at the top of the list while its take scrolls by, and the next take's
+                      line slides over it (Khánh, 29/11/2026). */}
                   {marked && startsTake && (
-                    <TakeLine
-                      takes={marked}
-                      index={take}
-                      folded={isFolded}
-                      onToggle={() =>
-                        setFolded((was) => {
-                          const next = new Set(was)
-                          if (!next.delete(take)) next.add(take)
-                          return next
-                        })
-                      }
-                      onDelete={transcript.canEdit && !running ? () => setDropping(take + 1) : undefined}
-                    />
+                    <li className={isFolded ? 'tl-take-item is-folded' : 'tl-take-item'}>
+                      <TakeLine
+                        takes={marked}
+                        index={take}
+                        folded={isFolded}
+                        onToggle={() =>
+                          setFolded((was) => {
+                            const next = new Set(was)
+                            if (!next.delete(take)) next.add(take)
+                            return next
+                          })
+                        }
+                        onDelete={transcript.canEdit && !running ? () => setDropping(take + 1) : undefined}
+                      />
+                    </li>
                   )}
                   {!isFolded && (
-                    <>
+                    <li className="tl-group">
                       <div className="tl-row tl-row-head">
                         <span className="tl-time">{at(run[0].startMs)}</span>
                         <span className="tl-rail" aria-hidden="true">
@@ -386,9 +390,9 @@ export function TranscriptView({
                           />
                         )}
                       />
-                    </>
+                    </li>
                   )}
-                </li>
+                </Fragment>
               )
             })}
           </ol>
