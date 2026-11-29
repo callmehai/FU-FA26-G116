@@ -172,7 +172,14 @@ class WordVoiceTests(unittest.TestCase):
 
 
 class RefineSpeakerTests(unittest.TestCase):
-    """The engine cuts a piece where its words' voice changes, and leaves alone a piece it cannot judge."""
+    """The engine cuts a piece where its words' voice changes, and leaves alone a piece it cannot judge (windows)."""
+
+    def setUp(self):
+        self.segments = pipeline.REFINE_SEGMENTS
+        pipeline.REFINE_SEGMENTS = 0
+
+    def tearDown(self):
+        pipeline.REFINE_SEGMENTS = self.segments
 
     def engine(self, vectors_by_second):
         engine = object.__new__(pipeline.Engine)
@@ -215,6 +222,99 @@ class RefineSpeakerTests(unittest.TestCase):
         out = engine._refine_speakers(pieces, ["một hai ba bốn", "năm sáu"], [None, [0.0, 1.0]], [None, None],
                                       {"SPEAKER_00": a, "SPEAKER_01": b})
         self.assertEqual(out[0], pieces)
+
+
+class SegmentTests(unittest.TestCase):
+    """ADR-0096: pyannote's local speakers group a turn's words, each group judged on all its audio."""
+
+    SR = pipeline.SAMPLE_RATE
+    SHIFT = pipeline.SEGMENT_FRAME_SHIFT
+
+    def test_powerset_classes(self):
+        got = pipeline.local_speakers(np.array([0, 1, 2, 3, 4, 5, 6]))
+        self.assertEqual(got.tolist(), [-1, 0, 1, 2, -2, -2, -2])
+
+    def frames(self, *runs):
+        """A chunk's local speakers: (speaker, seconds) runs, one frame every SEGMENT_FRAME_SHIFT samples."""
+        out = []
+        for speaker, seconds in runs:
+            out += [speaker] * round(seconds * self.SR / self.SHIFT)
+        return np.array(out)
+
+    def test_each_word_takes_the_speaker_heard_alone_most(self):
+        # A for 1.5 s, B for 1 s, A again: words at 0.2, 0.8 (A), 1.7, 2.1 (B), 2.8, 3.2 (A).
+        chunk = self.frames((0, 1.5), (1, 1.0), (0, 1.5))
+        got = pipeline.word_groups([0.2, 0.8, 1.7, 2.1, 2.8, 3.2], 4.0, [chunk])
+        self.assertEqual(got, [(0, 0), (0, 0), (0, 1), (0, 1), (0, 0), (0, 0)])
+
+    def test_silence_or_two_at_once_is_no_group(self):
+        chunk = self.frames((-1, 1.0), (-2, 1.5), (0, 0.5))
+        self.assertEqual(pipeline.word_groups([0.1, 1.1, 2.6], 3.0, [chunk]), [None, None, (0, 0)])
+
+    def test_a_later_chunk_is_its_own_group(self):
+        first, second = self.frames((0, 10.0)), self.frames((0, 2.0))
+        self.assertEqual(pipeline.word_groups([1.0, 10.5], 12.0, [first, second]), [(0, 0), (1, 0)])
+
+    def test_spans_join_neighbouring_frames(self):
+        chunk = self.frames((0, 0.5), (1, 0.5), (0, 0.5))
+        spans = pipeline.group_spans([chunk], (0, 0), 3 * self.SR)
+        self.assertEqual(len(spans), 2)
+        self.assertLess(spans[0][1], spans[1][0])
+        self.assertAlmostEqual(sum(end - begin for begin, end in spans) / self.SR, 1.0, delta=0.05)
+
+    def engine(self, chunk, vectors):
+        engine = object.__new__(pipeline.Engine)
+        engine._segment = lambda audio: [chunk]
+        # The audio of a group is its sample indices; its embedding says which run it came from.
+        engine._embed = lambda audio: vectors[int(audio[0]) // self.SR]
+        engine._check = lambda: None
+        return engine
+
+    def test_an_answer_between_two_parts_of_a_turn_is_its_own(self):
+        # Khánh 1.5 s, Hải 1 s, Khánh 1.5 s: Hải's second alone is judged on its own audio, Khánh's two parts together.
+        a, b = unit(1, 0), unit(0, 1)
+        chunk = self.frames((0, 1.5), (1, 1.0), (0, 1.5))
+        engine = self.engine(chunk, {0: a, 1: b, 2: a, 3: a})
+        audio = np.arange(4 * self.SR, dtype=np.float32)
+        got = engine._voices_by_segment(audio, [0.2, 0.8, 1.7, 2.1, 2.8, 3.2], 4.0, np.stack([a, b]))
+        self.assertEqual(got, [0, 0, 1, 1, 0, 0])
+
+    def test_a_group_too_short_is_left_undecided(self):
+        a, b = unit(1, 0), unit(0, 1)
+        chunk = self.frames((0, 1.8), (1, 0.4), (0, 1.8))
+        engine = self.engine(chunk, {0: a, 1: b, 2: a, 3: a})
+        audio = np.arange(4 * self.SR, dtype=np.float32)
+        got = engine._voices_by_segment(audio, [0.2, 1.85, 2.2], 4.0, np.stack([a, b]))
+        self.assertEqual(got, [0, None, 0])
+
+    def refine(self, by_segment, by_windows):
+        engine = object.__new__(pipeline.Engine)
+        engine._voices_by_segment = lambda audio, starts, duration, matrix: by_segment
+        engine._voices_by_windows = lambda audio, starts, matrix: by_windows
+        a, b = unit(1, 0), unit(0, 1)
+        pieces = [(0.0, 6.0, "SPEAKER_00", np.zeros(6 * self.SR, dtype=np.float32)),
+                  (7.0, 9.0, "SPEAKER_01", np.zeros(2 * self.SR, dtype=np.float32))]
+        out = engine._refine_speakers(pieces, ["một hai ba bốn năm sáu", "bảy tám"],
+                                      [[0.0, 0.5, 2.0, 2.5, 4.0, 4.5], [0.0, 1.0]], [None, None],
+                                      {"SPEAKER_00": a, "SPEAKER_01": b})
+        return out[1]
+
+    def test_words_the_model_cannot_judge_take_the_windows_answer(self):
+        got = self.refine([0, 0, None, None, 0, 0], [0, 0, 1, 1, 1, 1])
+        self.assertEqual(got, ["một hai", "ba bốn", "năm sáu", "bảy tám"])
+
+    def test_the_model_overrides_the_windows_where_it_judged(self):
+        got = self.refine([0, 0, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1])
+        self.assertEqual(got, ["một hai", "ba bốn", "năm sáu", "bảy tám"])
+
+    def test_without_fallback_undecided_words_keep_the_turns_voice(self):
+        saved = pipeline.REFINE_SEGMENT_FALLBACK
+        pipeline.REFINE_SEGMENT_FALLBACK = 0
+        try:
+            got = self.refine([0, 0, None, None, 0, 0], [1, 1, 1, 1, 1, 1])
+        finally:
+            pipeline.REFINE_SEGMENT_FALLBACK = saved
+        self.assertEqual(got, ["một hai ba bốn năm sáu", "bảy tám"])
 
 
 if __name__ == "__main__":

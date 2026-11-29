@@ -23,6 +23,7 @@ kiểm tra mã băm lúc build image, nên container chạy không cần interne
 | Vector giọng (512 chiều) — dùng cho cả tách người nói lẫn Voice ID | 3D-Speaker ERes2Net base, huấn luyện trên 200k người nói | Apache-2.0 | bản ONNX của k2-fsa |
 | Lọc khoảng lặng (VAD) | Silero VAD | MIT | bản ONNX của k2-fsa |
 | Dấu câu và chữ hoa | viBERT-capu — viBERT (FPT AI) tinh chỉnh bởi dragonSwing, int8 | CC BY-SA 4.0 (ghi công dragonSwing và FPT AI) | [dragonSwing/vibert-capu](https://huggingface.co/dragonSwing/vibert-capu), bản ONNX [welcomyou/vibert-capu-onnx](https://huggingface.co/welcomyou/vibert-capu-onnx) |
+| Ai đang nói trong từng khung 17 ms của 10 giây — chỉ dùng để xét lại người nói theo từng từ ([ADR-0096](../../docs/05-decisions/0096-pyannote-chia-doan-khi-xet-lai-tung-tu.md)) | pyannote segmentation-3.0 (CNRS), 1,5M tham số | MIT | [pyannote/segmentation-3.0](https://huggingface.co/pyannote/segmentation-3.0), bản ONNX [csukuangfj/sherpa-onnx-pyannote-segmentation-3-0](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0) |
 
 Gipformer còn kèm `bpe.model` (SentencePiece của chính các token đó): từ khoá ưu tiên cần nó để cắt mỗi từ khoá thành
 token của model. Không phải model riêng, chỉ là bảng token.
@@ -230,13 +231,18 @@ Các bước xử lý một bản ghi:
    ([ADR-0095](../../docs/05-decisions/0095-tach-nguoi-noi-theo-tung-tu.md)). Khung 3 giây của bước 4 nhập một câu chen
    1–2 giây vào lượt của người đang nói. Khi đã có mốc giờ từng từ, mỗi lượt từ 1,5 giây có giọng khác nói trong vòng
    5 giây được xét lại như sau:
-   - Trượt khung 1,5 giây, mỗi lần dịch 0,5 giây, dọc theo lượt. Mỗi khung chỉ được **so** với vector giọng tổng thể
-     của lượt và của tối đa 3 giọng nói gần đó, không gom nhóm lại.
-   - Mỗi từ lấy điểm trung bình của các khung phủ lên nó, và chỉ đổi sang giọng khác khi giọng đó gần hơn ít nhất 0,08.
+   - pyannote segmentation-3.0 ([ADR-0096](../../docs/05-decisions/0096-pyannote-chia-doan-khi-xet-lai-tung-tu.md))
+     cho biết, mỗi 17 ms trong từng đoạn 10 giây, ai trong tối đa ba người cục bộ đang nói một mình. Mỗi từ thuộc về
+     người cục bộ nghe thấy nhiều nhất từ lúc nó bắt đầu.
+   - Toàn bộ âm thanh của một người cục bộ trong đoạn được ghép lại và chỉ được **so** với vector giọng tổng thể của
+     lượt và của tối đa 3 giọng nói gần đó, không gom nhóm lại. Chỉ đổi sang giọng khác khi giọng đó gần hơn ít nhất
+     0,08.
+   - Từ model không chấm được (im lặng, hai người cùng nói, người cục bộ nói chưa tới 0,5 giây) lấy kết quả của khung
+     1,5 giây trượt mỗi 0,5 giây (ADR-0095): mỗi từ lấy điểm trung bình của các khung phủ lên nó.
    - Đoạn dưới 2 từ hoặc dưới 0,8 giây trả về giọng của đoạn dài hơn bên cạnh.
    - Lượt được cắt ở chỗ giọng đổi, cắt cả chữ, mốc giờ và độ chắc từng từ.
 
-   `REFINE_WORDS=0` tắt bước này.
+   `REFINE_WORDS=0` tắt bước này, `REFINE_SEGMENTS=0` chỉ dùng khung 1,5 giây.
 7. **Dấu câu và chữ hoa** bằng viBERT-capu. Model gắn cho mỗi từ một thao tác (giữ nguyên, viết hoa,
    thêm `,` `.` `:` `?`) và đọc lại tối đa ba lần. Model luôn đọc chữ thường: chữ hoa nó gắn được giữ riêng và
    chỉ đặt vào ở cuối, cộng thêm chữ hoa cho từ đầu mỗi câu (sau `.` `?` `!`). Đọc lại chính chữ hoa của mình, model
@@ -576,15 +582,17 @@ lượt theo cả lượt, người đó còn một giọng 17 phút, vẫn 8 gi
 
 Hai người nói đan nhau trong 2–3 giây (một câu chen, một tiếng "có") từng ra một lượt của một người, vì giọng được xét
 theo khung 3 giây. Từ 30/11/2026, bước xét lại theo từng từ ([ADR-0095](../../docs/05-decisions/0095-tach-nguoi-noi-theo-tung-tu.md))
-tách được câu chen từ khoảng 0,8 giây và hai từ trở lên. Đo trên bộ tổng hợp, chạy cả chuyển chữ:
+tách được câu chen từ khoảng 0,8 giây và hai từ trở lên. Từ cùng ngày, các từ được chia theo người nói cục bộ của
+pyannote segmentation ([ADR-0096](../../docs/05-decisions/0096-pyannote-chia-doan-khi-xet-lai-tung-tu.md)). Đo trên
+bộ tổng hợp, chạy cả chuyển chữ (DER / gán nhầm người; WER không đổi: 11,0% và 10,5%):
 
-| Bộ | DER trước → sau | Gán nhầm người | WER | RTF |
-|---|--:|--:|--:|--:|
-| far-test (3 cuộc, 8–9 phút) | 20,2% → **19,5%** | 7,2% → 6,6% | 11,0% → 11,0% | 0,078 → 0,080 |
-| far-hard (2 cuộc, 13 phút, 25% nói chồng) | 18,6% → **17,7%** | 8,0% → 7,0% | 10,5% → 10,5% | 0,080 → 0,085 |
+| Bộ | Không xét lại | Khung 1,5 giây (ADR-0095) | pyannote + khung 1,5 giây (ADR-0096) |
+|---|--:|--:|--:|
+| far-test (3 cuộc, 8–9 phút) | 20,2% / 7,2% | 19,5% / 6,6% | **19,0% / 6,0%** |
+| far-hard (2 cuộc, 13 phút, 25% nói chồng) | 18,6% / 8,0% | 17,7% / 7,0% | **17,0% / 6,3%** |
 
-Chưa xử lý: hai người nói **cùng lúc** vẫn ra một giọng cho mỗi từ, vì máy chuyển chữ chỉ ra một chuỗi từ. Muốn tách
-phần đó thì cần một model chia đoạn theo khung ngắn (pyannote segmentation).
+Chưa xử lý: hai người nói **cùng lúc** vẫn ra một giọng cho mỗi từ, vì máy chuyển chữ chỉ ra một chuỗi từ. pyannote
+nhận ra chỗ nói chồng nhưng không tách được chữ; muốn tách cần một model tách nguồn âm trước khi chuyển chữ.
 
 ## Hiệu năng
 
