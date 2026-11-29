@@ -16,22 +16,22 @@
       [
         "Draft",
         "WaitingApproval",
-        "Organizer submits\n[eligible approver selected]"
+        "Member submits\n[eligible Approver selected]"
       ],
       [
         "WaitingApproval",
         "Approved",
-        "Assigned approver approves"
+        "Assigned Approver approves"
       ],
       [
         "Approved",
         "Published",
-        "Organizer publishes\n[active Chair and Secretary assigned]"
+        "Member publishes\n[active Chair & Secretary assigned]"
       ],
       [
         "Published",
         "InProgress",
-        "Chair starts\n[required participants assigned]"
+        "Chair or Secretary starts\n[active Chair & Secretary assigned]"
       ],
       [
         "InProgress",
@@ -41,56 +41,56 @@
       [
         "WaitingApproval",
         "Rejected",
-        "Approver rejects\n[reason provided]"
+        "Assigned Approver rejects\n[reason provided]"
       ],
       [
         "Rejected",
         "WaitingApproval",
-        "Organizer resubmits"
+        "Member resubmits"
       ],
       [
         "WaitingApproval",
         "Draft",
-        "Approver returns to draft"
+        "Member returns to draft\n[Approver unavailable]"
       ],
       [
         "Rejected",
         "Draft",
-        "Approver returns to draft"
+        "Member returns to draft"
       ],
       [
         "Published",
         "Published",
-        "Organizer reschedules"
+        "Member reschedules"
       ],
       [
         "Draft",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels [reason]\nor System [24h after planned start]"
       ],
       [
         "WaitingApproval",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels\n[reason] / System 24h"
       ],
       [
         "Rejected",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels\n[reason] / System 24h"
       ],
       [
         "Approved",
         "Cancelled",
-        "Organizer cancels\n[reason provided]"
+        "Member cancels\n[reason] / System 24h"
       ],
       [
         "Published",
         "Cancelled",
-        "Organizer cancels [reason]\nor System cancels\n[24h after planned end]"
+        "Member cancels [reason]\nor System cancels\n[24h after planned start]"
       ]
     ],
-    "initial": "Organizer creates meeting",
-    "source": "UC14–22; BR35,38–40,124–127,130–132,158–159; UC75; BR297–302; BR460 (auto-end, ADR-0062)",
+    "initial": "Member creates meeting",
+    "source": "UC14–22; BR35,38–40,124–127,130–132,158–159; UC75; BR297–302; BR460; ADR-0062, ADR-0075",
     "provisional": false,
     "positions": {
       "Rejected": [
@@ -175,11 +175,11 @@
         ],
         "points": [
           [
-            310,
+            280,
             784
           ],
           [
-            310,
+            280,
             816
           ]
         ]
