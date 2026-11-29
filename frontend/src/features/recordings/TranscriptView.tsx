@@ -104,13 +104,28 @@ export function TranscriptView({
     return state.transcript.segments.filter((segment) => one(segment.speakerLabel) === filter)
   }, [state, filter])
   // Filtered, the recording plays that voice only: whatever others said between its lines is skipped, and the player
-  // stops after its last line (Hải, 29/11/2026).
+  // stops after its last line (Hải, 29/11/2026). Started past the last line, it plays the voice from its first.
+  // `jumping`: where the player was just sent, until it gets there (or two seconds pass), so the old position is not read
+  // as a new gap.
+  const wasPlaying = useRef(false)
+  const jumping = useRef<{ to: number; since: number } | null>(null)
   useEffect(() => {
-    if (!playing || !filtered?.length) return
+    const started = playing && !wasPlaying.current
+    wasPlaying.current = playing
+    if (!playing || !filtered?.length) {
+      jumping.current = null
+      return
+    }
+    if (jumping.current) {
+      if (Math.abs(currentMs - jumping.current.to) > 500 && Date.now() - jumping.current.since < 2000) return
+      jumping.current = null
+    }
     if (filtered.some((segment) => currentMs >= segment.startMs && currentMs < segment.endMs)) return
-    const next = filtered.find((segment) => segment.startMs > currentMs)
-    if (next) onSeek(next.startMs)
-    else onPause?.()
+    const next = filtered.find((segment) => segment.startMs > currentMs) ?? (started ? filtered[0] : undefined)
+    if (next) {
+      jumping.current = { to: next.startMs, since: Date.now() }
+      onSeek(next.startMs)
+    } else onPause?.()
   }, [currentMs, playing, filtered, onSeek, onPause])
   const generation = useRef(0)
 

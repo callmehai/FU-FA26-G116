@@ -74,7 +74,6 @@ export function SpeechTimeline({
   startedAt: string | null
 }) {
   const { clips, list } = speech
-  const player = useClipPlayer(clips)
   const [filter, setFilter] = useState<string | null>(null)
   const [removing, setRemoving] = useState<SpeechClip | null>(null)
   const [mineOpen, setMineOpen] = useState(false)
@@ -82,23 +81,32 @@ export function SpeechTimeline({
   const box = useRef<HTMLOListElement>(null)
   const stuck = useRef(true)
 
-  // Speakers in the order they were first heard; their colour follows that order. Each counts the paragraphs its
-  // filter shows (BUGS 21/11: "Xem 26 lượt" counted sentences, and the filtered list showed fewer, merged ones), less
-  // those taken out of the record.
+  // Speakers in the order they were first heard; their colour follows that order. Each counts the sentences its filter
+  // shows, one item each (BUGS 21/11: "Xem 26 lượt" must match the filtered list), less those taken out of the record.
   const speakers = useMemo(() => {
     const seen = new Map<string, { id: string; name: string; count: number; slot: number }>()
     for (const clip of clips)
       if (!seen.has(clip.speakerId))
         seen.set(clip.speakerId, { id: clip.speakerId, name: clip.speakerName, count: 0, slot: seen.size })
     for (const speaker of seen.values())
-      speaker.count = groupClips(clips.filter((c) => c.speakerId === speaker.id)).filter((g) => !g.clips[0].excluded).length
+      speaker.count = clips.filter((c) => c.speakerId === speaker.id && !c.excluded).length
     return [...seen.values()]
   }, [clips])
   const slotOf = useMemo(() => new Map(speakers.map((s) => [s.id, s.slot])), [speakers])
   const shownFilter = filter && slotOf.has(filter) ? filter : null
-  const groups = useMemo(
-    () => groupClips(shownFilter ? clips.filter((c) => c.speakerId === shownFilter) : clips),
+  // Filtered to one speaker (Hải, 29/11/2026): each of their sentences stands alone, never joined to their next one
+  // across what others said, and the player's track is theirs only, so it plays one of their sentences after another.
+  const heard = useMemo(
+    () => (shownFilter ? clips.filter((c) => c.speakerId === shownFilter) : clips),
     [clips, shownFilter],
+  )
+  const player = useClipPlayer(heard)
+  const groups = useMemo(
+    () =>
+      shownFilter
+        ? heard.map((clip): Group => ({ key: clip.id, speakerId: clip.speakerId, clips: [clip] }))
+        : groupClips(heard),
+    [heard, shownFilter],
   )
 
   // Like a chat: a new line scrolls into view while the reader is at the bottom, and leaves them alone when not.
@@ -218,7 +226,6 @@ export function SpeechTimeline({
                 player={player}
                 canEdit={!!list?.canEdit}
                 canExclude={!!list?.canExclude}
-                alone={!!shownFilter}
                 onRemove={setRemoving}
                 onChanged={speech.reload}
               />
@@ -300,7 +307,6 @@ function Paragraph({
   player,
   canEdit,
   canExclude,
-  alone,
   onRemove,
   onChanged,
 }: {
@@ -309,8 +315,6 @@ function Paragraph({
   player: ClipPlayer
   canEdit: boolean
   canExclude: boolean
-  /** The record is filtered to one speaker: a sentence played stops at its end (Hải, Khánh 19/11/2026). */
-  alone: boolean
   onRemove: (clip: SpeechClip) => void
   onChanged: () => void
 }) {
@@ -380,9 +384,9 @@ function Paragraph({
             <button
               type="button"
               className={hearing && player.playing ? 'tl-play is-on' : 'tl-play'}
-              onClick={() => (hearing && player.playing ? player.toggle() : player.playFrom(first, { alone, then: alone ? group.clips.slice(1) : undefined }))}
+              onClick={() => (hearing && player.playing ? player.toggle() : player.playFrom(first))}
               aria-label={hearing && player.playing ? 'Tạm dừng' : `Nghe lại từ ${wall(first.startedAt)}`}
-              data-tooltip={hearing && player.playing ? 'Tạm dừng' : alone ? (group.clips.length > 1 ? 'Nghe cả đoạn' : 'Nghe câu này') : 'Nghe lại'}
+              data-tooltip={hearing && player.playing ? 'Tạm dừng' : 'Nghe lại'}
             >
               <Icon name={hearing && player.playing ? 'pause' : 'play'} size={12} />
               {length > 0 && formatClock(length)}
@@ -462,7 +466,7 @@ function Paragraph({
                       player={player}
                       picked={several && clip.id === picked.id}
                       onPick={() => setPickedId(clip.id)}
-                      onPlay={() => player.playFrom(clip, { alone })}
+                      onPlay={() => player.playFrom(clip)}
                     />
                   </Fragment>
                 ),
