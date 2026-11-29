@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { assignLineSpeaker, assignSpeaker } from '../../api/transcripts'
 import { Select } from '../../components/Select'
+import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toastContext'
 import { errorMessage } from '../../lib/errors'
 import type { Transcript, TranscriptPerson, TranscriptSegment, TranscriptSpeaker } from '../../types/transcript'
@@ -25,22 +26,40 @@ const BOTH = 'both:'
  * The voices as the per-mic record lists its speakers: "Người nói N" over one card each, beside the lines on a wide
  * card and above them when narrow (TranscriptView lays it out), as AI-eCabinet's RoomTranscript.
  */
-export function SpeakerList({ transcript, onChanged }: { transcript: Transcript; onChanged: () => void }) {
+export function SpeakerList({
+  transcript,
+  onChanged,
+  filter = null,
+  onFilter,
+}: {
+  transcript: Transcript
+  onChanged: () => void
+  /** The voice the lines are filtered to, by its key in `voicesOf`; null shows everyone. */
+  filter?: string | null
+  /** As the per-mic record (SpeechTimeline): each voice's time ends its row as a filter (Quang Huy, 28/11/2026). */
+  onFilter?: (voice: string | null) => void
+}) {
   const headingId = useId()
   if (transcript.speakers.length === 0) return null
   const { voices } = voicesOf(transcript.speakers)
+  const filters = !!onFilter && voices.size > 1
   return (
     <aside className="transcript-speakers" aria-labelledby={headingId}>
       <h3 id={headingId} className="tl-speakers-title">
         Người nói <span className="tl-pill">{voices.size}</span>
       </h3>
       <ul className="speaker-list">
-        {[...voices.values()].map((voice) => {
+        {[...voices.entries()].map(([key, voice]) => {
           const spoke = formatDuration(voice.speechMs)
           // A voice no one is named as yet reads quieter than a person, by its text alone: no box of its own.
           const unnamed = !assignedOf(voice.speaker)
+          const on = filters && filter === key
+          const name = voiceName(voice.speaker)
           return (
-            <li key={voice.speaker.label} className={unnamed ? 'speaker-row is-unnamed' : 'speaker-row'}>
+            <li
+              key={voice.speaker.label}
+              className={`speaker-row${unnamed ? ' is-unnamed' : ''}${filters ? ' tl-speaker' : ''}${on ? ' is-on' : ''}`}
+            >
               {transcript.canEdit ? (
                 <SpeakerPicker transcript={transcript} voice={voice} onChanged={onChanged} />
               ) : (
@@ -53,9 +72,23 @@ export function SpeakerList({ transcript, onChanged }: { transcript: Transcript;
                   {voiceName(voice.speaker)}
                 </span>
               )}
-              <span className="speaker-time" tabIndex={0} data-tooltip={`Nói tổng cộng ${spoke}`}>
-                {spoke}
-              </span>
+              {filters ? (
+                <button
+                  type="button"
+                  className={on ? 'tl-filter is-on' : 'tl-filter'}
+                  aria-pressed={on}
+                  aria-label={on ? 'Bỏ lọc' : `Chỉ xem lời của ${name}, nói tổng cộng ${spoke}`}
+                  data-tooltip={on ? 'Xem lại lời của mọi người' : `Chỉ xem lời của ${name}`}
+                  onClick={() => onFilter(on ? null : key)}
+                >
+                  <Icon name={on ? 'filterOff' : 'filter'} size={14} />
+                  {on ? 'Bỏ lọc' : spoke}
+                </button>
+              ) : (
+                <span className="speaker-time" tabIndex={0} data-tooltip={`Nói tổng cộng ${spoke}`}>
+                  {spoke}
+                </span>
+              )}
             </li>
           )
         })}

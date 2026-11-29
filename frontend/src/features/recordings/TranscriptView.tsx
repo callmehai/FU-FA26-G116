@@ -94,6 +94,26 @@ export function TranscriptView({
   const [saving, setSaving] = useState(false)
   // The takes (by index) the reader folded: a meeting of an hour reads as a long list otherwise (team test 21/11/2026).
   const [folded, setFolded] = useState<ReadonlySet<number>>(() => new Set())
+  // One voice's lines only (Quang Huy, 28/11/2026), as the per-mic record filters by speaker.
+  const [filter, setFilter] = useState<string | null>(null)
+  // Filtered to one voice, a run or a line played stops at its end instead of running on into someone else, as the
+  // per-mic record plays a sentence `alone` (Hải, Khánh 19/11/2026). `landed`: the player reached it, so moving the
+  // player elsewhere afterwards lets the audio play on.
+  const stop = useRef<{ from: number; to: number; landed: boolean } | null>(null)
+  useEffect(() => {
+    const at = stop.current
+    if (!at) return
+    const inside = currentMs >= at.from - 500 && currentMs < at.to
+    if (inside) at.landed = true
+    else if (!at.landed) return
+    else if (playing && currentMs >= at.to && currentMs < at.to + 1000) {
+      stop.current = null
+      onPause?.()
+    } else stop.current = null
+  }, [currentMs, playing, onPause])
+  useEffect(() => {
+    stop.current = null
+  }, [filter])
   const generation = useRef(0)
 
   const load = useCallback(async () => {
@@ -215,6 +235,15 @@ export function TranscriptView({
   }
   const at = (ms: number) => timeLabel(takes, ms)
   const marked = takes && takes.length > 1 ? takes : null
+  // A voice named into another person since it was picked is not a filter any more.
+  const shownFilter = filter && voices.has(filter) ? filter : null
+  const shown = shownFilter
+    ? transcript.segments.filter((segment) => one(segment.speakerLabel) === shownFilter)
+    : transcript.segments
+  const play = (from: number, to: number) => {
+    stop.current = shownFilter ? { from, to, landed: false } : null
+    onSeek(from)
+  }
   return (
     <div className="transcript">
       {progress}
@@ -282,12 +311,12 @@ export function TranscriptView({
       )}
       {/* As the per-mic record: the voices beside the lines on a wide card, above them when narrow. */}
       <div className={transcript.speakers.length > 0 ? 'transcript-body is-split' : 'transcript-body'}>
-        <SpeakerList transcript={transcript} onChanged={() => void load()} />
+        <SpeakerList transcript={transcript} onChanged={() => void load()} filter={shownFilter} onFilter={setFilter} />
         {transcript.segments.length === 0 ? (
           <p className="field-hint">Không nghe thấy lời nói nào trong bản ghi.</p>
         ) : (
           <ol className="tl-list transcript-list" aria-label="Lời thoại theo thời điểm nói">
-            {runs(transcript.segments, marked, (segment) => one(segment.speakerLabel)).map((run, i, all) => {
+            {runs(shown, marked, (segment) => one(segment.speakerLabel)).map((run, i, all) => {
               const who = speakerOf(run[0])
               const tone = who.tone
               // Heard right now: the run's button pauses it.
@@ -298,24 +327,28 @@ export function TranscriptView({
               // A folded take keeps only its line.
               if (isFolded && !startsTake) return null
               return (
-                <li key={run[0].id} className={isFolded ? 'tl-group is-folded' : 'tl-group'}>
+                <Fragment key={run[0].id}>
+                  {/* Its own item, so it stays at the top of the list while its take scrolls by, and the next take's
+                      line slides over it (Khánh, 29/11/2026). */}
                   {marked && startsTake && (
-                    <TakeLine
-                      takes={marked}
-                      index={take}
-                      folded={isFolded}
-                      onToggle={() =>
-                        setFolded((was) => {
-                          const next = new Set(was)
-                          if (!next.delete(take)) next.add(take)
-                          return next
-                        })
-                      }
-                      onDelete={transcript.canEdit && !running ? () => setDropping(take + 1) : undefined}
-                    />
+                    <li className={isFolded ? 'tl-take-item is-folded' : 'tl-take-item'}>
+                      <TakeLine
+                        takes={marked}
+                        index={take}
+                        folded={isFolded}
+                        onToggle={() =>
+                          setFolded((was) => {
+                            const next = new Set(was)
+                            if (!next.delete(take)) next.add(take)
+                            return next
+                          })
+                        }
+                        onDelete={transcript.canEdit && !running ? () => setDropping(take + 1) : undefined}
+                      />
+                    </li>
                   )}
                   {!isFolded && (
-                    <>
+                    <li className="tl-group">
                       <div className="tl-row tl-row-head">
                         <span className="tl-time">{at(run[0].startMs)}</span>
                         <span className="tl-rail" aria-hidden="true">
@@ -345,10 +378,20 @@ export function TranscriptView({
                           <button
                             type="button"
                             className="tl-play"
-                            onClick={() => (hearing && onPause ? onPause() : onSeek(run[0].startMs))}
+                            onClick={() =>
+                              hearing && onPause ? onPause() : play(run[0].startMs, run[run.length - 1].endMs)
+                            }
                             aria-label={hearing ? 'Tạm dừng' : `Nghe từ ${at(run[0].startMs)}`}
                             aria-pressed={hearing}
-                            data-tooltip={hearing ? 'Tạm dừng' : 'Nghe lại'}
+                            data-tooltip={
+                              hearing
+                                ? 'Tạm dừng'
+                                : shownFilter
+                                  ? run.length > 1
+                                    ? 'Nghe cả đoạn'
+                                    : 'Nghe câu này'
+                                  : 'Nghe lại'
+                            }
                           >
                             <Icon name={hearing ? 'pause' : 'play'} size={12} />
                           </button>
@@ -367,7 +410,7 @@ export function TranscriptView({
                           setEditing(null)
                           if (saved) void load()
                         }}
-                        onSeek={onSeek}
+                        onPlay={(segment) => play(segment.startMs, segment.endMs)}
                         lineSpeaker={(segment) => (
                           <LineSpeakerPicker
                             transcript={transcript}
@@ -379,9 +422,9 @@ export function TranscriptView({
                           />
                         )}
                       />
-                    </>
+                    </li>
                   )}
-                </li>
+                </Fragment>
               )
             })}
           </ol>
@@ -465,7 +508,7 @@ function RunParagraph({
   editing,
   onEdit,
   onDone,
-  onSeek,
+  onPlay,
   lineSpeaker,
 }: {
   run: TranscriptSegment[]
@@ -479,7 +522,8 @@ function RunParagraph({
   editing: string | null
   onEdit: (segmentId: string) => void
   onDone: (saved: boolean) => void
-  onSeek: (ms: number) => void
+  /** Plays one line: to its end alone while the transcript is filtered to one voice. */
+  onPlay: (segment: TranscriptSegment) => void
   /** The person button that changes who said one line; the run's first line is changed from its name. */
   lineSpeaker: (segment: TranscriptSegment) => ReactNode
 }) {
@@ -514,12 +558,12 @@ function RunParagraph({
                   onClick={() => {
                     setPickedId(segment.id)
                     // Selecting words to copy them does not jump the audio.
-                    if (!window.getSelection()?.toString()) onSeek(segment.startMs)
+                    if (!window.getSelection()?.toString()) onPlay(segment)
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
-                      onSeek(segment.startMs)
+                      onPlay(segment)
                     }
                   }}
                 >

@@ -4793,7 +4793,9 @@ audio.recording-player { height: 40px; }
 /* The take's number and clock fold or open its lines. */
 .tl-take-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: -6px 0 -6px -6px; padding: 0 8px 0 4px; border: 0; border-radius: var(--radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .tl-take-toggle:hover { background: var(--brand-wash); color: var(--brand); }
-.tl-group.is-folded .tl-take { padding-bottom: 6px; }
+/* A take's line stays at the top of the list while its lines scroll by; the next one slides over it (Khánh, 29/11/2026). */
+.tl-take-item { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+.tl-take-item.is-folded .tl-take { padding-bottom: 6px; }
 @media (pointer: coarse) { .tl-take-toggle { min-height: 40px; margin-block: -10px; } }
 .tl-group:last-child .tl-row-head:last-child .tl-rail::before { display: none; }
 .tl-dot { position: relative; width: 10px; height: 10px; margin-top: 11px; border-radius: 50%; background: var(--control-line); }
