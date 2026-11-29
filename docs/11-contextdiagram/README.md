@@ -17,6 +17,10 @@ dưới, Chair trái, OAuth Provider và Resend Email phải, Approver, System A
 đúng một luồng ra, một luồng vào, vẽ thành một cặp đường song song cách nhau 80 px; các đường cắm vào hình tròn cũng
 cách đều 80 px, không đường nào cắt nhau. Guest chuyển từ cạnh Participant sang góc dưới phải.
 
+Ngày 29/11/2026 bổ sung luồng biên bản. TrustCabinet gửi yêu cầu duyệt và bản dự thảo cho Chair. Chair gửi lại
+quyết định duyệt hoặc lý do trả lại. Participant nhận biên bản đã ban hành. Hình 1 trong Report 3 và slide 27
+của bộ trình bày dùng cùng bản xuất PNG.
+
 Khi chỉnh sửa, giữ ranh giới hệ thống và các hệ thống/actor bên ngoài đúng theo tài liệu kiến trúc;
 cập nhật PNG sau khi sửa source. Dùng [quy tắc chỉnh draw.io](../../DRAWIO_EDITING_RULES.md) và
 [drawio-skill](../../.agents/skills/drawio-skill/SKILL.md) của repository.
