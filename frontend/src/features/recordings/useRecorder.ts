@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { MIC_PROCESSING } from '../../lib/micProcessing'
 import { levelDb } from '../speech/clipCutter'
 import { openChosenMic } from './micChoice'
 
@@ -48,13 +49,10 @@ function micErrorMessage(error: unknown) {
 
 /**
  * The microphone on its own: the meeting page, where everyone sits in one room around the Secretary's laptop.
- * `deviceId` is the mic chosen in `MicSelect`.
+ * `deviceId` is the mic chosen in `MicSelect`. Automatic gain off, as every mic the app opens (ADR-0090).
  */
 export async function openMic(deviceId?: string): Promise<RecordingInput> {
-  const stream = await openChosenMic(
-    { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-    deviceId,
-  )
+  const stream = await openChosenMic(MIC_PROCESSING, deviceId)
   return { stream, release: () => stream.getTracks().forEach((track) => track.stop()) }
 }
 

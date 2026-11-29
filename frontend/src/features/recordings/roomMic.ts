@@ -1,6 +1,7 @@
 import { completeRoomTake, beginRoomTake, sendRoomPart } from '../../api/recordings'
 import { ApiError } from '../../api/client'
 import { errorMessage, isApiError } from '../../lib/errors'
+import { MIC_PROCESSING } from '../../lib/micProcessing'
 import type { RoomTakeSaved } from '../../types/recording'
 import { levelDb, SAMPLE_RATE } from '../speech/clipCutter'
 import { Resampler } from '../speech/wav'
@@ -45,8 +46,9 @@ interface MicSource {
 }
 
 /**
- * The laptop's mic as 16 kHz blocks. Automatic gain stays on: unlike a personal mic, the room's must lift the voices
- * at the far end of the table.
+ * The laptop's mic as 16 kHz blocks. Automatic gain is off, as on every mic the app opens (ADR-0090): it overloaded
+ * the room mic on a loud voice after a quiet one, and in a hybrid meeting the people online heard it. The far end of
+ * the table comes out quieter; the speech worker evens the take out before transcribing it.
  */
 async function openMic(
   onBlock: (samples: Float32Array) => void,
@@ -54,10 +56,7 @@ async function openMic(
   deviceId?: string,
 ): Promise<MicSource> {
   // The mic picked in the call room or on the mic card; a choice that is gone falls back to the default.
-  const stream = await openChosenMic(
-    { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-    deviceId,
-  )
+  const stream = await openChosenMic(MIC_PROCESSING, deviceId)
   const context = new AudioContext()
   try {
     await context.audioWorklet.addModule(speechTapUrl)
