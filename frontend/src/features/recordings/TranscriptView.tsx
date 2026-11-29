@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { deleteRoomTake } from '../../api/recordings'
 import { editTranscriptSegment, getTranscript, getTranscriptText, retryTranscript } from '../../api/transcripts'
 import { Badge } from '../../components/Badge'
@@ -96,24 +96,22 @@ export function TranscriptView({
   const [folded, setFolded] = useState<ReadonlySet<number>>(() => new Set())
   // One voice's lines only (Quang Huy, 28/11/2026), as the per-mic record filters by speaker.
   const [filter, setFilter] = useState<string | null>(null)
-  // Filtered to one voice, a run or a line played stops at its end instead of running on into someone else, as the
-  // per-mic record plays a sentence `alone` (Hải, Khánh 19/11/2026). `landed`: the player reached it, so moving the
-  // player elsewhere afterwards lets the audio play on.
-  const stop = useRef<{ from: number; to: number; landed: boolean } | null>(null)
+  // The filtered voice's lines; null when the transcript shows everyone, or the voice was since named into another.
+  const filtered = useMemo(() => {
+    if (state.kind !== 'loaded' || !filter) return null
+    const { voices, one } = voicesOf(state.transcript.speakers)
+    if (!voices.has(filter)) return null
+    return state.transcript.segments.filter((segment) => one(segment.speakerLabel) === filter)
+  }, [state, filter])
+  // Filtered, the recording plays that voice only: whatever others said between its lines is skipped, and the player
+  // stops after its last line (Hải, 29/11/2026).
   useEffect(() => {
-    const at = stop.current
-    if (!at) return
-    const inside = currentMs >= at.from - 500 && currentMs < at.to
-    if (inside) at.landed = true
-    else if (!at.landed) return
-    else if (playing && currentMs >= at.to && currentMs < at.to + 1000) {
-      stop.current = null
-      onPause?.()
-    } else stop.current = null
-  }, [currentMs, playing, onPause])
-  useEffect(() => {
-    stop.current = null
-  }, [filter])
+    if (!playing || !filtered?.length) return
+    if (filtered.some((segment) => currentMs >= segment.startMs && currentMs < segment.endMs)) return
+    const next = filtered.find((segment) => segment.startMs > currentMs)
+    if (next) onSeek(next.startMs)
+    else onPause?.()
+  }, [currentMs, playing, filtered, onSeek, onPause])
   const generation = useRef(0)
 
   const load = useCallback(async () => {
@@ -235,15 +233,11 @@ export function TranscriptView({
   }
   const at = (ms: number) => timeLabel(takes, ms)
   const marked = takes && takes.length > 1 ? takes : null
-  // A voice named into another person since it was picked is not a filter any more.
-  const shownFilter = filter && voices.has(filter) ? filter : null
-  const shown = shownFilter
-    ? transcript.segments.filter((segment) => one(segment.speakerLabel) === shownFilter)
-    : transcript.segments
-  const play = (from: number, to: number) => {
-    stop.current = shownFilter ? { from, to, landed: false } : null
-    onSeek(from)
-  }
+  const shownFilter = filtered ? filter : null
+  // Filtered, each line stands alone rather than joining the voice's next line across what others said (Hải, 29/11/2026).
+  const grouped = runs(filtered ?? transcript.segments, marked, (segment) =>
+    filtered ? segment.id : one(segment.speakerLabel),
+  )
   return (
     <div className="transcript">
       {progress}
@@ -316,7 +310,7 @@ export function TranscriptView({
           <p className="field-hint">Không nghe thấy lời nói nào trong bản ghi.</p>
         ) : (
           <ol className="tl-list transcript-list" aria-label="Lời thoại theo thời điểm nói">
-            {runs(shown, marked, (segment) => one(segment.speakerLabel)).map((run, i, all) => {
+            {grouped.map((run, i, all) => {
               const who = speakerOf(run[0])
               const tone = who.tone
               // Heard right now: the run's button pauses it.
@@ -378,20 +372,10 @@ export function TranscriptView({
                           <button
                             type="button"
                             className="tl-play"
-                            onClick={() =>
-                              hearing && onPause ? onPause() : play(run[0].startMs, run[run.length - 1].endMs)
-                            }
+                            onClick={() => (hearing && onPause ? onPause() : onSeek(run[0].startMs))}
                             aria-label={hearing ? 'Tạm dừng' : `Nghe từ ${at(run[0].startMs)}`}
                             aria-pressed={hearing}
-                            data-tooltip={
-                              hearing
-                                ? 'Tạm dừng'
-                                : shownFilter
-                                  ? run.length > 1
-                                    ? 'Nghe cả đoạn'
-                                    : 'Nghe câu này'
-                                  : 'Nghe lại'
-                            }
+                            data-tooltip={hearing ? 'Tạm dừng' : 'Nghe lại'}
                           >
                             <Icon name={hearing ? 'pause' : 'play'} size={12} />
                           </button>
@@ -410,7 +394,7 @@ export function TranscriptView({
                           setEditing(null)
                           if (saved) void load()
                         }}
-                        onPlay={(segment) => play(segment.startMs, segment.endMs)}
+                        onPlay={(segment) => onSeek(segment.startMs)}
                         lineSpeaker={(segment) => (
                           <LineSpeakerPicker
                             transcript={transcript}
@@ -522,7 +506,7 @@ function RunParagraph({
   editing: string | null
   onEdit: (segmentId: string) => void
   onDone: (saved: boolean) => void
-  /** Plays one line: to its end alone while the transcript is filtered to one voice. */
+  /** Plays from one line. */
   onPlay: (segment: TranscriptSegment) => void
   /** The person button that changes who said one line; the run's first line is changed from its name. */
   lineSpeaker: (segment: TranscriptSegment) => ReactNode
