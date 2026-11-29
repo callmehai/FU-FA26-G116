@@ -213,6 +213,10 @@ một người được gợi ý cho nhiều giọng. Giọng thứ hai trở đ
 (cosine giữa hai vector giọng ≥ `VoiceId:SameVoiceThreshold`, 0,7). Thiếu điều kiện này, người chưa đăng ký
 có giọng gần một người đã đăng ký bị gợi ý tên (11% lời của họ trên bộ sạch); ở 0,7 không còn trường hợp nào,
 còn lời của người đã đăng ký được gợi ý đúng tăng từ 97% lên 99% (đo lại 29/10/2026, `evaluate.py --rule`).
+Từ [ADR-0093](../05-decisions/0093-giong-thu-hai-khong-giong-giong-dau-van-goi-y.md), giọng khớp rõ nhất với một người
+đã được gợi ý cho giọng khác, đạt `SecondVoiceThreshold` so với giọng mẫu nhưng không giống giọng đầu, vẫn được gợi ý
+người đó ở dạng **sát điểm** (máy không tự gán, như ADR-0087): Thư ký nghe rồi xác nhận. Buổi thử 29/11/2026, giọng thứ
+hai của Lộc (0,709) trước đó không có gợi ý nào.
 Giọng gợi ý kém chắc hơn có `sameAsLabel`: nhãn của giọng chắc hơn (giọng đã được Thư ký gán đúng người đó
 thì nó đứng đầu, gán người khác thì bị loại khỏi nhóm). FE hiện "Cùng giọng với Người nói N" và cho gán cả
 hai trong một lần. Hai giọng đều giữ gợi ý; máy không tự gộp, vì gộp sai là gán nhầm tên người.
