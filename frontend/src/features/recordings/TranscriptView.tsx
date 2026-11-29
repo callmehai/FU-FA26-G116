@@ -94,6 +94,8 @@ export function TranscriptView({
   const [saving, setSaving] = useState(false)
   // The takes (by index) the reader folded: a meeting of an hour reads as a long list otherwise (team test 21/11/2026).
   const [folded, setFolded] = useState<ReadonlySet<number>>(() => new Set())
+  // One voice's lines only (Quang Huy, 28/11/2026), as the per-mic record filters by speaker.
+  const [filter, setFilter] = useState<string | null>(null)
   const generation = useRef(0)
 
   const load = useCallback(async () => {
@@ -215,6 +217,11 @@ export function TranscriptView({
   }
   const at = (ms: number) => timeLabel(takes, ms)
   const marked = takes && takes.length > 1 ? takes : null
+  // A voice named into another person since it was picked is not a filter any more.
+  const shownFilter = filter && voices.has(filter) ? filter : null
+  const shown = shownFilter
+    ? transcript.segments.filter((segment) => one(segment.speakerLabel) === shownFilter)
+    : transcript.segments
   return (
     <div className="transcript">
       {progress}
@@ -282,12 +289,12 @@ export function TranscriptView({
       )}
       {/* As the per-mic record: the voices beside the lines on a wide card, above them when narrow. */}
       <div className={transcript.speakers.length > 0 ? 'transcript-body is-split' : 'transcript-body'}>
-        <SpeakerList transcript={transcript} onChanged={() => void load()} />
+        <SpeakerList transcript={transcript} onChanged={() => void load()} filter={shownFilter} onFilter={setFilter} />
         {transcript.segments.length === 0 ? (
           <p className="field-hint">Không nghe thấy lời nói nào trong bản ghi.</p>
         ) : (
           <ol className="tl-list transcript-list" aria-label="Lời thoại theo thời điểm nói">
-            {runs(transcript.segments, marked, (segment) => one(segment.speakerLabel)).map((run, i, all) => {
+            {runs(shown, marked, (segment) => one(segment.speakerLabel)).map((run, i, all) => {
               const who = speakerOf(run[0])
               const tone = who.tone
               // Heard right now: the run's button pauses it.
