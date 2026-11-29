@@ -162,8 +162,12 @@ Thư ký xoá lượt thứ `take` (đếm từ 1) của một bản ghi phòng 
 
 - Tiếng của lượt bị cắt khỏi tệp (một tệp mới thay tệp cũ, header WAV ghi lại độ dài). `takes` bỏ lượt đó, các
   lượt sau dời lên đúng độ dài của nó.
-- Bản gỡ băng đã xong: câu bắt đầu trong lượt bị bỏ, câu sau dời giờ lên. Chữ đã sửa và tên đã gán của các lượt khác
-  giữ nguyên. Giọng chỉ có trong lượt đó bị bỏ cùng. Không chuyển chữ lại.
+- Bản gỡ băng đã xong: bỏ **từng từ** nói trong lượt bị xoá, theo mốc giờ của từ (SCRUM-284). Câu vắt qua chỗ nối giữa
+  hai lượt chỉ mất phần nói trong lượt bị xoá, phần nói trong lượt giữ lại vẫn còn. Câu không còn từ nào thì bị bỏ.
+  Câu không có mốc giờ từng từ (Thư ký đã sửa chữ, hoặc bản gỡ băng cũ) thì bỏ nếu bắt đầu trong lượt bị xoá, còn lại
+  giữ cả câu. Câu sau dời giờ lên. Chữ đã sửa và tên đã gán của các lượt khác giữ nguyên. Giọng chỉ có trong lượt đó bị
+  bỏ cùng. Không chuyển chữ lại. Từ bản sửa này, mốc giờ từng từ được lưu đúng như máy đo, kể cả khi từ nằm ngoài lượt
+  chứa câu đó.
 - Bản gỡ băng còn chờ hoặc đang chạy: chạy lại từ tệp ngắn hơn. Câu của lần chạy xong trước đó vẫn bị cắt và dời như
   trên, để lần chạy sau tìm thấy phần sửa tay đúng chỗ ([ADR-0077](../05-decisions/0077-giu-phan-sua-tay-khi-go-bang-lai.md)).
 - Nhật ký kiểm toán ghi `recording.take_deleted` kèm lượt, độ dài và số câu đã bỏ.

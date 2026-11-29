@@ -563,8 +563,10 @@ public sealed class TranscriptionService(IMeetingRepository meetings, IRecording
                         TranscriptId = transcriptId, Position = i + 1, StartMs = s.StartMs, EndMs = s.EndMs,
                         Text = edited ? s.Before!.Text!
                             : text.Length > TranscriptRules.MaxSegmentText ? text[..TranscriptRules.MaxSegmentText] : text,
-                        // The machine's word times belonged to the words it wrote, not to the Secretary's.
-                        WordStartsMs = edited || text.Length > TranscriptRules.MaxSegmentText ? null : WordTimings.Within(WordTimings.Of(text, s.Segment.WordStartsMs), s.StartMs, s.EndMs),
+                        // The machine's word times belonged to the words it wrote, not to the Secretary's. Kept as the
+                        // worker measured them, even past the line's take (FitToTake): erasing a take then cuts each word by
+                        // when it was said (SCRUM-284). A reader keeps them inside the line (WordTimings.ForLine).
+                        WordStartsMs = edited || text.Length > TranscriptRules.MaxSegmentText ? null : WordTimings.Of(text, s.Segment.WordStartsMs),
                         WordConfidence = edited || text.Length > TranscriptRules.MaxSegmentText ? null : WordScores.Of(text, s.Segment.WordConfidence),
                         EditedById = edited ? s.Before!.EditedById : null, EditedAt = edited ? s.Before!.EditedAt : null,
                         SpeakerLabel = s.Segment.Speaker is null ? "" : labels[s.Segment.Speaker], CreatedAt = now, UpdatedAt = now,
