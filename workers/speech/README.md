@@ -228,7 +228,12 @@ Các bước xử lý một bản ghi:
 7. **Dấu câu và chữ hoa** bằng viBERT-capu. Model gắn cho mỗi từ một thao tác (giữ nguyên, viết hoa,
    thêm `,` `.` `:` `?`) và đọc lại tối đa ba lần. Model luôn đọc chữ thường: chữ hoa nó gắn được giữ riêng và
    chỉ đặt vào ở cuối, cộng thêm chữ hoa cho từ đầu mỗi câu (sau `.` `?` `!`). Đọc lại chính chữ hoa của mình, model
-   viết hoa luôn từ kế tiếp, và sau ba lần cả dòng thành Viết Hoa Như Tiêu Đề (buổi họp 22/11/2026). Các đoạn liền nhau của cùng một người, cách nhau
+   viết hoa luôn từ kế tiếp, và sau ba lần cả dòng thành Viết Hoa Như Tiêu Đề (buổi họp 22/11/2026). Chữ hoa dồn dày
+   (từ 3 chữ hoa trong 4 từ mỗi bên) chỉ giữ khi model chắc từ 0,95; chữ hoa đứng lẻ (tên người trong câu) giữ như model
+   gắn; viết hoa cả từ chỉ cho từ không dấu (từ viết tắt). Đọc to một danh sách tên màn hình, model coi mỗi cụm là tiêu
+   đề và viết hoa ở 0,5–0,9 ("Đăng Nhập Nội Bộ Năng Suất Xác Thực", "Kết thúc VÀ ghi chú", buổi họp 29/11/2026). Trên
+   2.760 đoạn của 13 bản gỡ băng thật: cụm viết hoa từ 3 từ liền 63 → 10, tên người gần như giữ nguyên (Hải 41 → 41,
+   Huy 52 → 49); một ngưỡng chung 0,95 cho mọi chữ hoa thì mất cả tên (Huy 52 → 37, Khánh 19 → 9). Các đoạn liền nhau của cùng một người, cách nhau
    không quá 5 giây, được đọc chung thành một đoạn văn, nên chỗ ngắt hơi giữa câu không thành dấu
    chấm. Model chỉ sửa từ tại chỗ, không thêm hay bớt từ, nên mốc giờ của từng đoạn giữ nguyên;
    lỡ số từ đổi thì đoạn đó quay về cách cũ (viết hoa chữ đầu, dấu chấm cuối).
