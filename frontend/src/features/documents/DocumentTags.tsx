@@ -28,10 +28,16 @@ export function FileTypeTag({ pdf, size = 32 }: { pdf: boolean; size?: number })
   )
 }
 
-/** BR-081: a Secret meeting's documents are read in the browser only. */
-export function OnlineOnly() {
+/**
+ * BR-081: a Secret meeting's documents are read in the browser only, and so are an Internal meeting's for a guest
+ * (ADR-0089). A guest is not told the sensitivity, so their tooltip does not name it.
+ */
+export function OnlineOnly({ guest = false }: { guest?: boolean }) {
+  const tooltip = guest
+    ? 'Khách mời chỉ xem tài liệu trực tuyến, không tải về'
+    : 'Cuộc họp Mật: tài liệu chỉ xem trực tuyến, không tải về'
   return (
-    <span className="online-only" data-tooltip="Cuộc họp Mật: tài liệu chỉ xem trực tuyến, không tải về">
+    <span className="online-only" data-tooltip={tooltip}>
       <Icon name="lock" size={14} />
       Chỉ xem trực tuyến
     </span>

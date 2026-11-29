@@ -25,7 +25,7 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
     ISummarySourceQuery summarySources, IMeetingSummaryRepository summaries, IMinutesRenderer renderer,
     INotificationRepository notifications, IAuditLogRepository auditLog, IUnitOfWork unitOfWork, IMeetingRepository meetings,
     TimeProvider clock, ILogger<MinutesService> logger, IEmailMessageRepository emails, IOptions<EmailDeliveryOptions> email,
-    IMeetingChangePublisher? changes = null)
+    IAuditService audit, IMeetingChangePublisher? changes = null)
     : IMinutesService
 {
     /// <summary>The other officer's open Biên bản tab, and every reader's once a revision is issued, re-reads (minutesChanged).
@@ -156,23 +156,30 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
     {
         try
         {
-            return await ReadAsync(async token =>
+            var (outcome, meeting) = await ReadAsync<(MinutesOutcome, Meeting?)>(async token =>
             {
                 var row = await minutes.FindAsync(minutesId, token);
-                if (row is null) return new MinutesOutcome(MinutesFailure.NotFound);
+                if (row is null) return (new(MinutesFailure.NotFound), null);
                 var (meeting, failure) = await ReadableAsync(row.MeetingId, actorId, token);
-                if (meeting is null) return new(failure);
+                if (meeting is null) return (new(failure), null);
                 // Issued minutes, and the revisions they replaced, download for everyone who may read them (PO, Q7 settled
                 // 08/11/2026); a draft or a revision waiting for approval is the two officers' alone (BR-139).
-                if (!SummaryService.Manages(meeting, actorId) && !ReaderVisible(row.Status)) return new(MinutesFailure.NotFound);
-                if (meeting.Sensitivity == Sensitivity.Secret) return new(MinutesFailure.SecretMeeting);
+                if (!SummaryService.Manages(meeting, actorId) && !ReaderVisible(row.Status)) return (new(MinutesFailure.NotFound), null);
+                if (meeting.Sensitivity == Sensitivity.Secret) return (new(MinutesFailure.SecretMeeting), null);
                 var name = string.Concat($"Biên bản - {meeting.Title}".Split(Path.GetInvalidFileNameChars()));
                 var stem = name.Length > 120 ? name[..120] : name;
-                return new(Data: format == MinutesExportFormat.Pdf
+                return (new MinutesOutcome(Data: format == MinutesExportFormat.Pdf
                     ? new MinutesFile($"{stem}.pdf", renderer.BuildPdf(row.Content), "application/pdf")
                     : new MinutesFile($"{stem}.docx", renderer.BuildDocx(row.Content),
-                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")), meeting);
             }, ct);
+            // ADR-0089: an Internal meeting's minutes leave the system with a trace (BR-010). Recorded before the file is
+            // handed over; no audit row, no file.
+            if (meeting is { Sensitivity: Sensitivity.Internal })
+                await audit.RecordAsync(AuditActions.MinutesDownloaded, AuditActions.MinutesObjectType, minutesId, actorId,
+                    new { meetingId = meeting.Id, sensitivity = meeting.Sensitivity.ToString(),
+                        format = format.ToString().ToLowerInvariant() }, ct);
+            return outcome;
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {

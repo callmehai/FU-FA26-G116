@@ -23,6 +23,7 @@ public sealed class MinUnitRound1Tests
     private readonly FakeMeetingSummaryRepository _summaries = new();
     private readonly FakeNotificationRepository _notifications = new();
     private readonly FakeAuditLog _audit = new();
+    private readonly FakeAuditService _auditService = new();
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly FakeMeetingRepository _meetings = new();
     private readonly FakeEmailMessageRepository _emails = new();
@@ -54,7 +55,7 @@ public sealed class MinUnitRound1Tests
 
     private MinutesService Service() => new(_minutes, _sources, _summarySources, _summaries, new FakeMinutesRenderer(),
         _notifications, _audit, _unitOfWork, _meetings, new FixedClock(Now), _logger, _emails,
-        Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }), _changes);
+        Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }), _auditService, _changes);
 
     private MeetingMinutes Revision(MinutesStatus status, int number = 1, Guid? supersedes = null)
     {
@@ -480,6 +481,7 @@ public sealed class MinUnitRound1Tests
         Assert.Equal("Biên bản - Họp tổng kết.docx", file.FileName);
         Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", file.ContentType);
         Assert.NotEmpty(file.Bytes);
+        Assert.Empty(_auditService.Actions);
         Assert.Empty(_logger.Records);
     }
 
@@ -528,6 +530,37 @@ public sealed class MinUnitRound1Tests
         Assert.StartsWith("Biên bản - ", file.FileName);
         Assert.EndsWith(".docx", file.FileName);
         Assert.Empty(_logger.Records);
+    }
+
+    [Fact(DisplayName = "MinutesService.ExportAsync/UTC005 internal minutes download is audited first")]
+    [Trait("UTC", "MinutesService.ExportAsync/UTC005")]
+    [Trait("Trait", "UTC")]
+    public async Task Export_InternalMeetingAudited()
+    {
+        _meetings.Meetings[0].Sensitivity = Sensitivity.Internal;
+        var row = Revision(MinutesStatus.Issued);
+
+        var outcome = await Service().ExportAsync(row.Id, _member, MinutesExportFormat.Pdf);
+
+        Assert.Equal(MinutesFailure.None, outcome.Failure);
+        Assert.Equal("application/pdf", Assert.IsType<MinutesFile>(outcome.Data).ContentType);
+        Assert.Equal([AuditActions.MinutesDownloaded], _auditService.Actions);
+        Assert.Equivalent(new { meetingId = _meetings.Meetings[0].Id, sensitivity = "Internal", format = "pdf" },
+            _auditService.Details.Single());
+        Assert.Empty(_logger.Records);
+    }
+
+    [Fact(DisplayName = "MinutesService.ExportAsync: no audit row, no internal minutes")]
+    public async Task Export_InternalMeetingWithoutAuditRowGivesNoFile()
+    {
+        _meetings.Meetings[0].Sensitivity = Sensitivity.Internal;
+        var row = Revision(MinutesStatus.Issued);
+        _auditService.Fail = new PersistenceUnavailableException();
+
+        var outcome = await Service().ExportAsync(row.Id, _member, MinutesExportFormat.Docx);
+
+        Assert.Equal(MinutesFailure.ReadFailed, outcome.Failure);
+        Assert.Null(outcome.Data);
     }
 
     // MinutesService.GetRevisionAsync (Minutes.GetRevision/UTC001-UTC004)

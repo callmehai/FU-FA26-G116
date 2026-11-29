@@ -192,7 +192,8 @@ tự dựng bản xem: PDF bằng pdf.js, DOCX bằng `docx-preview`.
 | `X-Content-Type-Options` | `nosniff` |
 
 `download=true` là lần **tải về** (AF-1): cuộc họp `Secret` bị chặn (`MSG159`, BR-081), kể cả khi mức mật vừa đổi
-sau lúc mở trình xem. Không có tham số (hoặc `download=false`) là lần **xem**. Chỉ nhận `true`/`false`; giá trị khác bị
+sau lúc mở trình xem; Khách tải tài liệu của cuộc họp `Internal` bị chặn (`MSG485`, BR-081, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)), thành viên nội bộ vẫn
+tải được. Không có tham số (hoặc `download=false`) là lần **xem**. Chỉ nhận `true`/`false`; giá trị khác bị
 ASP.NET Core trả `400` không có `code`.
 
 **Giới hạn của BR-081.** Trình duyệt phải tự dựng bản xem từ tệp gốc, nên lần xem vẫn đưa **đúng byte gốc** tới trình
@@ -202,15 +203,16 @@ phân biệt được. Đây là rủi ro đã biết khi không chuyển đổi
 endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server, không đóng dấu tên người
 xem).
 
-**Nhật ký kiểm toán** (BR-011): cuộc họp `Secret` ghi một dòng `AuditLogEntry` cho mỗi lần
-xem thành công — `action` `document.viewed` (không có `document.downloaded`: tài liệu Mật không tải được, các mức
-khác không ghi nhật ký — [ADR-0057](../05-decisions/0057-ba-muc-mat-nhu-ai-ecabinet.md)), `objectType` `MeetingDocument`,
+**Nhật ký kiểm toán** (BR-010, BR-011): cuộc họp `Secret` ghi một dòng `AuditLogEntry` cho mỗi lần
+xem thành công — `action` `document.viewed` (tài liệu Mật không tải được); cuộc họp `Internal` ghi một dòng cho mỗi lần
+thành viên nội bộ **tải về** — `action` `document.downloaded` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282; xem tài liệu `Internal` không ghi).
+Cả hai dòng có `objectType` `MeetingDocument`,
 `objectId` là MeetingDocument ID, `details` có `meetingId`, `fileName`, `sensitivity`; Khách đọc thì `actorId` là `null`
 và `details` có thêm `guestInvitationId`. **Lưu ý cho màn nhật ký (SCRUM-16):** `actorId = null` vốn nghĩa là
 hệ thống tự làm (BR-029); dòng có `details.guestInvitationId` là Khách, phải hiện là Khách (tên mời / email của lời
 mời), không phải "Hệ thống". Dòng được ghi sau khi mở được
-tệp và **trước** khi gửi byte; không ghi được thì không gửi tệp (`MSG158`/`MSG160`). Cuộc họp `Normal`/`Internal`
-không ghi. Object đã mất (`MSG382`) cũng không ghi kiểm toán: không có gì được gửi.
+tệp và **trước** khi gửi byte; không ghi được thì không gửi tệp (`MSG158`/`MSG160`). Cuộc họp `Normal` không ghi,
+cuộc họp `Internal` chỉ ghi lần tải về. Object đã mất (`MSG382`) cũng không ghi kiểm toán: không có gì được gửi.
 
 ### Lỗi
 
@@ -220,6 +222,7 @@ không ghi. Object đã mất (`MSG382`) cũng không ghi kiểm toán: không c
 | 404 | `MSG156` | cả hai | Không xem được cuộc họp, cuộc họp không tồn tại, tài liệu đã gỡ, ID tài liệu của cuộc họp khác, hoặc tài liệu chỉ gắn biểu quyết nháp mà người gọi không phải Chủ toạ / Thư ký — **cùng một body** |
 | 500 | `MSG157` | danh sách | Lỗi đọc DB; FE không được hiển thị như danh sách rỗng |
 | 403 | `MSG159` | `content?download=true` | Cuộc họp `Secret` |
+| 403 | `MSG485` | `content?download=true` | Khách tải tài liệu của cuộc họp `Internal` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)); xem vẫn được, không ghi kiểm toán |
 | 503 | `MSG158` | `content` | Không đưa được tệp, lỗi tạm thời: kho chưa cấu hình hoặc lỗi, DB lỗi, không ghi được nhật ký kiểm toán |
 | 410 | `MSG382` | `content` (xem và tải về) | Dòng tài liệu còn nhưng object đã mất hẳn khỏi kho (`NoSuchKey`, ví dụ ai đó xoá thẳng trong bucket). Trước 02/11/2026 trả `MSG158` "Vui lòng thử lại", thử lại không bao giờ được |
 | 503 | `MSG160` | `content?download=true` | Như `MSG158`. Riêng lỗi DB ở bước kiểm tài khoản đang hoạt động (trước khi đọc tham số) luôn trả `MSG158` |
@@ -229,7 +232,7 @@ không ghi. Object đã mất (`MSG382`) cũng không ghi kiểm toán: không c
 Khách (token từ `POST /api/guest-access/invitations/{id}/verify`, [contract UC-04](16-truy-cap-khach-uc04.md)) gọi được
 **hai endpoint đọc** ở trên, với cùng response như thành viên. PO chốt 30/10/2026: Khách xem **mọi** tài liệu của cuộc họp
 (không chỉ tài liệu gắn mục nghị sự hay biểu quyết) và **được tải về** — trừ cuộc họp `Secret`, vẫn `403/MSG159` như mọi
-người (BR-081).
+người (BR-081), và cuộc họp `Internal`, `403/MSG485` (chỉ xem trực tuyến, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282).
 
 Mỗi request kiểm lại phiên Khách trong DB (`GuestSessionAccess`, cùng luật với Agenda / Thành phần tham dự, SCRUM-120):
 
@@ -266,7 +269,8 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
   `URL.createObjectURL` + `<a download>` với `fileName` từ danh sách. Mở tài liệu (cả từ phòng họp, UC-35a, UC-35b) = khung xem
   phủ trên trang đang đứng, tự gọi API ([ADR-0066](../05-decisions/0066-tai-lieu-mo-trong-khung-xem-tren-trang.md)).
 - `client.ts` hiện đọc JSON; cần một biến thể trả `Blob` cho `content` nhưng vẫn đọc body JSON khi lỗi để lấy `code`.
-- Nút Tải về ẩn khi `sensitivity === 'Secret'` (lấy từ `GET /api/meetings/{id}`); server vẫn chặn.
+- Nút Tải về ẩn khi `sensitivity === 'Secret'` (lấy từ `GET /api/meetings/{id}`); với Khách, ẩn khi phiên trả
+  `canDownload = false` (cuộc họp `Secret` hoặc `Internal`). Server vẫn chặn; gặp `MSG485` thì FE đọc lại phiên Khách.
 - Chỉ đọc sau khi kết thúc (BR-079, BR-080), nút Tải lên chỉ cho Chủ toạ/Thư ký: lấy `status` và `myMeetingRole` từ
   `GET /api/meetings/{id}`, endpoint danh sách không lặp lại.
 - Nhóm **Biểu quyết** (UC-35a AF-1) lấy từ `votes`: "Đã đọc" khi có `readConfirmedAt`, "Chưa đọc" khi `canConfirmRead`,
@@ -322,7 +326,8 @@ nhớ): nhóm theo mục đúng thứ tự `position`, tài liệu gắn mục 1
 không hiện, `currentAgendaItemId`, `pageCount`/`commentCount`/`addedBy`; cuộc họp rỗng; cuộc họp đã kết thúc vẫn đọc
 được; người ngoài, cuộc họp không tồn tại, thành viên của cuộc họp `Draft` → cùng `404/MSG156`; lỗi đọc DB →
 `MSG157`; byte trả về khớp, header `attachment` + `filename*`, `no-store`, `nosniff`, `Content-Length`; `Normal`
-không ghi kiểm toán; `Secret` xem được và ghi `document.viewed`, tải về `403/MSG159` (cả Chủ toạ) không ghi gì thêm;
+không ghi kiểm toán; `Internal` xem không ghi, tải về ghi `document.downloaded` trước khi gửi tệp, lỗi ghi thì `MSG160`
+(SCRUM-282); `Secret` xem được và ghi `document.viewed`, tải về `403/MSG159` (cả Chủ toạ) không ghi gì thêm;
 tài liệu đã gỡ / của cuộc họp khác / không tồn tại → `MSG156`, kể cả
 khi tải về từ cuộc họp `Secret` (không trả `403` để lộ ID); tải về `Secret` khi object thiếu vẫn `MSG159` (chặn trước khi
 chạm kho); lỗi DB lúc tra tài liệu → `MSG158`/`MSG160`;

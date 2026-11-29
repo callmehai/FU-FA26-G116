@@ -26,8 +26,12 @@ public interface IFileStorage
     Task DeleteAsync(string key, CancellationToken ct);
 }
 
-/// <summary><see cref="FileMissing"/>: the row is there but its object is gone from the store, so trying again cannot help.</summary>
-public enum DocumentReadFailure { None, NotFound, DownloadForbidden, ReadFailed, FileMissing }
+/// <summary>
+/// <see cref="FileMissing"/>: the row is there but its object is gone from the store, so trying again cannot help.
+/// <see cref="DownloadForbidden"/>: a Secret meeting's document (MSG159); <see cref="GuestDownloadForbidden"/>: a Guest
+/// asking for an Internal meeting's document (MSG485, ADR-0089).
+/// </summary>
+public enum DocumentReadFailure { None, NotFound, DownloadForbidden, ReadFailed, FileMissing, GuestDownloadForbidden }
 
 /// <summary>One row of the Documents tab (UC-35a). <see cref="Id"/> is the MeetingDocument ID.</summary>
 public sealed record MeetingDocumentRow(Guid Id, string FileName, string ContentType, long ByteSize, int? PageCount,
