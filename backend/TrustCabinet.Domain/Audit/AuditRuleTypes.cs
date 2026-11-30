@@ -249,6 +249,12 @@ public static class AuditActions
     /// <summary>BR-009–BR-011 — the Chair approved minutes, which issues them (BR-137, BR-138); a correction is issued the same way.</summary>
     public const string MinutesIssued = "minutes.issued";
 
+    /// <summary>
+    /// SCRUM-36, UC-61 — the Chair or the Secretary reviewed the AI draft after confirming they had read it (Lộc 30/11/2026).
+    /// The <c>ObjectId</c> is the meeting (one draft per meeting); the details name the draft and a hash of the text reviewed.
+    /// </summary>
+    public const string SummaryReviewed = "summary.reviewed";
+
     /// <summary>UC-69, UC-71, ADR-0089 — someone downloaded the minutes of an Internal meeting as Word or PDF (BR-010).</summary>
     public const string MinutesDownloaded = "minutes.downloaded";
 

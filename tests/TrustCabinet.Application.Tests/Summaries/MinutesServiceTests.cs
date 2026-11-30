@@ -144,7 +144,7 @@ public sealed class MinutesServiceTests
         var held = new List<(bool MeetingLocked, bool InTransaction)>();
         _minutes.BeforeLock = () => held.Add((_meetings.Locked.Contains(_meeting), _unitOfWork.InTransaction));
 
-        await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt);
+        await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
 
         Assert.Equal([(true, true)], held);
         Assert.Equal(TransactionMode.ReadCommitted, Assert.Single(_unitOfWork.Modes, m => m != TransactionMode.None));
@@ -164,12 +164,41 @@ public sealed class MinutesServiceTests
     }
 
     [Fact]
+    public async Task Approving_without_confirming_the_text_was_read_issues_nothing_and_logs_nothing()
+    {
+        // Lộc 30/11/2026: the Chair ticks "I have read and agree to issue these minutes" before approving.
+        var row = Revision(MinutesStatus.WaitingApproval);
+
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: false);
+
+        Assert.Equal(MinutesFailure.NotConfirmed, outcome.Failure);
+        Assert.Equal(MinutesStatus.WaitingApproval, row.Status);
+        Assert.Null(row.ApprovedById);
+        Assert.Empty(_audit.Rows);
+        Assert.Empty(_notifications.Added);
+        Assert.Equal(0, _unitOfWork.Saves);
+    }
+
+    [Fact]
+    public async Task The_issue_row_says_the_chair_confirmed_reading_the_minutes()
+    {
+        var row = Revision(MinutesStatus.WaitingApproval);
+
+        await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
+
+        var entry = Assert.Single(_audit.Rows);
+        Assert.Equal((_chair, row.Id), (entry.ActorId, entry.ObjectId));
+        using var details = System.Text.Json.JsonDocument.Parse(entry.Details!);
+        Assert.True(details.RootElement.GetProperty("confirmed").GetBoolean());
+    }
+
+    [Fact]
     public async Task Approving_a_correction_issues_it_supersedes_the_earlier_text_and_records_who_issued_it()
     {
         var issued = Revision(MinutesStatus.Issued);
         var correction = Revision(MinutesStatus.WaitingApproval, 2, issued.Id);
 
-        var outcome = await Service().ApproveAsync(correction.Id, _chair, correction.UpdatedAt);
+        var outcome = await Service().ApproveAsync(correction.Id, _chair, correction.UpdatedAt, confirmed: true);
 
         Assert.Equal(MinutesFailure.None, outcome.Failure);
         Assert.Equal((MinutesStatus.Issued, MinutesStatus.Superseded), (correction.Status, issued.Status));
@@ -184,7 +213,7 @@ public sealed class MinutesServiceTests
         _sources.ActiveUsers.UnionWith([_secretary, _chair, _member]);
         var row = Revision(MinutesStatus.WaitingApproval);
 
-        await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt);
+        await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
 
         // PO 15/11/2026: the same readers as the bell, the Chair who issued excluded, queued in the issuing transaction.
         Assert.DoesNotContain(_chair, Assert.Single(_sources.EmailLookups));
@@ -208,14 +237,14 @@ public sealed class MinutesServiceTests
         var issued = Revision(MinutesStatus.Issued);
         var correction = Revision(MinutesStatus.WaitingApproval, 2, issued.Id);
 
-        await Service().ApproveAsync(correction.Id, _chair, correction.UpdatedAt);
+        await Service().ApproveAsync(correction.Id, _chair, correction.UpdatedAt, confirmed: true);
 
         Assert.StartsWith("Bản đính chính biên bản đã ban hành: ", Assert.Single(_emails.Added).Subject);
 
         _sources.ActiveUsers.Clear();
         _emails.Added.Clear();
         var next = Revision(MinutesStatus.WaitingApproval, 3, correction.Id);
-        await Service().ApproveAsync(next.Id, _chair, next.UpdatedAt);
+        await Service().ApproveAsync(next.Id, _chair, next.UpdatedAt, confirmed: true);
 
         Assert.Empty(_emails.Added);
         // As before the move: with nobody to email, the Chair's and organizer's names are not read.

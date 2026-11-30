@@ -536,7 +536,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         var transcript = new FakeMeetingTranscriptQuery();
         var log = new T1Logger<SummaryService>();
         var service = new SummaryService(summaries, sources, uow, meetings, local, new MeetingTranscriptReader(transcript),
-            new FixedClock(Now), log);
+            new FixedClock(Now), log, new FakeAuditLog());
         return new(summaries, sources, uow, meetings, local, transcript, log, service, meeting, chair, secretary, member);
     }
 
@@ -698,7 +698,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         var f = SummarySvc();
         var row = ReadyDraft(f);
 
-        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary);
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary, confirmed: true);
 
         Assert.Equal(SummaryFailure.None, outcome.Failure);
         Assert.Equal(f.Secretary, row.ReviewedById);
@@ -713,7 +713,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
     {
         var f = SummarySvc();
 
-        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary);
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary, confirmed: true);
 
         Assert.Equal(SummaryFailure.NotDrafted, outcome.Failure);
     }
@@ -726,7 +726,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         var f = SummarySvc();
         ReadyDraft(f, SummaryStatus.Ready, reviewed: false);
 
-        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Member);
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Member, confirmed: true);
 
         Assert.Equal(SummaryFailure.Forbidden, outcome.Failure);
         Assert.Null(f.Summaries.Rows[0].ReviewedById);

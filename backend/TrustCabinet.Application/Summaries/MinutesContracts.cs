@@ -77,6 +77,8 @@ public enum MinutesFailure
     CorrectionInProgress,
     /// <summary>A correction is rebuilt from the template: it starts from the issued text and is corrected by hand (BR-137, BR-138).</summary>
     CorrectionRebuild,
+    /// <summary>The Chair did not confirm they have read the minutes and agree to issue them (Lộc 30/11/2026).</summary>
+    NotConfirmed,
 }
 
 public sealed record MinutesOutcome(MinutesFailure Failure = MinutesFailure.None, object? Data = null,
@@ -97,8 +99,12 @@ public interface IMinutesService
     Task<MinutesOutcome> GetRevisionAsync(Guid minutesId, Guid actorId, CancellationToken ct = default);
     /// <summary>UC-72: the Secretary sends a Draft or Rejected revision to the Chair once the meeting has ended.</summary>
     Task<MinutesOutcome> SubmitAsync(Guid minutesId, Guid actorId, DateTimeOffset? loadedAt, CancellationToken ct = default);
-    /// <summary>UC-73: the Chair approves the revision waiting for approval, which issues it at once.</summary>
-    Task<MinutesOutcome> ApproveAsync(Guid minutesId, Guid actorId, DateTimeOffset? loadedAt, CancellationToken ct = default);
+    /// <summary>
+    /// UC-73: the Chair approves the revision waiting for approval, which issues it at once, after confirming they have
+    /// read it and agree to issue it.
+    /// </summary>
+    Task<MinutesOutcome> ApproveAsync(Guid minutesId, Guid actorId, DateTimeOffset? loadedAt, bool confirmed,
+        CancellationToken ct = default);
     /// <summary>UC-74: the Chair sends the revision waiting for approval back to the Secretary with a reason.</summary>
     Task<MinutesOutcome> ReturnAsync(Guid minutesId, Guid actorId, string? reason, DateTimeOffset? loadedAt,
         CancellationToken ct = default);

@@ -182,6 +182,7 @@ function SummaryCard({
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [naming, setNaming] = useState(false)
 
@@ -247,17 +248,15 @@ function SummaryCard({
     }
   }
 
+  // Run from the confirm dialog: a failure stays in it, and a draft being written again re-reads the card.
   const review = async () => {
-    setBusy(true)
     try {
       const result = await reviewSummary(meeting.id)
       onChanged({ kind: 'ready', data: result })
       toast.show(result.message, 'success')
     } catch (error) {
-      toast.show(errorMessage(error), 'error')
       if (isApiError(error, 409, 'MSG387')) onRetry()
-    } finally {
-      setBusy(false)
+      throw error
     }
   }
 
@@ -274,7 +273,7 @@ function SummaryCard({
                 className="btn btn-primary btn-sm"
                 disabled={busy}
                 blocked={dirty && 'Lưu thay đổi trước khi duyệt'}
-                onClick={() => void review()}
+                onClick={() => setReviewing(true)}
               >
                 <Icon name="checkCircle" size={16} />
                 Duyệt
@@ -368,6 +367,19 @@ function SummaryCard({
           onClose={() => setConfirming(false)}
         >
           AI viết lại từ đầu. Khi xong, dự thảo mới thay dự thảo hiện tại, kể cả phần đã sửa và đã duyệt.
+        </ConfirmDialog>
+      )}
+
+      {reviewing && (
+        <ConfirmDialog
+          title="Duyệt dự thảo?"
+          confirmLabel="Duyệt"
+          pendingLabel="Đang duyệt…"
+          acknowledge="Tôi đã đọc và xác nhận nội dung dự thảo do AI viết."
+          onConfirm={review}
+          onClose={() => setReviewing(false)}
+        >
+          Sau khi duyệt, mọi người dự họp đọc được dự thảo. Hệ thống ghi lại người duyệt.
         </ConfirmDialog>
       )}
 
@@ -876,6 +888,7 @@ function MinutesCard({
           title="Duyệt và ban hành biên bản?"
           confirmLabel="Duyệt và ban hành"
           pendingLabel="Đang ban hành…"
+          acknowledge="Tôi đã đọc và đồng ý ban hành biên bản này."
           onConfirm={() => act(() => approveMinutes(minutes.id, minutes.updatedAt))}
           onClose={() => setDialog(null)}
         >

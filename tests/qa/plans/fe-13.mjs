@@ -985,7 +985,7 @@ export default {
         mins = await state()
         c.check('gửi lại', await post('secretary', `/api/minutes/${mins.id}/submit`, { updatedAt: mins.updatedAt }), 200, 'MSG424')
         mins = await state()
-        c.check('duyệt', await post('chair', `/api/minutes/${mins.id}/approve`, { updatedAt: mins.updatedAt }), 200, 'MSG427')
+        c.check('duyệt', await post('chair', `/api/minutes/${mins.id}/approve`, { updatedAt: mins.updatedAt, confirmed: true }), 200, 'MSG427')
         const types = async (who) => (await fresh(who, b[who], { meetingId: m.id })).map((n) => n.type).sort()
         const chair = await types('chair')
         const sec = await fresh('secretary', b.secretary, { meetingId: m.id })

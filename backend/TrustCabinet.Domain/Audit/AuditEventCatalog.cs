@@ -78,6 +78,7 @@ public static class AuditEventCatalog
         new(AuditActions.VoteDraftDeletedOnMeetingEnd, "Xoá biểu quyết nháp khi kết thúc họp", Votes),
         new(AuditActions.VoteDraftDeletedOnMeetingCancel, "Xoá biểu quyết nháp khi huỷ họp", Votes),
 
+        new(AuditActions.SummaryReviewed, "Duyệt dự thảo AI", Minutes),
         new(AuditActions.MinutesIssued, "Ban hành biên bản", Minutes),
         new(AuditActions.MinutesDownloaded, "Tải về biên bản cuộc họp Nội bộ", Minutes),
 

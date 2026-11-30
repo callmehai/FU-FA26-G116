@@ -17,6 +17,7 @@ export function ConfirmDialog({
   cancelLabel = 'Huỷ',
   tone = 'primary',
   blocker,
+  acknowledge,
   onConfirm,
   onClose,
 }: {
@@ -32,12 +33,18 @@ export function ConfirmDialog({
    * would be, and the confirm button stays disabled so no request is sent.
    */
   blocker?: string
+  /**
+   * A statement the user must tick before the confirm button works — "I have read and confirm…" (Lộc 30/11/2026: an
+   * approval of AI-written or official text is a deliberate act, not one click).
+   */
+  acknowledge?: string
   /** Throw to keep the dialog open; the thrown error is shown via `errorMessage`. */
   onConfirm: () => Promise<void>
   onClose: () => void
 }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [acknowledged, setAcknowledged] = useState(false)
 
   async function confirm() {
     setPending(true)
@@ -68,7 +75,7 @@ export function ConfirmDialog({
             type="button"
             className={`btn ${tone === 'danger' ? 'btn-danger' : 'btn-primary'}`}
             onClick={confirm}
-            disabled={pending || blocker !== undefined}
+            disabled={pending || blocker !== undefined || (acknowledge !== undefined && !acknowledged)}
           >
             {pending ? pendingLabel : confirmLabel}
           </button>
@@ -76,6 +83,12 @@ export function ConfirmDialog({
       }
     >
       <p className="dialog-text">{children}</p>
+      {acknowledge !== undefined && (
+        <label className="consent-check">
+          <input type="checkbox" checked={acknowledged} disabled={pending} onChange={(e) => setAcknowledged(e.target.checked)} />
+          <span>{acknowledge}</span>
+        </label>
+      )}
       {(error ?? blocker) && (
         <p className="alert alert-error dialog-error" role="alert">
           {error ?? blocker}

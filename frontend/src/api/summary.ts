@@ -15,8 +15,9 @@ export const requestSummary = (meetingId: string) => api.post<SummaryState & { c
 export const editSummary = (meetingId: string, edit: SummaryEdit) =>
   api.put<SummaryState & { code: string; message: string }>(summary(meetingId), edit)
 
+/** `confirmed` is the reviewer's ticked "I have read the draft"; the server refuses a review without it (MSG486). */
 export const reviewSummary = (meetingId: string) =>
-  api.post<SummaryState & { code: string; message: string }>(`${summary(meetingId)}/review`)
+  api.post<SummaryState & { code: string; message: string }>(`${summary(meetingId)}/review`, { confirmed: true })
 
 export const getMinutes = (meetingId: string) => api.get<MinutesState>(`/api/meetings/${meetingId}/minutes`)
 
@@ -36,9 +37,9 @@ type MinutesResult = MinutesState & { code: string; message: string }
 export const submitMinutes = (minutesId: string, updatedAt: string) =>
   api.post<MinutesResult>(`/api/minutes/${minutesId}/submit`, { updatedAt })
 
-/** UC-73: the Chair approves, which issues the minutes at once. */
+/** UC-73: the Chair approves, which issues the minutes at once; only after ticking "I have read and agree" (MSG486). */
 export const approveMinutes = (minutesId: string, updatedAt: string) =>
-  api.post<MinutesResult>(`/api/minutes/${minutesId}/approve`, { updatedAt })
+  api.post<MinutesResult>(`/api/minutes/${minutesId}/approve`, { updatedAt, confirmed: true })
 
 /** UC-74: the Chair sends them back to the Secretary with a reason (at most 2,000 characters). */
 export const returnMinutes = (minutesId: string, reason: string, updatedAt: string) =>

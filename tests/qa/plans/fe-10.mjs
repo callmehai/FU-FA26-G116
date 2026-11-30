@@ -2770,6 +2770,11 @@ export default {
         await qa.expect(qa.page.getByRole('heading', { level: 1, name: m.title })).toBeVisible({ timeout: 15_000 })
         const card = qa.page.getByRole('region', { name: 'Dự thảo nội dung' })
         await press(qa, card.getByRole('button', { name: 'Duyệt' }))
+        // Lộc 30/11/2026: the review needs the "I have read" box ticked first.
+        const reviewDialog = qa.page.getByRole('dialog', { name: 'Duyệt dự thảo?' })
+        await qa.expect(reviewDialog.getByRole('button', { name: 'Duyệt', exact: true })).toBeDisabled()
+        await reviewDialog.getByRole('checkbox', { name: 'Tôi đã đọc và xác nhận nội dung dự thảo do AI viết.' }).check()
+        await press(qa, reviewDialog.getByRole('button', { name: 'Duyệt', exact: true }))
         await qa.expect(toast(qa, MSG.MSG391)).toBeVisible({ timeout: 15_000 })
         await qa.expect(card.getByText('Đã duyệt')).toBeVisible()
         c.fact('the chip names who approved and when', /duyệt lúc/.test(await card.locator('span[data-tooltip]').first().getAttribute('data-tooltip') ?? ''))
@@ -2812,7 +2817,7 @@ export default {
         let state = (await sec.get(`/api/meetings/${m.id}/summary`)).body
         if (!state.summary || state.summary.status !== 'Ready') qa.inconclusive('Cuộc họp Mật chưa có dự thảo Ready để sửa.')
         if (!state.summary.reviewedAt) {
-          c.fact('review via API first', (await sec.post(`/api/meetings/${m.id}/summary/review`, {})).status === 200)
+          c.fact('review via API first', (await sec.post(`/api/meetings/${m.id}/summary/review`, { confirmed: true })).status === 200)
         }
         await qa.goto(`/mgmt/meetings/${m.id}?tab=minutes`)
         await qa.expect(qa.page.getByRole('heading', { level: 1, name: m.title })).toBeVisible({ timeout: 15_000 })
@@ -2885,6 +2890,11 @@ export default {
         await press(qa, qa.page.getByRole('dialog', { name: 'Bỏ các thay đổi?' }).getByRole('button', { name: 'Bỏ thay đổi' }))
         await qa.expect(bar.getByText('Có thay đổi chưa lưu')).toHaveCount(0)
         await press(qa, card.getByRole('button', { name: 'Duyệt' }))
+        // Lộc 30/11/2026: the review needs the "I have read" box ticked first.
+        const reviewDialog = qa.page.getByRole('dialog', { name: 'Duyệt dự thảo?' })
+        await qa.expect(reviewDialog.getByRole('button', { name: 'Duyệt', exact: true })).toBeDisabled()
+        await reviewDialog.getByRole('checkbox', { name: 'Tôi đã đọc và xác nhận nội dung dự thảo do AI viết.' }).check()
+        await press(qa, reviewDialog.getByRole('button', { name: 'Duyệt', exact: true }))
         await qa.expect(toast(qa, MSG.MSG391)).toBeVisible({ timeout: 15_000 })
         await qa.expect(card.getByText('Đã duyệt')).toBeVisible()
         c.fact('the review button is gone', (await card.getByRole('button', { name: 'Duyệt' }).count()) === 0)

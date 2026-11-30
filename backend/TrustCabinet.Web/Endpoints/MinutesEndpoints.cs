@@ -32,10 +32,14 @@ public static class MinutesEndpoints
     private const string Msg433NotIssued = "MSG433";
     private const string Msg434CorrectionInProgress = "MSG434";
     private const string Msg456CorrectionRebuild = "MSG456";
+    private const string Msg486NotConfirmed = "MSG486";
 
     internal sealed record CreateBody(bool Rebuild);
     internal sealed record SaveBody(string? Content, DateTimeOffset? UpdatedAt);
     internal sealed record ActionBody(DateTimeOffset? UpdatedAt);
+
+    /// <summary>The Chair ticked "I have read and agree to issue these minutes"; without it the approval is refused (MSG486).</summary>
+    internal sealed record ApproveBody(DateTimeOffset? UpdatedAt, bool? Confirmed);
     internal sealed record ReturnBody(string? Reason, DateTimeOffset? UpdatedAt);
 
     /// <summary>The success answer of each write: its code, its message and its HTTP status.</summary>
@@ -70,9 +74,10 @@ public static class MinutesEndpoints
         writes.MapPost("/submit", async (Guid minutesId, ActionBody? body, HttpContext context, IMinutesService service,
                 CancellationToken ct)
             => Map(await service.SubmitAsync(minutesId, CapabilityGate.GatedUserId(context.User), body?.UpdatedAt, ct), Submitted));
-        writes.MapPost("/approve", async (Guid minutesId, ActionBody? body, HttpContext context, IMinutesService service,
+        writes.MapPost("/approve", async (Guid minutesId, ApproveBody? body, HttpContext context, IMinutesService service,
                 CancellationToken ct)
-            => Map(await service.ApproveAsync(minutesId, CapabilityGate.GatedUserId(context.User), body?.UpdatedAt, ct), Issued));
+            => Map(await service.ApproveAsync(minutesId, CapabilityGate.GatedUserId(context.User), body?.UpdatedAt,
+                body?.Confirmed == true, ct), Issued));
         writes.MapPost("/reject", async (Guid minutesId, ReturnBody? body, HttpContext context, IMinutesService service,
                 CancellationToken ct)
             => Map(await service.ReturnAsync(minutesId, CapabilityGate.GatedUserId(context.User), body?.Reason, body?.UpdatedAt, ct),
@@ -116,6 +121,7 @@ public static class MinutesEndpoints
                 MinutesFailure.MeetingNotEnded => (409, Msg426MeetingNotEnded, "Chỉ gửi duyệt biên bản sau khi cuộc họp kết thúc."),
                 MinutesFailure.NotChair => (403, Msg428NotChair, "Chỉ Chủ toạ được duyệt hoặc trả lại biên bản."),
                 MinutesFailure.NotWaiting => (409, Msg429NotWaiting, "Biên bản không ở trạng thái chờ duyệt."),
+                MinutesFailure.NotConfirmed => (400, Msg486NotConfirmed, "Xác nhận đã đọc nội dung trước khi duyệt."),
                 MinutesFailure.ReasonInvalid => (400, Msg431ReasonInvalid, "Nhập lý do trả lại, tối đa 2.000 ký tự."),
                 MinutesFailure.NotIssued => (409, Msg433NotIssued, "Chỉ đính chính được biên bản đã ban hành."),
                 MinutesFailure.CorrectionInProgress => (409, Msg434CorrectionInProgress,

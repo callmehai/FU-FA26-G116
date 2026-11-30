@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TrustCabinet.Application.Summaries;
+using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Summaries;
@@ -403,6 +404,40 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         Assert.True(await check.Users.AnyAsync(u => u.Id == s.Secretary));
     }
 
+    /// <summary>The body the review dialog sends once its "I have read" box is ticked.</summary>
+    private static readonly object Confirmed = new { confirmed = true };
+
+    [Fact]
+    public async Task A_review_without_the_read_confirmation_is_refused_with_MSG486_and_leaves_no_mark()
+    {
+        // Lộc 30/11/2026: the reviewer ticks "I have read and confirm the draft" before the review goes through.
+        var s = await Drafted();
+        using var secretary = f.Client(s.Secretary);
+
+        await AssertCode(await secretary.PostAsync(s.Summary + "/review", null), 400, "MSG486");
+        await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", new { confirmed = false }), 400, "MSG486");
+
+        await using var db = f.Db();
+        Assert.Null((await db.MeetingSummaries.SingleAsync(x => x.MeetingId == s.MeetingId)).ReviewedAt);
+        Assert.False(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.SummaryReviewed && a.ObjectId == s.MeetingId));
+    }
+
+    [Fact]
+    public async Task A_review_is_saved_with_an_audit_row_naming_the_reviewer()
+    {
+        var s = await Drafted();
+        using var chair = f.Client(s.Chair);
+
+        await AssertCode(await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
+
+        await using var db = f.Db();
+        var entry = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.SummaryReviewed && a.ObjectId == s.MeetingId);
+        Assert.Equal((s.Chair, s.MeetingId, AuditActions.MeetingObjectType), (entry.ActorId, entry.ObjectId, entry.ObjectType));
+        using var details = JsonDocument.Parse(entry.Details!);
+        Assert.Equal("Chair", details.RootElement.GetProperty("role").GetString());
+        Assert.True(details.RootElement.GetProperty("confirmed").GetBoolean());
+    }
+
     [Fact]
     public async Task Members_see_nothing_until_the_draft_is_reviewed_then_read_it()
     {
@@ -421,7 +456,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
             Assert.DoesNotContain(SummaryFixture.FakeLanguageModel.Objectives, await client.GetStringAsync(s.Summary));
         }
 
-        var reviewed = await AssertCode(await secretary.PostAsync(s.Summary + "/review", null), 200, "MSG391");
+        var reviewed = await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
         Assert.Equal(s.Secretary, reviewed.GetProperty("summary").GetProperty("reviewedBy").GetProperty("id").GetGuid());
         await using (var db = f.Db())
         {
@@ -439,7 +474,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         var s = await Drafted();
         using var chair = f.Client(s.Chair);
         using var member = f.Client(s.Member);
-        await AssertCode(await chair.PostAsync(s.Summary + "/review", null), 200, "MSG391");
+        await AssertCode(await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
         Assert.NotEqual(JsonValueKind.Null, (await State(member, s)).GetProperty("summary").ValueKind);
 
         var saved = await AssertCode(await chair.PutAsJsonAsync(s.Summary,
@@ -527,11 +562,11 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         var s = await f.Seed();
         using var secretary = f.Client(s.Secretary);
         await AssertCode(await secretary.PutAsJsonAsync(s.Summary, Edit()), 409, "MSG390");
-        await AssertCode(await secretary.PostAsync(s.Summary + "/review", null), 409, "MSG390");
+        await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", Confirmed), 409, "MSG390");
         // Queued but not written yet: still nothing to edit or review.
         await AssertCode(await secretary.PostAsync(s.Summary, null), 202, "MSG384");
         await AssertCode(await secretary.PutAsJsonAsync(s.Summary, Edit()), 409, "MSG390");
-        await AssertCode(await secretary.PostAsync(s.Summary + "/review", null), 409, "MSG390");
+        await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", Confirmed), 409, "MSG390");
         await using (var db = f.Db())
             Assert.Null((await db.MeetingSummaries.SingleAsync(x => x.MeetingId == s.MeetingId)).ReviewedAt);
         await f.ProcessAll();
@@ -544,7 +579,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         using var secretary = f.Client(s.Secretary);
         using var member = f.Client(s.Member);
         await AssertCode(await secretary.PutAsJsonAsync(s.Summary, Edit()), 200, "MSG388");
-        await AssertCode(await secretary.PostAsync(s.Summary + "/review", null), 200, "MSG391");
+        await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
 
         f.Clock.Now = f.Clock.Now.AddMinutes(5);
         var queued = await AssertCode(await secretary.PostAsync(s.Summary, null), 202, "MSG384");
@@ -578,14 +613,14 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         f.Clock.Now = f.Clock.Now.AddMinutes(1);
         await AssertCode(await secretary.PostAsync(s.Summary, null), 202, "MSG384");
         await AssertCode(await chair.PutAsJsonAsync(s.Summary, Edit()), 409, "MSG387");
-        await AssertCode(await chair.PostAsync(s.Summary + "/review", null), 409, "MSG387");
+        await AssertCode(await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed), 409, "MSG387");
 
         // The same while it runs.
         HttpResponseMessage? edit = null, review = null;
         f.Model.While = async () =>
         {
             edit = await chair.PutAsJsonAsync(s.Summary, Edit());
-            review = await chair.PostAsync(s.Summary + "/review", null);
+            review = await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed);
         };
         await f.ProcessAll();
         await AssertCode(edit!, 409, "MSG387");
@@ -600,7 +635,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         }
         // Written, it can be corrected and vouched for again.
         await AssertCode(await chair.PutAsJsonAsync(s.Summary, Edit()), 200, "MSG388");
-        await AssertCode(await chair.PostAsync(s.Summary + "/review", null), 200, "MSG391");
+        await AssertCode(await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
     }
 
     [Fact]
@@ -616,7 +651,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         try
         {
             await AssertCode(await secretary.PutAsJsonAsync(s.Summary, Edit()), 503, "MSG393");
-            await AssertCode(await secretary.PostAsync(s.Summary + "/review", null), 503, "MSG393");
+            await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", Confirmed), 503, "MSG393");
         }
         finally { f.Failures.FailSave = false; }
         await using var db = f.Db();
