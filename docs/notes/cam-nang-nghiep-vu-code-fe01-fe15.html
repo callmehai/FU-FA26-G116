@@ -938,6 +938,37 @@
     .v8-verdict.on { opacity: 1; }
     .v8-verdict.bad { color: var(--bad); }
     .v8-verdict.good { color: var(--good); }
+    /* ---- Ảnh sơ đồ System Processes (click mở full) ---- */
+    .sys-img-wrap {
+      margin: 10px 0 14px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      text-align: center;
+    }
+    .sys-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+    .sys-img-cap {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--label-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sys-divider {
+      border: 0;
+      border-top: 2px dashed var(--line);
+      margin: 26px 0 22px;
+    }
   </style>
 </head>
 <body>
@@ -966,7 +997,7 @@
         <div class="nav-group-label">AI, Transcript &amp; Voice ID</div>
         <a class="nav-item" href="#ai-01-overview" data-search="ai 4 model noi bo zero cloud gipformer eres2net silero vibert"><span class="nav-code">AI-1</span><span class="nav-label">4 Model AI nội bộ</span></a><a class="nav-item" href="#ai-01b-system-flow" data-search="system flow sequence diagram luong he thong go bang transcriptionworker speechclipgate signalr"><span class="nav-code">FLOW</span><span class="nav-label">Luồng hệ thống ASR (Sequence)</span></a><a class="nav-item" href="#ai-02-asr" data-search="asr go bang tieng viet gipformer am luong room clip batch 1 ram"><span class="nav-code">AI-2</span><span class="nav-label">Cách máy nghe &amp; chép chữ (ASR)</span></a><a class="nav-item" href="#ai-03-diarization" data-search="tach nguoi noi diarization lot mic speechclipfold giu chu sua transcriptcarry"><span class="nav-code">AI-3</span><span class="nav-label">Tách người nói, Lọt mic &amp; Giữ chữ</span></a><a class="nav-item" href="#ai-04-voiceid-storage" data-search="luu voice id 6 cong loc mau ma hoa aes 256 gcm niem phong rut dong thuan"><span class="nav-code">AI-4</span><span class="nav-label">Thu &amp; Lưu Voice ID (AES-256)</span></a><a class="nav-item" href="#ai-05-speaker-matcher" data-search="so khop giong cosine 0.60 0.05 0.70 0.80 speaker matcher vi du"><span class="nav-code">AI-5</span><span class="nav-label">So khớp giọng ra tên người nói</span></a><a class="nav-item" href="#ai-06-llm" data-search="local llm qwen 7b chia muc chong bia han chot deadline grounding"><span class="nav-code">AI-6</span><span class="nav-label">Local LLM &amp; Chống bịa hạn chót</span></a><a class="nav-item" href="#ai-07-qa" data-search="hoi dap phan bien ai transcript voice id 10 cau"><span class="nav-code">AI-QA</span><span class="nav-label">Phản biện AI &amp; Voice ID (10 câu)</span></a>
         <div class="nav-group-label">Database, Kiểm thử &amp; Ôn tập</div>
-        <a class="nav-item" href="#tra-cứu-nhanh-41-bảng-db--cụm-chức-năng" data-search="41 bang db tra cuu database schema cot fk index check"><span class="nav-code">DB</span><span class="nav-label">Tra cứu chi tiết 41 bảng DB</span></a><a class="nav-item" href="#kiem-thu-report-5" data-search="kiem thu test report 5 unit integration api system nfr uat playwright evidence ai"><span class="nav-code">TEST</span><span class="nav-label">Kiểm thử &amp; Report 5</span></a><a class="nav-item" href="#phan-bien-nghiep-vu" data-search="phan bien nghiep vu hoi dong bao ve br uc thiet ke giai phap"><span class="nav-code">NV</span><span class="nav-label">Phản biện Nghiệp vụ (10 câu)</span></a><a class="nav-item" href="#cau-hoi-on-tap" data-search="cau hoi on tap phan bien bao ve flashcard quiz trac nghiem 120"><span class="nav-code">Q&amp;A</span><span class="nav-label">Trắc nghiệm (120 câu)</span></a>
+        <a class="nav-item" href="#tra-cứu-nhanh-41-bảng-db--cụm-chức-năng" data-search="41 bang db tra cuu database schema cot fk index check"><span class="nav-code">DB</span><span class="nav-label">Tra cứu chi tiết 41 bảng DB</span></a><a class="nav-item" href="#kiem-thu-report-5" data-search="kiem thu test report 5 unit integration api system nfr uat playwright evidence ai"><span class="nav-code">TEST</span><span class="nav-label">Kiểm thử &amp; Report 5</span></a><a class="nav-item" href="#phan-bien-nghiep-vu" data-search="phan bien nghiep vu hoi dong bao ve br uc thiet ke giai phap"><span class="nav-code">NV</span><span class="nav-label">Phản biện Nghiệp vụ (10 câu)</span></a><a class="nav-item" href="#sys-processes" data-search="system processes sequence diagram sys_buildcombinedrecording sys_processtranscriptionqueue sys_autoendforgottenmeeting tien trinh he thong tu dong"><span class="nav-code">SYS</span><span class="nav-label">3 Tiến trình Hệ thống (SYS)</span></a><a class="nav-item" href="#cau-hoi-on-tap" data-search="cau hoi on tap phan bien bao ve flashcard quiz trac nghiem 120"><span class="nav-code">Q&amp;A</span><span class="nav-label">Trắc nghiệm (120 câu)</span></a>
       </nav>
     </aside>
 
@@ -2641,6 +2672,119 @@
           </div>
         </div>
       </section>
+      <!-- SECTION SYS: 3 TIẾN TRÌNH HỆ THỐNG TỰ ĐỘNG (SYSTEM PROCESSES SEQUENCE DIAGRAMS) -->
+      <section class="card appendix-card" id="sys-processes">
+        <div class="card-header"><span class="fe-badge badge-gold">SYSTEM PROCESSES</span><h2>Giải thích 3 Sơ đồ Tiến trình Hệ thống Tự động (SYS Sequence Diagrams)</h2></div>
+        <div class="card-body">
+          <blockquote class="callout">
+            Ngoài các Use Case do con người bấm nút, TrustCabinet có <strong>3 tiến trình chạy nền hoàn toàn tự động (actor = <code>System</code>)</strong> nằm trong thư mục <code>docs/06-sequencediagram/system-processes/</code>. Khi Hội đồng mở 3 sơ đồ này hỏi <em>"Hệ thống tự chạy ngầm thế nào, có bị xung đột với thao tác của người dùng không?"</em>, cả nhóm trả lời đúng theo 3 phần dưới đây.
+          </blockquote>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Sơ đồ System Process</th><th>Tần suất quét</th><th>Việc tự động làm</th><th>Quy tắc bảo vệ cốt lõi</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. <code>SYS_BuildCombinedRecording</code></strong></td>
+                  <td>Mỗi <strong>30 giây</strong></td>
+                  <td>Trộn mic phòng (Hybrid) + các câu mic online thành 1 bản nghe chung (WAV)</td>
+                  <td>Đợi họp lắng <strong>1 phút</strong>, cắt khoảng lặng &gt; <strong>2 giây</strong> xuống còn 2 giây, tối đa <strong>12 giờ</strong>, cùng hạn 180 ngày (<code>BR-110</code>, <code>UC-51a</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>2. <code>SYS_ProcessTranscriptionQueue</code></strong></td>
+                  <td>Định kỳ (<strong>3 giây</strong>)</td>
+                  <td>Nhặt từng bản ghi <code>Pending</code> để gỡ băng nội bộ + so khớp Voice ID + giữ công sửa tay</td>
+                  <td>Khoá dòng &amp; đọc lại sau khi AI chạy xong: nếu có take mới hoặc bị xoá thì <strong>vứt kết quả cũ</strong>, không ghi đè bậy (<code>BR-120..125</code>, <code>BR-154</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>3. <code>SYS_AutoEndForgottenMeeting</code></strong></td>
+                  <td>Mỗi <strong>15 phút</strong></td>
+                  <td>Tự kết thúc cuộc họp <code>InProgress</code> bị quên đóng quá <strong>24 giờ</strong></td>
+                  <td>Khoá dòng từng cuộc họp để <strong>nhường Chủ toạ</strong> nếu Chủ toạ vừa bấm End; tự hoàn thành Agenda, xoá Vote nháp, đóng phòng LiveKit (<code>BR-026</code>, <code>BR-027</code>, <code>BR-086..87</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- SYS 1 -->
+          <div class="subsec-head"><span class="subsec-num">1</span><span class="subsec-title">SYS_BuildCombinedRecording — Tự động trộn bản ghi tổng hợp cho họp Hybrid &amp; Online</span></div>
+          <div class="sys-img-wrap">
+            <a href="../06-sequencediagram/system-processes/SYS_BuildCombinedRecording.png" target="_blank" rel="noopener">
+              <img src="../06-sequencediagram/system-processes/SYS_BuildCombinedRecording.png" alt="Sequence Diagram SYS_BuildCombinedRecording" loading="lazy" />
+            </a>
+            <div class="sys-img-cap">
+              <span>Nguồn: <code>docs/06-sequencediagram/system-processes/SYS_BuildCombinedRecording.png</code></span>
+              <a href="../06-sequencediagram/system-processes/SYS_BuildCombinedRecording.png" target="_blank" rel="noopener">Mở ảnh kích thước đầy đủ ↗</a>
+            </div>
+          </div>
+          <p><strong>Hiểu nôm na:</strong> Sau khi cuộc họp Online hoặc Hybrid kết thúc, âm thanh đang nằm rải rác: một bên là bản ghi mic phòng, một bên là hàng chục/hàng trăm câu nói lẻ (<code>SpeechClip</code>) của từng người từ xa. Tiến trình này tự động ghép tất cả lại thành <strong>1 file nghe liền mạch duy nhất</strong> để mọi người mở lên nghe lại hoặc tải MP3.</p>
+          <ul class="bullet-list">
+            <li><strong>Bước 1 — Quét tìm ứng viên (mỗi 30 giây):</strong> <code>CombinedRecordingWorker</code> gọi <code>buildNext()</code> tìm các cuộc họp <code>Hybrid</code> hoặc <code>Online</code> đã <code>Ended</code>, <strong>đã lắng yên ít nhất 1 phút</strong> (để mấy câu nói cuối kịp gửi hết lên server) và có thay đổi trong vòng <strong>8 ngày</strong> gần đây. Nếu không có cuộc họp nào cần trộn → dừng ngay (<em>nhánh <code>alt</code> đầu</em>).</li>
+            <li><strong>Bước 2 — Gom 2 nguồn âm thanh:</strong> Lấy danh sách <code>recordings</code> của phòng (nếu là Hybrid) và toàn bộ câu nói <code>SpeechClip</code> có âm thanh <strong>chưa bị loại (not excluded)</strong> theo đúng thứ tự thời gian phát biểu.</li>
+            <li><strong>Bước 3 — Kiểm tra điều kiện "chưa đủ để trộn" (nhánh <code>alt</code> thứ 2):</strong> Nếu mic phòng vẫn đang stream dở, nguồn vừa mới đổi chưa lắng, đã bị xoá, hoặc <strong>không có gì để trộn</strong> (họp Hybrid mà chỉ có đúng 1 bên có tiếng, hoặc họp Online mà không còn câu nào giữ lại) → bỏ qua, không tạo bản trộn rỗng.</li>
+            <li><strong>Bước 4 — Xếp lên đồng hồ thật &amp; cắt khoảng im lặng thừa:</strong> Xếp bản ghi phòng và các câu online vào đúng mốc thời gian thực của cuộc họp. Đặc biệt: <strong>mọi khoảng im lặng dài hơn 2 giây đều được rút gọn xuống đúng 2 giây</strong> (<code>UC-51a</code>) để người nghe lại không phải ngồi chờ qua những đoạn nghỉ giải lao dài!</li>
+            <li><strong>Bước 5 — Chặn quá dài, trộn WAV &amp; báo màn hình:</strong> Nếu tổng độ dài sau khi ghép vượt quá <strong>12 giờ</strong> thì không dựng. Nếu đạt → gọi <code>RecordingStorage</code> trộn thành 1 file <strong>WAV</strong>, lưu (thêm mới hoặc thay thế bản trộn cũ) với <strong>cùng mục đích ghi âm &amp; cùng mốc hạn lưu 180 ngày</strong> của bản ghi phòng (<code>BR-110</code>), rồi gọi <code>SpeechChangePublisher</code> bắn SignalR báo cho mọi người trong cuộc họp biết đã có bản nghe tổng hợp!</li>
+          </ul>
+          <div class="callout say"><strong>Câu chốt 15 giây nói với Hội đồng:</strong> <em>"Mỗi 30 giây, hệ thống tự quét các cuộc họp Online/Hybrid đã kết thúc và lắng yên 1 phút để trộn mic phòng với các câu mic online lên đúng trục thời gian thật, tự cắt bớt khoảng lặng quá 2 giây và bắn SignalR khi xong. Bản trộn này chỉ để nghe và tải MP3, tuyệt đối không gỡ băng lại (BR-122)."</em></div>
+
+          <hr class="sys-divider" />
+
+          <!-- SYS 2 -->
+          <div class="subsec-head"><span class="subsec-num">2</span><span class="subsec-title">SYS_ProcessTranscriptionQueue — Xử lý hàng đợi gỡ băng &amp; nhận diện giọng nói</span></div>
+          <div class="sys-img-wrap">
+            <a href="../06-sequencediagram/system-processes/SYS_ProcessTranscriptionQueue.png" target="_blank" rel="noopener">
+              <img src="../06-sequencediagram/system-processes/SYS_ProcessTranscriptionQueue.png" alt="Sequence Diagram SYS_ProcessTranscriptionQueue" loading="lazy" />
+            </a>
+            <div class="sys-img-cap">
+              <span>Nguồn: <code>docs/06-sequencediagram/system-processes/SYS_ProcessTranscriptionQueue.png</code></span>
+              <a href="../06-sequencediagram/system-processes/SYS_ProcessTranscriptionQueue.png" target="_blank" rel="noopener">Mở ảnh kích thước đầy đủ ↗</a>
+            </div>
+          </div>
+          <p><strong>Hiểu nôm na:</strong> Đây là "dây chuyền hậu trường" biến file ghi âm thành văn bản có tên người nói. Sơ đồ này giải thích rõ tại sao hệ thống chạy trên CPU nhỏ vẫn an toàn, không bị ghi đè mất dữ liệu khi Thư ký đang thao tác song song.</p>
+          <ul class="bullet-list">
+            <li><strong>Bước 1 — Nhặt đúng 1 việc lâu nhất (Claim):</strong> <code>TranscriptionWorker</code> quét định kỳ (3 giây/lần), gọi <code>processNext()</code> nhận đúng <strong>1 bản ghi <code>Pending</code> cũ nhất</strong> và đổi ngay sang <code>Processing</code>. Hàng đợi trống thì nghỉ (<em>nhánh <code>alt</code> đầu</em>).</li>
+            <li><strong>Bước 2 — Đọc file &amp; Chạy AI nội bộ (<code>BR-121</code>):</strong> Đọc âm thanh từ <code>RecordingStorage</code> rồi gửi sang <code>SpeechEngine</code> (Python Speech Worker nội bộ). AI trả về danh sách các câu có mốc thời gian, dấu câu/viết hoa, nhãn giọng (<code>SPEAKER_00…</code>) và <strong>dấu vân giọng 512 số</strong> của từng nhãn.</li>
+            <li><strong>Bước 3 — Khoá dòng &amp; Kiểm tra lại trước khi lưu (điểm ăn tiền lớn nhất trên sơ đồ!):</strong> Vì gỡ băng có thể mất vài phút, trong lúc đó hoàn toàn có thể có chuyện xảy ra. Nên sau khi AI xong, hệ thống <strong>khoá dòng bản ghi (<code>for update</code>) và đọc lại trạng thái mới nhất</strong> rồi rẽ 3 nhánh <code>alt</code>:
+              <ul>
+                <li><strong>Nhánh A — Bản ghi đã bị xoá hoặc vừa ghi thêm take mới:</strong> Hệ thống <strong>chủ động vứt bỏ kết quả vừa chạy xong</strong>! Vì take mới đã tự đưa bản ghi quay lại hàng đợi để gỡ băng lại từ file đầy đủ hơn — tuyệt đối không lấy bản ngắn cũ ghi đè lên bản dài mới!</li>
+                <li><strong>Nhánh B — Gỡ băng bị lỗi:</strong> Đánh dấu <code>Failed</code> kèm lý do lỗi rõ ràng để Thư ký xem và bấm thử lại.</li>
+                <li><strong>Nhánh C — Gỡ băng thành công:</strong> Lấy danh sách thành phần hiện hành của cuộc họp (<code>MeetingRepository</code>) → lấy mẫu giọng của những ai còn đồng thuận Voice ID (<code>VoiceIdRepository</code>) → giải mã mẫu giọng bằng <code>VoiceprintProtector</code> → chấm điểm so khớp qua <code>SpeakerMatcher</code> (<code>BR-120</code>, <code>BR-123</code>) → ghi segments &amp; speakers mới đồng thời <strong>mang sang toàn bộ tên người, chữ đã sửa và câu đã chuyển do Thư ký làm bằng tay trước đó</strong> (<code>BR-125</code>, <code>BR-154</code>) → đánh dấu <code>Completed</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Bước 4 — Đẩy kết quả realtime (nhánh <code>opt</code>):</strong> Chỉ khi kết quả thực sự được lưu thành <code>Failed</code> hoặc <code>Completed</code> (không phải nhánh bị vứt bỏ), hệ thống mới gọi <code>SpeechChangePublisher</code> bắn SignalR cập nhật màn hình mọi người trong cuộc họp.</li>
+          </ul>
+          <div class="callout say"><strong>Câu chốt 15 giây nói với Hội đồng:</strong> <em>"Hàng đợi gỡ băng xử lý từng bản ghi một để tránh nghẽn CPU. Điểm chặt chẽ nhất của luồng là sau khi AI chạy xong, hệ thống khoá dòng kiểm tra lại: nếu bản ghi bị xoá hay có đoạn ghi mới thì huỷ kết quả cũ; còn thành công thì giải mã Voice ID để khớp tên và tự động giữ lại toàn bộ phần Thư ký đã sửa tay trước khi đẩy SignalR."</em></div>
+
+          <hr class="sys-divider" />
+
+          <!-- SYS 3 -->
+          <div class="subsec-head"><span class="subsec-num">3</span><span class="subsec-title">SYS_AutoEndForgottenMeeting — Tự động kết thúc cuộc họp bị quên đóng quá 24 giờ</span></div>
+          <div class="sys-img-wrap">
+            <a href="../06-sequencediagram/system-processes/SYS_AutoEndForgottenMeeting.png" target="_blank" rel="noopener">
+              <img src="../06-sequencediagram/system-processes/SYS_AutoEndForgottenMeeting.png" alt="Sequence Diagram SYS_AutoEndForgottenMeeting" loading="lazy" />
+            </a>
+            <div class="sys-img-cap">
+              <span>Nguồn: <code>docs/06-sequencediagram/system-processes/SYS_AutoEndForgottenMeeting.png</code></span>
+              <a href="../06-sequencediagram/system-processes/SYS_AutoEndForgottenMeeting.png" target="_blank" rel="noopener">Mở ảnh kích thước đầy đủ ↗</a>
+            </div>
+          </div>
+          <p><strong>Hiểu nôm na:</strong> Ngoài đời rất hay xảy ra chuyện họp xong mọi người tắt máy đi về mà Chủ toạ quên bấm <em>"Kết thúc cuộc họp"</em>, khiến phòng họp treo mãi ở trạng thái <code>InProgress</code> và Thư ký không tạo được biên bản. Tiến trình này là "bảo vệ đi khóa cửa hộ" sau <strong>24 giờ ân hạn</strong> (<code>BR-027</code>).</p>
+          <ul class="bullet-list">
+            <li><strong>Bước 1 — Quét mỗi 15 phút:</strong> <code>MeetingOverdueWorker</code> gọi <code>MeetingOverdueService</code> tìm các cuộc họp vẫn đang <code>InProgress</code> mà <strong>cả giờ kết thúc dự kiến lẫn giờ bắt đầu thực tế đều đã quá 24 giờ</strong>. Nếu không có → nghỉ.</li>
+            <li><strong>Bước 2 — Xử lý từng cuộc họp trong 1 transaction riêng (<code>loop</code>):</strong> Không gộp tất cả vào 1 giao dịch chung để nếu 1 cuộc họp có sự cố cũng không kéo chết các cuộc họp khác.</li>
+            <li><strong>Bước 3 — Khoá dòng &amp; Nhường Chủ toạ (nhánh <code>alt</code> chống xung đột):</strong> <code>MeetingLifecycleService</code> khoá dòng cuộc họp và kiểm tra lại một lần nữa. Nếu đúng lúc đó <strong>Chủ toạ vừa bấm Kết thúc thủ công</strong> → Chủ toạ thắng, hệ thống dừng lại (<code>Not ended</code>) để không ghi trùng lịch sử!</li>
+            <li><strong>Bước 4 — Dọn dẹp gọn gàng &amp; Đóng họp nguyên tử:</strong> Nếu cuộc họp vẫn đang quá hạn:
+              <ol style="margin:4px 0 4px 18px; padding:0">
+                <li>Nếu có mục Chương trình nghị sự đang <code>InProgress</code> → tự chuyển sang <code>Done</code> kèm giờ kết thúc thực tế (<code>BR-026</code>).</li>
+                <li>Trong cùng 1 transaction PostgreSQL: <strong>xoá các Biểu quyết đang ở trạng thái Nháp (<code>Draft</code>)</strong> chưa từng mở (ghi 1 dòng Audit Log cho mỗi bản nháp bị xoá; <em>lưu ý: biểu quyết đang <code>Open</code> vẫn giữ nguyên để Chủ toạ đóng sau</em>), chuyển cuộc họp sang <code>Ended</code>, ghi <code>ActualEndTime</code> và ghi lịch sử vòng đời với <code>action = AutoEnd</code>, <code>actor = System</code> (<code>BR-086</code>, <code>BR-087</code>, <code>BR-027</code>).</li>
+                <li>Nếu là họp <code>Online</code> hoặc <code>Hybrid</code> → gọi <code>Online Meeting Room</code> <strong>đóng phòng họp LiveKit</strong> và ngắt kết nối toàn bộ người còn treo trong phòng!</li>
+              </ol>
+            </li>
+          </ul>
+          <div class="callout say"><strong>Câu chốt 15 giây nói với Hội đồng:</strong> <em>"Mỗi 15 phút, hệ thống quét các cuộc họp InProgress đã quá 24 giờ để tự kết thúc hộ nhằm mở đường cho Thư ký lập biên bản. Mỗi cuộc họp chạy trong giao dịch riêng có khoá dòng để nhường nếu Chủ toạ vừa bấm tay, tự hoàn thành mục nghị sự đang chạy, xoá biểu quyết nháp có ghi audit, ghi lịch sử AutoEnd và đóng phòng LiveKit."</em></div>
+        </div>
+      </section>
+
 <section class="card quiz-card" id="cau-hoi-on-tap">
   <div class="card-header">
     <span class="fe-badge badge-gold">TRẮC NGHIỆM</span>
