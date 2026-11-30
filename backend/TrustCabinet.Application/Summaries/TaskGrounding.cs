@@ -6,12 +6,9 @@ namespace TrustCabinet.Application.Summaries;
 /// Keeps the tasks of a draft to what the meeting record can carry. Scored on twelve real meetings (30/11/2026), the 7B
 /// model wrote tasks for meetings where nobody was given anything (eighteen on one, five copies of one line on another)
 /// whatever the prompt said, so the code holds the line, as <see cref="DeadlineGrounding"/> does for deadlines:
-/// <list type="bullet">
-/// <item>a record in which nobody hands out or takes on work (no "giao", "phụ trách", "nhờ"… anywhere) has no tasks;</item>
-/// <item>the same task line twice is written once;</item>
-/// <item>an owner — the middle part of "- &lt;task&gt; — &lt;owner&gt; — &lt;deadline&gt;" — nobody in the record is called is
-/// dropped, the task kept.</item>
-/// </list>
+/// a task "- &lt;task&gt; — &lt;owner&gt; — &lt;deadline&gt;" is kept only when the record hands work out or has it taken on
+/// (a cue such as "giao cho", "phụ trách", "để em làm") next to the owner's name, and only once. The Chair's recorded
+/// conclusions are copied, and the model writes none of its own.
 /// </summary>
 public static class TaskGrounding
 {
@@ -22,57 +19,120 @@ public static class TaskGrounding
     internal static readonly string[] Cues =
     [
         // Not "giao" alone: "giao diện" (user interface) is in every software meeting.
-        "giao cho", "giao việc", "được giao", "giao nhiệm vụ", "giao lại", "phụ trách", "nhờ", "chịu trách nhiệm",
+        "giao cho", "giao việc", "được giao", "giao nhiệm vụ", "giao lại", "phụ trách", "nhờ anh", "nhờ em", "nhờ chị",
+        "nhờ bạn", "chịu trách nhiệm",
         "đảm nhận", "đảm nhiệm", "phân công", "deadline",
-        "hạn chót", "về làm", "làm nốt", "ai làm", "nhận làm", "sẽ làm", "để em làm", "để tôi làm", "để anh làm",
+        "hạn chót", "về làm", "làm nốt", "ai làm", "nhận làm", "để em làm", "để tôi làm", "để anh làm",
         "để chị làm", "lo phần", "phải nộp", "nộp trước", "phải xong", "hoàn thành trước", "xử lý giúp", "sửa giúp",
     ];
 
     public static string Apply(string tasks, MeetingFacts facts)
     {
         if (string.IsNullOrWhiteSpace(tasks) || tasks.Trim() == Nothing) return tasks;
-        var record = Record(facts);
-        if (!Cues.Any(cue => record.Contains(cue, StringComparison.Ordinal))) return Nothing;
-        var names = facts.Lines.Select(l => l.Speaker).Concat(facts.Agenda.Select(a => a.Presenter ?? ""))
-            .Where(n => n.Length > 0).Select(Lower).ToHashSet();
+        var handedOut = Assignments(facts);
+        if (handedOut.Count == 0) return Nothing;
+        // People are called by their given name; an owner must be one of the people of the meeting: "Không có" (the
+        // model's empty deadline read as an owner), "Thư ký" or a name nobody has is not one.
+        var people = facts.Lines.Select(l => l.Speaker).Concat(facts.Agenda.Select(a => a.Presenter ?? ""))
+            .Where(n => n.Length > 0 && !n.StartsWith("Người nói", StringComparison.Ordinal)).Select(GivenName).ToHashSet();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var kept = new List<string>();
         foreach (var line in tasks.Split('\n'))
         {
-            var grounded = Owner(line, names, record);
-            if (grounded.TrimStart().StartsWith('-') && !seen.Add(Lower(grounded).Trim())) continue;
-            kept.Add(grounded);
+            if (!line.TrimStart().StartsWith('-')) continue;
+            var parts = line.Split(Dash);
+            // A task with nobody named, or named for someone no assignment mentions, is the model's own reading.
+            if (parts.Length < 2 || SpeechAct(parts[0])) continue;
+            var owner = GivenName(parts[1]);
+            if (!people.Contains(owner)) continue;
+            var words = Words(parts[0]);
+            // The assignment must name the owner and say what the task is: two of its words at least. A name next to
+            // "phụ trách" in a spec read aloud is not an assignment (30/11/2026).
+            if (!handedOut.Any(window => window.Contains(owner, StringComparison.Ordinal)
+                    && words.Count(w => window.Contains(w, StringComparison.Ordinal)) >= Math.Min(2, words.Count)))
+                continue;
+            if (seen.Add(Lower(line).Trim())) kept.Add(line.TrimEnd());
         }
-        var text = string.Join('\n', kept).Trim();
-        return text.Length == 0 ? Nothing : text;
+        return kept.Count == 0 ? Nothing : string.Join('\n', kept);
     }
 
-    /// <summary>Words of a decision being taken, in lower case.</summary>
-    internal static readonly string[] DecisionCues = ["kết luận", "chốt", "thống nhất", "quyết định", "thông qua"];
+    /// <summary>
+    /// Each place work is handed out or taken on: a line with a cue, with the line before and after it and their
+    /// speakers ("Khánh làm phần này nhé." — "Ok để em làm."), in lower case.
+    /// </summary>
+    internal static List<string> Assignments(MeetingFacts facts)
+    {
+        var lines = facts.Lines;
+        var windows = new List<string>();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (!Cues.Any(cue => Lower(lines[i].Text).Contains(cue, StringComparison.Ordinal))) continue;
+            var window = new StringBuilder();
+            for (var j = Math.Max(0, i - 1); j <= Math.Min(lines.Count - 1, i + 1); j++)
+                window.Append(lines[j].Speaker).Append(": ").Append(lines[j].Text).Append('\n');
+            windows.Add(Lower(window.ToString()));
+        }
+        foreach (var item in facts.Agenda.Where(a => Cues.Any(cue => Lower(a.Conclusion ?? "").Contains(cue, StringComparison.Ordinal))))
+            windows.Add(Lower(item.Conclusion!));
+        return windows;
+    }
 
     /// <summary>
-    /// The Chair's conclusions, or "Không có." when the record holds none: no agenda item has a recorded conclusion and
-    /// nobody says anything is concluded, settled, agreed or decided. On a rehearsal with no Chair the model wrote
-    /// seventeen "conclusions" out of what was presented (30/11/2026).
+    /// A "task" that only says what someone said ("Đề xuất…", "Giải thích…", "Giao trách nhiệm trình bày…"): the model
+    /// turned a rehearsal's talks into eleven of them (30/11/2026).
+    /// </summary>
+    internal static bool SpeechAct(string task)
+    {
+        var t = Lower(task).TrimStart('-', ' ');
+        return SpeechActs.Any(v => t.StartsWith(Lower(v), StringComparison.Ordinal));
+    }
+
+    private static readonly string[] SpeechActs =
+    [
+        "đề xuất", "giải thích", "trình bày", "nhấn mạnh", "thảo luận", "nêu", "báo cáo về", "phát biểu", "hỏi", "trả lời",
+        "giới thiệu", "nhắc", "góp ý", "chia sẻ", "giao trách nhiệm trình bày", "đánh giá về", "phân tích",
+    ];
+
+    /// <summary>Syllables too common to tell one task from another.</summary>
+    private static readonly HashSet<string> Common =
+    [
+        "các", "của", "cho", "và", "với", "theo", "trong", "những", "một", "này", "đó", "lại", "thêm", "việc", "công",
+        "phần", "hoàn", "thành", "thực", "hiện", "tiếp", "tục", "chuẩn", "bị", "xem", "xét", "trước", "sau", "ngày", "tuần",
+        "tháng", "giao", "phụ", "trách", "nhiệm", "người", "được", "cần", "phải", "làm", "đến", "về", "nội", "dung",
+        "cuộc", "họp", "trình", "bày", "hệ", "thống", "chức", "năng", "luồng", "quản", "lý", "dự", "án",
+    ];
+
+    /// <summary>The telling syllables of a task: lower case, three letters or more, the common ones left out.</summary>
+    internal static List<string> Words(string task)
+        => [.. Lower(task).TrimStart('-', ' ').Split((char[])[' ', ',', '.', ';', ':', '(', ')', '"', '/'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w.Length >= 3 && !Common.Contains(w)).Distinct()];
+
+    /// <summary>The name people are called by: the last word of a Vietnamese full name ("Hoàng Đức Lộc" → "lộc").</summary>
+    internal static string GivenName(string owner)
+    {
+        var words = Lower(owner).Split((char[])[' ', ',', '.', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+        return words.Length == 0 ? "\u0000" : words[^1];
+    }
+
+    /// <summary>
+    /// The Chair's conclusions, from the data only: the conclusion recorded on each agenda item, copied as written. The
+    /// model's own "conclusions" are dropped. Asked to write them only where something was decided, the 7B model still
+    /// turned a rehearsal with no Chair into seventeen of them, and answered "Không có." for a meeting whose two items
+    /// had the Chair's conclusion (30/11/2026). They are the operative text, as the vote lines are, and the Secretary can
+    /// still add one by hand. Without any recorded, a meeting with a closed vote keeps what the model wrote about it.
     /// </summary>
     public static string Conclusions(string conclusions, MeetingFacts facts)
     {
-        if (facts.Agenda.Any(a => !string.IsNullOrWhiteSpace(a.Conclusion))) return conclusions;
-        var record = Record(facts);
-        return DecisionCues.Any(cue => record.Contains(cue, StringComparison.Ordinal)) ? conclusions : Nothing;
+        var recorded = facts.Agenda.Where(a => !string.IsNullOrWhiteSpace(a.Conclusion))
+            .Select(a => $"- {a.Title.Trim()}: {Sentence(a.Conclusion!)}").ToList();
+        if (recorded.Count > 0) return string.Join('\n', recorded);
+        return facts.Votes.Count > 0 ? conclusions : Nothing;
     }
 
-    /// <summary>A task line without the owner part when nobody of that name speaks, presents or is spoken of.</summary>
-    internal static string Owner(string line, IReadOnlySet<string> names, string record)
+    private static string Sentence(string text)
     {
-        if (!line.TrimStart().StartsWith('-')) return line;
-        var parts = line.Split(Dash);
-        if (parts.Length < 2) return line;
-        var owner = Lower(parts[1]).Trim();
-        if (owner.Length == 0 || names.Contains(owner) || names.Any(n => n.Contains(owner, StringComparison.Ordinal)
-            || owner.Contains(n, StringComparison.Ordinal)) || record.Contains(owner, StringComparison.Ordinal))
-            return line;
-        return string.Join(Dash, parts.Where((_, i) => i != 1));
+        var t = string.Join(' ', text.Split((char[])['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim())).Trim();
+        return t.EndsWith('.') || t.EndsWith('!') || t.EndsWith('?') ? t : t + ".";
     }
 
     private static string Record(MeetingFacts facts)

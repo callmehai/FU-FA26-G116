@@ -26,21 +26,40 @@ public sealed class TaskGroundingTests
     }
 
     [Fact]
-    public void An_owner_nobody_in_the_record_is_called_is_dropped_and_the_task_kept()
+    public void A_task_is_kept_only_when_an_assignment_names_its_owner()
     {
-        var facts = Facts(("Hoàng Đức Lộc", "Việc này nhờ Khánh làm."));
-        Assert.Equal("- Viết kịch bản — trước thứ Hai", TaskGrounding.Apply("- Viết kịch bản — Đức H M — trước thứ Hai", facts));
-        Assert.Equal("- Viết kịch bản — Khánh", TaskGrounding.Apply("- Viết kịch bản — Khánh", facts));
+        var facts = Facts(("Hoàng Đức Lộc", "Phần kịch bản giao cho Khánh."), ("Gia Khánh", "Ok."), ("Nguyễn Quang Huy", "Giao diện ổn."));
+        Assert.Equal("- Viết kịch bản — Gia Khánh",
+            TaskGrounding.Apply("- Viết kịch bản — Gia Khánh\n- Demo giao diện — Nguyễn Quang Huy\n- Viết báo cáo — Đức H M\n- Tổng hợp ý kiến", facts));
     }
 
     [Fact]
-    public void Conclusions_need_a_recorded_conclusion_or_a_decision_said()
+    public void Speech_acts_and_owners_nobody_is_are_not_tasks()
+    {
+        var facts = Facts(("Hoàng Đức Lộc", "Phần luồng họp giao cho Khánh trình bày, Khánh phụ trách luồng."), ("Gia Khánh", "Ok."));
+        Assert.Equal("Không có.", TaskGrounding.Apply(
+            "- Giao trách nhiệm trình bày luồng họp — Gia Khánh — Không có.\n- Đề xuất luồng họp — Gia Khánh\n- Trình bày luồng họp — Không có.\n- Tóm tắt luồng họp — Thư ký", facts));
+    }
+
+    [Fact]
+    public void Taking_work_on_counts_as_an_assignment()
+    {
+        var facts = Facts(("Hoàng Đức Lộc", "Ai sửa lỗi đăng nhập?"), ("Nguyễn Quang Huy", "Để em làm cho."));
+        Assert.Equal("- Sửa lỗi đăng nhập — Nguyễn Quang Huy", TaskGrounding.Apply("- Sửa lỗi đăng nhập — Nguyễn Quang Huy", facts));
+    }
+
+    [Fact]
+    public void Conclusions_come_from_the_recorded_ones_only()
     {
         const string written = "- Quản lý tài liệu: Tài liệu chỉ nhận PDF và Word.";
         Assert.Equal("Không có.", TaskGrounding.Conclusions(written, Facts(("Hoàng Đức Lộc", "Tài liệu chỉ nhận PDF và Word."))));
-        Assert.Equal(written, TaskGrounding.Conclusions(written, Facts(("Hoàng Đức Lộc", "Vậy chốt là chỉ nhận PDF và Word."))));
-        var withAgenda = new MeetingFacts("Họp", [new AgendaFacts(Guid.NewGuid(), "Tài liệu", null, "Chỉ nhận PDF và Word.", null, null)], [], [], []);
-        Assert.Equal(written, TaskGrounding.Conclusions(written, withAgenda));
+        Assert.Equal("Không có.", TaskGrounding.Conclusions(written, Facts(("Hoàng Đức Lộc", "Vậy chốt là chỉ nhận PDF và Word."))));
+        var voted = new MeetingFacts("Họp", [], ["Họp tiếp: Đồng ý 4 phiếu. Kết luận: Thông qua."], [], []);
+        Assert.Equal(written, TaskGrounding.Conclusions(written, voted));
+        // The Chair's recorded conclusions are copied, whatever the model wrote.
+        var withAgenda = new MeetingFacts("Họp", [new AgendaFacts(Guid.NewGuid(), "Tài liệu", null, "Chỉ nhận PDF và Word", null, null),
+            new AgendaFacts(Guid.NewGuid(), "Khác", null, null, null, null)], [], [], []);
+        Assert.Equal("- Tài liệu: Chỉ nhận PDF và Word.", TaskGrounding.Conclusions("Không có.", withAgenda));
     }
 
     [Fact]
