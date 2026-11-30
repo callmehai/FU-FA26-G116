@@ -38,7 +38,16 @@ Phần III của dự thảo được kiểm bằng code sau khi model viết (`
    - Người phụ trách là người có mặt trong cuộc họp.
    - Câu đó chứa ít nhất 2 từ của chính việc được giao.
 
-   Bỏ thêm các dòng trùng nhau, và các dòng chỉ là hành động nói ("Đề xuất…", "Giải thích…", "Giao trách nhiệm trình
+   Câu gọi tên một người có mặt kèm hạn ("Sơn khảo sát lại dung lượng, báo cáo trước thứ Hai") cũng là câu giao
+   việc. Câu giới thiệu vai trò ("Khánh là người phụ trách…") thì không. Mỗi câu được xét riêng, không xét cả dòng
+   lời thoại dài.
+
+   Các câu giao việc tìm được đưa luôn vào prompt, để model viết nhiệm vụ từ chính lời giao việc thay vì từ phần tóm
+   tắt. Model ghi người phụ trách là người nói câu giao việc (thường là chủ trì), hoặc bỏ trống. Khi đó, nếu câu giao
+   việc chỉ gọi đúng một tên và chứa ít nhất nửa số từ của việc, code ghi lại người phụ trách là người được gọi tên.
+   Không thoả thì bỏ dòng.
+
+   Bỏ thêm các dòng trùng nhau (cùng việc, cùng người), và các dòng chỉ là hành động nói ("Đề xuất…", "Giải thích…", "Giao trách nhiệm trình
    bày…").
 3. Prompt thêm lời dặn bỏ chuyện ngoài lề và câu nhận dạng sai. Dòng "- <mục>: Không có." trong phần kết luận bị bỏ.
    Nhãn "NHIỆM VỤ" mà model viết lệch (ví dụ "NHIỆ vụ:") vẫn được tách đúng.
@@ -53,6 +62,12 @@ Chấm trên cùng 12 cuộc họp, cùng bộ tiêu chí. Dự thảo được 
 | 2 | Chỉ sửa prompt | 71,6% | 72,5% | 1,67 | 119 |
 | 4 | Kết luận chép từ dữ liệu, nhiệm vụ cần câu giao việc | 69,3% | 68,9% | 2,50 | 98 |
 | 5 | Thêm điều kiện tên người, đúng việc; bỏ hành động nói | **80,4%** | **83,7%** | **3,75** | **52** |
+| 6 | Nhận câu "tên + việc + hạn", đưa câu giao việc vào prompt, sửa người phụ trách | 78,6% | 81,2% | 3,58 | 71 |
+
+Vòng 6 trên họp thật nằm trong sai số chấm so với vòng 5: phần II thay đổi giữa các lần chạy, dù code phần II không đổi.
+Thay đổi của vòng 6 được đo trên 6 cuộc họp giả lập, mỗi cuộc có đáp án: nhiệm vụ tìm được tăng từ 7/16 lên 11/16, nhiệm
+vụ bịa giảm từ 3 xuống 0, ý có căn cứ đạt 92,5%. Dữ liệu giả lập có nội dung khác nhau (UBND huyện, bệnh viện, hội nghị
+khoa học, startup, nhà máy in, nhóm thiện nguyện) và có cài chuyện ngoài lề làm bẫy.
 
 "8 cuộc có nội dung" là 12 cuộc trừ đi 4 cuộc chỉ để thử mic hoặc nói chuyện phiếm. Ở vòng 5, số dòng nhiệm vụ bịa
 trên 12 cuộc giảm từ 56 xuống còn 1.
