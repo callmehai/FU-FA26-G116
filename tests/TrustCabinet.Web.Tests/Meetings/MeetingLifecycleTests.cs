@@ -106,6 +106,24 @@ public sealed partial class MeetingLifecycleTests(MeetingLifecycleFixture fixtur
         Assert.Equal(MeetingStatus.InProgress, (await check.Meetings.SingleAsync(m => m.Id == s.MeetingId)).Status);
     }
 
+    [Fact]
+    public async Task Starting_emails_each_member_but_whoever_started_it()
+    {
+        // Lộc 30/11/2026: members not in the app missed the start; the bell alone did not reach them.
+        var s = await fixture.Seed(MeetingStatus.Published);
+        await Expect(await Act(s, "Start"), 200, "MSG110");
+        await using var check = fixture.Db();
+        var emails = await check.EmailMessages.Where(e => e.MeetingId == s.MeetingId && e.DeduplicationKey.StartsWith("email-started:")).ToArrayAsync();
+        var addresses = await check.Users.Where(u => u.Id == s.Secretary || u.Id == s.Member).Select(u => u.Email).ToArrayAsync();
+        Assert.Equal(addresses.Order(), emails.Select(e => e.ToAddress).Order());
+        Assert.All(emails, e =>
+        {
+            Assert.StartsWith("Cuộc họp đã bắt đầu: ", e.Subject);
+            Assert.Contains($"/mgmt/meetings/{s.MeetingId:D}", e.Body);
+            Assert.Contains("Cuộc họp đã bắt đầu", e.HtmlBody);
+        });
+    }
+
     [Theory]
     [InlineData("Start")]
     [InlineData("End")]

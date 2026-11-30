@@ -107,6 +107,22 @@ public static class EmailTemplates
         return EmailLayout.Render(content);
     }
 
+    /// <summary>The meeting has just been started: the way in, for those not in the room yet (Lộc, 30/11/2026).</summary>
+    internal static string Started(string name, string meetingTitle, DateTimeOffset startedAt, string mode, string place, EmailButton button)
+    {
+        var facts = new List<EmailFact> { new("Bắt đầu lúc", EmailLayout.At(startedAt), Strong: true), new("Hình thức", EmailLayout.ModeLabel(mode)) };
+        if (place.Length > 0) facts.Add(new("Địa điểm", place));
+        return EmailLayout.Render(new EmailContent(
+            Preheader: $"Bắt đầu lúc {EmailLayout.At(startedAt)}",
+            Kicker: "Cuộc họp đã bắt đầu",
+            Heading: meetingTitle,
+            Greeting: $"Xin chào {name},",
+            Lead: ["Cuộc họp bạn được mời vừa bắt đầu."],
+            FactsTitle: "Thông tin cuộc họp",
+            Facts: facts,
+            Button: button));
+    }
+
     private static string Ask(MeetingPeople people) => $"Cần trao đổi thêm, liên hệ người tổ chức: {people.Contact}.";
 
     /// <summary>UC-04: the one-time code a Guest types to enter the meeting (BR-053, BR-054).</summary>
