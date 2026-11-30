@@ -229,7 +229,8 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             .AppendLine("KHÔNG viết kết quả biểu quyết: hệ thống tự chép từ dữ liệu.");
         var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct)));
         // The model still sets deadlines nobody said (Hải, 24/11/2026): a deadline the record does not name is dropped.
-        return (objectives, WithoutEmptyConclusions(conclusions), DeadlineGrounding.Apply(tasks, facts));
+        return (objectives, TaskGrounding.Conclusions(WithoutEmptyConclusions(conclusions), facts),
+            TaskGrounding.Apply(DeadlineGrounding.Apply(tasks, facts), facts));
     }
 
     /// <summary>
@@ -264,7 +265,9 @@ public sealed partial class SummaryWriter(ILanguageModel model)
                 ? (m.Index, m.Index + m.Length) : (-1, -1);
         var goal = Find(answer, "MỤC TIÊU");
         var end = Find(answer, "KẾT LUẬN");
-        var work = Find(answer, "NHIỆM VỤ");
+        // The 7B model sometimes drops a letter of the label ("NHIỆ vụ:", 30/11/2026); unmatched, the whole task list and
+        // its broken heading ended up under the conclusions.
+        var work = Find(answer, @"NHI[ỆÊE]M?\s*V[ỤU]");
         if (end.At < 0) return (answer.Trim(), Nothing, Nothing);
         var objectives = goal.At >= 0 && goal.At < end.At ? answer[goal.After..end.At] : answer[..end.At];
         var conclusions = work.At > end.At ? answer[end.After..work.At] : answer[end.After..];

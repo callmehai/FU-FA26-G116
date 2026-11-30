@@ -25,6 +25,11 @@ public sealed class SummaryWriterTests
     }
 
     [Fact]
+    public void A_tasks_label_with_a_dropped_letter_still_cuts_the_overview()
+        => Assert.Equal(("Mục tiêu.", "- Báo cáo: Thống nhất.", "- Sửa tài liệu — Khánh"),
+            SummaryWriter.ParseOverview("MỤC TIÊU:\nMục tiêu.\nKẾT LUẬN:\n- Báo cáo: Thống nhất.\nNHIỆ vụ:\n- Sửa tài liệu — Khánh"));
+
+    [Fact]
     public void Conclusion_lines_that_only_say_there_is_none_are_dropped()
     {
         Assert.Equal("- Báo cáo: Thống nhất nộp ngày 3/12.", SummaryWriter.WithoutEmptyConclusions(
