@@ -180,6 +180,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
                     ? "Viết phần tóm tắt nội dung này: "
                     : $"Viết phần tóm tắt nội dung này, câu đầu nêu {part.Presenter} trình bày (người trình bày lấy từ dòng NGƯỜI TRÌNH BÀY, KHÔNG lấy người nói trong bản ghi); ")
                 + "rồi tóm tắt DIỄN BIẾN thảo luận lấy từ bản ghi: ý kiến nêu ra, số liệu, ý kiến khác nhau, ghi đúng tên hoặc nhãn người nói. "
+                + OffTopicRule
                 + "KHÔNG chép lại kết luận ở phần này. Tối đa 250 chữ. Mỗi đoạn văn viết liền trên một dòng, không để dòng trống; liệt kê ngắn thì mỗi ý một dòng bắt đầu bằng \"- \". ")
                 .AppendLine(noAgenda ? IssueRule
                     : chunk.Sum(l => l.Text.Length) < FewWords ? $"Nếu bản ghi không nói gì về nội dung này, chỉ trả lời đúng câu: {NoDiscussion}"
@@ -221,14 +222,37 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             .AppendLine("MỤC TIÊU:")
             .AppendLine("Một đến hai đoạn ngắn (khoảng 100 chữ) nêu mục tiêu và phạm vi cuộc họp, suy ra từ tên cuộc họp và chương trình.")
             .AppendLine("KẾT LUẬN:")
-            .AppendLine("Kết luận của chủ trì, mỗi nội dung một dòng \"- <tên nội dung>: <kết luận>\": theo dòng \"Kết luận của chủ trì\" của nội dung đó; nội dung không có dòng kết luận thì lấy từ lời kết luận, lời giao việc của chủ trì trong phần tóm tắt; không có thì bỏ nội dung đó. Không có kết luận nào thì ghi: Không có.")
+            .AppendLine("Kết luận của chủ trì, mỗi nội dung một dòng \"- <tên nội dung>: <kết luận>\": theo dòng \"Kết luận của chủ trì\" của nội dung đó; nội dung không có dòng kết luận thì chỉ lấy khi phần tóm tắt ghi rõ chủ trì hoặc cuộc họp đã chốt, thống nhất, quyết định một điều. "
+                + "Nội dung được trình bày, ý kiến, đề xuất, câu hỏi KHÔNG phải là kết luận. Nội dung không có kết luận thì bỏ hẳn, không viết dòng \"Không có\" cho nó. Không có kết luận nào thì chỉ ghi: Không có.")
             .AppendLine("NHIỆM VỤ:")
-            .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
+            .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Chỉ ghi việc mà phần tóm tắt nói rõ có người được giao hoặc tự nhận làm; ý kiến, đề xuất, nội dung trình bày, tính năng được mô tả KHÔNG phải là nhiệm vụ. Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
             .AppendLine("KHÔNG viết kết quả biểu quyết: hệ thống tự chép từ dữ liệu.");
         var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct)));
         // The model still sets deadlines nobody said (Hải, 24/11/2026): a deadline the record does not name is dropped.
-        return (objectives, conclusions, DeadlineGrounding.Apply(tasks, facts));
+        return (objectives, TaskGrounding.Conclusions(WithoutEmptyConclusions(conclusions), facts),
+            TaskGrounding.Apply(DeadlineGrounding.Apply(tasks, facts), facts));
     }
+
+    /// <summary>
+    /// Talk the 7B model must leave out of a summary. On twelve real meetings (30/11/2026) it turned a chat about solving
+    /// a Rubik's cube into "handling the edges of the meeting flow" and misheard words into new topics.
+    /// </summary>
+    private const string OffTopicRule = "BỎ QUA chuyện ngoài lề không thuộc công việc của cuộc họp (chuyện riêng, trò chơi, đùa, thử micro \"a lô\", hỏi nghe rõ không) "
+        + "và câu máy nhận dạng sai không hiểu được nghĩa: không tóm tắt, không suy ra chủ đề mới từ chúng. Chỉ ghi một ý cho một người khi dòng lời thoại của ý đó ghi đúng người ấy. ";
+
+    /// <summary>
+    /// A conclusion line per discussed item that only says there is none ("- Báo cáo: Không có.") is dropped; with no line
+    /// left the section reads "Không có.". On the 22/11 meeting the model wrote twenty such lines (30/11/2026).
+    /// </summary>
+    internal static string WithoutEmptyConclusions(string conclusions)
+    {
+        var kept = conclusions.Split('\n').Where(l => !EmptyConclusion().IsMatch(l.Trim())).ToList();
+        var text = string.Join('\n', kept).Trim();
+        return text.Length == 0 ? Nothing : text;
+    }
+
+    [GeneratedRegex(@"^[-•]\s*[^:]{1,200}:\s*(Không có|Chưa có|Chưa ghi nhận)[^.]{0,40}\.?$", RegexOptions.IgnoreCase)]
+    private static partial Regex EmptyConclusion();
 
     /// <summary>
     /// Cuts the answer at its three labels; an answer without them is kept whole as the objectives. A label counts only
@@ -241,7 +265,9 @@ public sealed partial class SummaryWriter(ILanguageModel model)
                 ? (m.Index, m.Index + m.Length) : (-1, -1);
         var goal = Find(answer, "MỤC TIÊU");
         var end = Find(answer, "KẾT LUẬN");
-        var work = Find(answer, "NHIỆM VỤ");
+        // The 7B model sometimes drops a letter of the label ("NHIỆ vụ:", 30/11/2026); unmatched, the whole task list and
+        // its broken heading ended up under the conclusions.
+        var work = Find(answer, @"NHI[ỆÊE]M?\s*V[ỤU]");
         if (end.At < 0) return (answer.Trim(), Nothing, Nothing);
         var objectives = goal.At >= 0 && goal.At < end.At ? answer[goal.After..end.At] : answer[..end.At];
         var conclusions = work.At > end.At ? answer[end.After..work.At] : answer[end.After..];
