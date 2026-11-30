@@ -25,6 +25,17 @@ public sealed class SummaryWriterTests
     }
 
     [Fact]
+    public void Conclusion_lines_that_only_say_there_is_none_are_dropped()
+    {
+        Assert.Equal("- Báo cáo: Thống nhất nộp ngày 3/12.", SummaryWriter.WithoutEmptyConclusions(
+            "- Báo cáo: Thống nhất nộp ngày 3/12.\n- Demo luồng họp: Không có.\n- Hỏi đáp: không có kết luận."));
+        Assert.Equal("Không có.", SummaryWriter.WithoutEmptyConclusions("- Mục một: Không có.\n- Mục hai: Chưa có kết luận."));
+        // A real decision that starts with "Không" stays.
+        Assert.Equal("- Biểu quyết họp tiếp: Không thông qua.", SummaryWriter.WithoutEmptyConclusions("- Biểu quyết họp tiếp: Không thông qua."));
+        Assert.Equal("Không có.", SummaryWriter.WithoutEmptyConclusions("Không có."));
+    }
+
+    [Fact]
     public void An_overview_without_labels_is_kept_whole_as_the_objectives()
         => Assert.Equal(("Một đoạn văn không nhãn.", "Không có.", "Không có."),
             SummaryWriter.ParseOverview("  Một đoạn văn không nhãn.  "));
