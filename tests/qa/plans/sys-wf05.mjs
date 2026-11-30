@@ -232,16 +232,22 @@ export default {
           await qa.expect(member.getByRole('button', { name: 'Bắt đầu phát biểu' })).toBeVisible()
           await qa.expect(controls(member).getByRole('button', { name: 'Bật micro' })).toBeVisible()
           await shotOf(qa, member, 'den-luot-phat-bieu', 'memberE')
-          await member.locator('.room-banner-turn').getByRole('button', { name: 'Bật micro' }).click()
-          await qa.expect(controls(member).getByRole('button', { name: 'Tắt micro' })).toBeVisible({ timeout: 15_000 })
-          await member.getByRole('button', { name: 'Bắt đầu phát biểu' }).click()
+          // One press starts the turn and turns the microphone on (Lộc 30/11/2026).
+          await member.locator('.room-banner-turn').getByRole('button', { name: 'Bắt đầu phát biểu' }).click()
           await qa.expect(member.getByText('Đến lượt bạn phát biểu')).toHaveCount(0, { timeout: 15_000 })
+          await qa.expect(controls(member).getByRole('button', { name: 'Tắt micro' })).toBeVisible({ timeout: 15_000 })
+          await qa.expect(member.locator('.room-banner-turn').getByRole('button', { name: 'Kết thúc phát biểu' })).toBeVisible()
           await member.waitForTimeout(1500)
           await shotOf(qa, member, 'dang-phat-bieu-mic-bat', 'memberE')
           const status = sql(`select s.status from speaking_requests s where s.meeting_id = '${state.id}' order by s.created_at desc limit 1`)[0]?.[0]
           qa.note(`Speaking request of ${e.name}: ${status}`)
           qa.expect(status).toBe('Speaking')
           await qa.shot('chu-toa-thay-dang-phat-bieu')
+          // The bar under the title ends the turn and turns the microphone off.
+          await member.locator('.room-banner-turn').getByRole('button', { name: 'Kết thúc phát biểu' }).click()
+          await qa.expect(member.locator('.room-banner-turn')).toHaveCount(0, { timeout: 15_000 })
+          await qa.expect(controls(member).getByRole('button', { name: 'Bật micro' })).toBeVisible({ timeout: 15_000 })
+          await shotOf(qa, member, 'ket-thuc-phat-bieu-mic-tat', 'memberE')
         } finally {
           await closeSeconds(qa)
         }

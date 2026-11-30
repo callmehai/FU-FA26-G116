@@ -5,7 +5,6 @@ import {
   inviteToSpeak,
   lowerHand,
   raiseHand,
-  startSpeaking,
 } from '../../api/speaking'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
@@ -13,6 +12,7 @@ import { avatarColors, initials } from '../../lib/avatar'
 import { formatClock } from '../../lib/format'
 import { MEETING_ROLE_LABEL } from '../../types/call'
 import type { SpeakingRequest } from '../../types/speaking'
+import { finishTurn, startTurn } from './turn'
 import type { Speaking } from './useSpeaking'
 
 type Confirm = { kind: 'decline' | 'finish'; request: SpeakingRequest }
@@ -26,10 +26,13 @@ type Confirm = { kind: 'decline' | 'finish'; request: SpeakingRequest }
 export function SpeakingPanel({
   meetingId,
   speaking,
+  onTurn,
 }: {
   meetingId: string
   /** The room's own queue, already read for its "Giơ tay" button. */
   speaking: Speaking
+  /** The microphone on when the caller's own turn starts, off when it ends. */
+  onTurn: (on: boolean) => void
 }) {
   const { state, data, pending, reload, run } = speaking
   const [confirm, setConfirm] = useState<Confirm | null>(null)
@@ -80,7 +83,7 @@ export function SpeakingPanel({
       {!live ? (
         <p className="speaking-note">Chỉ đăng ký phát biểu khi cuộc họp đang diễn ra.</p>
       ) : (
-        <MyTurn meetingId={meetingId} speaking={speaking} />
+        <MyTurn meetingId={meetingId} speaking={speaking} onTurn={onTurn} />
       )}
 
       {live &&
@@ -140,9 +143,9 @@ export function SpeakingPanel({
 
 /**
  * The caller's own hand in the room: raise it, see where it stands, lower it, and — once invited — start and finish
- * the turn. The invitation never turns the microphone on (BR-104–BR-106): the person does that themself (UC-45a).
+ * the turn. The invitation never turns the microphone on: starting the turn does, and finishing it turns it off.
  */
-function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking }) {
+function MyTurn({ meetingId, speaking, onTurn }: { meetingId: string; speaking: Speaking; onTurn: (on: boolean) => void }) {
   const { data, mine, pending, run } = speaking
   if (!data) return null
 
@@ -169,7 +172,7 @@ function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking
           type="button"
           className="btn btn-primary btn-sm"
           disabled={pending}
-          onClick={() => void run(() => finishSpeaking(meetingId, mine.id))}
+          onClick={() => void finishTurn(speaking, meetingId, mine.id, onTurn)}
         >
           Kết thúc phát biểu
         </button>
@@ -187,7 +190,7 @@ function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking
           type="button"
           className="btn btn-primary btn-sm"
           disabled={pending}
-          onClick={() => void run(() => startSpeaking(meetingId, mine.id))}
+          onClick={() => void startTurn(speaking, meetingId, mine.id, onTurn)}
         >
           Bắt đầu phát biểu
         </button>
