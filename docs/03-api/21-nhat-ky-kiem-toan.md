@@ -135,7 +135,8 @@ khoá nào là hệ thống. Chỗ ghi mới dùng `guestInvitationId`.
 | `auth.sign_in_failed` | BR-009–BR-011 | Tài khoản bị thử / `User` | `method`, `reason`: `invalid_password` hoặc `account_deactivated` |
 | `guest.verified` | BR-009–BR-011 | Khách / `GuestSession` | `meetingId`, `guestInvitationId` |
 | `meeting.<thao tác>` | BR-022, BR-023 | Người chuyển trạng thái, hệ thống khi tự huỷ / `Meeting` | `historyId`, `fromStatus`, `toStatus`, `reason`, người duyệt / người tổ chức cũ và mới nếu có |
-| `minutes.issued` | BR-009–BR-011 | Chủ toạ / `MeetingMinutes` | `meetingId`, `revisionNumber`, `supersedesId` (bản đính chính) |
+| `minutes.issued` | BR-009–BR-011 | Chủ toạ / `MeetingMinutes` | `meetingId`, `revisionNumber`, `supersedesId` (bản đính chính), `confirmed` (luôn `true`, từ 30/11/2026: Chủ toạ đã tích ô xác nhận) |
+| `summary.reviewed` | BR-009–BR-011, Lộc 30/11/2026 | Chủ toạ hoặc Thư ký / `Meeting` (mỗi cuộc họp một dự thảo) | `meetingId`, `summaryId`, `role` (`Chair`/`Secretary`), `model`, `generatedAt`, `editedAt`, `contentSha256` (băm của văn bản được duyệt, không chép nội dung vào nhật ký), `confirmed` (luôn `true`). Ghi cùng giao dịch với dấu đã duyệt. Tên trên màn: *Duyệt dự thảo AI* |
 | `document.downloaded` | BR-010, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md) (SCRUM-282) | Thành viên nội bộ / `MeetingDocument` | `meetingId`, `fileName`, `sensitivity` (`Internal`); chỉ cuộc họp Nội bộ, ghi trước khi trả tệp |
 | `minutes.downloaded` | BR-010, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md) (SCRUM-282) | Người tải / `MeetingMinutes` | `meetingId`, `sensitivity` (`Internal`), `format` (`docx` hoặc `pdf`); chỉ cuộc họp Nội bộ, ghi trước khi trả tệp |
 

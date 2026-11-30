@@ -62,7 +62,7 @@ public sealed class MinutesRealtimeTests(SummaryFixture f) : IClassFixture<Summa
             new { objectives = "Mục tiêu đã sửa.", discussion = "1. Báo cáo tiến độ\nĐã sửa.", conclusions = "1. Kết luận của chủ trì\nĐã sửa." }),
             200, "MSG388");
         await Next(chair, s.MeetingId);
-        await AssertCode(await secretary.PostAsync($"{s.Summary}/review", null), 200, "MSG391");
+        await AssertCode(await secretary.PostAsJsonAsync($"{s.Summary}/review", new { confirmed = true }), 200, "MSG391");
         await Next(chair, s.MeetingId);
         // A refused request changes nothing, so it says nothing.
         await AssertCode(await f.Client(s.Member).PostAsync(s.Summary, null), 403, "MSG385");
@@ -104,12 +104,12 @@ public sealed class MinutesRealtimeTests(SummaryFixture f) : IClassFixture<Summa
         Drain(member);
         f.Clock.Now = f.Clock.Now.AddMinutes(1);
         await AssertCode(await chairClient.PostAsJsonAsync($"/api/minutes/{id}/approve",
-            new { updatedAt = resent.GetProperty("minutes").GetProperty("updatedAt").GetString() }), 200, "MSG427");
+            new { updatedAt = resent.GetProperty("minutes").GetProperty("updatedAt").GetString(), confirmed = true }), 200, "MSG427");
         // Issued minutes are every reader's: the member's open tab re-reads too.
         await Next(chair, s.MeetingId);
         await Next(member, s.MeetingId);
         // A refused action changes nothing, so it says nothing.
-        await AssertCode(await chairClient.PostAsJsonAsync($"/api/minutes/{id}/approve", new { updatedAt = (string?)null }),
+        await AssertCode(await chairClient.PostAsJsonAsync($"/api/minutes/{id}/approve", new { updatedAt = (string?)null, confirmed = true }),
             409, "MSG429");
         await Task.Delay(300);
         Assert.False(chair.Reader.TryRead(out _));

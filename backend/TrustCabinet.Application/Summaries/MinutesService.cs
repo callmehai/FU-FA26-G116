@@ -229,13 +229,16 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
             return Task.FromResult(MinutesFailure.None);
         }, ct);
 
-    public Task<MinutesOutcome> ApproveAsync(Guid minutesId, Guid actorId, DateTimeOffset? loadedAt, CancellationToken ct = default)
+    public Task<MinutesOutcome> ApproveAsync(Guid minutesId, Guid actorId, DateTimeOffset? loadedAt, bool confirmed,
+        CancellationToken ct = default)
         => TransitionAsync(minutesId, actorId, "approve", async (meeting, row, now, token) =>
         {
             if (!SummaryService.Manages(meeting, actorId)) return MinutesFailure.NotFound;
             if (!Holds(meeting, actorId, MeetingRole.Chair)) return MinutesFailure.NotChair;
             if (row.Status != MinutesStatus.WaitingApproval) return MinutesFailure.NotWaiting;
             if (!Fresh(row, loadedAt)) return MinutesFailure.Stale;
+            // The Chair states they read what they issue; the statement travels in the audit row below.
+            if (!confirmed) return MinutesFailure.NotConfirmed;
             // Approving issues at once, and the meeting keeps its Ended status: being issued is the minutes' state (BR-137, BR-138).
             row.Status = MinutesStatus.Issued;
             row.ApprovedById = actorId;
@@ -257,6 +260,7 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
                 Details = JsonSerializer.Serialize(new
                 {
                     meetingId = meeting.Id, revisionNumber = row.RevisionNumber, supersedesId = row.SupersedesId,
+                    confirmed = true,
                 }),
             });
             var readers = await ReadersAsync(meeting, token);

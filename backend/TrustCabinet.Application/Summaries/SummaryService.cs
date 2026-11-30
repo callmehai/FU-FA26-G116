@@ -1,9 +1,13 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using Microsoft.Extensions.Logging;
 using TrustCabinet.Application.Abstractions;
+using TrustCabinet.Application.Audit;
 using TrustCabinet.Application.Meetings;
+using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Meetings;
@@ -19,7 +23,7 @@ namespace TrustCabinet.Application.Summaries;
 /// </summary>
 public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummarySourceQuery sources, IUnitOfWork unitOfWork,
     IMeetingRepository meetings, ILanguageModel model, MeetingTranscriptReader transcript, TimeProvider clock,
-    ILogger<SummaryService> logger, IMeetingChangePublisher? changes = null)
+    ILogger<SummaryService> logger, IAuditLogRepository auditLog, IMeetingChangePublisher? changes = null)
     : ISummaryService
 {
     /// <summary>
@@ -152,11 +156,12 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         }
     }
 
-    public async Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
+    public async Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, bool confirmed, CancellationToken ct = default)
     {
         try
         {
-            return await AnnounceAsync(meetingId, await ReadAsync(async token =>
+            // One transaction: a review is never saved without the audit row that says who vouched for which text.
+            var outcome = await unitOfWork.ExecuteAsync(async token =>
             {
                 var (meeting, failure) = await ReadableAsync(meetingId, actorId, token);
                 if (meeting is null) return new SummaryOutcome(failure);
@@ -165,11 +170,30 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
                 if (row is null || Read(row) is null) return new(SummaryFailure.NotDrafted);
                 // Nor reviewed while the AI writes it again: the mark would end up on a text nobody has read.
                 if (row.Status is SummaryStatus.Queued or SummaryStatus.Running) return new(SummaryFailure.Busy);
+                // The reviewer states they read the AI's text (Lộc 30/11/2026); the statement travels in the audit row.
+                if (!confirmed) return new(SummaryFailure.NotConfirmed);
                 var now = clock.GetUtcNow();
                 var saved = await summaries.MarkReviewedAsync(row.Id, actorId, now, token);
                 if (saved == 0) return new(SummaryFailure.Busy);
-                return await GetAsync(meetingId, actorId, token);
-            }, ct));
+                auditLog.Add(new AuditLogEntry
+                {
+                    ActorId = actorId, Action = AuditActions.SummaryReviewed, ObjectType = AuditActions.MeetingObjectType,
+                    ObjectId = meetingId, OccurredAt = now, CreatedAt = now, UpdatedAt = now,
+                    Details = JsonSerializer.Serialize(new
+                    {
+                        meetingId, summaryId = row.Id, role = HoldsChair(meeting, actorId) ? "Chair" : "Secretary",
+                        model = row.Model, generatedAt = row.GeneratedAt, editedAt = row.EditedAt,
+                        // Which text was vouched for, without copying the meeting's content into the log.
+                        contentSha256 = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(row.Content ?? ""))),
+                        confirmed = true,
+                    }),
+                });
+                await unitOfWork.SaveChangesAsync(token);
+                return new SummaryOutcome();
+            }, result => result.Failure == SummaryFailure.None, TransactionMode.ReadCommitted, ct);
+            if (outcome.Failure != SummaryFailure.None) return outcome;
+            await AnnounceAsync(meetingId);
+            return await GetAsync(meetingId, actorId, ct);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -302,6 +326,9 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
     /// <summary>The current Chair or Secretary (BR-114, BR-115's pair): they own the record of the meeting.</summary>
     internal static bool Manages(Meeting meeting, Guid actor) => meeting.Participants.Any(p => p.MeetingId == meeting.Id
         && p.UserId == actor && (p.Role == MeetingRole.Chair || p.Role == MeetingRole.Secretary) && ParticipantRules.Active(p));
+
+    private static bool HoldsChair(Meeting meeting, Guid actor) => meeting.Participants.Any(p => p.MeetingId == meeting.Id
+        && p.UserId == actor && p.Role == MeetingRole.Chair && ParticipantRules.Active(p));
 
     private async Task<(Meeting? Meeting, SummaryFailure Failure)> ReadableAsync(Guid meetingId, Guid actorId, CancellationToken ct)
     {

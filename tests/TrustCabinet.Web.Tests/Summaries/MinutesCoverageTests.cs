@@ -16,8 +16,11 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     private static async Task<JsonElement> Build(HttpClient client, SummaryFixture.Scenario s)
         => (await AssertCode(await client.PostAsJsonAsync(s.Minutes, new { rebuild = false }), 201, "MSG395")).GetProperty("minutes");
 
+    // Approving carries the Chair's "I have read and agree to issue" confirmation, as the dialog sends it.
     private static Task<HttpResponseMessage> Act(HttpClient client, Guid id, string action, string? updatedAt)
-        => client.PostAsJsonAsync($"/api/minutes/{id}/{action}", new { updatedAt });
+        => action == "approve"
+            ? client.PostAsJsonAsync($"/api/minutes/{id}/{action}", new { updatedAt, confirmed = true })
+            : client.PostAsJsonAsync($"/api/minutes/{id}/{action}", new { updatedAt });
 
     private static Task<HttpResponseMessage> Return(HttpClient client, Guid id, string? reason, string? updatedAt)
         => client.PostAsJsonAsync($"/api/minutes/{id}/reject", new { reason, updatedAt });
@@ -52,6 +55,28 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
         Tick();
         var issued = await AssertCode(await Act(chair, Id(draft), "approve", Stamp(sent.GetProperty("minutes"))), 200, "MSG427");
         return (s, issued.GetProperty("minutes"));
+    }
+
+    [Fact]
+    public async Task Approving_without_the_read_confirmation_is_refused_with_MSG486_and_issues_nothing()
+    {
+        // Lộc 30/11/2026: the Chair ticks "I have read and agree to issue these minutes" before approving.
+        var s = await f.Seed(MeetingStatus.Ended);
+        using var secretary = f.Client(s.Secretary);
+        using var chair = f.Client(s.Chair);
+        var draft = await Build(secretary, s);
+        Tick();
+        var sent = (await AssertCode(await Act(secretary, Id(draft), "submit", Stamp(draft)), 200, "MSG424")).GetProperty("minutes");
+        var sentId = Id(sent);
+
+        await AssertCode(await chair.PostAsJsonAsync($"/api/minutes/{Id(sent)}/approve", new { updatedAt = Stamp(sent) }),
+            400, "MSG486");
+        await AssertCode(await chair.PostAsJsonAsync($"/api/minutes/{Id(sent)}/approve",
+            new { updatedAt = Stamp(sent), confirmed = false }), 400, "MSG486");
+
+        await using var db = f.Db();
+        Assert.Equal(MinutesStatus.WaitingApproval, (await db.MeetingMinutes.SingleAsync(m => m.Id == sentId)).Status);
+        Assert.False(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.MinutesIssued && a.ObjectId == sentId));
     }
 
     [Fact]

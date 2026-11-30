@@ -17,8 +17,11 @@ public sealed class MinutesApprovalEndpointTests(SummaryFixture f) : IClassFixtu
     private static async Task<JsonElement> Build(HttpClient client, SummaryFixture.Scenario s)
         => (await AssertCode(await client.PostAsJsonAsync(s.Minutes, new { rebuild = false }), 201, "MSG395")).GetProperty("minutes");
 
+    // Approving carries the Chair's "I have read and agree to issue" confirmation, as the dialog sends it.
     private static Task<HttpResponseMessage> Act(HttpClient client, Guid id, string action, string? updatedAt)
-        => client.PostAsJsonAsync($"/api/minutes/{id}/{action}", new { updatedAt });
+        => action == "approve"
+            ? client.PostAsJsonAsync($"/api/minutes/{id}/{action}", new { updatedAt, confirmed = true })
+            : client.PostAsJsonAsync($"/api/minutes/{id}/{action}", new { updatedAt });
 
     private static Task<HttpResponseMessage> Return(HttpClient client, Guid id, string? reason, string? updatedAt)
         => client.PostAsJsonAsync($"/api/minutes/{id}/reject", new { reason, updatedAt });

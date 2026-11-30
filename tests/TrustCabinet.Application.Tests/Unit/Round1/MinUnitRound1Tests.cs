@@ -271,7 +271,7 @@ public sealed class MinUnitRound1Tests
         _sources.ActiveUsers.UnionWith([_secretary, _member]);
         var row = Revision(MinutesStatus.WaitingApproval);
 
-        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt);
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
 
         Assert.Equal(MinutesFailure.None, outcome.Failure);
         Assert.Equal((MinutesStatus.Issued, _chair, Now, Now), (row.Status, row.ApprovedById, row.ApprovedAt!.Value, row.IssuedAt!.Value));
@@ -292,7 +292,7 @@ public sealed class MinUnitRound1Tests
         var issued = Revision(MinutesStatus.Issued);
         var correction = Revision(MinutesStatus.WaitingApproval, 2, issued.Id);
 
-        var outcome = await Service().ApproveAsync(correction.Id, _chair, correction.UpdatedAt);
+        var outcome = await Service().ApproveAsync(correction.Id, _chair, correction.UpdatedAt, confirmed: true);
 
         Assert.Equal(MinutesFailure.None, outcome.Failure);
         Assert.Equal((MinutesStatus.Issued, MinutesStatus.Superseded), (correction.Status, issued.Status));
@@ -310,7 +310,7 @@ public sealed class MinUnitRound1Tests
     {
         var row = Revision(MinutesStatus.WaitingApproval);
 
-        var outcome = await Service().ApproveAsync(row.Id, _secretary, row.UpdatedAt);
+        var outcome = await Service().ApproveAsync(row.Id, _secretary, row.UpdatedAt, confirmed: true);
 
         Assert.Equal(MinutesFailure.NotChair, outcome.Failure);
         Assert.Equal(MinutesStatus.WaitingApproval, row.Status);
@@ -325,7 +325,7 @@ public sealed class MinUnitRound1Tests
     {
         var row = Revision(MinutesStatus.WaitingApproval);
 
-        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt.AddMinutes(-5));
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt.AddMinutes(-5), confirmed: true);
 
         Assert.Equal(MinutesFailure.Stale, outcome.Failure);
         Assert.Equal(MinutesStatus.WaitingApproval, row.Status);

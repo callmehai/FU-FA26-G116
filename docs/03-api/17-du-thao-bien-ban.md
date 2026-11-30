@@ -35,7 +35,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 | `GET` | `/api/meetings/{id}/summary` | `200` `SummaryState` |
 | `POST` | `/api/meetings/{id}/summary` | `202` `MSG384` + `SummaryState`. Đưa vào hàng chờ; dự thảo cũ vẫn đọc được tới khi bản mới xong |
 | `PUT` | `/api/meetings/{id}/summary` | `200` `MSG388`. Body `{ objectives, discussion, conclusions }`. Bỏ trạng thái đã duyệt. Server bỏ dòng trống trong mỗi mục trước khi lưu (AI viết dự thảo cũng không để dòng trống) |
-| `POST` | `/api/meetings/{id}/summary/review` | `200` `MSG391`. Từ đây người dự họp khác xem được |
+| `POST` | `/api/meetings/{id}/summary/review` | `200` `MSG391`. Body `{ confirmed: true }` — người duyệt đã tích "đã đọc và xác nhận nội dung dự thảo"; thiếu hoặc `false` → `400` `MSG486` (Lộc 30/11/2026). Từ đây người dự họp khác xem được. Ghi audit `summary.reviewed` cùng giao dịch với dấu đã duyệt |
 
 ```jsonc
 // SummaryState
@@ -181,7 +181,7 @@ Cuộc họp giữ `Ended` suốt luồng này. Không ký số: PO bỏ hẳn n
 | Method | Đường dẫn | Ai | Kết quả |
 |---|---|---|---|
 | `POST` | `/api/minutes/{minutesId}/submit` | Thư ký hiện tại | `200` `MSG424`. Body `{ updatedAt }`. `Draft` hoặc `Rejected` → `WaitingApproval`; Chủ toạ nhận thông báo `MinutesWaitingApproval` |
-| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt }`. `WaitingApproval` → `Issued`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
+| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt, confirmed: true }` — Chủ toạ đã tích "đã đọc và đồng ý ban hành"; thiếu hoặc `false` → `400` `MSG486`, kiểm tra sau bản cũ (`updatedAt`) (Lộc 30/11/2026). `WaitingApproval` → `Issued`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
 | `POST` | `/api/minutes/{minutesId}/reject` | Chủ toạ hiện tại | `200` `MSG430`. Body `{ reason, updatedAt }`. `WaitingApproval` → `Rejected`; Thư ký nhận thông báo `MinutesReturned` |
 | `POST` | `/api/minutes/{minutesId}/corrections` | Chủ toạ, Thư ký hiện tại | `201` `MSG432`. `minutesId` là bản `Issued` được chọn. Tạo bản `Draft` mới: nội dung của bản đó, `revisionNumber + 1`, `supersedesId` trỏ về bản đó. Không ai nhận thông báo tới khi bản mới ban hành |
 
