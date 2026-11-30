@@ -217,6 +217,12 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         if (facts.Agenda.Count == 0) prompt.AppendLine("Không có.");
         prompt.AppendLine().AppendLine("TÓM TẮT THẢO LUẬN TỪNG NỘI DUNG:");
         foreach (var (title, text) in parts) prompt.AppendLine($"- {title}: {text}");
+        var handOut = TaskGrounding.HandOutLines(facts);
+        if (handOut.Count > 0)
+        {
+            prompt.AppendLine().AppendLine("CÂU GIAO VIỆC TRONG BẢN GHI (người nói: lời nói):");
+            foreach (var line in handOut) prompt.AppendLine($"- {line}");
+        }
         prompt.AppendLine()
             .AppendLine("Viết đúng ba phần, mỗi phần mở đầu bằng nhãn của nó trên một dòng riêng, không thêm ký hiệu:")
             .AppendLine("MỤC TIÊU:")
@@ -225,7 +231,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             .AppendLine("Kết luận của chủ trì, mỗi nội dung một dòng \"- <tên nội dung>: <kết luận>\": theo dòng \"Kết luận của chủ trì\" của nội dung đó; nội dung không có dòng kết luận thì chỉ lấy khi phần tóm tắt ghi rõ chủ trì hoặc cuộc họp đã chốt, thống nhất, quyết định một điều. "
                 + "Nội dung được trình bày, ý kiến, đề xuất, câu hỏi KHÔNG phải là kết luận. Nội dung không có kết luận thì bỏ hẳn, không viết dòng \"Không có\" cho nó. Không có kết luận nào thì chỉ ghi: Không có.")
             .AppendLine("NHIỆM VỤ:")
-            .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Chỉ ghi việc mà phần tóm tắt nói rõ có người được giao hoặc tự nhận làm; ý kiến, đề xuất, nội dung trình bày, tính năng được mô tả KHÔNG phải là nhiệm vụ. Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
+            .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Lấy nhiệm vụ từ mục CÂU GIAO VIỆC TRONG BẢN GHI: mỗi câu giao cho một người cụ thể một việc cụ thể là một dòng, người phụ trách là người được gọi tên hoặc người tự nhận làm, KHÔNG phải người nói câu giao việc; câu chỉ hỏi, kể lại hoặc đùa thì bỏ. Phần <nhiệm vụ> viết lại ngắn gọn (động từ và việc), KHÔNG chép nguyên câu, không ghi tên người và hạn trong phần này. Không có mục đó thì chỉ ghi việc mà phần tóm tắt nói rõ có người được giao hoặc tự nhận làm; ý kiến, đề xuất, nội dung trình bày, tính năng được mô tả KHÔNG phải là nhiệm vụ. Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
             .AppendLine("KHÔNG viết kết quả biểu quyết: hệ thống tự chép từ dữ liệu.");
         var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct)));
         // The model still sets deadlines nobody said (Hải, 24/11/2026): a deadline the record does not name is dropped.
@@ -237,7 +243,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
     /// Talk the 7B model must leave out of a summary. On twelve real meetings (30/11/2026) it turned a chat about solving
     /// a Rubik's cube into "handling the edges of the meeting flow" and misheard words into new topics.
     /// </summary>
-    private const string OffTopicRule = "BỎ QUA chuyện ngoài lề không thuộc công việc của cuộc họp (chuyện riêng, trò chơi, đùa, thử micro \"a lô\", hỏi nghe rõ không) "
+    private const string OffTopicRule = "BỎ QUA chuyện ngoài lề không thuộc công việc của cuộc họp (chuyện riêng, ăn uống, sinh nhật, thời tiết, trò chơi, đùa, thử micro \"a lô\", hỏi nghe rõ không) "
         + "và câu máy nhận dạng sai không hiểu được nghĩa: không tóm tắt, không suy ra chủ đề mới từ chúng. Chỉ ghi một ý cho một người khi dòng lời thoại của ý đó ghi đúng người ấy. ";
 
     /// <summary>

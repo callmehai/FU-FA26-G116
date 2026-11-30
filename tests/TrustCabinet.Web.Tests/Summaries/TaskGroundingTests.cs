@@ -49,6 +49,34 @@ public sealed class TaskGroundingTests
     }
 
     [Fact]
+    public void Calling_a_name_with_a_deadline_hands_work_out()
+    {
+        var facts = Facts(("Hoàng Đức Thịnh", "Sơn khảo sát lại dung lượng lưu trữ, báo cáo tôi trước thứ Hai ngày 21."),
+            ("Đinh Văn Sơn", "Vâng."), ("Lý Thị Hồng", "Hạn chế dùng ổ cứng cũ thì tốt."));
+        Assert.Equal("- Khảo sát dung lượng lưu trữ — Đinh Văn Sơn — trước thứ Hai ngày 21",
+            TaskGrounding.Apply("- Khảo sát dung lượng lưu trữ — Đinh Văn Sơn — trước thứ Hai ngày 21\n- Hạn chế dùng ổ cứng cũ — Lý Thị Hồng", facts));
+        Assert.Equal(["Hoàng Đức Thịnh: Sơn khảo sát lại dung lượng lưu trữ, báo cáo tôi trước thứ Hai ngày 21."], TaskGrounding.HandOutLines(facts));
+    }
+
+    [Fact]
+    public void Saying_the_line_does_not_make_its_speaker_the_owner()
+    {
+        var facts = Facts(("Mai Xuân Trường", "Thầy Phước chốt danh sách hội đồng chấm, gửi tôi trước ngày 22."),
+            ("Nguyễn Quang Huy", "Quản trị viên phụ trách quản lý tài khoản và vai trò."));
+        Assert.Equal("- Chốt danh sách hội đồng chấm — Đặng Hữu Phước — trước ngày 22", TaskGrounding.Apply(
+            "- Chốt danh sách hội đồng chấm — Mai Xuân Trường — trước ngày 22\n- Quản lý tài khoản vai trò — Nguyễn Quang Huy",
+            facts with { Agenda = [new AgendaFacts(Guid.NewGuid(), "Hội đồng", "Đặng Hữu Phước", null, null, null)] }));
+    }
+
+    [Fact]
+    public void A_deadline_without_a_name_of_the_meeting_hands_nothing_out()
+    {
+        var facts = Facts(("Hoàng Đức Thịnh", "Hồ sơ phải gửi sở trước ngày 15."), ("Đinh Văn Sơn", "Vâng."));
+        Assert.Empty(TaskGrounding.HandOutLines(facts));
+        Assert.Equal("Không có.", TaskGrounding.Apply("- Gửi hồ sơ sở — Đinh Văn Sơn — trước ngày 15", facts));
+    }
+
+    [Fact]
     public void Conclusions_come_from_the_recorded_ones_only()
     {
         const string written = "- Quản lý tài liệu: Tài liệu chỉ nhận PDF và Word.";
