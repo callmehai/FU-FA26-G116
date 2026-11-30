@@ -41,7 +41,8 @@ import {
   type TrackPublication,
 } from 'livekit-client'
 import { muteCallParticipant } from '../../../api/calls'
-import { finishSpeaking, lowerHand, raiseHand, startSpeaking } from '../../../api/speaking'
+import { lowerHand, raiseHand } from '../../../api/speaking'
+import { finishTurn, startTurn } from '../../speaking/turn'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Icon, type IconName } from '../../../components/Icon'
 import { useToast } from '../../../components/toastContext'
@@ -346,6 +347,11 @@ function RoomLayout({
     }
   }
 
+  /** The microphone to a given state: a turn to speak turns it on when it starts and off when it ends (Lộc 30/11/2026). */
+  async function setMic(on: boolean) {
+    if (micOn !== on) await toggleMic()
+  }
+
   /** Camera on or off without leaving the call (SCRUM-42): the track is muted, not the call redone. */
   async function toggleCamera() {
     setCameraBusy(true)
@@ -437,12 +443,7 @@ function RoomLayout({
         </div>
       )}
       <StartAudioBanner />
-      <TurnBanner
-        meetingId={meeting.id}
-        speaking={speaking}
-        micOn={micOn}
-        onMicOn={() => void toggleMic()}
-      />
+      <TurnBanner meetingId={meeting.id} speaking={speaking} onTurn={(on) => void setMic(on)} />
 
       <div className="room-body">
         {/* Floats over the top of the stage, below whatever banners show (MSG333 reconnecting, start audio, your
@@ -518,7 +519,7 @@ function RoomLayout({
             {panel === 'people' ? (
               <ParticipantsPanel meetingId={meeting.id} participants={participants} isChair={myRole === 'Chair'} />
             ) : panel === 'speaking' ? (
-              <SpeakingPanel meetingId={meeting.id} speaking={speaking} />
+              <SpeakingPanel meetingId={meeting.id} speaking={speaking} onTurn={(on) => void setMic(on)} />
             ) : panel === 'agenda' ? (
               <AgendaPanel meetingId={meeting.id} variant="room" />
             ) : panel === 'notes' ? (
@@ -620,7 +621,7 @@ function RoomLayout({
                 onClick={() => (floating.pip ? floating.close() : void floating.open())}
               />
             )}
-            <HandButton meetingId={meeting.id} speaking={speaking} />
+            <HandButton meetingId={meeting.id} speaking={speaking} onTurn={(on) => void setMic(on)} />
             <ControlButton icon="phoneOff" label="Rời phòng" leave onClick={() => setConfirmingLeave(true)} />
           </div>
         </div>
@@ -1116,10 +1117,11 @@ function StartAudioBanner() {
 
 /**
  * Raise or lower one's hand from the call controls, as in Meet (SCRUM-27, UC-50 step 1, AF-1). During one's own turn
- * the same button closes it (step 7). It waits for the first read of the queue: the server records someone as in the
- * room only once LiveKit reports them joined, so a click in the first seconds can still answer MSG458, said in a toast.
+ * the same button closes it (step 7), and the microphone goes off with it. It waits for the first read of the queue:
+ * the server records someone as in the room only once LiveKit reports them joined, so a click in the first seconds can
+ * still answer MSG458, said in a toast.
  */
-function HandButton({ meetingId, speaking }: { meetingId: string; speaking: Speaking }) {
+function HandButton({ meetingId, speaking, onTurn }: { meetingId: string; speaking: Speaking; onTurn: (on: boolean) => void }) {
   const { data, mine, pending, run } = speaking
   if (!data || data.meetingStatus !== 'InProgress') return null
   const label = !mine ? 'Giơ tay' : mine.status === 'Speaking' ? 'Kết thúc phát biểu' : 'Hạ tay'
@@ -1130,56 +1132,53 @@ function HandButton({ meetingId, speaking }: { meetingId: string; speaking: Spea
       className="room-control-hand"
       active={mine !== null}
       disabled={pending}
-      onClick={() =>
-        void run(() =>
-          !mine
-            ? raiseHand(meetingId)
-            : mine.status === 'Speaking'
-              ? finishSpeaking(meetingId, mine.id)
-              : lowerHand(meetingId, mine.id),
-        )
-      }
+      onClick={() => {
+        if (!mine) void run(() => raiseHand(meetingId))
+        else if (mine.status === 'Speaking') void finishTurn(speaking, meetingId, mine.id, onTurn)
+        else void run(() => lowerHand(meetingId, mine.id))
+      }}
     />
   )
 }
 
 /**
- * "Đến lượt bạn" (UC-50 step 5): stays under the title bar while the Chair's invitation waits on the caller. Being
- * invited never turns the microphone on (BR-104–BR-106), so the banner offers that first, then the start of the turn.
+ * Under the title bar while the turn is the caller's (UC-50 steps 5–7): "Đến lượt bạn" with the start of the turn
+ * while the Chair's invitation waits, then "Bạn đang phát biểu" with its end, so ending a turn never means opening the
+ * Phát biểu panel.
  */
-function TurnBanner({
-  meetingId,
-  speaking,
-  micOn,
-  onMicOn,
-}: {
-  meetingId: string
-  speaking: Speaking
-  micOn: boolean
-  onMicOn: () => void
-}) {
-  const { mine, pending, run } = speaking
-  if (mine?.status !== 'Invited') return null
-  return (
-    <div className="room-banner room-banner-turn" role="status">
-      <Icon name="hand" size={18} />
-      <strong>Đến lượt bạn phát biểu</strong>
-      {!micOn && (
-        <button type="button" className="btn btn-outline btn-sm" onClick={onMicOn}>
+function TurnBanner({ meetingId, speaking, onTurn }: { meetingId: string; speaking: Speaking; onTurn: (on: boolean) => void }) {
+  const { mine, pending } = speaking
+  if (mine?.status === 'Invited')
+    return (
+      <div className="room-banner room-banner-turn" role="status">
+        <Icon name="hand" size={18} />
+        <strong>Đến lượt bạn phát biểu</strong>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          disabled={pending}
+          onClick={() => void startTurn(speaking, meetingId, mine.id, onTurn)}
+        >
           <Icon name="mic" size={16} />
-          Bật micro
+          Bắt đầu phát biểu
         </button>
-      )}
-      <button
-        type="button"
-        className="btn btn-primary btn-sm"
-        disabled={pending}
-        onClick={() => void run(() => startSpeaking(meetingId, mine.id))}
-      >
-        Bắt đầu phát biểu
-      </button>
-    </div>
-  )
+      </div>
+    )
+  if (mine?.status === 'Speaking')
+    return (
+      <div className="room-banner room-banner-turn" role="status">
+        <span className="status status-live">Bạn đang phát biểu</span>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          disabled={pending}
+          onClick={() => void finishTurn(speaking, meetingId, mine.id, onTurn)}
+        >
+          Kết thúc phát biểu
+        </button>
+      </div>
+    )
+  return null
 }
 
 const WIDE_PAGE = 9
