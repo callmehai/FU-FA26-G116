@@ -72,7 +72,8 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         for (var i = 0; i < parts.Count; i++)
         {
             var part = parts[i];
-            var text = part.Lines.Count == 0 ? NoDiscussion : await SummarisePartAsync(facts, part, ct);
+            // The model still puts points on the wrong speaker; each is checked against what the speakers of the part said.
+            var text = part.Lines.Count == 0 ? NoDiscussion : SpeakerGrounding.Apply(await SummarisePartAsync(facts, part, ct), part.Lines);
             if (part.Presenter is not null && part.Lines.Count == 0) text = $"{part.Presenter} trình bày nội dung. {NoDiscussion}";
             written.Add((part.Title, text));
             if (i > 0) discussion.Append('\n');
