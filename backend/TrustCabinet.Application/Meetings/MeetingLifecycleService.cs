@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Agenda;
 using TrustCabinet.Application.Calls;
+using TrustCabinet.Application.Email;
 using TrustCabinet.Application.Notifications;
 using TrustCabinet.Application.Speaking;
 using TrustCabinet.Application.Votes;
@@ -29,7 +31,9 @@ public sealed class MeetingLifecycleService(
     ICallRoomService rooms,
     TimeProvider clock,
     ILogger<MeetingLifecycleService> logger,
-    IMeetingChangePublisher? changes = null) : IMeetingLifecycleService
+    IMeetingChangePublisher? changes = null,
+    IEmailMessageRepository? emails = null,
+    IOptions<EmailDeliveryOptions>? emailOptions = null) : IMeetingLifecycleService
 {
     public async Task<MeetingWorkflowResult> TransitionAsync(
         Guid meetingId, MeetingTransitionCommand command, Guid actorId, CancellationToken ct = default)
@@ -68,9 +72,10 @@ public sealed class MeetingLifecycleService(
                 {
                     meeting.ActualStartedAt = now;
                     // Whoever just started it is not told (as for Publish).
-                    recipients = MeetingInvitationRecipientPolicy.SelectSnapshot(meeting.Participants)
-                        .Where(p => p.UserId != actorId)
-                        .Select(p => p.UserId).ToArray();
+                    var told = MeetingInvitationRecipientPolicy.SelectSnapshot(meeting.Participants)
+                        .Where(p => p.UserId != actorId).ToArray();
+                    recipients = told.Select(p => p.UserId).ToArray();
+                    QueueStartedEmails(meeting, told, now);
                 }
                 else
                 {
@@ -118,6 +123,39 @@ public sealed class MeetingLifecycleService(
         }
         return result;
     }
+
+    /// <summary>
+    /// Emails each member that the meeting has started, with the way in, beside the bell (Lộc, 30/11/2026: members not
+    /// in the app missed the start). Staged in the start's own transaction, so a failed start sends nothing; the key
+    /// holds the start's time, so a retry queues nothing twice. Guests keep the reminder email, which carries their link.
+    /// </summary>
+    private void QueueStartedEmails(Meeting meeting, IReadOnlyList<MeetingParticipant> told, DateTimeOffset now)
+    {
+        if (emails is null || told.Count == 0) return;
+        var baseUrl = (emailOptions?.Value.ApplicationBaseUrl ?? "").TrimEnd('/');
+        var inRoom = meeting.Mode != MeetingMode.InPerson && meeting.OnlineLink is null;
+        var button = inRoom
+            ? new EmailButton("Vào phòng họp", $"{baseUrl}/mgmt/meetings/{meeting.Id:D}/room")
+            : new EmailButton("Xem cuộc họp", $"{baseUrl}/mgmt/meetings/{meeting.Id:D}");
+        var place = MeetingInvitationEvents.PlaceOf(meeting);
+        var subject = $"Cuộc họp đã bắt đầu: {meeting.Title}".Replace('\r', ' ').Replace('\n', ' ');
+        if (subject.Length > 300) subject = subject[..(char.IsHighSurrogate(subject[299]) ? 299 : 300)];
+        foreach (var p in told)
+        {
+            emails.Add(new EmailMessage
+            {
+                DeduplicationKey = $"{StartedKeyPrefix}{meeting.Id:D}:{now.ToUnixTimeSeconds()}:{p.UserId:D}",
+                ToAddress = p.User.Email, Subject = subject,
+                Body = $"Xin chào {p.User.FullName},\n\nCuộc họp \"{meeting.Title}\" đã bắt đầu lúc {EmailLayout.At(now)}.\n"
+                    + (place.Length > 0 ? $"Địa điểm: {place}\n" : "") + $"\n{button.Label}: {button.Url}\n",
+                HtmlBody = EmailTemplates.Started(p.User.FullName, meeting.Title, now, meeting.Mode.ToString(), place, button),
+                MeetingId = meeting.Id, CreatedAt = now, UpdatedAt = now,
+            });
+        }
+    }
+
+    /// <summary>The start of every "meeting started" email's deduplication key.</summary>
+    public const string StartedKeyPrefix = "email-started:";
 
     public async Task<bool> EndOverrunAsync(Guid meetingId, DateTimeOffset cutoff, string reason, CancellationToken ct = default)
     {
