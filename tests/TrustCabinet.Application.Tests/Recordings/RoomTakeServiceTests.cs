@@ -50,7 +50,10 @@ public sealed class RoomTakeServiceTests
         Assert.Equal([TransactionMode.ReadCommitted], _unitOfWork.Modes);
         Assert.Equal((1, 1), (_unitOfWork.Commits, _unitOfWork.Saves));
         Assert.Equal([AuditActions.RecordingTakeStarted], _audit.Actions);
-        Assert.Equal(1, Assert.Single(_publisher.Published).CommitsBefore);
+        // The meeting's first take also tells the people in it, once, that they are being recorded (Lộc 01/12/2026).
+        Assert.Equal([RecordingRules.RecordingsChanged, RecordingRules.RoomMicStarted],
+            _publisher.Published.Select(p => p.Change.ChangeType));
+        Assert.All(_publisher.Published, p => Assert.Equal(1, p.CommitsBefore));
         Assert.Equal([take.StoragePath], _storage.Files.Keys);
     }
 

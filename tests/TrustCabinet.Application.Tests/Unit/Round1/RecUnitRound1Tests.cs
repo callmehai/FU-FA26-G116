@@ -600,7 +600,10 @@ public sealed class RecUnitRound1Tests
         Assert.Equal([f.Meeting.Id], f.Meetings.Locked);
         Assert.Equal([TransactionMode.ReadCommitted], f.Uow.Modes);
         Assert.Equal([AuditActions.RecordingTakeStarted], f.Audit.Actions);
-        Assert.Equal(1, Assert.Single(f.Publisher.Published).CommitsBefore);
+        // The first take also announces the room mic once (Lộc 01/12/2026), both after the commit.
+        Assert.Equal([RecordingRules.RecordingsChanged, RecordingRules.RoomMicStarted],
+            f.Publisher.Published.Select(p => p.Change.ChangeType));
+        Assert.All(f.Publisher.Published, p => Assert.Equal(1, p.CommitsBefore));
         Assert.Single(f.Files.Files);
     }
 

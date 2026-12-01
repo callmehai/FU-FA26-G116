@@ -238,6 +238,12 @@ public static class RecordingRules
     /// <summary>The hub's change type for "the meeting's recordings changed": a take opened or saved, a file kept or erased, a transcript done.</summary>
     public const string RecordingsChanged = "RecordingsChanged";
 
+    /// <summary>
+    /// The Secretary opened the room mic's first take of the meeting: the people in it are told once that they are being
+    /// recorded (Lộc, 01/12/2026). Later takes after a pause say nothing more.
+    /// </summary>
+    public const string RoomMicStarted = "RoomMicStarted";
+
     /// <summary>The hub's change type for "a recording's transcript was corrected": a voice named, a line's words or speaker changed.</summary>
     public const string TranscriptChanged = "TranscriptChanged";
 
