@@ -4859,9 +4859,13 @@ audio.recording-player { height: 40px; }
 /* The person button among a line's tools (Select with an icon trigger): the same 28px tool, no field look. */
 .tl-tools .select { flex: none; }
 .select-trigger.select-icon {
-  display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0;
-  border-radius: var(--radius); background: transparent; color: var(--muted-ink); box-shadow: none;
+  display: grid; place-items: center; justify-content: center; align-items: center; width: 28px; height: 28px;
+  min-height: 0; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted-ink);
+  box-shadow: none;
 }
+/* The icon centred whatever the browser makes of the button's box (Khánh 01/12/2026, Windows: the room mic's chevron
+   sat against the button's left edge, where the field trigger's flex row puts its first child). */
+.select-trigger.select-icon > .icon { display: block; margin: auto; }
 .select-trigger.select-icon:hover, .select-trigger.select-icon[aria-expanded="true"] { background: var(--brand-wash); color: var(--brand); }
 /* Borderless, so no border to colour: keyboard focus falls back to the buttons' outline. */
 .select-trigger.select-icon:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
