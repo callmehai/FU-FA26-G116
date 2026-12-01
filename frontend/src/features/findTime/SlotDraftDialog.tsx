@@ -9,14 +9,13 @@ import { errorMessage, isApiError } from '../../lib/errors'
 import {
   MEETING_MODES,
   MEETING_MODE_LABEL,
-  SENSITIVITIES,
-  SENSITIVITY_LABEL,
   type MeetingMode,
   type MeetingMutationResponse,
   type Sensitivity,
 } from '../../types/meeting'
 import type { Slot } from '../../types/meetingSlots'
 import { MEETING_ROLES, MEETING_ROLE_LABEL, type MeetingRole } from '../../types/participant'
+import { SensitivityChoices } from '../meetings/SensitivityChoices'
 import { Person } from '../participants/Person'
 import type { Invitee } from './InviteePicker'
 import { clockOf, dayLabel } from './slotRules'
@@ -28,7 +27,6 @@ const ONLINE_LINK_MAX = 1000
 const DESCRIPTION_MAX = 4000
 
 const MODE_OPTIONS = MEETING_MODES.map((value) => ({ value, label: MEETING_MODE_LABEL[value] }))
-const SENSITIVITY_OPTIONS = SENSITIVITIES.map((value) => ({ value, label: SENSITIVITY_LABEL[value] }))
 const FORM_ID = 'slot-draft-form'
 const ROLE_OPTIONS = MEETING_ROLES.map((value) => ({ value, label: MEETING_ROLE_LABEL[value] }))
 
@@ -295,15 +293,7 @@ export function SlotDraftDialog({
                 {error('onlineLink')}
               </label>
             )}
-            <div className="field" data-field="sensitivity">
-              <span className="field-required">Mức độ mật</span>
-              <SegmentedControl
-                value={sensitivity}
-                options={SENSITIVITY_OPTIONS}
-                onChange={setSensitivity}
-                label="Mức độ mật"
-              />
-            </div>
+            <SensitivityChoices value={sensitivity} onChange={setSensitivity} name="slot-draft-sensitivity" />
           </div>
         </div>
 
