@@ -199,8 +199,9 @@ bị huỷ trước khi diễn ra.
 6. **Duyệt và ban hành (UC-72 → UC-74):** Thư ký gửi duyệt (BR-135). Chủ toạ duyệt là ban hành luôn: biên bản bị khoá,
    ghi nhật ký kiểm toán, người được đọc được báo trong ứng dụng và qua email (BR-010, BR-136, BR-137). Không duyệt thì trả
    lại kèm lý do cho Thư ký sửa rồi gửi lại.
-7. **Đính chính (UC-75):** sửa sau ban hành thì tạo bản đính chính mới từ bản đã ban hành, đi lại bước 5 → 6; bản cũ thành
-   `Superseded` (BR-138). Không vẽ trong sơ đồ.
+7. **Đính chính (UC-75):** sau khi báo người đọc, sơ đồ có quyết định *Correction Needed?*. Cần sửa thì Thư ký tạo bản
+   đính chính từ bản đã ban hành rồi quay lại bước sửa biên bản, gửi duyệt, Chủ toạ duyệt là ban hành bản mới; bản cũ thành
+   `Superseded` (BR-138). Mỗi lúc chỉ có một bản đính chính chưa ban hành.
 8. **Tra cứu (UC-69, UC-79):** người đọc được cuộc họp (trừ Guest) xem và tải biên bản đã ban hành, trừ cuộc họp Mật không
    tải được (BR-132, BR-139); xem báo cáo thống kê.
 
@@ -217,8 +218,8 @@ BF-01 ──(tài khoản, vai trò)──> BF-02 ──(Published, lời mời)
 - BF-02 có nhánh tìm giờ họp chung ở đầu, vòng duyệt lặp tới khi `Approved`, nhánh dời lịch và nhánh huỷ sau khi
   `Published`.
 - BF-03 lặp theo từng mục agenda; biểu quyết là nhánh tuỳ chọn trong vòng lặp; bản ghi tạo trong lúc họp.
-- BF-04 có ba vòng lặp: tệp audio không hợp lệ → tải lại; gỡ băng lỗi → chạy lại; Chủ toạ trả biên bản → Thư ký sửa →
-  gửi duyệt lại.
+- BF-04 có bốn vòng lặp: tệp audio không hợp lệ → tải lại; gỡ băng lỗi → chạy lại; Chủ toạ trả biên bản → Thư ký sửa →
+  gửi duyệt lại; biên bản đã ban hành cần đính chính → Thư ký tạo bản đính chính → sửa → gửi duyệt → ban hành bản mới.
 
 # 7. Quy tắc khi vẽ / sửa swimlane
 

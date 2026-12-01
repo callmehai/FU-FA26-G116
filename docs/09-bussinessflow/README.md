@@ -36,6 +36,21 @@ BF-05 thêm ngày 28/11/2026 (Report 3 §2.5, Figure 6; các hình sau lùi mộ
   AI sinh tóm tắt → AI sinh biên bản → Thư ký gửi duyệt → Chủ toạ duyệt là ban hành hoặc trả lại. Không ký số (PO
   14/11/2026, SCRUM-37 đóng).
 
+## Cập nhật 01/12/2026
+
+Sửa cục bộ BF-03 và BF-04 theo code trên `app`, giữ bố cục:
+
+- **BF-03:** sau *Record Official Attendance* thêm quyết định *In-Person / Hybrid Meeting?* ở lane Secretary. Có thì Thư
+  ký bật ghi âm phòng như cũ; không (họp trực tuyến) thì bỏ qua bước này, hệ thống vẫn ghi theo micro từng người và chép
+  lời ([ADR-0040](../05-decisions/0040-cach-ghi-am-theo-hinh-thuc-hop.md), `RecordingRules.HasRoom`, MSG358). Các bước
+  phía dưới lùi xuống 100px.
+- **BF-04:** vẽ đính chính biên bản (UC-75), trước đây để ngoài sơ đồ. Sau *Notify Readers* có quyết định *Correction
+  Needed?*: có thì Thư ký *Create Correction from Issued Minutes* rồi quay lại *Review & Edit Minutes* → gửi duyệt →
+  Chủ toạ duyệt là ban hành bản mới, bản cũ thành `Superseded` (BR-138); không thì người được đọc tra cứu hồ sơ.
+- Validator của drawio-skill 0 lỗi; đã render và xem lại; PNG xuất 2x có nhúng model. Đã thay Figure 4, Figure 5 trong
+  Report 3 §I.2 (chỉ đổi byte ảnh và chiều cao theo tỉ lệ mới), đẩy nhóm `main-flow` lên Drive (`--check` UP TO DATE, link
+  giữ nguyên) và thay hai slide BF-03, BF-04 trên Canva của nhóm.
+
 ## Cập nhật 24/11/2026
 
 Rà BF-02 → BF-04 theo code trên `app` và Report 3 ngày 24/11/2026; BF-01 vẫn khớp nên giữ nguyên. Tên actor theo Report 3:
