@@ -12,8 +12,6 @@ import {
   MEETING_MODES,
   MEETING_MODE_LABEL,
   RESCHEDULABLE_STATUSES,
-  SENSITIVITIES,
-  SENSITIVITY_LABEL,
   type Meeting,
   type MeetingMode,
   type MeetingMutationResponse,
@@ -25,6 +23,7 @@ import { rosterError, type RosterEntry } from '../participants/roster'
 import { RosterField } from '../participants/RosterField'
 import { useAuth } from '../auth/useAuth'
 import { createMeetingPrefill } from './meetingDialogLink'
+import { SensitivityChoices } from './SensitivityChoices'
 import { Icon } from '../../components/Icon'
 
 /** The backend's limits (MeetingRules). The inputs enforce them; the backend checks again. */
@@ -82,22 +81,11 @@ interface Values {
 }
 
 const MODE_OPTIONS = MEETING_MODES.map((value) => ({ value, label: MEETING_MODE_LABEL[value] }))
-const SENSITIVITY_OPTIONS = SENSITIVITIES.map((value) => ({ value, label: SENSITIVITY_LABEL[value] }))
 /** ADR-0040: how the meeting will be recorded follows from how it is held, in one line. */
 const MODE_HINT: Record<MeetingMode, string> = {
   InPerson: 'Ghi âm: Thư ký ghi cả phòng.',
   Online: 'Ghi âm: mỗi người ghi micro của mình.',
   Hybrid: 'Ghi âm: mic phòng và micro người trực tuyến.',
-}
-/**
- * What a level changes, read from the rules: BR-009–BR-011 and MeetingDocumentService (documents),
- * PersonalLibraryService (an administrator's view of a library), RecordingContracts.Export, MinutesService
- * (exports). Nội bộ is Thường for members but locks downloads for Guests (MSG485) and logs each download (ADR-0089).
- */
-const SENSITIVITY_HINT: Record<Sensitivity, string> = {
-  Normal: 'Người dự họp xem và tải tài liệu.',
-  Internal: 'Khách không tải tài liệu; mỗi lần tải được ghi nhật ký.',
-  Secret: 'Không tải tài liệu, ghi âm, biên bản; mỗi lần xem được ghi nhật ký.',
 }
 /** AI-eCabinet's quick lengths under the times: one click sets the end from the start. */
 const LENGTHS = [
@@ -732,27 +720,12 @@ export function MeetingForm({
               </label>
             )}
 
-            {/* One row per level with what it changes, so nobody has to guess what "Nội bộ" changes. */}
-            <fieldset className="field level-choices" data-field="sensitivity">
-              <legend className="field-required">Mức độ mật</legend>
-              {SENSITIVITY_OPTIONS.map((o) => (
-                <label key={o.value} className="level-choice">
-                  <input
-                    type="radio"
-                    name="sensitivity"
-                    value={o.value}
-                    checked={values.sensitivity === o.value}
-                    onChange={() => set('sensitivity', o.value)}
-                    disabled={reschedule}
-                  />
-                  <span className="level-choice-text">
-                    <b>{o.label}</b>
-                    <small>{SENSITIVITY_HINT[o.value]}</small>
-                  </span>
-                </label>
-              ))}
-              {errorOf('sensitivity')}
-            </fieldset>
+            <SensitivityChoices
+              value={values.sensitivity}
+              onChange={(v) => set('sensitivity', v)}
+              disabled={reschedule}
+              error={errorOf('sensitivity')}
+            />
           </div>
         </div>
 
