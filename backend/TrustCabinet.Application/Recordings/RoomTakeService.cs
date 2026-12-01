@@ -34,6 +34,7 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
     {
         string? path = null;
         var kept = false;
+        var first = false;
         try
         {
             var outcome = await unitOfWork.ExecuteAsync(async token =>
@@ -50,6 +51,7 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
                     return new(RecordingFailure.TakeOpen);
 
                 var room = await recordings.FindRoomRecordingAsync(meetingId, false, token);
+                first = room is null;
                 var errors = new Dictionary<string, string[]>();
                 if (room is null && !start.ConsentConfirmed)
                     errors["consentConfirmed"] = ["Phải xác nhận đã thông báo cho người dự và không ai phản đối trước khi ghi âm."];
@@ -77,6 +79,7 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
             }, TransactionMode.ReadCommitted, ct);
             kept = outcome.Failure == RecordingFailure.None;
             if (kept) await PublishAsync(meetingId, ct);
+            if (kept && first) await PublishAsync(meetingId, ct, RecordingRules.RoomMicStarted);
             return outcome;
         }
         catch (UniqueConflictException)
@@ -385,14 +388,13 @@ public sealed class RoomTakeService(IMeetingRepository meetings, IRecordingRepos
         return dropped;
     }
 
-    private async Task PublishAsync(Guid meetingId, CancellationToken ct)
+    private async Task PublishAsync(Guid meetingId, CancellationToken ct, string change = RecordingRules.RecordingsChanged)
     {
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(2));
-            await publisher.PublishAsync(new(Guid.CreateVersion7(), meetingId, RecordingRules.RecordingsChanged, clock.GetUtcNow()),
-                timeout.Token);
+            await publisher.PublishAsync(new(Guid.CreateVersion7(), meetingId, change, clock.GetUtcNow()), timeout.Token);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
