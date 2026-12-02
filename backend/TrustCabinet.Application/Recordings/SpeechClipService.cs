@@ -130,7 +130,13 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
         try
         {
             var allowed = await check(ct);
-            if (allowed.Failure != SpeechClipFailure.None) return allowed;
+            if (allowed.Failure != SpeechClipFailure.None)
+            {
+                // Nothing else records a refused sentence: without this line "I spoke and nothing came" has no trace.
+                logger.LogInformation("Refused a {DurationMs} ms sentence of {Speaker} in {MeetingId}: {Failure}",
+                    upload.DurationMs, speaker, meetingId, allowed.Failure);
+                return allowed;
+            }
             // A retry of a sentence already stored (its response was lost): answer as before, transcribe nothing.
             existing = await ReadAsync(token => FindByClientIdAsync(meetingId, speaker, upload.ClientClipId, token), ct);
             if (existing is not null) return new(Data: existing);
@@ -143,11 +149,22 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
         }
 
         var heard = await TranscribeAsync(upload, before?.Text, ct);
-        if (heard is not { } transcribed) return new(SpeechClipFailure.EngineUnavailable);
+        if (heard is not { } transcribed)
+        {
+            logger.LogWarning("No transcriber for a {DurationMs} ms sentence of {Speaker} in {MeetingId}; the browser retries",
+                upload.DurationMs, speaker, meetingId);
+            return new(SpeechClipFailure.EngineUnavailable);
+        }
         var (text, segments, beforeAgain) = transcribed;
         // Silence, a cough, a door, a lone "Ừ.": nothing worth a line (team test 21/11/2026). The browser drops it;
         // nothing is stored.
-        if (text.Length == 0 || !ShortLineRules.KeepsClip(text)) return new();
+        if (text.Length == 0 || !ShortLineRules.KeepsClip(text))
+        {
+            // Who and how long only: the words are personal data and stay out of the log (team test 02/12/2026).
+            logger.LogInformation("Dropped a {DurationMs} ms sentence of {Speaker} in {MeetingId}: {Why}",
+                upload.DurationMs, speaker, meetingId, text.Length == 0 ? "no words heard" : "too short to keep");
+            return new();
+        }
 
         var audioPath = await StoreAudioAsync(upload, ct);
         var kept = false;
@@ -173,7 +190,12 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
                 await unitOfWork.SaveChangesAsync(token);
                 return row;
             }, TransactionMode.ReadCommitted, ct);
-            if (clip is null) return new(SpeechClipFailure.NotCapturing);
+            if (clip is null)
+            {
+                logger.LogInformation("Refused a {DurationMs} ms sentence of {Speaker} in {MeetingId}: the meeting stopped taking sentences",
+                    upload.DurationMs, speaker, meetingId);
+                return new(SpeechClipFailure.NotCapturing);
+            }
             kept = true;
             await PublishAsync(meetingId, "ClipAdded", ct);
             return new(Data: await ReadAsync(token => FindByClientIdAsync(meetingId, speaker, upload.ClientClipId, token), ct));
@@ -612,6 +634,9 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
     {
         public static Speaker Member(Guid userId) => new(userId, null);
         public static Speaker Guest(Guid invitationId) => new(null, invitationId);
+
+        /// <summary>How a log line names the speaker: a member's user id, a guest's invitation.</summary>
+        public override string ToString() => UserId is { } user ? $"user:{user}" : $"guest:{GuestInvitationId}";
     }
 
     /// <summary>A guest's line in the exported text says so, as the transcript on screen does.</summary>
