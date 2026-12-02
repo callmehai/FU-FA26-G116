@@ -2290,7 +2290,7 @@ export default {
       title: 'Bản ghi theo micro của cuộc họp trực tuyến: xem trực tiếp, lọc theo người nói, xuất .txt thiếu câu đã bỏ; Thành viên không có nút tải (TRANS_FT09)',
       steps: [
         'Thư ký mở tab "Bản ghi" của "[QA] FE-10 Họp trực tuyến theo micro" (đã kết thúc, 3 câu 2 người nói)',
-        'Bấm "Xem <n> lượt của <tên>" rồi "Bỏ lọc" ở danh sách "Người nói"',
+        'Bấm "Xem <n> câu của <tên>" rồi "Bỏ lọc" ở danh sách "Người nói"',
         'Chủ toạ (API) bỏ một câu, Thư ký tải "Tải lời thoại (.txt)", rồi khôi phục; Thành viên mở cùng thẻ',
       ],
       expected:
@@ -2312,7 +2312,7 @@ export default {
           const panel = card.locator('aside.tl-speakers')
           await qa.expect(panel.getByRole('heading', { name: /Người nói/ })).toBeVisible()
           await qa.expect(card.locator('.tl-count')).toHaveText(String(all.items.filter((x) => !x.excluded).length))
-          const filterBtn = panel.getByRole('button', { name: new RegExp(`^Xem \\d+ lượt của ${esc(u.a.name)}$`) })
+          const filterBtn = panel.getByRole('button', { name: new RegExp(`^Xem \\d+ câu của ${esc(u.a.name)}$`) })
           await qa.expect(filterBtn).toBeVisible()
           await press(qa, filterBtn)
           await qa.expect(card.locator('li.tl-group').first()).toBeVisible()
