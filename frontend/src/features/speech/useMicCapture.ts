@@ -77,6 +77,27 @@ function micError(error: unknown) {
   return 'Không mở được micro.'
 }
 
+/**
+ * The call's mic, opened again for the sentence tap. LiveKit names the browser's choice `default`, a device id only
+ * Chromium on a desktop has: Safari on an iPhone answers `{ exact: 'default' }` with OverconstrainedError, so nothing a
+ * phone said was ever cut into sentences while the call itself carried it fine (team test 02/12/2026). The browser's
+ * choice is asked for without an id; a named device that has gone (unplugged, renamed after a permission prompt)
+ * falls back to it rather than to no capture.
+ */
+async function openMic(deviceId: string | undefined) {
+  const named = deviceId && deviceId !== 'default' ? deviceId : undefined
+  const ask = (id?: string) =>
+    navigator.mediaDevices.getUserMedia({ audio: { ...(id ? { deviceId: { exact: id } } : {}), ...MIC_PROCESSING } })
+  if (!named) return ask()
+  try {
+    return await ask(named)
+  } catch (failure) {
+    const name = failure instanceof DOMException ? failure.name : ''
+    if (name !== 'OverconstrainedError' && name !== 'NotFoundError') throw failure
+    return ask()
+  }
+}
+
 /** A server error worth retrying: it may pass. Anything else is the sentence's own fault and never will. */
 const retryable = (error: unknown) =>
   !(error instanceof ApiError) || error.status >= 500 || error.status === 408 || error.status === 429
@@ -261,9 +282,7 @@ export function useMicCapture(
       setState('starting')
       setError(null)
       try {
-        const opened = await navigator.mediaDevices.getUserMedia({
-          audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), ...MIC_PROCESSING },
-        })
+        const opened = await openMic(deviceId)
         // Switched off, left or taken over while the browser asked: close() ran before there was a mic to stop.
         if (closed) {
           opened.getTracks().forEach((track) => track.stop())
