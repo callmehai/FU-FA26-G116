@@ -103,6 +103,9 @@ const retryable = (error: unknown) =>
   !(error instanceof ApiError) || error.status >= 500 || error.status === 408 || error.status === 429
 
 const lockName = (meetingId: string, owner: string) => `trustcabinet-mic:${meetingId}:${owner}`
+/** How long, and how often, to wait for a mic lock a page that just went away may still hold. */
+const LOCK_RETRY_MS = 400
+const LOCK_RETRIES = 3
 
 /** A sentence kept before owners were stored is a member's: until SCRUM-129 only members recorded. */
 const ownedBy = (clip: StoredClip, owner: string) =>
@@ -134,6 +137,8 @@ export function useMicCapture(
   const pumpRef = useRef<() => void>(() => undefined)
   const countRef = useRef<() => void>(() => undefined)
   const savedRef = useRef(onSaved)
+  /** The mic lock this tab last held, so a run of the capture effect takes its own lock back rather than yield. */
+  const heldHere = useRef<string | null>(null)
   useEffect(() => {
     savedRef.current = onSaved
   }, [onSaved])
@@ -329,16 +334,26 @@ export function useMicCapture(
     }
 
     let release: (() => void) | undefined
+    let retry: number | undefined
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
-    if (!locks) void Promise.resolve().then(start)
-    else
+    const name = lockName(meetingId, owner)
+    // The lock this tab held a moment ago is still ours: right after a reload the call's mic id arrives a beat after
+    // the mic switches on, this effect runs again, and the lock the first run let go is not free yet. Asking politely
+    // then found it "taken" and the tab said "Đang ghi ở tab khác" — nothing was written until the mic was switched
+    // off and on (team test 02/12/2026). Our own lock is taken back; another tab's is waited for a little first, since
+    // the page this reload replaced may not have let go yet either.
+    const ours = heldHere.current === name
+    const ask = (tries: number) => {
+      if (!locks) return
       locks
-        .request(lockName(meetingId, owner), claim > 0 ? { steal: true } : { ifAvailable: true }, (lock) => {
+        .request(name, claim > 0 || ours ? { steal: true } : { ifAvailable: true }, (lock) => {
           if (stopped) return
           if (!lock) {
-            setState('elsewhere')
+            if (tries > 0) retry = window.setTimeout(() => ask(tries - 1), LOCK_RETRY_MS)
+            else setState('elsewhere')
             return
           }
+          heldHere.current = name
           void start()
           // Held for as long as this tab records.
           return new Promise<void>((resolve) => (release = resolve))
@@ -346,12 +361,17 @@ export function useMicCapture(
         .catch(() => {
           // Another tab of this person took the mic over: this one stops and says so.
           if (stopped) return
+          heldHere.current = null
           close()
           setState('elsewhere')
         })
+    }
+    if (!locks) void Promise.resolve().then(start)
+    else ask(LOCK_RETRIES)
 
     return () => {
       stopped = true
+      window.clearTimeout(retry)
       close()
       release?.()
     }
