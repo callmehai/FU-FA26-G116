@@ -902,6 +902,21 @@ function SpeechCapture({
             Ghi ở đây
           </span>
         </button>
+      ) : speech.capture.state === 'error' && speech.capturing ? (
+        // The call carries the voice but the sentence tap could not open the mic: saying "Đang ghi" here hid that
+        // nothing reached the record (team test 02/12/2026). Tapping opens it again.
+        <button
+          type="button"
+          className="room-recording is-error"
+          onClick={speech.capture.takeOver}
+          data-tooltip={`${speech.capture.error ?? 'Không mở được micro.'} Bấm để thử lại.`}
+        >
+          <Icon name="alertCircle" size={13} />
+          <span className="room-recording-long">Chưa ghi được lời bạn · Thử lại</span>
+          <span className="room-recording-short" aria-hidden="true">
+            Chưa ghi · Thử lại
+          </span>
+        </button>
       ) : (
         (speech.capturing || failedClips > 0) && (
           <button
