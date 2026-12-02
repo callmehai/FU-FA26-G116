@@ -57,7 +57,7 @@ export function layTrack(clips: SpeechClip[]) {
   const places: TrackPlace[] = []
   let trackEnd = 0
   for (const clip of clips) {
-    if (!clip.hasAudio || clip.excluded || clip.leak?.whole) continue
+    if (!clip.hasAudio || clip.excluded) continue
     places.push({ clip, at: trackEnd })
     trackEnd += clip.durationMs
   }

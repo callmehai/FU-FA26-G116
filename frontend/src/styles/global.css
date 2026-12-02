@@ -4822,9 +4822,6 @@ audio.recording-player { height: 40px; }
 .tl-play svg { fill: currentColor; }
 .tl-play:hover { text-decoration: underline; text-underline-offset: 2px; }
 .tl-play.is-on { font-weight: 600; }
-.tl-leak { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 26px; padding: 0 10px 0 8px; border-radius: 13px; background: var(--chip-amber-bg); color: var(--chip-amber-fg); font-size: 12.5px; }
-.tl-leak span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tl-leak-words { padding: 0 2px; border-radius: 3px; background: var(--chip-amber-bg); color: var(--chip-amber-fg); }
 .tl-struck-label { margin-left: auto; color: var(--muted-ink); font-size: 12.5px; }
 .tl-content { position: relative; display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 2px 0 8px; }
 .tl-text { flex: 1; min-width: 0; max-width: 75ch; margin: 0; color: var(--ink); font-size: 14.5px; line-height: 1.625; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }

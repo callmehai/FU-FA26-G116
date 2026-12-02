@@ -41,8 +41,8 @@ interface Group {
   clips: SpeechClip[]
 }
 
-/** A sentence that is out of the record or probably someone else's stands alone, as in eCab. */
-const standsAlone = (clip: SpeechClip) => clip.excluded || !!clip.leak
+/** A sentence that is out of the record stands alone, as in eCab. */
+const standsAlone = (clip: SpeechClip) => clip.excluded
 
 function groupClips(clips: SpeechClip[]) {
   const groups: Group[] = []
@@ -290,12 +290,6 @@ function SaveText({ meetingId }: { meetingId: string }) {
   )
 }
 
-const leakHint = (clip: SpeechClip) =>
-  clip.leak &&
-  (clip.leak.whole
-    ? `Micro của ${clip.leak.speakerName} thu cùng câu này to hơn`
-    : `Phần tô màu có thể là lời của ${clip.leak.speakerName}: micro của họ thu to hơn`)
-
 /**
  * One speaker's run of sentences, read as one paragraph under one name and time (Hải, 19/11/2026): the sentences flow
  * on, each still its own — a click hears it, its time shows on hover or focus — and the tools at the paragraph's end
@@ -324,7 +318,6 @@ function Paragraph({
   // The paragraph's own length, as a voice message shows it: when it was said is the clock beside the name.
   const length = group.clips.reduce((total, clip) => total + (clip.hasAudio ? clip.durationMs : 0), 0)
   const hearing = group.clips.some((c) => c.id === player.currentId)
-  const leak = first.leak
   const gone = first.excluded && !canExclude
   const [pickedId, setPickedId] = useState<string | null>(null)
   const picked = group.clips.find((c) => c.id === pickedId) ?? first
@@ -391,12 +384,6 @@ function Paragraph({
               <Icon name={hearing && player.playing ? 'pause' : 'play'} size={12} />
               {length > 0 && formatClock(length)}
             </button>
-          )}
-          {leak && !first.excluded && (
-            <span className="tl-leak" tabIndex={0} data-tooltip={leakHint(first) ?? undefined}>
-              <Icon name={leak.whole ? 'leakWhole' : 'leakPart'} size={14} />
-              <span>{leak.whole ? `Có thể là ${leak.speakerName}` : `Có đoạn của ${leak.speakerName}`}</span>
-            </span>
           )}
           {first.excluded && canExclude && (
             <span
@@ -509,7 +496,7 @@ function Paragraph({
                     aria-label={`Bỏ khỏi biên bản${which}`}
                     data-tooltip={`Bỏ khỏi biên bản${which}`}
                     disabled={busy}
-                    onClick={() => void exclude(picked, picked.leak ? 'Leak' : 'Other')}
+                    onClick={() => void exclude(picked, 'Other')}
                   >
                     <Icon name="eyeOff" size={16} />
                   </button>
@@ -552,8 +539,6 @@ function Sentence({
   onPlay: () => void
 }) {
   const active = clip.id === player.currentId
-  const leak = clip.leak
-  const leakWords = leak && !leak.whole ? leak.words : null
   const time = wall(clip.startedAt)
   const playable = clip.hasAudio
   return (
@@ -583,8 +568,6 @@ function Sentence({
           starts={clip.wordStartsMs}
           confidence={clip.wordConfidence}
           nowMs={active && player.playing ? player.offsetMs : null}
-          marked={leakWords ? (word) => leakWords.some(([from, to]) => word >= from && word < to) : undefined}
-          markClass="tl-leak-words"
         />
       </span>
       {clip.editedAt && (
