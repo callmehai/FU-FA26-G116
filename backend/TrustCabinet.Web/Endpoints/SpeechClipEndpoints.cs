@@ -105,7 +105,7 @@ public static class SpeechClipEndpoints
     /// The body is the sentence's audio, a few hundred kilobytes at most. It is read into memory, handed to the speech
     /// worker, and written to the recordings store only once it turned out to hold words (ADR-0039).
     /// </summary>
-    private static async Task<IResult> SendClipAsync(Guid meetingId, Guid clientClipId, string? startedAt, string? durationMs,
+    private static async Task<IResult> SendClipAsync(Guid meetingId, Guid clientClipId, string? startedAt, string? durationMs, string? sentAt,
         HttpContext context, ISpeechClipService service, CancellationToken ct)
     {
         var guest = Guest(context);
@@ -131,7 +131,9 @@ public static class SpeechClipEndpoints
             buffer.Write(chunk, 0, read);
         }
 
-        var upload = new SpeechClipUpload(clientClipId, started, duration, media, buffer.ToArray());
+        // Optional: a browser from before it was sent leaves its own clock uncorrected, as it always was.
+        DateTimeOffset? sent = DateTimeOffset.TryParse(sentAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var s) ? s : null;
+        var upload = new SpeechClipUpload(clientClipId, started, duration, media, buffer.ToArray(), sent);
         var result = guest is null ? await service.AddAsync(meetingId, actor, upload, ct)
             : await service.AddForGuestAsync(guest, meetingId, upload, ct);
         // Nothing but silence: the browser drops the sentence, there is no line to show.

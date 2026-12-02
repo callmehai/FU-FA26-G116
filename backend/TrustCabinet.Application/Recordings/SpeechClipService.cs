@@ -118,6 +118,8 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
         Func<CancellationToken, Task<SpeechClipOutcome>> check,
         Func<Meeting, DateTimeOffset, CancellationToken, Task<bool>> stillAccepts, SpeechClipUpload upload, CancellationToken ct)
     {
+        // When it arrived, before the worker spent a second or two on it: the clock its SentAt is compared with.
+        var received = clock.GetUtcNow();
         var errors = new Dictionary<string, string[]>();
         if (upload.ClientClipId == Guid.Empty) errors["clipId"] = ["Thiếu mã câu nói."];
         if (upload.DurationMs is <= 0 or > SpeechClipRules.MaxDurationMs)
@@ -179,7 +181,7 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
                 {
                     MeetingId = meetingId, SpeakerId = speaker.UserId, GuestInvitationId = speaker.GuestInvitationId,
                     ClientClipId = upload.ClientClipId,
-                    StartedAt = StartedAt(upload, meeting, now), DurationMs = upload.DurationMs,
+                    StartedAt = StartedAt(upload, meeting, now, received), DurationMs = upload.DurationMs,
                     Text = text.Length > SpeechClipRules.MaxTextLength ? text[..SpeechClipRules.MaxTextLength] : text,
                     Segments = segments, CreatedAt = now, UpdatedAt = now,
                     AudioPath = audioPath, AudioContentType = audioPath is null ? null : upload.ContentType,
@@ -585,12 +587,17 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
     /// The browser's clock, unless it is too far off the server's or puts the sentence outside the meeting; then the
     /// sentence ended when it arrived.
     /// </summary>
-    private static DateTimeOffset StartedAt(SpeechClipUpload upload, Meeting meeting, DateTimeOffset now)
+    private static DateTimeOffset StartedAt(SpeechClipUpload upload, Meeting meeting, DateTimeOffset now, DateTimeOffset received)
     {
         // Sent late, after the meeting ended: the sentence ended at the latest when the meeting did.
         var ended = meeting.Status == MeetingStatus.Ended && meeting.ActualEndedAt is { } at && at < now ? at : now;
         var fallback = ended.AddMilliseconds(-upload.DurationMs);
         var started = upload.StartedAt.ToUniversalTime();
+        // A device whose clock runs minutes behind put every sentence minutes back in the record, where nobody looked
+        // for it (a Windows laptop, team test 02/12/2026). Its offset is what separates its SentAt from our clock; the
+        // upload's own transit, well under a second, is left in rather than guessed.
+        if (upload.SentAt is { } sent && (received - sent).Duration() > SpeechClipRules.ClockSkewIgnored)
+            started += received - sent;
         var earliest = (meeting.ActualStartedAt ?? fallback) - SpeechClipRules.ClockTolerance;
         return started < earliest || started > ended + SpeechClipRules.ClockTolerance ? fallback : started;
     }

@@ -52,6 +52,31 @@ public sealed class SpeechClipServiceTests
         Assert.Empty(_storage.Deleted);
     }
 
+    [Fact]
+    public async Task A_sentence_from_a_device_whose_clock_runs_behind_is_placed_on_the_servers_clock()
+    {
+        var meeting = new RecordingTestMeeting(_meetings, MeetingMode.Online, Now);
+        var behind = TimeSpan.FromMinutes(3);
+        // Said two seconds ago, on a clock three minutes slow; sent at once on that same clock.
+        var upload = new SpeechClipUpload(Guid.CreateVersion7(), Now.AddSeconds(-2) - behind, 1500, "audio/wav", [1, 2, 3],
+            SentAt: Now - behind);
+
+        await Add(meeting, upload);
+
+        Assert.Equal(Now.AddSeconds(-2), Assert.Single(_clips.Added).StartedAt);
+    }
+
+    [Fact]
+    public async Task A_device_clock_within_two_seconds_is_left_as_it_is()
+    {
+        var meeting = new RecordingTestMeeting(_meetings, MeetingMode.Online, Now);
+        var upload = Upload() with { SentAt = Now.AddMilliseconds(-800) };
+
+        await Add(meeting, upload);
+
+        Assert.Equal(Now.AddSeconds(-2), Assert.Single(_clips.Added).StartedAt);
+    }
+
     [Theory]
     [InlineData("Ừ.")]
     [InlineData("À. Ừ.")]
