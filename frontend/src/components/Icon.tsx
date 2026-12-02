@@ -10,7 +10,6 @@ import {
   Info,
   Minus,
   RotateCw,
-  UserRoundSearch,
   VolumeX,
   Vote,
   Captions,
@@ -234,8 +233,6 @@ const ICONS = {
   info: Info,
   filterOff: FunnelX,
   // A sentence that is probably someone else's (whole), or holds some of their words (part).
-  leakWhole: UserRoundSearch,
-  leakPart: Highlighter,
   videoOff: VideoOff,
   // SCRUM-43: screen sharing.
   monitor: Monitor,
