@@ -488,12 +488,14 @@ người dự vào phòng (đọc bằng `?since=<bây giờ>` để không kéo
 gần nó trong khoảng ±2 giây**, vì dấu lọt tiếng của một câu cũ có thể đổi khi bản to hơn đến sau hoặc bị
 loại. Câu bị xoá thì đọc lại từ đầu (sự kiện `speechChanged` có `changeType: "ClipDeleted"`).
 
-### `PUT /api/meetings/{meetingId}/speech-clips/{clientClipId}?startedAt=…&durationMs=…`
+### `PUT /api/meetings/{meetingId}/speech-clips/{clientClipId}?startedAt=…&durationMs=…&sentAt=…`
 
 Thân là âm thanh của **một câu** (`audio/wav`, `audio/webm`, `audio/ogg`, tối đa 3 MB, 1 ms–60 giây).
 `clientClipId` do trình duyệt sinh; gửi lại cùng id (mất phản hồi, mạng chập chờn) trả lại câu đã lưu,
-không gỡ băng lần hai. `startedAt` theo đồng hồ trình duyệt; lệch quá 2 phút hoặc trước giờ họp thì lấy
-giờ server; gửi sau khi họp xong thì câu kết thúc muộn nhất lúc cuộc họp kết thúc. `200 MSG318` kèm
+không gỡ băng lần hai. `startedAt` và `sentAt` (lúc trình duyệt gửi, không bắt buộc) đều theo đồng hồ trình
+duyệt; khi có `sentAt` và đồng hồ máy lệch quá 2 giây, giờ bắt đầu được tính theo giờ server:
+`giờ server nhận − (sentAt − startedAt)`, nên máy để sai giờ không đẩy câu về chỗ khác (buổi test 02/12/2026).
+Sau đó, nếu vẫn lệch quá 2 phút hoặc trước giờ họp thì lấy giờ server; gửi sau khi họp xong thì câu kết thúc muộn nhất lúc cuộc họp kết thúc. `200 MSG318` kèm
 `clip`, `204` nếu toàn im lặng hoặc chỉ toàn tiếng đệm, `503 MSG312` khi worker chưa sẵn sàng (trình duyệt giữ câu và gửi lại),
 `409 MSG320` khi cuộc họp là `InPerson`, chưa bắt đầu, hoặc đã kết thúc quá 7 ngày. Khách: xem mục Khách ở trên.
 

@@ -42,6 +42,9 @@ public static class SpeechClipRules
     /// <summary>A browser's clock may be off; further than this and the sentence's time is the server's.</summary>
     public static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(2);
 
+    /// <summary>A device clock this close to the server's is left alone: the difference is mostly the upload itself.</summary>
+    public static readonly TimeSpan ClockSkewIgnored = TimeSpan.FromSeconds(2);
+
     /// <summary>
     /// A sentence said during the meeting may still arrive this long after it ended: the browser keeps what it could
     /// not send (offline, tab closed, transcriber down) and sends it on the next visit, as AI-eCabinet does.

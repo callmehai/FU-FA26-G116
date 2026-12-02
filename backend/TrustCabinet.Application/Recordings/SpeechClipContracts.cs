@@ -44,7 +44,12 @@ public sealed record SpeechClipList(Guid MeetingId, bool CanCapture, bool CanEdi
     int RetentionDays = 0);
 
 /// <summary>One sentence's audio as the browser sent it; written to the recordings store once it holds words.</summary>
-public sealed record SpeechClipUpload(Guid ClientClipId, DateTimeOffset StartedAt, long DurationMs, string ContentType, byte[] Audio);
+/// <summary>
+/// <c>SentAt</c> is the browser's own clock when it sent the sentence: the server's clock minus it is how far that
+/// device's clock is off, and <c>StartedAt</c>, read on the same clock, is shifted by as much (team test 02/12/2026).
+/// </summary>
+public sealed record SpeechClipUpload(Guid ClientClipId, DateTimeOffset StartedAt, long DurationMs, string ContentType, byte[] Audio,
+    DateTimeOffset? SentAt = null);
 
 /// <summary>Told to everyone in the meeting so their transcript re-reads; it carries no words of its own.</summary>
 public sealed record SpeechChange(Guid EventId, Guid MeetingId, string ChangeType, DateTimeOffset OccurredAt);

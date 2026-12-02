@@ -22,7 +22,9 @@ export const sendSpeechClip = (
 ) =>
   api.putBlob<SpeechClipSaved | undefined>(
     `/api/meetings/${meetingId}/speech-clips/${clientClipId}?startedAt=${encodeURIComponent(startedAt.toISOString())}` +
-      `&durationMs=${Math.round(durationMs)}`,
+      `&durationMs=${Math.round(durationMs)}` +
+      // This device's clock now: the server measures how far it is off and shifts startedAt by as much.
+      `&sentAt=${encodeURIComponent(new Date().toISOString())}`,
     audio,
   )
 

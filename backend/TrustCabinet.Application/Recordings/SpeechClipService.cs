@@ -118,6 +118,8 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
         Func<CancellationToken, Task<SpeechClipOutcome>> check,
         Func<Meeting, DateTimeOffset, CancellationToken, Task<bool>> stillAccepts, SpeechClipUpload upload, CancellationToken ct)
     {
+        // When it arrived, before the worker spent a second or two on it: the clock its SentAt is compared with.
+        var received = clock.GetUtcNow();
         var errors = new Dictionary<string, string[]>();
         if (upload.ClientClipId == Guid.Empty) errors["clipId"] = ["Thiếu mã câu nói."];
         if (upload.DurationMs is <= 0 or > SpeechClipRules.MaxDurationMs)
@@ -130,7 +132,13 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
         try
         {
             var allowed = await check(ct);
-            if (allowed.Failure != SpeechClipFailure.None) return allowed;
+            if (allowed.Failure != SpeechClipFailure.None)
+            {
+                // Nothing else records a refused sentence: without this line "I spoke and nothing came" has no trace.
+                logger.LogInformation("Refused a {DurationMs} ms sentence of {Speaker} in {MeetingId}: {Failure}",
+                    upload.DurationMs, speaker, meetingId, allowed.Failure);
+                return allowed;
+            }
             // A retry of a sentence already stored (its response was lost): answer as before, transcribe nothing.
             existing = await ReadAsync(token => FindByClientIdAsync(meetingId, speaker, upload.ClientClipId, token), ct);
             if (existing is not null) return new(Data: existing);
@@ -143,11 +151,22 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
         }
 
         var heard = await TranscribeAsync(upload, before?.Text, ct);
-        if (heard is not { } transcribed) return new(SpeechClipFailure.EngineUnavailable);
+        if (heard is not { } transcribed)
+        {
+            logger.LogWarning("No transcriber for a {DurationMs} ms sentence of {Speaker} in {MeetingId}; the browser retries",
+                upload.DurationMs, speaker, meetingId);
+            return new(SpeechClipFailure.EngineUnavailable);
+        }
         var (text, segments, beforeAgain) = transcribed;
         // Silence, a cough, a door, a lone "Ừ.": nothing worth a line (team test 21/11/2026). The browser drops it;
         // nothing is stored.
-        if (text.Length == 0 || !ShortLineRules.KeepsClip(text)) return new();
+        if (text.Length == 0 || !ShortLineRules.KeepsClip(text))
+        {
+            // Who and how long only: the words are personal data and stay out of the log (team test 02/12/2026).
+            logger.LogInformation("Dropped a {DurationMs} ms sentence of {Speaker} in {MeetingId}: {Why}",
+                upload.DurationMs, speaker, meetingId, text.Length == 0 ? "no words heard" : "too short to keep");
+            return new();
+        }
 
         var audioPath = await StoreAudioAsync(upload, ct);
         var kept = false;
@@ -162,7 +181,7 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
                 {
                     MeetingId = meetingId, SpeakerId = speaker.UserId, GuestInvitationId = speaker.GuestInvitationId,
                     ClientClipId = upload.ClientClipId,
-                    StartedAt = StartedAt(upload, meeting, now), DurationMs = upload.DurationMs,
+                    StartedAt = StartedAt(upload, meeting, now, received), DurationMs = upload.DurationMs,
                     Text = text.Length > SpeechClipRules.MaxTextLength ? text[..SpeechClipRules.MaxTextLength] : text,
                     Segments = segments, CreatedAt = now, UpdatedAt = now,
                     AudioPath = audioPath, AudioContentType = audioPath is null ? null : upload.ContentType,
@@ -173,7 +192,12 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
                 await unitOfWork.SaveChangesAsync(token);
                 return row;
             }, TransactionMode.ReadCommitted, ct);
-            if (clip is null) return new(SpeechClipFailure.NotCapturing);
+            if (clip is null)
+            {
+                logger.LogInformation("Refused a {DurationMs} ms sentence of {Speaker} in {MeetingId}: the meeting stopped taking sentences",
+                    upload.DurationMs, speaker, meetingId);
+                return new(SpeechClipFailure.NotCapturing);
+            }
             kept = true;
             await PublishAsync(meetingId, "ClipAdded", ct);
             return new(Data: await ReadAsync(token => FindByClientIdAsync(meetingId, speaker, upload.ClientClipId, token), ct));
@@ -563,12 +587,17 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
     /// The browser's clock, unless it is too far off the server's or puts the sentence outside the meeting; then the
     /// sentence ended when it arrived.
     /// </summary>
-    private static DateTimeOffset StartedAt(SpeechClipUpload upload, Meeting meeting, DateTimeOffset now)
+    private static DateTimeOffset StartedAt(SpeechClipUpload upload, Meeting meeting, DateTimeOffset now, DateTimeOffset received)
     {
         // Sent late, after the meeting ended: the sentence ended at the latest when the meeting did.
         var ended = meeting.Status == MeetingStatus.Ended && meeting.ActualEndedAt is { } at && at < now ? at : now;
         var fallback = ended.AddMilliseconds(-upload.DurationMs);
         var started = upload.StartedAt.ToUniversalTime();
+        // A device whose clock runs minutes behind put every sentence minutes back in the record, where nobody looked
+        // for it (a Windows laptop, team test 02/12/2026). Its offset is what separates its SentAt from our clock; the
+        // upload's own transit, well under a second, is left in rather than guessed.
+        if (upload.SentAt is { } sent && (received - sent).Duration() > SpeechClipRules.ClockSkewIgnored)
+            started += received - sent;
         var earliest = (meeting.ActualStartedAt ?? fallback) - SpeechClipRules.ClockTolerance;
         return started < earliest || started > ended + SpeechClipRules.ClockTolerance ? fallback : started;
     }
@@ -612,6 +641,9 @@ public sealed class SpeechClipService(IMeetingRepository meetings, ISpeechClipRe
     {
         public static Speaker Member(Guid userId) => new(userId, null);
         public static Speaker Guest(Guid invitationId) => new(null, invitationId);
+
+        /// <summary>How a log line names the speaker: a member's user id, a guest's invitation.</summary>
+        public override string ToString() => UserId is { } user ? $"user:{user}" : $"guest:{GuestInvitationId}";
     }
 
     /// <summary>A guest's line in the exported text says so, as the transcript on screen does.</summary>
