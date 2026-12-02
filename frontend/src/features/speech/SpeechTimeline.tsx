@@ -82,7 +82,7 @@ export function SpeechTimeline({
   const stuck = useRef(true)
 
   // Speakers in the order they were first heard; their colour follows that order. Each counts the sentences its filter
-  // shows, one item each (BUGS 21/11: "Xem 26 lượt" must match the filtered list), less those taken out of the record.
+  // shows, one item each (BUGS 21/11: "Xem 26 câu" must match the filtered list), less those taken out of the record.
   const speakers = useMemo(() => {
     const seen = new Map<string, { id: string; name: string; count: number; slot: number }>()
     for (const clip of clips)
@@ -195,13 +195,13 @@ export function SpeechTimeline({
                         type="button"
                         className={on ? 'tl-filter is-on' : 'tl-filter'}
                         aria-pressed={on}
-                        aria-label={on ? undefined : `Xem ${s.count} lượt của ${s.name}`}
+                        aria-label={on ? undefined : `Xem ${s.count} câu của ${s.name}`}
                         onClick={() => setFilter(on ? null : s.id)}
                         data-tooltip={`Chỉ xem lời trên micro của ${s.name}`}
                       >
                         {/* Short, as the time ends a room record's row: the funnel says it filters, the name is beside it. */}
                         <Icon name={on ? 'filterOff' : 'filter'} size={14} />
-                        {on ? 'Bỏ lọc' : `${s.count} lượt`}
+                        {on ? 'Bỏ lọc' : `${s.count} câu`}
                       </button>
                     </li>
                   )
