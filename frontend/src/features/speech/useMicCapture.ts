@@ -224,7 +224,10 @@ export function useMicCapture(
     let stream: MediaStream | undefined
     let context: AudioContext | undefined
     const cutter = new ClipCutter()
-    let anchor = 0
+    // Samples fed to the cutter so far. A sentence is dated back from the newest sample, which is "now", not forward
+    // from when capture began: a machine that drops audio frames (busy CPU, a tab in the background) would otherwise
+    // count fewer samples than seconds passed and file every later sentence minutes early (team test 02/12/2026).
+    let fed = 0
     let lastLevelAt = 0
 
     const enqueue = (clips: ReturnType<ClipCutter['push']>) => {
@@ -232,7 +235,7 @@ export function useMicCapture(
         const item: Pending = {
           id: crypto.randomUUID(),
           meetingId,
-          startedAt: new Date(anchor + (clip.startSample / SAMPLE_RATE) * 1000),
+          startedAt: new Date(Date.now() - ((fed - clip.startSample) / SAMPLE_RATE) * 1000),
           durationMs: (clip.samples.length / SAMPLE_RATE) * 1000,
           audio: encodeWav(clip.samples, SAMPLE_RATE),
           attempt: 0,
@@ -295,9 +298,10 @@ export function useMicCapture(
         const source = context.createMediaStreamSource(stream)
         const tap = new AudioWorkletNode(context, 'speech-tap')
         const resampler = new Resampler(context.sampleRate, SAMPLE_RATE)
-        anchor = Date.now()
         tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
-          enqueue(cutter.push(resampler.push(event.data)))
+          const chunk = resampler.push(event.data)
+          fed += chunk.length
+          enqueue(cutter.push(chunk))
           const now = performance.now()
           if (now - lastLevelAt > 120) {
             lastLevelAt = now
