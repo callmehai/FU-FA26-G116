@@ -72,8 +72,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         for (var i = 0; i < parts.Count; i++)
         {
             var part = parts[i];
-            // The model still puts points on the wrong speaker; each is checked against what the speakers of the part said.
-            var text = part.Lines.Count == 0 ? NoDiscussion : SpeakerGrounding.Apply(await SummarisePartAsync(facts, part, ct), part.Lines);
+            var text = part.Lines.Count == 0 ? NoDiscussion : Paragraph(await SummarisePartAsync(facts, part, ct), NoAgenda(facts));
             if (part.Presenter is not null && part.Lines.Count == 0) text = $"{part.Presenter} trình bày nội dung. {NoDiscussion}";
             written.Add((part.Title, text));
             if (i > 0) discussion.Append('\n');
@@ -182,7 +181,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
                     : $"Viết phần tóm tắt nội dung này, câu đầu nêu {part.Presenter} trình bày (người trình bày lấy từ dòng NGƯỜI TRÌNH BÀY, KHÔNG lấy người nói trong bản ghi); ")
                 + "rồi tóm tắt DIỄN BIẾN thảo luận lấy từ bản ghi: ý kiến nêu ra, số liệu, ý kiến khác nhau, ghi đúng tên hoặc nhãn người nói. "
                 + OffTopicRule
-                + "KHÔNG chép lại kết luận ở phần này. Tối đa 250 chữ. Mỗi đoạn văn viết liền trên một dòng, không để dòng trống; liệt kê ngắn thì mỗi ý một dòng bắt đầu bằng \"- \". ")
+                + "KHÔNG chép lại kết luận ở phần này. Tối đa 250 chữ. " + ParagraphRule(noAgenda) + " ")
                 .AppendLine(noAgenda ? IssueRule
                     : chunk.Sum(l => l.Text.Length) < FewWords ? $"Nếu bản ghi không nói gì về nội dung này, chỉ trả lời đúng câu: {NoDiscussion}"
                     : "");
@@ -199,7 +198,8 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             .AppendLine($"NỘI DUNG: {part.Title}")
             .AppendLine().AppendLine("CÁC ĐOẠN TÓM TẮT THEO THỨ TỰ THỜI GIAN:");
         foreach (var piece in useful) merge.AppendLine(piece).AppendLine();
-        merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp.");
+        merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp. "
+            + ParagraphRule(noAgenda));
         if (noAgenda) merge.AppendLine(IssueRule + " Vấn đề trùng nhau giữa các đoạn thì gộp làm một.");
         return Clean(await model.CompleteAsync(RulesFor(facts.Lines), merge.ToString(), ct));
     }
@@ -282,6 +282,80 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         static string OrNothing(string s) => s.Trim() is { Length: > 0 } t ? t : Nothing;
         return (OrNothing(objectives), OrNothing(conclusions), OrNothing(tasks));
     }
+
+    /// <summary>
+    /// How a part is laid out: a paragraph under its heading, as the minutes read. Allowed to list, the 7B model wrote
+    /// one meeting's item as "Tóm tắt nội dung:" and eighteen dashes (Lộc, 03/12/2026).
+    /// </summary>
+    private static string ParagraphRule(bool noAgenda) => noAgenda
+        ? "Nội dung mỗi vấn đề viết thành một đoạn văn liền trên một dòng, các ý nối nhau thành câu văn: không gạch đầu dòng, không dòng tiêu đề kiểu \"Tóm tắt nội dung:\"."
+        : "Viết thành MỘT đoạn văn liền trên một dòng, các ý nối nhau thành câu văn: không gạch đầu dòng, không đánh số, không dòng tiêu đề kiểu \"Tóm tắt nội dung:\".";
+
+    /// <summary>
+    /// The model's answer for one part laid out as one paragraph, whatever it wrote: a lead-in line ("Tóm tắt nội
+    /// dung:") goes, the points it listed become sentences of the paragraph, and the items of a list it opened with a
+    /// colon ("gồm:") are joined by commas. Without an agenda the issue headings ("1. Kế hoạch quý tới") stay, each over
+    /// its own paragraph.
+    /// </summary>
+    internal static string Paragraph(string text, bool keepIssues)
+    {
+        var paragraphs = new List<string>();
+        var sentences = new List<string>();
+        string? listHead = null;
+        var items = new List<string>();
+        void EndList()
+        {
+            if (listHead is null) return;
+            sentences.Add(items.Count == 0 ? listHead : $"{listHead} {string.Join(", ", items)}.");
+            listHead = null;
+            items.Clear();
+        }
+        void EndParagraph()
+        {
+            EndList();
+            if (sentences.Count > 0) paragraphs.Add(string.Join(' ', sentences));
+            sentences.Clear();
+        }
+        foreach (var raw in text.Replace("\r", "", StringComparison.Ordinal).Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0)
+            {
+                // A blank line ends a list: what follows is a point of its own.
+                EndList();
+                continue;
+            }
+            if (keepIssues && IssueLine().IsMatch(line))
+            {
+                EndParagraph();
+                paragraphs.Add(line);
+                continue;
+            }
+            if (LeadIn().IsMatch(line)) continue;
+            var marker = ListMarker().Match(line);
+            var body = line[marker.Length..].Trim();
+            if (body.Length == 0) continue;
+            if (listHead is not null && marker.Success)
+            {
+                items.Add(body.TrimEnd('.', ';', ','));
+                continue;
+            }
+            EndList();
+            if (body.EndsWith(':')) listHead = body;
+            else sentences.Add(".!?…".Contains(body[^1]) ? body : body.TrimEnd(';', ',') + ".");
+        }
+        EndParagraph();
+        return string.Join('\n', paragraphs);
+    }
+
+    [GeneratedRegex(@"^\d{1,2}\.[ \t]+\S")]
+    private static partial Regex IssueLine();
+
+    [GeneratedRegex(@"^((tóm tắt|diễn biến|nội dung thảo luận|các ý kiến|ý kiến thảo luận)[^.!?:]{0,40}:|tóm tắt( nội dung)?)$", RegexOptions.IgnoreCase)]
+    private static partial Regex LeadIn();
+
+    [GeneratedRegex(@"^([-+*•–][ \t]+|\d{1,2}[.)][ \t]+|[a-zđ]\)[ \t]+)")]
+    private static partial Regex ListMarker();
 
     /// <summary>
     /// A section as the Secretary reads and edits it: no blank lines, which the model puts between paragraphs and the

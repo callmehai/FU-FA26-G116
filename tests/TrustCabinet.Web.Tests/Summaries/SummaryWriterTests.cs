@@ -98,7 +98,7 @@ public sealed class SummaryWriterTests
         var draft = await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
 
         Assert.Equal(2, model.Prompts.Count); // one part, one overview
-        Assert.Equal($"1. Mục có thảo luận\nTóm tắt\nĐoạn.\n2. Mục im lặng\nLê Văn A trình bày nội dung. {SummaryWriter.NoDiscussion}",
+        Assert.Equal($"1. Mục có thảo luận\nĐoạn.\n2. Mục im lặng\nLê Văn A trình bày nội dung. {SummaryWriter.NoDiscussion}",
             draft.Discussion);
         Assert.Equal("M.", draft.Objectives);
         Assert.Equal(string.Join('\n', SummaryWriter.ChairHeading, "K.", SummaryWriter.BallotsHeading,
@@ -134,7 +134,7 @@ public sealed class SummaryWriterTests
         var draft = await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
 
         // No generic "1. Nội dung thảo luận" over the issues; their trailing colons go and they start with a capital.
-        Assert.Equal("1. Kế hoạch quý tới\n- Đề nghị tăng ngân sách 10%.\n2. Lịch trực Tết\nChốt trước ngày 20/1.", draft.Discussion);
+        Assert.Equal("1. Kế hoạch quý tới\nĐề nghị tăng ngân sách 10%.\n2. Lịch trực Tết\nChốt trước ngày 20/1.", draft.Discussion);
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class SummaryWriterTests
         var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [item], [], [], talk), CancellationToken.None);
 
         Assert.DoesNotContain(SummaryWriter.NoDiscussion, model.Prompts[0]);
-        Assert.Equal("1. Kế hoạch năm 2027\nTrần Văn B trình bày dự thảo kế hoạch năm 2027 gồm ba trọng tâm.\n- Kinh phí 4,8 tỷ đồng.",
+        Assert.Equal("1. Kế hoạch năm 2027\nTrần Văn B trình bày dự thảo kế hoạch năm 2027 gồm ba trọng tâm. Kinh phí 4,8 tỷ đồng.",
             draft.Discussion);
     }
 
@@ -163,5 +163,31 @@ public sealed class SummaryWriterTests
 
         Assert.Contains(SummaryWriter.NoDiscussion, model.Prompts[0]);
         Assert.Equal($"1. Mục ngắn\n{SummaryWriter.NoDiscussion}", draft.Discussion);
+    }
+
+    [Fact]
+    public void A_listed_part_is_laid_out_as_one_paragraph()
+    {
+        var listed = "Tóm tắt nội dung:\n- Gia Khánh đề xuất chia dự án thành 4 phần.\n- Nguyễn Quang Huy nêu vấn đề tìm file;\n"
+            + "Nhóm thống nhất các tính năng gồm:\n- đăng nhập\n- phân quyền.\n- ghi âm\n\n2. Hoàng Đức Lộc hỏi về bỏ phiếu";
+
+        Assert.Equal("Gia Khánh đề xuất chia dự án thành 4 phần. Nguyễn Quang Huy nêu vấn đề tìm file. "
+            + "Nhóm thống nhất các tính năng gồm: đăng nhập, phân quyền, ghi âm. Hoàng Đức Lộc hỏi về bỏ phiếu.",
+            SummaryWriter.Paragraph(listed, keepIssues: false));
+    }
+
+    [Fact]
+    public void Without_an_agenda_each_issue_keeps_its_heading_over_one_paragraph()
+    {
+        Assert.Equal("1. Kế hoạch quý tới\nĐề nghị tăng ngân sách 10%. Chốt trước ngày 20/1.\n2. Lịch trực Tết\nAi trực tự đăng ký.",
+            SummaryWriter.Paragraph("1. Kế hoạch quý tới\nTóm tắt:\n- Đề nghị tăng ngân sách 10%.\n- Chốt trước ngày 20/1\n2. Lịch trực Tết\nAi trực tự đăng ký.",
+                keepIssues: true));
+    }
+
+    [Fact]
+    public void A_sentence_that_merely_starts_with_tom_tat_is_kept()
+    {
+        Assert.Equal("Tóm tắt lại, nhóm đồng ý phương án 2.",
+            SummaryWriter.Paragraph("Tóm tắt lại, nhóm đồng ý phương án 2.", keepIssues: false));
     }
 }
