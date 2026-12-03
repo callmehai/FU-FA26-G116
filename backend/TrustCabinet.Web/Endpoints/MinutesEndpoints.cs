@@ -140,7 +140,7 @@ public static class MinutesEndpoints
         return success is null
             ? Results.Ok(state)
             : Results.Json(new { code = success.Code, message = success.Message, state.Minutes, state.CanManage,
-                state.DraftChangedAt, state.History, state.CanSubmit, state.CanApprove }, statusCode: success.Status);
+                state.DraftChangedAt, state.History, state.CanSubmit, state.CanApprove, state.CanIssue }, statusCode: success.Status);
     }
 
     private static IResult Error(int status, string code, string message) => Results.Json(new { code, message }, statusCode: status);

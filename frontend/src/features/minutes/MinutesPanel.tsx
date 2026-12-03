@@ -573,7 +573,7 @@ function MinutesCard({
       </section>
     )
 
-  const { minutes, canManage, draftChangedAt, history, canSubmit, canApprove } = state.data
+  const { minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue } = state.data
   // The revision on screen is the newest the caller may see; an older one opened from the history is only read.
   const latest = !minutes || history.length === 0 || history[0].id === minutes.id
   // Minutes are built only once the meeting has ended (Khánh 19/11/2026; the server answers MSG398 before), which is
@@ -584,6 +584,8 @@ function MinutesCard({
   const canBuild = canManage && ended && (!minutes || (editable && !minutes.supersedesId))
   const waiting = !!minutes && latest && minutes.status === 'WaitingApproval'
   const issued = !!minutes && latest && minutes.status === 'Issued'
+  // A Chair who built or edited the draft last approves it themselves: no sending it to themselves first (Hải 03/12/2026).
+  const selfIssue = editable && canIssue
   // Issued text, and what it replaced, downloads for every reader; a draft only for the two officers (BR-139).
   const canDownload = !!minutes && meeting.sensitivity !== 'Secret'
   // The draft has moved on since the minutes were built (or they were built before there was one).
@@ -703,7 +705,7 @@ function MinutesCard({
             {minutes && editable && (
               <button
                 type="button"
-                className={canSubmit ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}
+                className={canSubmit || selfIssue ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}
                 disabled={busy}
                 onClick={() => setDraft({ text: minutes.content, base: minutes.updatedAt, hasText: true })}
               >
@@ -711,7 +713,7 @@ function MinutesCard({
                 Sửa
               </button>
             )}
-            {editable && canSubmit && (
+            {editable && canSubmit && !selfIssue && (
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => setDialog('submit')}>
                 <Icon name="send" size={16} />
                 Gửi duyệt
@@ -723,7 +725,7 @@ function MinutesCard({
                 Trả lại
               </button>
             )}
-            {waiting && canApprove && (
+            {((waiting && canApprove) || selfIssue) && (
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => setDialog('approve')}>
                 <Icon name="checkCircle" size={16} />
                 Duyệt và ban hành
@@ -892,6 +894,7 @@ function MinutesCard({
           onConfirm={() => act(() => approveMinutes(minutes.id, minutes.updatedAt))}
           onClose={() => setDialog(null)}
         >
+          {selfIssue && minutes.content.includes('……') && <strong>Biên bản còn chỗ “……” chưa điền. </strong>}
           Biên bản được khoá và gửi tới mọi người dự họp. Muốn sửa sau đó phải tạo bản đính chính.
         </ConfirmDialog>
       )}

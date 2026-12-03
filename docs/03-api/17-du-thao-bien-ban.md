@@ -89,7 +89,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 
 | Method | Đường dẫn | Kết quả |
 |---|---|---|
-| `GET` | `/api/meetings/{id}/minutes` | `200` `{ minutes, canManage, draftChangedAt, history, canSubmit, canApprove }` |
+| `GET` | `/api/meetings/{id}/minutes` | `200` `{ minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue }` |
 | `POST` | `/api/meetings/{id}/minutes` | `201` `MSG395`. Body `{ rebuild: false }`; đã có bản nháp thì `409` `MSG399`, gửi `rebuild: true` để thay. Bản mới nhất là bản đính chính thì `rebuild: true` trả `409` `MSG456`. Cuộc họp chưa kết thúc: `409` `MSG398` |
 | `GET` | `/api/minutes/{minutesId}` | `200` cùng dạng `GET …/minutes`, `minutes` là đúng bản `minutesId`: để mở một bản trong `history` |
 | `PUT` | `/api/minutes/{minutesId}` | `200` `MSG396`. Body `{ content, updatedAt }`; `content` là HTML, server lọc rồi lưu và trả lại bản đã lọc |
@@ -106,6 +106,9 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   `GET /api/minutes/{id}` của một bản họ không được thấy trả `404`, không có mã.
 - **`canSubmit`, `canApprove`:** người gọi đang là Thư ký (gửi duyệt) hay Chủ toạ (duyệt, trả lại) của cuộc họp, để màn
   hình hiện đúng nút. Người kiêm cả hai nhận cả hai `true`. Trạng thái biên bản và cuộc họp vẫn do server kiểm khi bấm.
+- **`canIssue`:** người gọi là Chủ toạ và là người tạo, tạo lại, lưu hoặc mở bản đính chính này sau cùng, biên bản còn
+  `Draft` hoặc `Rejected` và cuộc họp đã kết thúc: màn hình hiện nút "Duyệt và ban hành" thay cho "Gửi duyệt"
+  ([ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md)).
 - **`updatedAt`:** chính là giá trị server trả về lần đọc trước. Nếu đã có người lưu sau lần đó, server trả `409`
   `MSG401`, không ghi đè.
 - **Mục I–III:** lấy từ dự thảo hiện có, kể cả khi chưa duyệt. Biên bản nháp cũng chỉ Chủ toạ và Thư ký xem, nên không
@@ -181,11 +184,11 @@ Cuộc họp giữ `Ended` suốt luồng này. Không ký số: PO bỏ hẳn n
 | Method | Đường dẫn | Ai | Kết quả |
 |---|---|---|---|
 | `POST` | `/api/minutes/{minutesId}/submit` | Thư ký hiện tại | `200` `MSG424`. Body `{ updatedAt }`. `Draft` hoặc `Rejected` → `WaitingApproval`; Chủ toạ nhận thông báo `MinutesWaitingApproval` |
-| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt, confirmed: true }` — Chủ toạ đã tích "đã đọc và đồng ý ban hành"; thiếu hoặc `false` → `400` `MSG486`, kiểm tra sau bản cũ (`updatedAt`) (Lộc 30/11/2026). `WaitingApproval` → `Issued`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
+| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt, confirmed: true }` — Chủ toạ đã tích "đã đọc và đồng ý ban hành"; thiếu hoặc `false` → `400` `MSG486`, kiểm tra sau bản cũ (`updatedAt`) (Lộc 30/11/2026). `WaitingApproval` → `Issued`; `Draft` hoặc `Rejected` mà Chủ toạ là người viết sau cùng cũng → `Issued`, không qua gửi duyệt ([ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md)), còn lại → `409` `MSG429`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
 | `POST` | `/api/minutes/{minutesId}/reject` | Chủ toạ hiện tại | `200` `MSG430`. Body `{ reason, updatedAt }`. `WaitingApproval` → `Rejected`; Thư ký nhận thông báo `MinutesReturned` |
 | `POST` | `/api/minutes/{minutesId}/corrections` | Chủ toạ, Thư ký hiện tại | `201` `MSG432`. `minutesId` là bản `Issued` được chọn. Tạo bản `Draft` mới: nội dung của bản đó, `revisionNumber + 1`, `supersedesId` trỏ về bản đó. Không ai nhận thông báo tới khi bản mới ban hành |
 
-Cả bốn trả cùng dạng với `POST …/minutes`: `{ code, message, minutes, canManage, draftChangedAt, history, canSubmit, canApprove }`.
+Cả bốn trả cùng dạng với `POST …/minutes`: `{ code, message, minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue }`.
 
 - **Thứ tự kiểm tra** theo sequence diagram: không đọc được cuộc họp, hoặc không phải Chủ toạ hay Thư ký → `404` không
   mã; người giữ vai còn lại → `403` (`MSG425` khi Chủ toạ gửi duyệt, `MSG428` khi Thư ký duyệt hay trả lại); rồi tới

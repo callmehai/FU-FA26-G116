@@ -63,6 +63,51 @@ public sealed class MinutesApprovalEndpointTests(SummaryFixture f) : IClassFixtu
     }
 
     [Fact]
+    public async Task The_chair_issues_a_draft_they_wrote_last_without_it_being_sent_to_them()
+    {
+        // Hải 03/12/2026: a Chair who built or edited the draft themselves approves it straight away.
+        var s = await f.Seed(MeetingStatus.Ended);
+        using var secretary = f.Client(s.Secretary);
+        using var chair = f.Client(s.Chair);
+
+        // The Secretary wrote it last: the Chair still waits for it to be sent.
+        var draft = await Build(secretary, s);
+        Assert.False((await State(chair, s)).GetProperty("canIssue").GetBoolean());
+        await AssertCode(await Act(chair, Id(draft), "approve", Stamp(draft)), 409, "MSG429");
+
+        // The Chair saves it: now it is theirs to issue, and only theirs.
+        Tick();
+        var saved = (await AssertCode(await chair.PutAsJsonAsync($"/api/minutes/{Id(draft)}",
+            new { content = "<p>Chủ toạ sửa.</p>", updatedAt = Stamp(draft) }), 200, "MSG396"));
+        Assert.True(saved.GetProperty("canIssue").GetBoolean());
+        Assert.False((await State(secretary, s)).GetProperty("canIssue").GetBoolean());
+        Tick();
+        var issued = (await AssertCode(await Act(chair, Id(draft), "approve", Stamp(saved.GetProperty("minutes"))), 200, "MSG427"))
+            .GetProperty("minutes");
+        Assert.Equal("Issued", issued.GetProperty("status").GetString());
+        Assert.Equal(s.Chair, issued.GetProperty("approvedBy").GetProperty("id").GetGuid());
+        Assert.Equal(JsonValueKind.Null, issued.GetProperty("submittedBy").ValueKind);
+        Assert.Empty(await Notified(s.MeetingId, NotificationType.MinutesWaitingApproval));
+        Assert.Contains(s.Secretary, await Notified(s.MeetingId, NotificationType.MinutesIssued));
+    }
+
+    [Fact]
+    public async Task A_draft_the_chair_built_is_issued_by_them_until_the_secretary_edits_it()
+    {
+        var s = await f.Seed(MeetingStatus.Ended);
+        using var secretary = f.Client(s.Secretary);
+        using var chair = f.Client(s.Chair);
+        var draft = await Build(chair, s);
+        Assert.True((await State(chair, s)).GetProperty("canIssue").GetBoolean());
+
+        Tick();
+        var saved = (await AssertCode(await secretary.PutAsJsonAsync($"/api/minutes/{Id(draft)}",
+            new { content = "<p>Thư ký sửa.</p>", updatedAt = Stamp(draft) }), 200, "MSG396")).GetProperty("minutes");
+        Assert.False((await State(chair, s)).GetProperty("canIssue").GetBoolean());
+        await AssertCode(await Act(chair, Id(draft), "approve", Stamp(saved)), 409, "MSG429");
+    }
+
+    [Fact]
     public async Task Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees()
     {
         var s = await f.Seed(MeetingStatus.Ended);
