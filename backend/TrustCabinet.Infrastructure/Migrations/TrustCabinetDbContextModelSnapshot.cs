@@ -1346,6 +1346,10 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("issued_at");
 
+                    b.Property<Guid?>("LastEditedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("last_edited_by_id");
+
                     b.Property<Guid>("MeetingId")
                         .HasColumnType("uuid")
                         .HasColumnName("meeting_id");
@@ -1398,6 +1402,9 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_meeting_minutes_created_by_id");
+
+                    b.HasIndex("LastEditedById")
+                        .HasDatabaseName("ix_meeting_minutes_last_edited_by_id");
 
                     b.HasIndex("ReturnedById")
                         .HasDatabaseName("ix_meeting_minutes_returned_by_id");
@@ -3497,6 +3504,12 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_meeting_minutes_users_created_by_id");
 
+                    b.HasOne("TrustCabinet.Domain.Entities.User", "LastEditedBy")
+                        .WithMany()
+                        .HasForeignKey("LastEditedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_meeting_minutes_users_last_edited_by_id");
+
                     b.HasOne("TrustCabinet.Domain.Entities.Meeting", "Meeting")
                         .WithMany("Minutes")
                         .HasForeignKey("MeetingId")
@@ -3525,6 +3538,8 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Navigation("ApprovedBy");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("LastEditedBy");
 
                     b.Navigation("Meeting");
 
