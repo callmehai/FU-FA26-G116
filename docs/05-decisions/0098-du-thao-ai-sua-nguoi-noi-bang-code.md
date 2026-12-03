@@ -1,6 +1,6 @@
 # ADR-0098: Người nói trong phần thảo luận của dự thảo AI được đối chiếu lại bằng code
 
-- **Trạng thái:** Đề xuất — Hải 30/11/2026 ("chạy vòng 7 trên bộ benchmark đó đi", "merge vòng 7 luôn đi")
+- **Trạng thái:** Bị thay bởi [ADR-0100](0100-du-thao-ai-phan-hai-viet-doan-van-bo-doi-ten.md) ngày 03/12/2026. Trước đó: Đề xuất — Hải 30/11/2026 ("chạy vòng 7 trên bộ benchmark đó đi", "merge vòng 7 luôn đi")
 - **Ngày:** 2026-11-30
 - **Người quyết định:** chờ PO duyệt
 - **Bổ sung:** [ADR-0097](0097-du-thao-ai-ket-luan-nhiem-vu-kiem-bang-code.md) (phần III được kiểm bằng code); quyết định
