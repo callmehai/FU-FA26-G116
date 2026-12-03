@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bộ câu hỏi phản biện Hội đồng — 5 luồng nghiệp vụ BF-01 đến BF-05</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+:root {
+  color-scheme: light;
+  --radius: 8px; --radius-lg: 10px;
+  --ink: #1a2433; --ink-soft: #34404f; --muted-ink: #4b5563; --label-ink: #5b6472;
+  --paper: #f3f5f8; --surface: #ffffff; --surface-alt: #f1f3f6; --surface-head: #f8f9fb;
+  --line: #d9dee6; --line-soft: #e3e7ed;
+  --brand: #2a4d94; --brand-ink: #1d3b78; --brand-wash: #e8f0fa; --brand-wash-line: #bbd0ea;
+  --gold: #c99a2e;
+  --bad: #b4232a; --bad-soft: #fbeaeb; --good: #17703f; --good-soft: #e6f4ec;
+  --warn: #8a5a00; --warn-soft: #fbf3df; --warn-line: #d9b45c;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.top { background: var(--brand); color: #fff; border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 5; }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding-top: 10px; padding-bottom: 10px; }
+.top h1 { font-size: 15px; margin: 0; font-weight: 600; flex: 1 1 320px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.top nav a { color: #e1eaf6; text-decoration: none; font-size: 12.5px; padding: 3px 9px; border-radius: 6px; }
+.top nav a:hover { background: rgb(15 23 42 / 22%); color: #fff; }
+main { padding-top: 18px; padding-bottom: 60px; }
+.intro blockquote { margin: 0 0 8px; }
+blockquote { border-left: 3px solid var(--gold); background: var(--surface); padding: 8px 14px; margin: 10px 0; border-radius: 0 var(--radius) var(--radius) 0; color: var(--muted-ink); }
+blockquote p { margin: 4px 0; }
+blockquote ul { margin: 4px 0; padding-left: 20px; }
+.legend { font-size: 12.5px; color: var(--muted-ink); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 18px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 2px solid; margin-left: 10px; }
+.sw:first-child { margin-left: 0; }
+.sw.bad { border-color: var(--bad); } .sw.good { border-color: var(--good); } .sw.warn { border-color: var(--warn-line); }
+.flow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 6px 20px 18px; margin: 0 0 22px; scroll-margin-top: 70px; }
+.flow h2 { font-size: 18px; margin: 14px 0 6px; color: var(--brand-ink); }
+.flow h4 { font-size: 14px; margin: 18px 0 6px; color: var(--ink); border-bottom: 1px solid var(--line-soft); padding-bottom: 4px; }
+.flow p { margin: 6px 0; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-alt); border: 1px solid var(--line-soft); border-radius: 4px; padding: 0 4px; }
+ol.q { padding-left: 24px; margin: 6px 0; }
+ol.q > li { margin: 10px 0; padding-left: 2px; }
+.flow ul { margin: 4px 0; padding-left: 20px; }
+details.qs { margin-top: 10px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--surface-head); padding: 0 14px; }
+details.qs > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 10px 0; color: var(--brand-ink); min-height: 40px; }
+details.qs[open] > summary { border-bottom: 1px solid var(--line-soft); margin-bottom: 4px; }
+.tbl { overflow-x: auto; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--surface-head); }
+
+/* ===== hình động giải thích cơ chế ===== */
+.viz { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); margin: 14px 0; overflow: hidden; container: viz / inline-size; }
+.viz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line-soft); background: var(--surface-head); }
+.viz-title { font-size: 13px; font-weight: 600; }
+.viz-play { font: inherit; font-size: 12px; font-weight: 600; color: var(--brand-ink); background: var(--brand-wash); border: 1px solid var(--brand-wash-line); border-radius: var(--radius); padding: 0 12px; min-height: 30px; cursor: pointer; }
+.viz-play:hover { background: #dbe8f6; }
+.viz-stage { padding: 14px; display: grid; gap: 12px; grid-template-columns: 1fr; }
+@container viz (min-width: 780px) { .viz-stage.two { grid-template-columns: 1fr 1fr; align-items: start; } }
+.viz > figcaption { padding: 9px 14px 11px; border-top: 1px solid var(--line-soft); font-size: 13px; color: var(--muted-ink); background: var(--surface-head); }
+.viz-panel { border: 1px solid var(--bad); border-radius: var(--radius); background: var(--surface); padding: 11px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.viz-panel.is-after { border-color: var(--good); background: var(--good-soft); }
+.viz-phead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 10px; }
+.viz-pname { font-size: 13px; font-weight: 600; color: var(--bad); }
+.is-after .viz-pname { color: var(--good); }
+.viz-ctr { font-family: var(--mono); font-size: 12px; color: var(--muted-ink); font-variant-numeric: tabular-nums; }
+.viz-ctr b { color: var(--bad); font-weight: 700; }
+.is-after .viz-ctr b { color: var(--good); }
+.viz-pbody { display: flex; flex-direction: column; gap: 7px; min-height: 40px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12.5px; opacity: 0; transform: translateY(3px); transition: opacity .25s ease, transform .25s ease; }
+.row.on { opacity: 1; transform: none; }
+.row .tag { font-family: var(--mono); font-size: 11.5px; color: var(--label-ink); background: var(--surface-alt); border-radius: 4px; padding: 0 6px; }
+.row.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.row.good { border-color: var(--good); color: var(--good); background: #fff; }
+.row.warn { border-color: var(--warn-line); color: var(--warn); background: var(--warn-soft); }
+.chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 11.5px; padding: 0 7px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface-alt); color: var(--label-ink); }
+.chip.yes { border-color: var(--good); color: var(--good); background: #fff; font-weight: 600; }
+.chip.no { text-decoration: line-through; opacity: .55; }
+.row .st { min-width: 104px; font-weight: 600; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } html { scroll-behavior: auto; } }
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Bộ Câu Hỏi Phản Biện Hội Đồng — 5 Luồng Nghiệp Vụ Chính (BF-01 → BF-05)</h1><nav><a href="#bf-01">BF-01</a><a href="#bf-02">BF-02</a><a href="#bf-03">BF-03</a><a href="#bf-04">BF-04</a><a href="#bf-05">BF-05</a><a href="#tong-hop">Liên flow</a><a href="#cham-diem">Chấm điểm</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><blockquote><p><strong>Góc nhìn phản biện:</strong> Thành viên Hội đồng Bảo vệ Đồ án Tốt nghiệp (ngành Kỹ thuật Phần mềm) — đọc <strong>đúng 5 sơ đồ Swimlane <code>BF-01</code> → <code>BF-05</code></strong> trong phần <em>Main Business Flow</em> (chưa biết code hay quy tắc ngầm bên trong), đặt câu hỏi xoáy trực diện vào các lỗ hổng trên sơ đồ, xung đột quyền hạn, ngoại lệ thực tế và mâu thuẫn liên luồng.</p>
+<p><strong>Nguồn sơ đồ đã đọc:</strong></p>
+<ul>
+<li><code>BF-01</code>: System Access &amp; Administration</li>
+<li><code>BF-02</code>: Meeting Preparation, Approval &amp; Participant Coordination</li>
+<li><code>BF-03</code>: Meeting Execution &amp; Decision Making</li>
+<li><code>BF-04</code>: Post-Meeting Processing &amp; Formal Records</li>
+<li><code>BF-05</code>: Meeting Document Sharing &amp; Review</li>
+</ul></blockquote></div>
+<p class="legend"><span class="sw bad"></span>Viền đỏ: cách hiểu từ sơ đồ hoặc từ câu hỏi, chưa có biện pháp <span class="sw good"></span>Viền xanh: điều code đang làm <span class="sw warn"></span>Vàng: phần còn để ngỏ</p>
+<section class="flow" id="bf-01"><h2>Flow 1 — System Access &amp; Administration (<code>BF-01</code>)</h2><p><strong>Swimlanes trên sơ đồ:</strong> <code>System Admin</code> | <code>User</code> | <code>TrustCabinet</code> | <code>OAuth Provider</code></p>
+<figure class="viz" data-viz="f1"><div class="viz-head"><span class="viz-title">Hình BF-01 · Thứ tự kiểm tra khi đăng nhập</span><button class="viz-play" type="button">Chạy lại</button></div><div class="viz-stage two"></div><figcaption>Câu hỏi 2, 3 và 7 của luồng. Con số lấy từ cấu hình mặc định RateLimiting:SignInPerEmail = 5 mỗi 60 giây. Hai dòng cuối màu vàng là phần code vẫn để ngỏ.</figcaption></figure>
+<details class="qs"><summary>Câu hỏi của Hội đồng</summary><h4>1. Logic &amp; tính liền mạch của flow</h4>
+<ol class="q">
+<li value="1"><strong>Chuỗi khởi tạo cứng nhắc &amp; thiếu luồng cấp mật khẩu lần đầu:</strong> Trên sơ đồ, 4 bước của <code>System Admin</code> nối tuần tự từ <code>Create / Manage Custom Role</code> → <code>Configure Role Permissions</code> → <code>Create / Update User Account</code> → <code>Assign System Role</code> rồi <code>User</code> sang thẳng <code>Enter Email &amp; Password</code>. Thực tế thêm một nhân sự mới vào vai trò có sẵn thì Admin có phải đi qua 2 bước đầu không? Quan trọng hơn: khi Admin tạo tài khoản mới, <strong>mật khẩu ban đầu sinh ra ở đâu và chuyển cho User bằng cách nào</strong>? Nếu User quên mật khẩu thì thoát ở đâu khi trên sơ đồ không hề có nhánh khôi phục mật khẩu?
+<ul>
+<li><em>Câu hỏi vặn lại (Follow-up):</em> Nếu nói Admin đặt mật khẩu tạm rồi gửi cho nhân viên, vậy Admin biết mật khẩu của nhân viên à? Còn nếu gửi link đặt mật khẩu qua email thì tại sao <code>OAuth Provider</code> có swimlane riêng trên <code>BF-01</code> mà dịch vụ Email lại không xuất hiện?</li>
+</ul>
+</li>
+<li value="2"><strong>Thứ tự kiểm tra Rate-Limit ngược đời &amp; vòng lặp không lối thoát:</strong> Nhìn nhánh sai mật khẩu: <code>Credentials Valid? [No]</code> → <code>Show Error</code> → <code>Per-Minute Limit Exceeded?</code> → <code>Show Rate-Limit Error</code> → nối thẳng mũi tên quay về <code>Enter Email &amp; Password</code>. Tại sao hệ thống lại đi kiểm tra mật khẩu trước rồi mới xét vượt giới hạn mỗi phút? Nếu kẻ tấn công bắn hàng nghìn request/phút, hệ thống vẫn tốn tài nguyên băm/so khớp mật khẩu xong mới xét rate-limit sao? Và tại sao nhánh Google lỗi thì đi tới <code>End</code>, còn nhánh Email/Password lỗi lại vẽ vòng lặp vĩnh viễn không có đường kết thúc?
+</li>
+<li value="3"><strong>Lộ trạng thái tài khoản qua thứ tự rẽ nhánh:</strong> Sơ đồ kiểm tra <code>Credentials Valid? [Yes]</code> trước rồi mới kiểm tra <code>Account Active? [No]</code>. Điều này có nghĩa là nếu một tài khoản đã bị vô hiệu hóa, nhập sai mật khẩu sẽ nhận lỗi khác với nhập đúng mật khẩu — vô tình xác nhận cho bên ngoài biết mật khẩu đó là <strong>đúng</strong> dù tài khoản đang khóa. Nhóm bảo vệ thiết kế này thế nào?
+</li>
+</ol>
+<h4>2. Phân quyền &amp; vai trò (Role/Actor)</h4>
+<ol class="q">
+<li value="4"><strong>Quyền lực tuyệt đối của <code>System Admin</code> (Ai canh giữ người gác cổng?):</strong> <code>System Admin</code> vừa tự tạo Custom Role, tự cấu hình quyền, tự gán Role, và hệ thống chỉ <code>Write Audit Log</code>. Nếu <code>System Admin</code> tự cấp cho mình mọi quyền nghiệp vụ để vào đọc tài liệu/biên bản cuộc họp <strong>Mật</strong> của Ban Giám đốc, hoặc một Admin vô hiệu hóa tài khoản của Admin còn lại (thậm chí tự gỡ nhầm quyền quản trị của chính mình), hệ thống chặn thế nào? Chính <code>System Admin</code> có xóa hoặc sửa được <code>Audit Log</code> không?
+</li>
+</ol>
+<h4>3. Ngoại lệ &amp; Edge cases nghiệp vụ</h4>
+<ol class="q">
+<li value="5"><strong>Đổi quyền / khóa tài khoản khi phiên làm việc đang sống:</strong> Bước cuối của hệ thống là <code>Sign In &amp; Load Role Permissions</code> (nạp quyền lúc đăng nhập). Nếu một User đã đăng nhập từ sáng và đang ở trong phòng họp (<code>BF-03</code>) hoặc chuẩn bị duyệt cuộc họp (<code>BF-02</code>), đúng lúc đó <code>System Admin</code> thu hồi quyền hoặc chuyển <code>Account Active = No</code> thì phiên đang mở bị cắt ngay lập tức hay User vẫn thao tác tiếp được cho tới khi hết hạn phiên?
+</li>
+<li value="6"><strong>Liên kết Google Account (<code>Linked to Internal Account?</code>):</strong> Hệ thống đối chiếu danh tính từ <code>OAuth Provider</code> với tài khoản nội bộ theo tiêu chí nào (email trùng khớp tự động hay phải liên kết thủ công trước)? Nếu nhân sự dùng Google Workspace công ty bị thu hồi email rồi cấp lại cho người mới trùng tên viết tắt, hoặc tài khoản nội bộ ban đầu tạo bằng mật khẩu nay bấm <code>Sign in with Google</code> lần đầu thì hệ thống tự gộp hay từ chối?
+</li>
+</ol>
+<h4>4. Tính thực tế của bài toán</h4>
+<ol class="q">
+<li value="7"><strong>Hiệu quả của giới hạn theo phút (<code>Per-Minute Limit</code>) thay vì khóa tài khoản:</strong> Tại sao nhóm chỉ chặn theo phút mà không khóa tài khoản sau N lần sai liên tiếp? Nếu kẻ tấn công rải đều mỗi phút thử 3–4 mật khẩu (dưới ngưỡng rate-limit mỗi phút) suốt cả đêm thì cơ chế của nhóm có chặn được dò mật khẩu (slow brute-force) không?
+</li>
+</ol></details></section>
+<section class="flow" id="bf-02"><h2>Flow 2 — Meeting Preparation, Approval &amp; Participant Coordination (<code>BF-02</code>)</h2><p><strong>Swimlanes trên sơ đồ:</strong> <code>Member (Meeting Creator)</code> | <code>Chair / Secretary</code> | <code>TrustCabinet</code> | <code>Approver</code> | <code>Participant / Guest</code> | <code>Resend Email</code></p>
+<figure class="viz" data-viz="f2"><div class="viz-head"><span class="viz-title">Hình BF-02 · Trạng thái cuộc họp quyết định được làm gì</span><button class="viz-play" type="button">Chạy lại</button></div><div class="viz-stage two"></div><figcaption>Câu hỏi 4 và 8 của luồng, cùng ràng buộc người duyệt ở câu hỏi 5. Quy tắc nằm trong MeetingRules và MeetingService.</figcaption></figure>
+<details class="qs"><summary>Câu hỏi của Hội đồng</summary><h4>1. Logic &amp; tính liền mạch của flow</h4>
+<ol class="q">
+<li value="1"><strong>Nhánh tìm giờ chung (<code>Find Common Time Slot?</code>) bỏ rơi thông tin bắt buộc của cuộc họp:</strong> Ở nhánh <code>No</code>, ô <code>Create Meeting</code> yêu cầu nhập đủ <code>(schedule, mode, location, sensitivity, participants)</code>. Nhưng ở nhánh <code>Yes</code>, <code>Member</code> chỉ nhập <code>(invitees, duration, date range)</code> rồi chọn khung giờ <code>Select Slot &amp; Confirm Draft</code> là nhảy thẳng vào <code>Save Meeting as Draft</code>! Vậy bản nháp sinh từ nhánh tìm giờ lấy <strong>tiêu đề, hình thức họp (Online/Offline/Hybrid), phòng họp, độ mật và ai làm Chair</strong> ở đâu ra?
+</li>
+<li value="2"><strong>Nghịch lý "Con gà - Quả trứng" ở lane <code>Chair / Secretary</code>:</strong> Ngay sau <code>Save Meeting as Draft</code>, luồng nhảy sang lane <code>Chair / Secretary</code> để <code>Manage Participants</code> → <code>Assign Meeting Roles (Chair, Secretary, Member)</code> → <code>Prepare Agenda</code> → <code>Add Documents</code>. Nhưng trên sơ đồ không hề có bước thông báo cho Chair/Secretary lúc lưu nháp — làm sao họ biết có bản nháp mà vào chuẩn bị? Nghiêm trọng hơn: đến tận bước <code>Publish Meeting</code> ở gần cuối luồng hệ thống mới kiểm tra <code>Chair &amp; Secretary Assigned? [No]</code> → đẩy sang <code>Chair / Secretary</code> để <code>Assign Missing Meeting Role</code>. Nếu lúc đó <strong>chưa có cả Chair lẫn Secretary</strong>, ai là người đứng ở cái lane <code>Chair / Secretary</code> đó để tự gán vai trò còn thiếu?
+</li>
+<li value="3"><strong>Vòng lặp bị từ chối (<code>Approve Meeting? [No]</code>) bỏ qua người soạn nội dung và khóa cứng người duyệt:</strong> Khi bị từ chối, luồng đi <code>Notify Creator</code> → <code>Edit Meeting</code> (<code>Member</code>) → quay thẳng về <code>Submit for Approval</code>, bỏ qua cả lane <code>Chair / Secretary</code> lẫn ô <code>Select Approver</code>. Nếu <code>Approver</code> từ chối vì <strong>chương trình nghị sự sơ sài, thiếu tài liệu tờ trình hoặc mời thừa Guest</strong> (những thứ thuộc lane <code>Chair / Secretary</code>), hoặc <code>Approver</code> cũ nghỉ phép cần chọn người duyệt khác, thì <code>Member</code> xử lý kiểu gì?
+</li>
+<li value="4"><strong>Vị trí phi thực tế của <code>Reschedule</code> và <code>Cancel</code>:</strong> Trên sơ đồ, <code>Reschedule Needed?</code> và <code>Cancel Meeting?</code> chỉ xuất hiện ở cuối luồng, <strong>sau khi</strong> người tham dự đã <code>Accept / Decline Invitation</code>. Thế cuộc họp đang ở <code>Draft</code>, đang nằm chờ <code>WaitingApproval</code>, vừa <code>Approved</code>, hoặc vừa <code>Published</code> nhưng chưa ai mở mail phản hồi thì không được phép hủy hay dời lịch sao?
+</li>
+</ol>
+<h4>2. Phân quyền &amp; vai trò (Role/Actor)</h4>
+<ol class="q">
+<li value="5"><strong>Lỗ hổng quản trị "Tự chọn người duyệt" (<code>Select Approver</code>):</strong> Tại sao <code>Member (Meeting Creator)</code> lại được tự chọn <code>Approver</code> cho cuộc họp của mình? Nếu người tạo cuộc họp đồng thời có quyền duyệt và <strong>tự chọn chính mình làm <code>Approver</code></strong>, hoặc cố tình chọn một người duyệt không liên quan để lách quy trình phê duyệt cuộc họp Mật / tốn kém phòng họp thì hệ thống ngăn chặn xung đột lợi ích này thế nào?
+</li>
+<li value="6"><strong>Chia cắt quyền hạn bất hợp lý giữa <code>Meeting Creator</code> và <code>Chair</code>:</strong> Ngoài đời thực, Chủ tọa (<code>Chair</code> — thường là cấp lãnh đạo chủ trì cuộc họp) là người quyết định họp lúc nào, hoãn hay hủy. Nhưng trên <code>BF-02</code>, toàn bộ quyền <code>Submit for Approval</code>, <code>Publish Meeting</code>, <code>Reschedule Meeting</code> và <code>Cancel Meeting</code> chỉ nằm trong lane <code>Member (Meeting Creator)</code> (một chuyên viên tạo lịch ban đầu). Nếu chuyên viên đó nghỉ ốm đúng ngày cần dời lịch hoặc công bố cuộc họp khẩn, cả Chủ tọa lẫn Thư ký đều bó tay đứng nhìn sao?
+</li>
+</ol>
+<h4>3. Ngoại lệ &amp; Edge cases nghiệp vụ</h4>
+<ol class="q">
+<li value="7"><strong>Dời lịch nhưng khóa phản hồi tham dự:</strong> Sau bước <code>Reschedule Meeting</code> → <code>Send Schedule Update Emails</code>, mũi tên đi thẳng xuống <code>Cancel Meeting?</code> mà <strong>không</strong> quay lại <code>Accept / Decline Invitation</code>. Tức là một đại biểu đã bấm <em>Accept</em> lịch họp sáng thứ Tư, giờ bị dời sang sáng thứ Bảy (họ đi công tác), hệ thống vẫn giữ nguyên trạng thái họ sẽ tham dự (<em>Accepted</em>) và không cho đổi sang <em>Declined</em> sao? Ngược lại người từng bận ở giờ cũ nhưng rảnh ở giờ mới cũng không được sửa lại thành <em>Accepted</em>?
+</li>
+<li value="8"><strong>Thay đổi nội dung sau khi đã <code>Approved</code> (Lách cửa hậu phê duyệt):</strong> Sau khi <code>Approver</code> đã gật đầu duyệt (<code>Set Meeting to Approved</code>), trước hoặc sau khi <code>Publish</code>, <code>Chair / Secretary</code> có được phép thêm bớt <code>Guest</code> bên ngoài, đổi độ mật, sửa toàn bộ <code>Agenda</code> hoặc <code>Member</code> dời giờ họp sang tuần khác <strong>mà không cần quay lại <code>Approver</code> duyệt lại</strong> không? Nếu cho sửa tự do sau khi duyệt thì bước <code>Approve Meeting</code> sinh ra để duyệt cái gì?
+</li>
+<li value="9"><strong>Rò rỉ lịch kín khi <code>Find Common Time Slot</code>:</strong> Hệ thống dựa vào đâu để biết ai rảnh ai bận ở bước <code>Slot Fits Everyone?</code>? Nếu Lãnh đạo A có một cuộc họp <strong>Mật</strong> từ 9h–11h, một nhân viên bình thường dùng chức năng tìm giờ chung nhét tên Lãnh đạo A vào để dò xem khung nào hệ thống báo bận (<code>Show Slots with Most People Free</code>), vậy có làm lộ lịch sinh hoạt/lịch họp kín của lãnh đạo không?
+</li>
+<li value="10"><strong>Lỗi dịch vụ ngoài (<code>Resend Email</code>) và số phận của <code>Guest</code>:</strong> Khi bấm <code>Publish</code> hoặc <code>Cancel</code>, nếu <code>Resend Email</code> chết hoặc email của <code>Guest</code> bị nhập sai 1 ký tự nên bounce, cuộc họp vẫn mang trạng thái <code>Published</code> chứ? Nhân sự nội bộ còn mở app xem được, chứ <code>Guest</code> không có tài khoản nội bộ (phụ thuộc 100% vào link xác minh email) sẽ bị kẹt hoàn toàn ngoài cổng — lúc đó ai biết mail lỗi để sửa email Guest và gửi lại?
+</li>
+</ol></details></section>
+<section class="flow" id="bf-03"><h2>Flow 3 — Meeting Execution &amp; Decision Making (<code>BF-03</code>)</h2><p><strong>Swimlanes trên sơ đồ:</strong> <code>Participant / Guest</code> | <code>Chair</code> | <code>TrustCabinet</code> | <code>Secretary</code></p>
+<figure class="viz" data-viz="f3"><div class="viz-head"><span class="viz-title">Hình BF-03 · Kiểm phiếu và kết luận của Chủ toạ</span><button class="viz-play" type="button">Chạy lại</button></div><div class="viz-stage two"></div><figcaption>Câu hỏi 4 và 7 của luồng. Tỷ lệ 10% và 90% là ví dụ trong câu hỏi, không phải dữ liệu thật. Code không có ngưỡng túc số.</figcaption></figure>
+<details class="qs"><summary>Câu hỏi của Hội đồng</summary><h4>1. Logic &amp; tính liền mạch của flow</h4>
+<ol class="q">
+<li value="1"><strong>Điểm danh và ghi âm đóng cứng một lần ở đầu buổi:</strong> Trên sơ đồ, <code>Record Official Attendance</code> và <code>Start Room Recording</code> là hai bước tuần tự diễn ra đúng một lần trước khi vào vòng lặp <code>Agenda</code>. Thực tế họp hành luôn có người vào muộn sau 30 phút, người xin về sớm trước khi biểu quyết, hoặc cuộc họp có phần thảo luận nhạy cảm cần <strong>tạm dừng ghi âm</strong> giữa chừng rồi bật lại. Luồng tuần tự một chiều này xử lý các tình huống động đó ra sao?
+</li>
+<li value="2"><strong>Họp Online nhưng lại bắt Thư ký <code>Start Room Recording</code>:</strong> Nhìn nhánh <code>Online / Hybrid Meeting? [Yes]</code> → <code>Join Online Meeting Room</code> → đi thẳng xuống <code>Secretary: Start Room Recording (attendees informed)</code> → <code>Record Speech &amp; Transcribe</code>. Nếu cuộc họp thuần <strong>Online</strong> (100% ngồi tại nhà qua mạng, không có phòng họp vật lý nào cả), "Room Recording" ở đây là ghi cái gì? Và cụm từ <code>(attendees informed)</code> kiểm chứng thế nào — nếu một người tham dự tuyên bố <strong>không đồng ý cho ghi âm giọng nói của mình</strong> thì Thư ký có bật ghi âm được không, hay phải đuổi người đó ra khỏi phòng?
+</li>
+<li value="3"><strong>Bẫy vòng lặp <code>More Agenda Items?</code> trước khi <code>End Meeting</code>:</strong> Theo mũi tên sơ đồ, chỉ khi <code>Complete Agenda Item</code> và <code>More Agenda Items? [No]</code> thì mới đi tới được <code>End Meeting</code>. Trong thực tế:
+<ul>
+<li>Nếu cuộc họp hết giờ, Chủ tọa muốn kết thúc sớm khi vẫn còn 2 mục Agenda chưa bàn tới (hoặc đang mở dở một cuộc biểu quyết chưa đóng), hệ thống có chặn nút <code>End Meeting</code> không?</li>
+<li>Nếu cuộc họp khẩn không nhập mục Agenda nào từ đầu (0 mục), hoặc một mục đã bấm <code>Complete</code> nhưng 5 phút sau phát hiện cần bàn bổ sung muốn mở lại thì luồng chạy tiếp thế nào?</li>
+</ul>
+</li>
+</ol>
+<h4>2. Phân quyền &amp; vai trò (Role/Actor)</h4>
+<ol class="q">
+<li value="4"><strong>Mâu thuẫn giữa Kiểm phiếu tự động (<code>Tally Votes</code>) và Kết luận chủ quan của Chủ tọa (<code>Record Vote Conclusion</code>):</strong> Hệ thống đã tự <code>Tally Votes &amp; Show Result</code>, nhưng ngay sau đó <code>Chair</code> lại tự chọn kết luận <code>Passed / Not Passed / Deferred</code>. Hội đồng hỏi thẳng: Nếu kết quả kiểm phiếu là <strong>10% Đồng ý – 90% Không đồng ý</strong>, hệ thống có cho phép <code>Chair</code> bấm chọn kết luận là <strong><code>Passed</code> (Thông qua)</strong> không?
+<ul>
+<li><em>Câu hỏi vặn lại (Follow-up):</em> Nếu trả lời là "Cho phép vì Chủ tọa có quyền quyết định cuối cùng", vậy tổ chức biểu quyết trên hệ thống chỉ để tham khảo cho vui chứ không có ràng buộc nghiệp vụ nào à? Còn nếu trả lời là "Hệ thống chặn", vậy công thức quá bán (50%+1 trên tổng người mời, trên số người có mặt điểm danh, hay trên số phiếu hợp lệ) được quy định thế nào?</li>
+</ul>
+</li>
+<li value="5"><strong>Quyền bỏ phiếu của <code>Guest</code> (Khách mời ngoài tổ chức):</strong> Sơ đồ xếp chung <code>Participant / Guest</code> vào ô <code>Confirm Reading Vote Documents &amp; Cast Vote</code>. Trong quản trị doanh nghiệp/cơ quan, khách mời bên ngoài (đối tác, chuyên gia tư vấn, nhà thầu) được mời vào báo cáo tại sao lại được <strong>bỏ phiếu biểu quyết</strong> quyết định nội bộ ngang hàng thành viên chính thức? Hệ thống tách bạch quyền bầu của <code>Guest</code> với <code>Participant</code> ở đâu?
+</li>
+<li value="6"><strong>Điểm nghẽn đơn lẻ (Single Point of Failure) ở vai trò <code>Chair</code>:</strong> Gần như mọi thao tác điều khiển trên <code>BF-03</code> (<code>Start Meeting</code>, <code>Start Agenda Item</code>, <code>Open Vote</code>, <code>Close Vote</code>, <code>Record Vote Conclusion</code>, <code>Complete Agenda Item</code>, <code>End Meeting</code>) đều khóa cứng vào duy nhất lane <code>Chair</code>. Nếu đang họp Online mà <code>Chair</code> mất điện/đứt cáp quang văng khỏi phòng (hoặc bận đột xuất ủy quyền miệng cho cấp phó ngồi cạnh điều hành tiếp), cuộc họp bị tê liệt hoàn toàn vì không ai khác bấm chuyển mục hay kết thúc họp được sao?
+</li>
+</ol>
+<h4>3. Ngoại lệ &amp; Edge cases nghiệp vụ</h4>
+<ol class="q">
+<li value="7"><strong>Không có điều kiện túc số (Quorum) &amp; nghịch lý "Vắng mặt vẫn bỏ phiếu":</strong> Kết nối <code>Join Online Meeting Room</code>, <code>Record Official Attendance</code> và <code>Cast Vote</code> trên sơ đồ hoàn toàn không có cổng kiểm tra chéo. Chuyện gì xảy ra nếu:
+<ul>
+<li>Cuộc họp 30 người chỉ có 2 người có mặt mà vẫn mở Vote thông qua nghị quyết?</li>
+<li>Một người bị Thư ký tích điểm danh là <strong>Vắng mặt (<code>Absent</code>)</strong> (hoặc đã bấm <em>Decline</em> lời mời ở <code>BF-02</code>, hoặc chưa hề vào phòng họp Online), nhưng họ vẫn mở app trên điện thoại thấy phiên Vote đang mở và bấm <code>Cast Vote</code> từ xa — hệ thống có nhận lá phiếu đó không?</li>
+</ul>
+</li>
+<li value="8"><strong>Tính thực chất của bước <code>Confirm Reading Vote Documents</code> &amp; bài toán họp Offline:</strong>
+<ul>
+<li>Người dùng không mở file tài liệu lên xem trang nào mà chỉ tích thẳng ô "Tôi đã đọc" để bấm bỏ phiếu ngay trong 2 giây có lách qua được không?</li>
+<li>Nếu cuộc họp là <strong>In-Person (họp trực tiếp tại phòng hội trường, nhánh <code>Online / Hybrid? [No]</code>)</strong>, các đại biểu lớn tuổi không mang laptop vào phòng họp thì họ lấy thiết bị đâu ra để bấm <code>Confirm Reading Vote Documents &amp; Cast Vote</code> trên hệ thống? Thư ký có nhập phiếu giấy hộ được không?</li>
+</ul>
+</li>
+</ol></details></section>
+<section class="flow" id="bf-04"><h2>Flow 4 — Post-Meeting Processing &amp; Formal Records (<code>BF-04</code>)</h2><p><strong>Swimlanes trên sơ đồ:</strong> <code>AI Drafting Service</code> | <code>TrustCabinet</code> | <code>Secretary</code> | <code>Chair</code> | <code>Authorized User</code></p>
+<figure class="viz" data-viz="f4"><div class="viz-head"><span class="viz-title">Hình BF-04 · Biên bản đã ban hành được sửa bằng cách nào</span><button class="viz-play" type="button">Chạy lại</button></div><div class="viz-stage two"></div><figcaption>Câu hỏi 3 và 7 của luồng, theo MinutesService (UC-74, UC-75, BR-137, BR-138). Nội dung bản đính chính sinh ra từ bản đã ban hành.</figcaption></figure>
+<details class="qs"><summary>Câu hỏi của Hội đồng</summary><h4>1. Logic &amp; tính liền mạch của flow</h4>
+<ol class="q">
+<li value="1"><strong>Đường cụt khi cuộc họp không có bất kỳ bản ghi âm nào:</strong> Nhìn ngay đầu luồng: <code>Audio File to Upload? [No]</code> dẫn thẳng vào <code>Transcribe Audio (speakers, Voice ID)</code>! Thế nếu cuộc họp trực tiếp (hoặc cả họp Online) <strong>không ghi âm và cũng không có file audio nào tải lên</strong>, đi vào <code>Transcribe Audio</code> thì hệ thống gỡ băng từ khoảng không à? Và nếu file ghi âm hỏng hoàn toàn khiến <code>Processing Successful? [No]</code> lặp mãi ở <code>Allow Retry</code>, Thư ký không có bất kỳ lối rẽ nào để <strong>bỏ qua bước gỡ băng / bỏ qua AI</strong> mà gõ biên bản thủ công sao?
+</li>
+<li value="2"><strong>Quy trình 2 tầng chồng chéo (<code>Summary</code> rồi mới tới <code>Minutes</code>):</strong> Tại sao Thư ký phải bấm <code>Generate Summary</code> (AI viết dự thảo 3 mục) → chính Thư ký tự bấm <strong><code>Review, Edit &amp; Approve Summary</code></strong> → rồi ngay dưới lại bấm <code>Generate Minutes</code> (<code>Fill Fixed Minutes Template</code>) → lại <code>Review &amp; Edit Minutes</code> → rồi mới gửi <code>Chair</code> duyệt?
+<ul>
+<li>Tại sao người soạn (<code>Secretary</code>) lại tự "Approve" bản Summary do mình vừa sửa? Ai cần cái trạng thái "Approved Summary" đó khi đằng nào ngay bước sau cũng đổ sang Minutes để sửa tiếp?</li>
+<li>Nếu Thư ký sửa nội dung ở bước <code>Review &amp; Edit Minutes</code> khác hẳn với bản <code>Summary</code> vừa duyệt ở trên, hai văn bản cùng một cuộc họp sẽ lệch nhau — lúc đó bản nào là sự thật?</li>
+</ul>
+</li>
+<li value="3"><strong>Vòng trả lại biên bản (<code>Minutes Acceptable? [No]</code>) cụt đường về dữ liệu gốc:</strong> Khi <code>Chair</code> không đồng ý biên bản, mũi tên <code>No</code> chỉ quay về ô <code>Review &amp; Edit Minutes</code> (thậm chí không thấy bước bắt buộc nhập lý do trả lại). Nếu <code>Chair</code> trả lại vì phát hiện sai người phát biểu trong <code>Transcript</code> hoặc tóm tắt <code>Summary</code> sai bản chất, Thư ký có quay ngược lên sửa lại <code>Transcript</code> / <code>Summary</code> để sinh lại biên bản được không, hay một khi đã qua bước dưới là khóa chết bước trên?
+</li>
+</ol>
+<h4>2. Phân quyền &amp; vai trò (Role/Actor)</h4>
+<ol class="q">
+<li value="4"><strong>Nguồn gốc hợp pháp và quyền riêng tư của <code>Voice ID</code>:</strong> Đột nhiên ở <code>BF-04</code> xuất hiện chữ <code>Transcribe Audio (speakers, Voice ID)</code> trong khi từ <code>BF-01</code> đến <code>BF-03</code> không có bất kỳ luồng nào thu thập mẫu giọng nói hay xin sự đồng ý xử lý dữ liệu sinh trắc học giọng nói của người dùng! Mẫu giọng lấy ở đâu, ai thu, và với <code>Guest</code> bên ngoài thì nhận diện kiểu gì? Ngoài ra, ở bước <code>Review Transcript &amp; Assign Speakers</code>, nếu Thư ký gán nhầm (hoặc cố tình gán khống) một phát ngôn gây tranh cãi cho thành viên A, thành viên A có được xem/xác nhận lời nói của mình trước khi đóng dấu ban hành không?
+</li>
+<li value="5"><strong>Giá trị pháp lý của biên bản "Duyệt 1 chữ, không chữ ký":</strong> Một biên bản cuộc họp chính thức thông thường bắt buộc có tối thiểu <strong>chữ ký của Thư ký (người ghi biên bản) và Chủ tọa (người chủ trì)</strong>, thậm chí chữ ký số để chống chối bỏ khi xuất file ra ngoài hệ thống. Trên <code>BF-04</code>, <code>Chair</code> chỉ bấm một nút <code>Approve &amp; Issue Minutes</code> là hệ thống khóa bản ghi trong DB. Khi xuất biên bản này ra file gửi cơ quan kiểm tra hoặc lưu hồ sơ giấy, lấy gì chứng minh văn bản đó không bị chỉnh sửa sau khi tải về?
+</li>
+<li value="6"><strong>Ai thực sự nằm trong nhóm <code>Authorized User</code> ở cuối luồng?</strong> Lane cuối vẽ <code>Authorized User → Access Meeting Records</code>. Hãy trả lời rạch ròi từng đối tượng sau có được đọc và tải <strong>Bản ghi âm, Bản gỡ băng, Tóm tắt và Biên bản đã ban hành</strong> hay không (nhất là với cuộc họp <strong>Mật</strong>):
+<ul>
+<li>Người được mời nhưng bấm <em>Decline</em> ở <code>BF-02</code> hoặc <em>Absent</em> ở <code>BF-03</code>?</li>
+<li><code>Meeting Creator</code> và <code>Approver</code> ở <code>BF-02</code> (nếu họ không phải thành viên tham dự cuộc họp)?</li>
+<li><code>Guest</code> bên ngoài đã trực tiếp tham gia họp và bỏ phiếu ở <code>BF-03</code>?</li>
+</ul>
+</li>
+</ol>
+<h4>3. Ngoại lệ &amp; Edge cases nghiệp vụ</h4>
+<ol class="q">
+<li value="7"><strong>Sai sót sau khi đã khóa biên bản (<code>Lock Issued Minutes</code>):</strong> Sơ đồ chốt hạ bằng <code>Lock Issued Minutes</code> → <code>Notify Readers (in-app &amp; email)</code> → <code>End</code>. Thực tế không hiếm cảnh vừa ban hành biên bản gửi mail xong 10 phút thì phát hiện gõ sai số tiền từ 1 tỷ thành 10 tỷ hoặc ghi thiếu tên một đại biểu. Đã <code>Lock</code> cứng rồi thì xử lý thế nào? Cho Admin chọc DB mở khóa sửa đè (mất dấu vết pháp lý) hay phải lập biên bản đính chính mới, và những người đã nhận email bản sai trước đó được thông báo thu hồi/thay thế ra sao?
+</li>
+<li value="8"><strong>Chống AI "ảo giác" (Hallucination) làm sai lệch quyết định cuộc họp:</strong> <code>AI Drafting Service</code> viết <code>Three-Section Draft</code> từ lời nói tự nhiên trong phòng họp (nơi có rất nhiều câu bàn ra tán vào, nói đùa, đề xuất bị bác bỏ). Làm sao hệ thống đảm bảo AI không lấy nhầm một ý kiến cá nhân lúc tranh luận để viết thành <strong>kết luận cuộc họp</strong>, hoặc bịa sai con số biểu quyết vốn đã được hệ thống chốt cứng ở <code>BF-03</code>?
+</li>
+<li value="9"><strong>Trùng lặp nguồn âm thanh:</strong> Ở <code>BF-03</code> hệ thống đã <code>Record Speech &amp; Transcribe</code> trực tiếp trong lúc họp; sang đầu <code>BF-04</code> Thư ký lại chọn <code>Audio File to Upload? [Yes]</code> và tải thêm 1 file ghi âm toàn buổi họp lên. Hệ thống gộp hai nguồn này thế nào để bản gỡ băng không bị nhân đôi từng câu nói?
+</li>
+</ol></details></section>
+<section class="flow" id="bf-05"><h2>Flow 5 — Meeting Document Sharing &amp; Review (<code>BF-05</code>)</h2><p><strong>Swimlanes trên sơ đồ:</strong> <code>Chair / Secretary</code> | <code>TrustCabinet</code> | <code>Participant / Guest</code></p>
+<figure class="viz" data-viz="f5"><div class="viz-head"><span class="viz-title">Hình BF-05 · Đổi nội dung tài liệu sau khi đã xác nhận đọc</span><button class="viz-play" type="button">Chạy lại</button></div><div class="viz-stage two"></div><figcaption>Câu hỏi 1, 3 và 7 của luồng, theo ADR-0018 và MeetingDocumentAttacher. 10 người và 8:55 là ví dụ trong câu hỏi.</figcaption></figure>
+<details class="qs"><summary>Câu hỏi của Hội đồng</summary><h4>1. Logic &amp; tính liền mạch của flow</h4>
+<ol class="q">
+<li value="1"><strong>Lỗ hổng đi đường tắt qua <code>Personal Library</code> bỏ qua bước Validate:</strong> Nhìn rất rõ trên sơ đồ: nhánh <code>Upload from Computer</code> phải đi qua <code>Validate Format, Size &amp; Quota</code> → <code>File Valid?</code>, nhưng nhánh <code>Select from Personal Library</code> lại <strong>nối thẳng vào <code>Save / Update Meeting Documents</code></strong>, bỏ qua hoàn toàn bước kiểm tra! Nếu mỗi cuộc họp có hạn mức dung lượng tối đa (Meeting Quota), người dùng chỉ cần đẩy 50 file nặng lên kho cá nhân rồi chọn gắn sang cuộc họp là vượt rào kiểm tra Quota cuộc họp sao? Và bản thân <code>Personal Library</code> được tải lên, giới hạn dung lượng và dọn rác ở luồng nào?
+</li>
+<li value="2"><strong>Kiểm tra quyền xong nhưng không có nhánh chặn (<code>Check Access &amp; Serve Document</code>):</strong> Ô <code>Check Access &amp; Serve Document</code> vẽ dạng hành động tuần tự nối thẳng xuống <code>Comment / Confirm Read?</code>, không hề có nút quyết định <code>Access Granted? [Yes/No]</code>. Vậy khi một người không đủ quyền (ví dụ người vừa bị gỡ khỏi cuộc họp, hoặc Guest bấm link cũ của cuộc họp đã thu hồi) mở tài liệu thì hệ thống phản ứng thế nào?
+</li>
+<li value="3"><strong>Đánh tráo tài liệu sau khi người tham dự đã <code>Confirm Read</code>:</strong> Ô <code>Save / Update Meeting Documents</code> cho phép <strong>Update</strong> tài liệu, trong khi ở <code>BF-03</code> việc <code>Confirm Reading Vote Documents</code> là điều kiện bắt buộc trước khi bỏ phiếu. Chuyện gì xảy ra nếu 10 thành viên đã bấm <code>Confirm Read</code> và <code>Comment</code> vào bản dự thảo A lúc 8h sáng, nhưng lúc 8h55 (5 phút trước khi mở Vote) <code>Secretary</code> bấm <strong>Update</strong> thay nội dung file A thành bản B có điều khoản bất lợi:
+<ul>
+<li>Hệ thống có tự động hủy trạng thái <code>Read Confirmation</code> cũ để bắt mọi người đọc lại bản B trước khi bỏ phiếu không?</li>
+<li>Các <code>Comment</code> đã góp ý cho bản A có bị lệch ngữ cảnh khi nằm trên bản B không?</li>
+</ul>
+</li>
+</ol>
+<h4>2. Phân quyền &amp; vai trò (Role/Actor)</h4>
+<ol class="q">
+<li value="4"><strong>Nút cổ chai ở <code>Chair / Secretary</code> đối với người báo cáo chuyên môn (<code>Presenter</code>):</strong> Tại sao một thành viên được giao trình bày mục nghị sự số 3 (hoặc chính <code>Meeting Creator</code> ở <code>BF-02</code>) lại không có quyền tự tải tài liệu báo cáo của mình lên mục đó trên <code>BF-05</code>, mà mọi tài liệu của cả chục phòng ban đều phải gửi ngoài luồng (Zalo/Email) cho <code>Chair / Secretary</code> tải hộ?
+</li>
+<li value="5"><strong>Phân quyền xem, tải về và bình luận tài liệu đối với cuộc họp Mật &amp; <code>Guest</code>:</strong> Khi cuộc họp đặt độ nhạy cảm là <strong>Mật</strong> (hoặc Nội bộ), <code>Participant</code> và <code>Guest</code> mở tài liệu ở bước <code>Open Meeting Documents</code> là xem trực tiếp trên trình duyệt hay được tải file gốc về máy? Nếu cho tải file về máy cá nhân thì nhãn "Họp Mật" có còn tác dụng bảo vệ tài liệu không? Và <code>Guest</code> bên ngoài có đọc được hết toàn bộ chuỗi <code>Comment</code> tranh luận nội bộ của nhân viên công ty trên tài liệu đó không?
+</li>
+</ol>
+<h4>3. Ngoại lệ &amp; Edge cases nghiệp vụ</h4>
+<ol class="q">
+<li value="6"><strong>Giới hạn thời điểm của <code>BF-05</code> theo vòng đời cuộc họp:</strong> Sơ đồ <code>BF-05</code> đứng độc lập, không ghi rõ trạng thái cuộc họp ở đầu vào. Vậy khi cuộc họp đang chờ <code>Approver</code> duyệt (<code>WaitingApproval</code>), khi phiên biểu quyết gắn tài liệu đó đang mở (<code>Open Vote</code>), hoặc khi cuộc họp đã <code>Ended</code> / đã ban hành biên bản khóa cứng ở <code>BF-04</code>, người ta có còn được thêm/sửa/xóa tài liệu, gỡ link khỏi Vote hoặc viết thêm <code>Comment</code> mới vào tài liệu nữa không?
+</li>
+<li value="7"><strong>Mối liên kết giữa <code>Personal Library</code> và <code>Meeting Documents</code> khi xóa gốc:</strong> Khi chọn <code>Select from Personal Library</code> gắn vào cuộc họp, dữ liệu file được nhân bản độc lập cho cuộc họp hay dùng chung một file gốc? Nếu sau cuộc họp, nhân viên dọn dẹp kho cá nhân và bấm <strong>Xóa file</strong> trong <code>Personal Library</code>, tài liệu nằm trong hồ sơ lưu trữ chính thức của cuộc họp có bị biến mất theo không?
+</li>
+</ol></details></section>
+<section class="flow" id="tong-hop"><h2>Phần Tổng Hợp Liên Flow (<code>BF-01</code> ↔ <code>BF-02</code> ↔ <code>BF-03</code> ↔ <code>BF-04</code> ↔ <code>BF-05</code>)</h2><blockquote><p><em>Đây là nhóm câu hỏi "chốt hạ" ở Bước 4 của Hội đồng, đánh thẳng vào các khoảng trống chuyển giao và sự mâu thuẫn khi ghép cả 5 sơ đồ lại thành một hệ thống duy nhất.</em></p></blockquote>
+<h4>Câu tổng hợp 1 — "Khoảng trống vô hình" của đối tượng Biểu quyết (<code>Draft Vote</code> sinh ra ở đâu?)</h4>
+<p>Khi ghép <code>BF-02</code>, <code>BF-05</code> và <code>BF-03</code> lại với nhau xuất hiện một điểm đứt gãy rất rõ:</p>
+<ul>
+<li>Ở <code>BF-02</code> (chuẩn bị họp): chỉ có chuẩn bị <code>Participants</code>, <code>Roles</code>, <code>Agenda</code>, <code>Documents</code> — <strong>hoàn toàn không có bước tạo dự thảo biểu quyết (<code>Draft Vote</code>)</strong>.</li>
+<li>Sang <code>BF-05</code> (tài liệu): bỗng dưng có nút rẽ nhánh <code>Link to Agenda / Draft Vote?</code> (gắn tài liệu vào dự thảo biểu quyết).</li>
+<li>Sang <code>BF-03</code> (trong cuộc họp): <code>Chair</code> chỉ có hành động <code>Open Vote</code> chứ không có bước soạn câu hỏi, phương án chọn, phiếu kín/công khai hay đối tượng được bầu.</li>
+</ul>
+<p>👉 <strong>Hỏi:</strong> Rốt cuộc một phiên biểu quyết được khởi tạo ở thời điểm nào, ai được tạo, cấu hình những gì, và nếu ngay giữa cuộc họp (<code>BF-03</code>) phát sinh tranh luận cần tạo nóng một cuộc biểu quyết mới chưa chuẩn bị trước thì luồng xử lý ra sao?</p>
+<h4>Câu tổng hợp 2 — Sự biến mất và bất nhất về quyền lực giữa các Actor qua từng giai đoạn</h4>
+<p>Theo dõi đường đi của các vai trò xuyên suốt 5 luồng:</p>
+<ul>
+<li><code>Member (Meeting Creator)</code> nắm toàn quyền sinh sát ở <code>BF-02</code> (chọn người duyệt, gửi duyệt, công bố, dời lịch, hủy họp), nhưng sang <code>BF-03</code>, <code>BF-04</code>, <code>BF-05</code> thì <strong>biến mất hoàn toàn</strong>. Điều gì xảy ra nếu ở bước <code>Manage Participants</code> của <code>BF-02</code>, <code>Chair / Secretary</code> gỡ luôn <code>Meeting Creator</code> ra khỏi cuộc họp hoặc không gán vai trò gì cho họ?</li>
+<li><code>Guest</code> xuất hiện từ <code>BF-02</code>, được vào phòng họp, đọc tài liệu, bình luận và <strong>bỏ phiếu biểu quyết</strong> như thành viên ở <code>BF-03</code> và <code>BF-05</code>, nhưng sang <code>BF-04</code> lại biến mất. Một người được trao quyền bỏ phiếu quyết định tại sao lại bị cắt quyền xem biên bản ghi nhận kết quả biểu quyết đó (hoặc nếu cho xem thì cơ chế định danh phiên của Guest kéo dài bao lâu sau khi họp xong)?</li>
+<li>Nếu <code>System Admin</code> ở <code>BF-01</code> vô hiệu hóa tài khoản của <code>Chair</code> duy nhất (hoặc <code>Approver</code> duy nhất, hoặc <code>Meeting Creator</code>) <strong>đúng lúc cuộc họp đang nằm lưng chừng giữa <code>BF-02</code> → <code>BF-03</code> → <code>BF-04</code></strong>, ai là người có quyền giải cứu cuộc họp và biên bản đang bị kẹt cứng ở trạng thái trung gian?</li>
+</ul>
+<h4>Câu tổng hợp 3 — Tính toàn vẹn và đồng bộ trạng thái "Khóa hồ sơ" sau cuộc họp</h4>
+<p>Một cuộc họp đi trọn 5 flow tạo ra một chuỗi dữ liệu ràng buộc chặt với nhau: <em>Điểm danh (<code>BF-03</code>) + Tài liệu &amp; Xác nhận đã đọc (<code>BF-05</code>) + Kết quả kiểm phiếu &amp; Kết luận nghị sự (<code>BF-03</code>) + Bản ghi âm, Bản gỡ băng &amp; Tóm tắt AI (<code>BF-04</code>) → đổ vào Biên bản (<code>BF-04</code>)</em>.</p>
+<p>👉 <strong>Hỏi:</strong></p>
+<ol class="q">
+<li value="1">Trước thời điểm <code>Chair</code> bấm <code>Approve &amp; Issue Minutes</code> ở <code>BF-04</code>, nếu Thư ký quay lại sửa danh sách điểm danh, sửa kết luận mục nghị sự hoặc gỡ tài liệu ở <code>BF-05</code> trong khi bản <code>Summary</code> và nháp <code>Minutes</code> đã sinh ra từ dữ liệu cũ, hệ thống có phát hiện dữ liệu nguồn đã bị lệch (stale) để cảnh báo/cập nhật lại biên bản không?
+</li>
+<li value="2">Sau khi <code>Lock Issued Minutes</code> ở cuối <code>BF-04</code>, trạng thái khóa này chỉ khóa riêng văn bản <code>Minutes</code> hay <strong>đóng băng toàn bộ hồ sơ vệ tinh</strong> (<code>Attendance</code>, <code>Agenda Conclusion</code>, <code>Transcript</code>, <code>Summary</code>, <code>Documents</code>, <code>Comments</code>)? Và nếu có chính sách xóa dữ liệu âm thanh/gỡ băng sau một thời gian để bảo vệ dữ liệu cá nhân thì tính toàn vẹn tra cứu lịch sử cuộc họp về sau được giữ như thế nào?
+</li>
+</ol></section>
+<section class="flow" id="cham-diem"><h2>Khung Chấm Điểm Phản Biện Của Hội Đồng (Thang 10)</h2><blockquote><p>Dùng bảng này khi nhóm tập dượt trả lời từng Flow để tự chấm hoặc gửi câu trả lời vào chat cho Hội đồng chấm thật:</p></blockquote>
+<div class="tbl"><table><thead><tr><th>Tiêu chí đánh giá</th><th>Trọng tâm soi xét của Hội đồng</th><th>Thang điểm</th><th>Điểm đạt</th><th>Nhận xét / Lỗ hổng còn sót</th></tr></thead><tbody><tr><td><strong>1. Tính rõ ràng của nghiệp vụ</strong></td><td>Phân biệt rạch ròi vai trò hệ thống vs vai trò trong cuộc họp; giải thích rõ mục đích từng bước (tại sao cần cả Summary lẫn Minutes, tại sao Chair kết luận riêng sau kiểm phiếu...).</td><td>10</td><td>… / 10</td><td></td></tr><tr><td><strong>2. Độ chặt chẽ của flow</strong></td><td>Giải thích thuyết phục các điểm chuyển giao giữa các lane, điều kiện rẽ nhánh theo trạng thái cuộc họp (<code>Draft</code> → <code>WaitingApproval</code> → <code>Approved</code> → <code>Published</code> → <code>InProgress</code> → <code>Ended</code> / <code>Cancelled</code>).</td><td>10</td><td>… / 10</td><td></td></tr><tr><td><strong>3. Khả năng xử lý ngoại lệ</strong></td><td>Có phương án rõ ràng cho các ca gãy luồng: hủy/dời lịch, rớt mạng/mất quyền giữa chừng, không có audio, lỗi gửi email, sửa đổi sau khi duyệt/ban hành, chống trùng lặp và xung đột thao tác.</td><td>10</td><td>… / 10</td><td></td></tr><tr><td><strong>4. Cách bảo vệ quan điểm</strong></td><td>Trả lời thẳng trọng tâm, không vòng vo; dám nhìn nhận thẳng những gì nhóm <strong>chủ động cắt giảm phạm vi (out-of-scope)</strong> kèm lý do thực tế hợp lý thay vì chống chế.</td><td>10</td><td>… / 10</td><td></td></tr></tbody></table></div></section>
+</main>
+<script>
+/* Hình động giải thích cơ chế: mỗi hình có hai panel chạy song song, đỏ là cách hiểu từ sơ đồ, xanh là code. */
+(function () {
+  "use strict";
+  var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function sched() {
+    var timers = [];
+    return {
+      at: function (ms, fn) { timers.push(window.setTimeout(fn, RM ? 0 : ms)); },
+      clear: function () { timers.forEach(window.clearTimeout); timers = []; }
+    };
+  }
+
+  function chips(list) {
+    return '<span class="chips">' + list.map(function (c) {
+      return '<span class="chip ' + (c[1] ? "yes" : "no") + '">' + c[0] + "</span>";
+    }).join("") + "</span>";
+  }
+  function st(name, edit, cancel, move) {
+    return '<span class="st">' + name + "</span>" + chips([["sửa", edit], ["hủy", cancel], ["dời lịch", move]]);
+  }
+
+  /* ---- dữ liệu từng hình: steps = [thời điểm ms, kiểu, html] ---- */
+  var FIGS = {
+    f1: {
+      left: {
+        name: "Đọc theo sơ đồ: so mật khẩu trước, xét giới hạn sau",
+        ctr: "lần băm mật khẩu trong 1 phút (6 lần đoán): ",
+        end: "6",
+        steps: [
+          [0, "", '<span class="tag">lần 1</span>băm và so mật khẩu → sai → rồi mới đếm giới hạn'],
+          [350, "", '<span class="tag">lần 2</span>băm và so mật khẩu → sai → rồi mới đếm giới hạn'],
+          [700, "", '<span class="tag">lần 3</span>băm và so mật khẩu → sai'],
+          [1050, "", '<span class="tag">lần 4</span>băm và so mật khẩu → sai'],
+          [1400, "", '<span class="tag">lần 5</span>băm và so mật khẩu → sai'],
+          [1750, "bad", '<span class="tag">lần 6</span>vẫn băm và so mật khẩu, tới đây mới xét giới hạn']
+        ]
+      },
+      right: {
+        name: "TrustCabinet: đếm theo email trước, 5 lần mỗi phút",
+        ctr: "lần băm mật khẩu trong 1 phút (6 lần đoán): ",
+        end: "5",
+        steps: [
+          [0, "", '<span class="tag">lần 1</span>đếm 1/5 → băm và so → sai (MSG01)'],
+          [350, "", '<span class="tag">lần 2</span>đếm 2/5 → băm và so → sai (MSG01)'],
+          [700, "", '<span class="tag">lần 3</span>đếm 3/5 → băm và so → sai (MSG01)'],
+          [1050, "", '<span class="tag">lần 4</span>đếm 4/5 → băm và so → sai (MSG01)'],
+          [1400, "", '<span class="tag">lần 5</span>đếm 5/5 → băm và so → sai (MSG01)'],
+          [1750, "good", '<span class="tag">lần 6</span>hết lượt → chặn ngay, không băm (MSG414)'],
+          [2300, "warn", 'Còn lộ: tài khoản đã khoá mà mật khẩu <strong>đúng</strong> thì nhận MSG02, mật khẩu sai thì nhận MSG01'],
+          [2800, "warn", 'Còn hở: đoán 4 lần mỗi phút suốt đêm không bị chặn; khoá tài khoản sau nhiều lần sai đã bị PO bỏ (15/11/2026)']
+        ]
+      }
+    },
+    f2: {
+      left: {
+        name: "Đọc theo sơ đồ: Dời lịch và Hủy chỉ ở cuối luồng",
+        ctr: "trạng thái cho phép hủy: ",
+        end: "1",
+        steps: [
+          [0, "", st("Draft", true, false, false)],
+          [300, "", st("WaitingApproval", false, false, false)],
+          [600, "", st("Rejected", true, false, false)],
+          [900, "", st("Approved", false, false, false)],
+          [1200, "", st("Published", false, true, true)],
+          [1500, "", st("InProgress", false, false, false)],
+          [1800, "", st("Ended", false, false, false)]
+        ]
+      },
+      right: {
+        name: "TrustCabinet: trạng thái quyết định từng thao tác",
+        ctr: "trạng thái cho phép hủy: ",
+        end: "5",
+        steps: [
+          [0, "", st("Draft", true, true, false)],
+          [300, "", st("WaitingApproval", false, true, false)],
+          [600, "", st("Rejected", true, true, false)],
+          [900, "", st("Approved", false, true, false)],
+          [1200, "", st("Published", false, true, true)],
+          [1500, "", st("InProgress", false, false, false)],
+          [1800, "", st("Ended", false, false, false)],
+          [2300, "good", 'Người duyệt không được là người tạo và phải có quyền duyệt; khi gửi duyệt hệ thống kiểm cả hai']
+        ]
+      }
+    },
+    f3: {
+      left: {
+        name: "Giả định: kết luận suy ra từ kết quả phiếu",
+        ctr: "kết luận Chủ toạ còn chọn được: ",
+        end: "1",
+        steps: [
+          [0, "", '<span class="tag">kiểm phiếu</span>Đồng ý 10% · Không đồng ý 90%'],
+          [700, "bad", '<span class="tag">kết luận</span>hệ thống chỉ còn nhận «Không thông qua»'],
+          [1400, "bad", 'Chủ toạ không còn quyền quyết định cuối cùng']
+        ]
+      },
+      right: {
+        name: "TrustCabinet: ghi nhận phiếu và kết luận riêng",
+        ctr: "kết luận Chủ toạ còn chọn được: ",
+        end: "3",
+        steps: [
+          [0, "", '<span class="tag">kiểm phiếu</span>Đồng ý 10% · Không đồng ý 90%'],
+          [700, "good", '<span class="tag">kết luận</span>Thông qua · Không thông qua · Hoãn, cả ba đều mở (BR-099)'],
+          [1400, "good", 'Ghi một lần, kèm ghi chú tới 2000 ký tự, lưu người ghi và giờ ghi; không sửa lại được'],
+          [2000, "good", 'Ai được bỏ phiếu tính theo vai trò đã chọn; điểm danh không tham gia (BR-091)'],
+          [2600, "warn", 'Còn để ngỏ: không có ngưỡng túc số, nên người vắng mặt vẫn có phiếu và 2 người trong 30 vẫn mở được phiên']
+        ]
+      }
+    },
+    f4: {
+      left: {
+        name: "Hiểu «Lock» là cụt đường",
+        ctr: "bản đã ban hành bị sửa đè: ",
+        end: "1",
+        steps: [
+          [0, "", '<span class="tag">r1</span>Issued, khoá'],
+          [650, "", 'Gửi email xong 10 phút thì thấy sai: 1 tỷ thành 10 tỷ'],
+          [1300, "bad", 'Chỉ còn cách mở khoá hoặc sửa thẳng trong DB, mất dấu vết'],
+          [1950, "bad", 'Người đã nhận email sai không có gì để đối chiếu']
+        ]
+      },
+      right: {
+        name: "TrustCabinet: đính chính bằng bản mới",
+        ctr: "bản đã ban hành bị sửa đè: ",
+        end: "0",
+        steps: [
+          [0, "", '<span class="tag">r1</span>Issued, khoá'],
+          [650, "", 'Chủ toạ hoặc Thư ký bấm Đính chính (UC-75)'],
+          [1300, "good", '<span class="tag">r2</span>Draft, chép nội dung từ r1, trỏ về r1; r1 giữ nguyên và vẫn đọc được'],
+          [1950, "good", 'Mỗi lúc chỉ có một bản đính chính chưa ban hành (BR-137, BR-138)'],
+          [2600, "good", 'Chưa ai được báo cho tới khi r2 được ban hành; khi đó r1 thành Superseded'],
+          [3200, "good", 'Bị trả lại thì phải ghi lý do, Thư ký nhận thông báo (UC-74)']
+        ]
+      }
+    },
+    f5: {
+      left: {
+        name: "Hiểu «Update» là ghi đè lên tài liệu cũ",
+        ctr: "người bỏ phiếu mà chưa đọc bản B: ",
+        end: "10",
+        steps: [
+          [0, "", '<span class="tag">8:00</span>10 người xác nhận đọc và bình luận bản A'],
+          [700, "", '<span class="tag">8:55</span>Thư ký Update A thành B'],
+          [1400, "bad", 'Xác nhận đọc của 10 người vẫn nằm trên B'],
+          [2100, "bad", 'Bình luận về A treo trên nội dung của B']
+        ]
+      },
+      right: {
+        name: "TrustCabinet: không có phiên bản, đổi file là đổi dòng",
+        ctr: "người bỏ phiếu mà chưa đọc bản B: ",
+        end: "0",
+        steps: [
+          [0, "", '<span class="tag">8:00</span>10 người xác nhận đọc và bình luận bản A'],
+          [700, "", '<span class="tag">8:55</span>Thư ký tải B, gắn vào họp, gỡ A (ADR-0018)'],
+          [1400, "good", 'B là dòng tài liệu mới: 0 xác nhận đọc, 0 bình luận; ai muốn bỏ phiếu phải xác nhận lại'],
+          [2100, "good", 'Xác nhận và bình luận của A ở lại dòng A, đã gỡ; gắn lại A sau này cũng không mang chúng về'],
+          [2800, "good", 'Chọn từ kho cá nhân: không chép byte, file đã qua kiểm tra lúc tải; xoá khỏi kho không làm mất tài liệu đã gắn vào họp'],
+          [3500, "warn", 'Hạn mức dung lượng tính toàn hệ thống, không có hạn mức riêng từng cuộc họp']
+        ]
+      }
+    }
+  };
+
+  function panel(cfg, after) {
+    var p = el("div", "viz-panel" + (after ? " is-after" : ""));
+    var head = el("div", "viz-phead");
+    head.appendChild(el("span", "viz-pname", cfg.name));
+    var ctr = el("span", "viz-ctr");
+    head.appendChild(ctr);
+    var body = el("div", "viz-pbody");
+    p.appendChild(head); p.appendChild(body);
+    var rows = cfg.steps.map(function (s) {
+      var r = el("div", "row " + s[1], s[2]);
+      body.appendChild(r);
+      return r;
+    });
+    return { root: p, ctr: ctr, rows: rows, cfg: cfg };
+  }
+
+  function build(stage, cfg) {
+    var s = sched();
+    var L = panel(cfg.left, false), R = panel(cfg.right, true);
+    stage.appendChild(L.root); stage.appendChild(R.root);
+    var pans = [L, R];
+    function reset() {
+      pans.forEach(function (p) {
+        p.rows.forEach(function (r) { r.classList.remove("on"); });
+        p.ctr.innerHTML = p.cfg.ctr + "<b>…</b>";
+      });
+    }
+    function play() {
+      s.clear(); reset();
+      pans.forEach(function (p) {
+        var last = 0;
+        p.cfg.steps.forEach(function (st, i) {
+          last = Math.max(last, st[0]);
+          s.at(st[0] + 60, function () { p.rows[i].classList.add("on"); });
+        });
+        s.at(last + 200, function () { p.ctr.innerHTML = p.cfg.ctr + "<b>" + p.cfg.end + "</b>"; });
+      });
+    }
+    return { play: play };
+  }
+
+  document.querySelectorAll(".viz[data-viz]").forEach(function (fig) {
+    var cfg = FIGS[fig.getAttribute("data-viz")];
+    if (!cfg) return;
+    var api = build(fig.querySelector(".viz-stage"), cfg);
+    var btn = fig.querySelector(".viz-play");
+    if (btn) btn.addEventListener("click", function () { api.play(); });
+    if (RM || !("IntersectionObserver" in window)) { api.play(); return; }
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && !seen) { seen = true; api.play(); io.unobserve(fig); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(fig);
+  });
+})();
+
+</script>
+</body>
+</html>
