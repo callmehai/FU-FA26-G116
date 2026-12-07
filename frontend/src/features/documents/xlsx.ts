@@ -12,8 +12,11 @@ export interface Cell {
 
 export interface Sheet {
   name: string
-  /** Rectangular: every row as wide as the widest, empty cells null. */
+  /** Rectangular: every row as wide as the widest, empty cells null. Hidden rows and columns are left out. */
   rows: (Cell | null)[][]
+  /** Excel's number of each row drawn (1-based), and the zero-based column of each column drawn. */
+  rowNumbers: number[]
+  columns: number[]
   /** Rows or columns past the limits were left out. */
   truncated: boolean
 }
@@ -22,9 +25,11 @@ export interface Sheet {
 export const MAX_ROWS = 1000
 export const MAX_COLUMNS = 52
 /**
- * The largest XML part inflated. A 10 MB upload can inflate to gigabytes, which would freeze the tab while it parses.
+ * The most XML inflated, per part and for the whole workbook. A 10 MB upload can inflate to gigabytes, and parsing
+ * 30 MB holds the tab for seconds; past these the file is not drawn (MSG383) rather than freezing every reader's tab.
  */
 const MAX_PART_BYTES = 32 * 1024 * 1024
+const MAX_WORKBOOK_BYTES = 48 * 1024 * 1024
 
 /** Excel's built-in number formats that matter for reading (ECMA-376 §18.8.30); the rest show as General. */
 const BUILT_IN_FORMATS: Record<number, string> = {
@@ -74,8 +79,11 @@ const pad = (n: number) => String(n).padStart(2, '0')
  */
 export function formatNumber(value: number, formatCode: string | undefined, date1904 = false) {
   // The positive section, without "quoted text", [colours and locales] and \escaped characters.
-  const code = (formatCode ?? '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '').split(';')[0]
-  const general = !code || code.toLowerCase() === 'general'
+  const code = (formatCode ?? '')
+    .replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')
+    .split(';')[0]
+    .trim()
+  const general = !code || /general/i.test(code)
   if (!general && /[dmyhs]/i.test(code)) {
     const date = /[dy]/i.test(code) || !/[hs]/i.test(code)
     const time = /[hs]/i.test(code)
@@ -127,6 +135,10 @@ function resolve(folder: string, target: string) {
   return parts.join('/')
 }
 
+/** Excel writes characters XML cannot hold as `_xHHHH_` (a carriage return is `_x000D_`). */
+export const unescapeText = (text: string) =>
+  text.replace(/_x([0-9a-f]{4})_/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
 const relsOf = (path: string) => `${folderOf(path)}_rels/${path.slice(path.lastIndexOf('/') + 1)}.rels`
 
@@ -135,12 +147,17 @@ export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
   const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(blob)
 
+  // JSZip keeps the central directory's size here; not public API, so a missing one means "unknown", not "too big".
+  const sizeOf = (path: string) =>
+    (zip.file(path) as unknown as { _data?: { uncompressedSize?: number } } | null)?._data?.uncompressedSize ?? 0
+  let inflated = 0
+
   async function xml(path: string) {
     const file = zip.file(path)
     if (!file) return null
-    // JSZip keeps the central directory's size here; not public API, so a missing one means "unknown", not "too big".
-    const size = (file as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize
-    if (size !== undefined && size > MAX_PART_BYTES) throw new Error(`${path} is too large to draw`)
+    const size = sizeOf(path)
+    inflated += size
+    if (size > MAX_PART_BYTES || inflated > MAX_WORKBOOK_BYTES) throw new Error(`${path} is too large to draw`)
     const doc = new DOMParser().parseFromString(await file.async('string'), 'application/xml')
     if (doc.getElementsByTagName('parsererror').length) throw new Error(`${path} is not XML`)
     return doc
@@ -175,7 +192,7 @@ export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
     ? all(stringsXml, 'si').map((si) =>
         all(si, 't')
           .filter((t) => t.parentElement?.localName !== 'rPh')
-          .map((t) => t.textContent ?? '')
+          .map((t) => unescapeText(t.textContent ?? ''))
           .join(''),
       )
     : []
@@ -193,32 +210,51 @@ export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
     return customFormats.get(id) ?? BUILT_IN_FORMATS[id]
   })
 
+  // Hidden sheets stay hidden, as in Excel.
+  const visible = all(workbook, 'sheet')
+    .filter((entry) => !['hidden', 'veryHidden'].includes(entry.getAttribute('state') ?? ''))
+    .map((entry) => ({ name: entry.getAttribute('name') ?? '', path: parts.byId.get(relationshipId(entry) ?? '') }))
+  // Refused before any sheet is parsed: a workbook too big to draw fails at once, not after seconds of parsing.
+  if (inflated + visible.reduce((n, v) => n + (v.path ? sizeOf(v.path) : 0), 0) > MAX_WORKBOOK_BYTES)
+    throw new Error('The workbook is too large to draw')
+
   const sheets: Sheet[] = []
-  for (const entry of all(workbook, 'sheet')) {
-    // Hidden sheets stay hidden, as in Excel.
-    if (['hidden', 'veryHidden'].includes(entry.getAttribute('state') ?? '')) continue
-    const path = parts.byId.get(relationshipId(entry) ?? '')
+  for (const { name, path } of visible) {
     const sheet = path ? await xml(path) : null
     // A chart sheet or a dialog sheet has no grid to draw.
     if (!sheet || !first(sheet, 'sheetData')) continue
-    sheets.push(readSheet(entry.getAttribute('name') ?? '', sheet))
+    sheets.push(readSheet(name, sheet))
   }
   if (sheets.length === 0) throw new Error('No sheet to draw')
   return sheets
 
   function readSheet(name: string, sheet: Document): Sheet {
+    // Hidden rows and columns stay hidden, as hidden sheets do: in a Secret meeting the viewer is all a reader gets,
+    // and it must not show what the author hid.
+    const hiddenColumns = new Set<number>()
+    for (const col of all(sheet, 'col')) {
+      if (!['1', 'true'].includes(col.getAttribute('hidden') ?? '')) continue
+      const max = Math.min(Number(col.getAttribute('max')), MAX_COLUMNS)
+      for (let j = Number(col.getAttribute('min')) - 1; j < max; j++) hiddenColumns.add(j)
+    }
+    const hiddenRows = new Set<number>()
     const rows: (Cell | null)[][] = []
     let truncated = false
     let width = 0
     let rowNumber = 0
-    // ponytail: every row is read, even past MAX_ROWS, to know whether anything was left out; fine at 10 MB a file.
+    // ponytail: every row is read, even past MAX_ROWS, to know whether anything was left out; bounded by MAX_PART_BYTES.
     for (const row of children(first(sheet, 'sheetData')!, 'row')) {
       rowNumber = Number(row.getAttribute('r')) || rowNumber + 1
+      if (['1', 'true'].includes(row.getAttribute('hidden') ?? '')) {
+        hiddenRows.add(rowNumber - 1)
+        continue
+      }
       const cells: (Cell | null)[] = []
       let column = -1
       for (const c of children(row, 'c')) {
         const ref = c.getAttribute('r')
         column = ref ? columnIndex(ref) : column + 1
+        if (hiddenColumns.has(column)) continue
         const cell = readCell(c)
         // Only a value counts: Excel writes formatted but empty cells and rows far past the data.
         if (!cell) continue
@@ -230,10 +266,15 @@ export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
       width = Math.max(width, cells.length)
     }
     // Excel shows the empty rows and cells between the filled ones; so does the table.
-    const grid = Array.from({ length: rows.length }, (_, i) =>
-      Array.from({ length: width }, (_, j) => rows[i]?.[j] ?? null),
-    )
-    return { name, rows: grid, truncated }
+    const rowIndexes = Array.from({ length: rows.length }, (_, i) => i).filter((i) => !hiddenRows.has(i))
+    const columns = Array.from({ length: width }, (_, j) => j).filter((j) => !hiddenColumns.has(j))
+    return {
+      name,
+      rows: rowIndexes.map((i) => columns.map((j) => rows[i]?.[j] ?? null)),
+      rowNumbers: rowIndexes.map((i) => i + 1),
+      columns,
+      truncated,
+    }
   }
 
   function readCell(c: Element): Cell | null {
@@ -241,14 +282,15 @@ export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
     const value = children(c, 'v')[0]?.textContent ?? null
     if (type === 'inlineStr') {
       const text = all(children(c, 'is')[0] ?? c, 't')
-        .map((t) => t.textContent ?? '')
+        .map((t) => unescapeText(t.textContent ?? ''))
         .join('')
       return text ? { text, numeric: false } : null
     }
     if (value === null || value === '') return null
     if (type === 's') return { text: strings[Number(value)] ?? '', numeric: false }
     if (type === 'b') return { text: value === '1' ? 'TRUE' : 'FALSE', numeric: false }
-    if (type === 'str' || type === 'e' || type === 'd') return { text: value, numeric: false }
+    if (type === 'str') return { text: unescapeText(value), numeric: false }
+    if (type === 'e' || type === 'd') return { text: value, numeric: false }
     const number = Number(value)
     if (!Number.isFinite(number)) return { text: value, numeric: false }
     return { text: formatNumber(number, cellFormats[Number(c.getAttribute('s') ?? 0)], date1904), numeric: true }

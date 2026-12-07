@@ -302,10 +302,11 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
   cấp mã mới. Hộp thoại ghi "lưu vào … thư mục của cuộc họp này", không ghi tên thư mục: chủ kho có thể đã đổi tên hay
   chuyển nó, và lần tải sau vẫn vào đúng thư mục đó (UC-36a).
 - XLSX (SCRUM-285): `jszip` mở gói, đọc workbook theo quan hệ `officeDocument`, shared strings, number format và từng sheet
-  hiện (sheet ẩn và chart sheet bỏ qua); mỗi sheet một tab, bảng có tiêu đề cột A, B, … và số dòng. Chỉ hiện **giá trị
+  hiện (sheet, dòng, cột ẩn và chart sheet bỏ qua); mỗi sheet một tab, bảng có tiêu đề cột A, B, … và số dòng. Chỉ hiện **giá trị
   Excel đã lưu** dưới dạng chữ (không chạy công thức, không màu/viền/ô gộp); số theo kiểu Việt Nam (`1.234,5`), ngày
   `dd/mm/yyyy`, giờ `HH:mm`, phần trăm. Mỗi sheet tối đa 1.000 dòng × 52 cột (quá thì ghi chú "chỉ hiện … đầu"); part
-  XML nở ra quá 32 MB thì không vẽ (`MSG383`), để tệp 10 MB nén cao không treo tab. Mọi ô là text React tự escape, nên
+  XML nở ra quá 32 MB, hay cả workbook quá 48 MB (kiểm trước khi đọc sheet nào), thì không vẽ (`MSG383`), để tệp 10 MB
+  nén cao không treo tab. Mọi ô là text React tự escape, nên
   tệp không chèn được HTML. Xác nhận đã đọc (UC-42) tính khi cuộn tới cuối sheet đang xem.
 - pdf.js / docx-preview / bộ đọc XLSX không vẽ được tệp đã nhận (hỏng, định dạng chưa hỗ trợ): trình xem báo `MSG383` (FE), không có
   nút Thử lại.

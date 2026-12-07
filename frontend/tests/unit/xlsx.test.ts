@@ -1,7 +1,7 @@
 // SCRUM-285: the XLSX viewer shows Excel's saved values the way Excel formats them. Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { columnIndex, columnName, formatNumber } from '../../src/features/documents/xlsx.ts'
+import { columnIndex, columnName, formatNumber, unescapeText } from '../../src/features/documents/xlsx.ts'
 
 test('column letters and indexes round-trip', () => {
   assert.equal(columnIndex('A1'), 0)
@@ -36,4 +36,9 @@ test('numbers keep their decimals, grouping and percent sign', () => {
 test('a format without a decimal point rounds to whole numbers', () => {
   assert.equal(formatNumber(3750000.5, '#,##0'), '3.750.001')
   assert.equal(formatNumber(0.5, '0'), '1')
+})
+
+test('General with a suffix is still General, and Excel escapes come back as characters', () => {
+  assert.equal(formatNumber(2.5, 'General "kg"'), '2,5')
+  assert.equal(unescapeText('Dòng_x000D_\nhai'), 'Dòng\r\nhai')
 })

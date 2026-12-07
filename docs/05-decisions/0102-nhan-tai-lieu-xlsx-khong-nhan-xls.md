@@ -28,8 +28,10 @@ sách), nên nhóm chọn thêm Excel trước. Hai dạng Excel khác nhau hẳ
    `docx-preview` dùng nó, nay khai thẳng trong `package.json`) mở gói, `DOMParser` đọc XML, mỗi sheet hiện thành một
    bảng như Excel. Chỉ hiện giá trị Excel đã lưu, dưới dạng chữ: không chạy công thức, không có màu, viền, ô gộp. Ô là
    text React tự escape, nên tệp không chèn được HTML.
-4. Giới hạn để một tệp 10 MB nén cao không làm treo tab: part XML nở ra quá 32 MB thì không vẽ (`MSG383`), mỗi sheet
-   hiện tối đa 1.000 dòng × 52 cột.
+4. Sheet, dòng và cột bị ẩn trong Excel cũng không hiện: ở cuộc họp Mật trình xem là cách duy nhất để đọc tệp, nên nó
+   không được lộ phần người soạn đã ẩn (review PR #614).
+5. Giới hạn để một tệp 10 MB nén cao không làm treo tab: một part XML nở ra quá 32 MB, hoặc cả workbook quá 48 MB, thì
+   không vẽ (`MSG383`), và tổng được kiểm trước khi đọc sheet nào. Mỗi sheet hiện tối đa 1.000 dòng × 52 cột.
 
 ## Hệ quả
 
@@ -37,7 +39,9 @@ sách), nên nhóm chọn thêm Excel trước. Hai dạng Excel khác nhau hẳ
   `DocumentFileRules`. Bộ lọc loại tệp ở Kho tài liệu có thêm XLSX. Biểu tượng tệp XLSX màu xanh lá của Excel
   (`--file-xlsx`).
 - XLSX không có số trang (`pageCount` là `null`). Góp ý trên XLSX giống DOCX, không gắn trang. Xác nhận đã đọc
-  (UC-42) tính khi cuộn tới cuối sheet đang xem.
+  (UC-42) tính khi cuộn tới cuối sheet đang xem, không bắt xem hết mọi sheet — cần PO chốt nếu muốn chặt hơn.
+- Ô công thức mà tệp không lưu sẵn kết quả (tệp do một số chương trình xuất ra, không phải Excel hay LibreOffice) hiện
+  trống, vì trình xem không tính công thức.
 - Bảng tính có định dạng phức tạp (biểu đồ, ô gộp, định dạng có điều kiện) sẽ trông khác Excel. Người được tải về thì
   mở bằng Excel để xem đủ.
 - Nếu sau này cần nhận XLS, PPTX hay ảnh, mỗi loại cần một ADR riêng, vì mỗi loại cần cách kiểm nội dung và cách xem

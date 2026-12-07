@@ -294,9 +294,9 @@ export function XlsxView({ blob, zoom }: { blob: Blob; zoom: number }) {
                   <thead>
                     <tr>
                       <th aria-hidden="true" />
-                      {sheet.rows[0].map((_, j) => (
-                        <th key={j} scope="col">
-                          {columnName(j)}
+                      {sheet.columns.map((column) => (
+                        <th key={column} scope="col">
+                          {columnName(column)}
                         </th>
                       ))}
                     </tr>
@@ -304,7 +304,7 @@ export function XlsxView({ blob, zoom }: { blob: Blob; zoom: number }) {
                   <tbody>
                     {sheet.rows.map((row, i) => (
                       <tr key={i}>
-                        <th scope="row">{i + 1}</th>
+                        <th scope="row">{sheet.rowNumbers[i]}</th>
                         {row.map((cell, j) => (
                           <td key={j} className={cell?.numeric ? 'is-number' : undefined}>
                             {cell?.text}
