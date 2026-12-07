@@ -187,7 +187,7 @@ Cột **Đặc tả**: *Đã đặc tả* = Report 3 có bảng đặc tả; *Pl
 
 | UC | Tên | Actor | Đặc tả | Quan hệ |
 |---|---|---|---|---|
-| UC-35 | Xem tài liệu cuộc họp *(View Meeting Documents)* — UC-35a Xem danh sách, UC-35b Xem trước/tải về; quyền đọc theo quyền xem Meeting. `Secret` không tải về; UC-32b cũ vẫn bỏ | Người có quyền xem Meeting, gồm Guest có lời mời đã xác minh còn hiệu lực | Đã đặc tả các UC con | Nối thẳng actor; Guest qua UC-04; nền của UC-38 |
+| UC-35 | Xem tài liệu cuộc họp *(View Meeting Documents)* — UC-35a Xem danh sách, UC-35b Xem trước/tải về; quyền đọc theo quyền xem Meeting. `Secret` không tải về; xem và bản tải về đều có watermark tên, email người đọc và giờ (SCRUM-286, ADR-0103); UC-32b cũ vẫn bỏ | Người có quyền xem Meeting, gồm Guest có lời mời đã xác minh còn hiệu lực | Đã đặc tả các UC con | Nối thẳng actor; Guest qua UC-04; nền của UC-38 |
 | UC-36 | Quản lý tài liệu cuộc họp *(Manage Meeting Documents)* — UC-36a Thêm một hoặc nhiều tài liệu cùng lần (PDF, DOCX hoặc XLSX — SCRUM-285, ADR-0102), UC-36b Gắn vào mục (tái cấp theo ADR-0020), UC-36c Gỡ khỏi cuộc họp, UC-36d Bỏ gắn một mục; khoá khi Meeting kết thúc. Nhóm tài liệu thêm cùng lần thành công toàn bộ hoặc không thêm tài liệu nào | Chair, Secretary hiện hành có quyền xem Meeting | Đã đặc tả bốn UC con | Nối thẳng actor |
 | UC-37 | Xem kho tài liệu cá nhân *(View Personal Document Library)* | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả | Nối thẳng actor |
 | UC-37a | Xem kho cá nhân của tài khoản đã vô hiệu hoá *(View a Deactivated Account’s Personal Library)* — Quản trị viên chỉ đọc, mỗi lần đọc ghi nhật ký kiểm toán (BR-085, BR-009–BR-011) | System Admin | Đã đặc tả | Nối thẳng actor |

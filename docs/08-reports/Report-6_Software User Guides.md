@@ -17,6 +17,7 @@ Report 6 – Software User Guides
 | 26/11/2026 | M, D | KhanhPG, LocHD | No outside AI service: the AI Configuration section and its figure removed, later figures renumbered; the sensitivity levels and the administrator’s tasks updated. |
 | 27/11/2026 | M | LocHD | AI Configuration menu item removed from the administrator screenshots. |
 | 07/12/2026 | M | LocHD | [SCRUM-285] Meeting documents can also be uploaded as XLSX. |
+| 07/12/2026 | M | LocHD | [SCRUM-286] Documents show the reader's name, email and time as a watermark. |
 
 *A - Added M - Modified D - Deleted
 
@@ -538,7 +539,7 @@ The Tài liệu (Documents) tab groups documents Theo nội dung họp (by agend
 
 - Từ kho của tôi (From my library) — pick documents you already have.
 
-Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded.
+Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it.
 
 Figure 22: Documents tab, grouped by agenda item
 
