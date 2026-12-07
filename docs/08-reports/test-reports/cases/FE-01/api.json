@@ -33,7 +33,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Login_returns_a_token_pair_and_the_user; Login_puts_the_refresh_token_in_an_HttpOnly_cookie_and_not_in_the_body; Login_never_returns_the_password_hash)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT02",
@@ -55,7 +58,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Login_answers_MSG01_for_bad_credentials)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT03",
@@ -76,7 +82,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Login_rejects_empty_credentials_with_MSG01_and_sets_no_cookie)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT04",
@@ -97,7 +106,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Login_succeeds_when_the_role_grants_nothing)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT05",
@@ -119,7 +131,10 @@
           "note": "UC-01 | SCRUM-132 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRateLimitingTests.cs (Login_past_the_email_limit_answers_429_MSG414_even_with_the_right_password) · Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Login_answers_MSG01_for_bad_credentials)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -151,7 +166,10 @@
           "note": "UC-02 | Automated: tests/TrustCabinet.Web.Tests/Authentication/GoogleAuthEndpointTests.cs (A_linked_active_account_gets_a_token_pair; The_response_shape_matches_password_sign_in)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT07",
@@ -175,7 +193,10 @@
           "note": "UC-02 | ADR-0009 | Automated: tests/TrustCabinet.Web.Tests/Authentication/GoogleAuthEndpointTests.cs (An_account_an_administrator_created_with_that_gmail_signs_in_without_manual_linking)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT08",
@@ -195,7 +216,10 @@
           "note": "UC-02 | Automated: tests/TrustCabinet.Web.Tests/Authentication/GoogleAuthEndpointTests.cs (An_unverifiable_token_answers_MSG03)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT09",
@@ -217,7 +241,10 @@
           "note": "UC-02 | Automated: tests/TrustCabinet.Web.Tests/Authentication/GoogleAuthEndpointTests.cs (An_unlinked_google_account_answers_MSG05)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -246,7 +273,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Refresh_exchanges_the_token_for_a_new_pair; Refresh_rejects_a_token_that_was_already_used) · Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Refresh_replay_answers_MSG01)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT11",
@@ -265,7 +295,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Refresh_ignores_a_token_sent_in_the_body) · Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Refresh_ignores_a_token_in_the_body_with_MSG01)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -294,7 +327,10 @@
           "note": "UC-03 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Logout_invalidates_the_refresh_token_server_side_and_clears_the_cookie) · Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Refresh_after_logout_answers_MSG01)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT13",
@@ -312,7 +348,10 @@
           "note": "UC-03 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Logout_is_idempotent; Logout_clears_the_cookie_even_with_no_valid_token)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -339,7 +378,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Me_returns_the_signed_in_user)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT15",
@@ -358,7 +400,10 @@
           "note": "UC-01 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthEndpointsTests.cs (Me_rejects_a_request_with_no_token; Me_rejects_a_forged_token)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT16",
@@ -377,7 +422,10 @@
           "note": "UC-04 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Me_refuses_a_guest_token)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -408,7 +456,10 @@
           "note": "UC-04 | BR-052 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Open_needs_the_link_token_and_shows_the_meeting_with_a_masked_email)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT18",
@@ -427,7 +478,10 @@
           "note": "UC-04 EX-1 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Open_needs_the_link_token_and_shows_the_meeting_with_a_masked_email)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT19",
@@ -446,7 +500,10 @@
           "note": "UC-04 EX-1 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Invitation_of_a_meeting_that_is_not_open_is_no_longer_valid)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT20",
@@ -465,7 +522,10 @@
           "note": "UC-04 | BR-044 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Revoked_invitation_is_refused_at_open)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -495,7 +555,10 @@
           "note": "UC-04 | BR-053, BR-054 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Code_goes_only_to_the_invited_email_and_is_stored_only_as_a_hash)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT22",
@@ -515,7 +578,10 @@
           "note": "UC-04 EX-5 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Resend_waits_one_minute_then_retires_the_previous_code)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -547,7 +613,10 @@
           "note": "UC-04 | BR-053, BR-054 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (Verification_issues_a_guest_token_bound_to_the_session_without_internal_claims) · Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Verify_response_says_the_profile_is_missing)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT24",
@@ -567,7 +636,10 @@
           "note": "UC-04 EX-2 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Fifth_wrong_code_locks_it_even_against_the_right_code_until_a_new_one_is_sent)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT25",
@@ -587,7 +659,10 @@
           "note": "UC-04 EX-2 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Verify_refuses_malformed_codes)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT26",
@@ -610,7 +685,10 @@
           "note": "UC-04 EX-4 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Fifth_wrong_code_locks_it_even_against_the_right_code_until_a_new_one_is_sent)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT27",
@@ -631,7 +709,10 @@
           "note": "UC-04 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestVerificationTests.cs (Code_is_single_use_and_concurrent_verifications_open_one_session_without_users)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -658,7 +739,10 @@
           "note": "UC-04 AF-1 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (Reopening_with_a_live_session_needs_no_new_code_and_a_second_device_reuses_the_profile)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT29",
@@ -677,7 +761,10 @@
           "note": "UC-04 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (Session_says_whether_documents_may_be_downloaded_without_telling_the_sensitivity)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT30",
@@ -697,7 +784,10 @@
           "note": "UC-04 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (Session_endpoints_refuse_anonymous_and_internal_callers)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -727,7 +817,10 @@
           "note": "UC-04 step 5 | UC-04 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (Profile_is_self_declared_and_never_overwrites_the_invitation)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT32",
@@ -748,7 +841,10 @@
           "note": "UC-04 EX-7 | UC-04 | Automated: tests/TrustCabinet.Web.Tests/Authentication/AuthRound1Tests.cs (Guest_profile_rejects_a_blank_display_name)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "AUTH_API_IT33",
@@ -771,7 +867,10 @@
           "note": "UC-04 EX-9 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (The_declared_name_cannot_be_changed_afterwards_even_from_another_session) | Deviation: docs/03-api/16-truy-cap-khach-uc04.md §9 still says the name is not locked; the code locks it.",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -802,7 +901,10 @@
           "note": "UC-04 | Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestSessionTests.cs (Logout_ends_only_that_session_and_cannot_be_undone_by_signing_in_again)",
           "round1": "Passed",
           "date1": "2026-10-03",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

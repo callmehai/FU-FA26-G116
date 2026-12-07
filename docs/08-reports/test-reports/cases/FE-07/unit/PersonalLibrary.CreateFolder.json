@@ -24,7 +24,10 @@
           "note": "UC-41a · UC-41a, UC-41b · MSG187",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
@@ -39,7 +42,10 @@
           "note": "UC-41a · BR-083 · MSG179",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -54,7 +60,10 @@
           "note": "UC-41a · UC-41a, UC-41b · MSG188",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -69,7 +78,10 @@
           "note": "UC-41a · UC-37, UC-40b, UC-40c, UC-41a, UC-41b, UC-41c, UC-41d · MSG187",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC005",
@@ -84,7 +96,10 @@
           "note": "UC-41a · UC-37, UC-40b, UC-40c, UC-41a, UC-41b, UC-41c, UC-41d · MSG189",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

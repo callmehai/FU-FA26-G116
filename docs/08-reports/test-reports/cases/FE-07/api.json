@@ -29,7 +29,10 @@
           "id": "DOC_API_IT01",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents?folderId= returns only the documents of that folder.",
@@ -49,7 +52,10 @@
           "id": "DOC_API_IT02",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents?q= searches names case-insensitively inside the open folder and treats % and _ as plain characters.",
@@ -71,7 +77,10 @@
           "id": "DOC_API_IT03",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents?type= filters by file type and ignores an unknown value.",
@@ -94,7 +103,10 @@
           "id": "DOC_API_IT04",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents returns an empty documents array, not an error, for an empty location.",
@@ -114,7 +126,10 @@
           "id": "DOC_API_IT05",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify inMeeting is true only for a file already in the meeting, and only for a Chair or Secretary of that meeting.",
@@ -137,7 +152,10 @@
           "id": "DOC_API_IT06",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents refuses a Guest token with an empty 403.",
@@ -156,7 +174,10 @@
           "id": "DOC_API_IT07",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -185,7 +206,10 @@
           "id": "DOC_API_IT08",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/documents/upload uploads to the root when folderId is omitted and treats a repeated name as a new document.",
@@ -206,7 +230,10 @@
           "id": "DOC_API_IT09",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/documents/upload rejects a file whose content does not match .pdf or .docx.",
@@ -227,7 +254,10 @@
           "id": "DOC_API_IT10",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/documents/upload rejects a body that is not multipart.",
@@ -247,7 +277,10 @@
           "id": "DOC_API_IT11",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -276,7 +309,10 @@
           "id": "DOC_API_IT12",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents/{documentId}/content?download=true also streams the file for the Owner.",
@@ -295,7 +331,10 @@
           "id": "DOC_API_IT13",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents/{documentId}/content answers 404 MSG175 for another user's document.",
@@ -315,7 +354,10 @@
           "id": "DOC_API_IT14",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -344,7 +386,10 @@
           "id": "DOC_API_IT15",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/name rejects a name that changes the extension.",
@@ -364,7 +409,10 @@
           "id": "DOC_API_IT16",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/name rejects a blank name.",
@@ -383,7 +431,10 @@
           "id": "DOC_API_IT17",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/name rejects a name that is only the extension.",
@@ -402,7 +453,10 @@
           "id": "DOC_API_IT18",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -431,7 +485,10 @@
           "id": "DOC_API_IT19",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/folder with folderId null moves the document back to the root.",
@@ -450,7 +507,10 @@
           "id": "DOC_API_IT20",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -479,7 +539,10 @@
           "id": "DOC_API_IT21",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -508,7 +571,10 @@
           "id": "DOC_API_IT22",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/folders creates a sub-folder and allows a duplicate name.",
@@ -528,7 +594,10 @@
           "id": "DOC_API_IT23",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/folders rejects a blank name.",
@@ -548,7 +617,10 @@
           "id": "DOC_API_IT24",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -577,7 +649,10 @@
           "id": "DOC_API_IT25",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/name rejects a blank name.",
@@ -596,7 +671,10 @@
           "id": "DOC_API_IT26",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -625,7 +703,10 @@
           "id": "DOC_API_IT27",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent with parentId null moves the folder to the root.",
@@ -644,7 +725,10 @@
           "id": "DOC_API_IT28",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent rejects moving a folder into itself.",
@@ -664,7 +748,10 @@
           "id": "DOC_API_IT29",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent rejects moving a folder into one of its sub-folders.",
@@ -683,7 +770,10 @@
           "id": "DOC_API_IT30",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent answers 404 MSG179 for a destination of another user or a missing one.",
@@ -702,7 +792,10 @@
           "id": "DOC_API_IT31",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -731,7 +824,10 @@
           "id": "DOC_API_IT32",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE /api/folders/{folderId} refuses a folder that still holds a document.",
@@ -751,7 +847,10 @@
           "id": "DOC_API_IT33",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE /api/folders/{folderId} refuses a folder that still holds a sub-folder.",
@@ -770,7 +869,10 @@
           "id": "DOC_API_IT34",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -798,7 +900,10 @@
           "id": "DOC_API_IT35",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the files and folders of a Secret meeting are hidden from the Administrator even when the Administrator can view the meeting.",
@@ -818,7 +923,10 @@
           "id": "DOC_API_IT36",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -845,7 +953,10 @@
           "id": "DOC_API_IT37",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the content of a missing object answers 410 MSG382.",
@@ -865,7 +976,10 @@
           "id": "DOC_API_IT38",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -894,7 +1008,10 @@
           "id": "DOC_API_IT39",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/documents answers an empty list for a meeting without documents.",
@@ -914,7 +1031,10 @@
           "id": "DOC_API_IT40",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a document of a vote appears only under its vote and a draft-only document is visible only to the Chair and Secretary.",
@@ -935,7 +1055,10 @@
           "id": "DOC_API_IT41",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify each vote document carries the caller's own read confirmation and canConfirmRead.",
@@ -957,7 +1080,10 @@
           "id": "DOC_API_IT42",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/documents answers the same 404 MSG156 for an outsider, a missing meeting and a member of a Draft meeting.",
@@ -979,7 +1105,10 @@
           "id": "DOC_API_IT43",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest loses access after logout, revocation, expiry, meeting end or a missing profile.",
@@ -998,7 +1127,10 @@
           "id": "DOC_API_IT44",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1027,7 +1159,10 @@
           "id": "DOC_API_IT45",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents rejects an empty selection.",
@@ -1047,7 +1182,10 @@
           "id": "DOC_API_IT46",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents rejects a document that is not in the caller's library.",
@@ -1066,7 +1204,10 @@
           "id": "DOC_API_IT47",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents rejects a file that is already in the meeting.",
@@ -1086,7 +1227,10 @@
           "id": "DOC_API_IT48",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents lets the Chair add documents too.",
@@ -1105,7 +1249,10 @@
           "id": "DOC_API_IT49",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents answers 403 MSG162 for a Member who can view the meeting.",
@@ -1125,7 +1272,10 @@
           "id": "DOC_API_IT50",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents answers 409 MSG349 for a Cancelled meeting.",
@@ -1144,7 +1294,10 @@
           "id": "DOC_API_IT51",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents refuses a Guest token and a removed Secretary.",
@@ -1164,7 +1317,10 @@
           "id": "DOC_API_IT52",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1191,7 +1347,10 @@
           "id": "DOC_API_IT53",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload rejects HTML disguised as a PDF.",
@@ -1211,7 +1370,10 @@
           "id": "DOC_API_IT54",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload rejects a request with no file or not multipart.",
@@ -1230,7 +1392,10 @@
           "id": "DOC_API_IT55",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Member and an Organizer without a managing role are refused before the body is read, while an outsider gets 404.",
@@ -1252,7 +1417,10 @@
           "id": "DOC_API_IT56",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secretary who was removed from the meeting is refused and an inactive account gets an empty 403.",
@@ -1271,7 +1439,10 @@
           "id": "DOC_API_IT57",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a meeting that ends while the files upload refuses the upload and deletes the objects.",
@@ -1290,7 +1461,10 @@
           "id": "DOC_API_IT58",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload answers 409 MSG349 for a Cancelled meeting.",
@@ -1309,7 +1483,10 @@
           "id": "DOC_API_IT59",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a failed store on the second file adds nothing and deletes the first object.",
@@ -1330,7 +1507,10 @@
           "id": "DOC_API_IT60",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1359,7 +1539,10 @@
           "id": "DOC_API_IT61",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secret meeting's document can be viewed and the view is audited, but cannot be downloaded.",
@@ -1380,7 +1563,10 @@
           "id": "DOC_API_IT62",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a document attached only to a Draft vote is 404 MSG156 for a Member.",
@@ -1401,7 +1587,10 @@
           "id": "DOC_API_IT63",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest can view and download a document of the invited meeting, except in a Secret meeting.",
@@ -1421,7 +1610,10 @@
           "id": "DOC_API_IT64",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an Internal meeting's document download by an internal user is recorded in the audit log.",
@@ -1490,7 +1682,10 @@
           "id": "DOC_API_IT67",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE answers 403 MSG169 for a Member.",
@@ -1509,7 +1704,10 @@
           "id": "DOC_API_IT68",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE answers 409 MSG349 for a Cancelled meeting.",
@@ -1528,7 +1726,10 @@
           "id": "DOC_API_IT69",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1557,7 +1758,10 @@
           "id": "DOC_API_IT70",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST answers 404 MSG170 and links nothing when one document is removed, or the array is empty.",
@@ -1577,7 +1781,10 @@
           "id": "DOC_API_IT71",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST answers 403 MSG240 for a Member and 404 MSG174 for an outsider.",
@@ -1598,7 +1805,10 @@
           "id": "DOC_API_IT72",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/agenda/{agendaItemId}/documents answers 409 MSG349 for a Cancelled meeting.",
@@ -1617,7 +1827,10 @@
           "id": "DOC_API_IT73",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1646,7 +1859,10 @@
           "id": "DOC_API_IT74",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../from-library rejects an empty selection or a document that is not the caller's.",
@@ -1665,7 +1881,10 @@
           "id": "DOC_API_IT75",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../from-library answers 403 MSG240 for a Member and 409 MSG247 once the meeting has ended.",
@@ -1686,7 +1905,10 @@
           "id": "DOC_API_IT76",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../from-library answers 409 MSG349 for a Cancelled meeting.",
@@ -1705,7 +1927,10 @@
           "id": "DOC_API_IT77",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1734,7 +1959,10 @@
           "id": "DOC_API_IT78",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../upload rejects an invalid file.",
@@ -1753,7 +1981,10 @@
           "id": "DOC_API_IT79",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../upload answers 403 MSG240 for a Member.",
@@ -1772,7 +2003,10 @@
           "id": "DOC_API_IT80",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../upload answers 409 MSG247 for an Ended meeting and 409 MSG349 for a Cancelled one.",
@@ -1792,7 +2026,10 @@
           "id": "DOC_API_IT81",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1819,7 +2056,10 @@
           "id": "DOC_API_IT82",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE answers 409 MSG247 once the meeting has ended and 409 MSG349 when it is Cancelled.",
@@ -1839,7 +2079,10 @@
           "id": "DOC_API_IT83",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1868,7 +2111,10 @@
           "id": "DOC_API_IT84",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify canComment is false once the meeting has ended or been cancelled.",
@@ -1887,7 +2133,10 @@
           "id": "DOC_API_IT85",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1916,7 +2165,10 @@
           "id": "DOC_API_IT86",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a reply is stored under its root comment without a page of its own.",
@@ -1935,7 +2187,10 @@
           "id": "DOC_API_IT87",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a blank comment is rejected.",
@@ -1955,7 +2210,10 @@
           "id": "DOC_API_IT88",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the Organizer and the Approver can comment like anyone who can view the meeting.",
@@ -1975,7 +2233,10 @@
           "id": "DOC_API_IT89",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/{meetingDocumentId}/comments answers 409 MSG349 for a Cancelled meeting.",
@@ -1994,7 +2255,10 @@
           "id": "DOC_API_IT90",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2024,7 +2288,10 @@
           "id": "DOC_API_IT91",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a second confirmation answers 200 alreadyConfirmed true and keeps the first time.",
@@ -2043,7 +2310,10 @@
           "id": "DOC_API_IT92",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST answers 409 MSG224 for a caller who is not on the voter list.",
@@ -2064,7 +2334,10 @@
           "id": "DOC_API_IT93",
           "round1": "Passed",
           "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

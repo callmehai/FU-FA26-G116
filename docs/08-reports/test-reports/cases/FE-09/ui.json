@@ -460,7 +460,29 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
+          "description": "Participants are told once that the Secretary turned the room mic on.",
+          "procedure": [
+            "The Chair and a Member open the meeting page in two browsers.",
+            "The Secretary clicks \"Bật mic phòng\" and confirms the consent dialog.",
+            "The Secretary switches the mic off, then on again for a second take.",
+            "The Member reloads the page."
+          ],
+          "expected": [
+            "Step 2: the Chair and the Member see the toast \"Thư ký đã bật micro thu âm. Cuộc họp đang được ghi âm.\"; the Secretary does not.",
+            "Steps 3 and 4: no second toast for the later take or after the reload."
+          ],
+          "preconditions": [
+            "Backend and frontend running on the test build.",
+            "An InPerson meeting in InProgress with no room recording yet, a Chair, a Secretary and a Member (accounts supplied by QA lead); the Secretary's browser has a microphone."
+          ],
+          "note": "UC-52a | Room mic notice (Lộc 01/12/2026) | Manual only · Round1 Passed (2026-12-07, local build 65a059e6): manual run in browser: Chair, Member, Secretary pages",
           "id": "REC_FT22",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "REC_FT23",
           "description": "Switching off a mic that heard nothing saves nothing.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -480,7 +502,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT23",
+          "id": "REC_FT24",
           "description": "The mic cannot be switched on for an Online meeting.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -499,7 +521,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT24",
+          "id": "REC_FT25",
           "description": "A second device sees that the mic is on elsewhere and the Secretary can save that take for it.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -520,7 +542,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT25",
+          "id": "REC_FT26",
           "description": "A take left on this laptop by a closed tab can be continued or saved.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -540,7 +562,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT26",
+          "id": "REC_FT27",
           "description": "A slow network is reported without losing sound.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -560,7 +582,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT27",
+          "id": "REC_FT28",
           "description": "The room mic cannot start once the meeting has ended.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -587,7 +609,7 @@
       ],
       "cases": [
         {
-          "id": "REC_FT28",
+          "id": "REC_FT29",
           "description": "The Secretary uploads a recorded file after confirming consent.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -610,7 +632,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT29",
+          "id": "REC_FT30",
           "description": "The upload button stays disabled until consent is confirmed.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -632,7 +654,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT30",
+          "id": "REC_FT31",
           "description": "A file that is not audio is refused with the server's message.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -653,7 +675,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT31",
+          "id": "REC_FT32",
           "description": "A file over the size limit is refused.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -674,7 +696,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT32",
+          "id": "REC_FT33",
           "description": "No upload button for a Member, for an Online meeting or for a Hybrid meeting.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -695,7 +717,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT33",
+          "id": "REC_FT34",
           "description": "An upload before the meeting starts is refused.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -716,7 +738,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT34",
+          "id": "REC_FT35",
           "description": "An upload by someone who lost the Secretary role is refused.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -746,7 +768,7 @@
       ],
       "cases": [
         {
-          "id": "REC_FT35",
+          "id": "REC_FT36",
           "description": "The Secretary erases a recording after a confirmation.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -769,7 +791,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT36",
+          "id": "REC_FT37",
           "description": "Cancelling the erase keeps the recording.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -789,7 +811,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT37",
+          "id": "REC_FT38",
           "description": "A Member has no erase button.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -809,7 +831,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT38",
+          "id": "REC_FT39",
           "description": "Erasing after losing the Secretary role is refused and the list refreshes.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -830,7 +852,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT39",
+          "id": "REC_FT40",
           "description": "The Secretary deletes one take of a room recording.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -853,7 +875,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT40",
+          "id": "REC_FT41",
           "description": "A Member sees no take delete button.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -880,7 +902,7 @@
       ],
       "cases": [
         {
-          "id": "REC_FT41",
+          "id": "REC_FT42",
           "description": "The waiting screen tells the member that the meeting is recorded and when it is deleted.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -899,7 +921,7 @@
           "tester1": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_FT42",
+          "id": "REC_FT43",
           "description": "Speaking with the call's mic on records sentences that join the transcript under the speaker's name.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -921,7 +943,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT43",
+          "id": "REC_FT44",
           "description": "The Chair takes a sentence out of the record and puts it back.",
           "procedure": [
             "Sign in as the Chair of the meeting.",
@@ -943,7 +965,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT44",
+          "id": "REC_FT45",
           "description": "A Member has no exclude button.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -962,7 +984,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT45",
+          "id": "REC_FT46",
           "description": "The Secretary corrects the text of a sentence.",
           "procedure": [
             "Sign in as the Secretary of the meeting.",
@@ -991,7 +1013,7 @@
       ],
       "cases": [
         {
-          "id": "REC_FT46",
+          "id": "REC_FT47",
           "description": "\"Ghi âm của tôi\" lists my own sentences, sent and waiting.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -1011,7 +1033,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT47",
+          "id": "REC_FT48",
           "description": "A member listens to one of their own sentences.",
           "procedure": [
             "Sign in as a Member of the meeting.",
@@ -1031,7 +1053,7 @@
           "tester1": "Phạm Gia Khánh"
         },
         {
-          "id": "REC_FT48",
+          "id": "REC_FT49",
           "description": "With nothing said the dialog shows an empty state.",
           "procedure": [
             "Sign in as a Member of the meeting.",

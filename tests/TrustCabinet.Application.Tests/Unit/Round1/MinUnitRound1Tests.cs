@@ -333,6 +333,25 @@ public sealed class MinUnitRound1Tests
         Assert.Empty(_logger.Records);
     }
 
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC005 chair issues a draft they saved last without it being sent")]
+    [Trait("UTC", "MinutesService.ApproveAsync/UTC005")]
+    [Trait("Trait", "UTC")]
+    public async Task Approve_DraftTheChairSavedLastIsIssued()
+    {
+        // ADR-0101 (Hải 03/12/2026): no sending the draft to oneself first.
+        _sources.ActiveUsers.UnionWith([_secretary, _member]);
+        var row = Revision(MinutesStatus.Draft);
+        row.LastEditedById = _chair;
+
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
+
+        Assert.Equal(MinutesFailure.None, outcome.Failure);
+        Assert.Equal((MinutesStatus.Issued, _chair, (Guid?)null), (row.Status, row.ApprovedById, row.SubmittedById));
+        Assert.Equal(AuditActions.MinutesIssued, Assert.Single(_audit.Rows).Action);
+        Assert.Equal(new[] { _member, _secretary }.Order(), _notifications.Added.Select(n => n.UserId).Order());
+        Assert.Empty(_logger.Records);
+    }
+
     // MinutesService.ReturnAsync (Minutes.Return/UTC001-UTC006)
 
     [Fact(DisplayName = "MinutesService.ReturnAsync/UTC001 chair returns the revision with a reason")]

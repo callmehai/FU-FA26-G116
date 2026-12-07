@@ -22,7 +22,7 @@
           ],
           "expected": [
             "HTTP 201 Created.",
-            "Body: { \"code\": \"MSG395\", \"message\": \"Đã tạo bản nháp biên bản.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\" }; \"canManage\": true, \"canSubmit\": true, \"canApprove\": false.",
+            "Body: { \"code\": \"MSG395\", \"message\": \"Đã tạo bản nháp biên bản.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\", \"canIssue\" }; \"canManage\": true, \"canSubmit\": true, \"canApprove\": false, \"canIssue\": false.",
             "\"minutes\": { \"id\", \"revisionNumber\": 1, \"status\": \"Draft\", \"createdBy\": { \"id\": <Secretary> }, \"builtFromDraftAt\": null, \"supersedesId\": null, \"updatedAt\", ... }.",
             "\"content\" is sanitized HTML holding \"<h1>BIÊN BẢN</h1>\", the start time in Hanoi time, the place, \"Thành phần tham dự\", the Chair and the Secretary names, one heading per agenda item, the recorded conclusions and the closed vote result, with \"……\" where the Secretary must write.",
             "Step 3 returns the same draft; \"history\" has one line { \"revisionNumber\": 1, \"status\": \"Draft\" }."
@@ -35,7 +35,10 @@
           "note": "UC-70 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Secretary_builds_the_draft_from_the_records_of_the_meeting); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Draft_state_tells_each_officer_what_they_may_do)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT02",
@@ -59,7 +62,10 @@
           "note": "UC-70 AF-4 | UC-58, UC-70 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (The_ai_draft_fills_sections_one_to_three_whether_reviewed_or_not)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT03",
@@ -82,7 +88,10 @@
           "note": "UC-70 EX-3 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (A_second_create_needs_rebuild_which_overwrites_the_same_draft); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Draft_state_tells_each_officer_what_they_may_do) (rebuild keeps single history line)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT04",
@@ -103,7 +112,10 @@
           "note": "UC-70 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Rebuilding_a_returned_revision_keeps_it_returned)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT05",
@@ -124,7 +136,10 @@
           "note": "UC-70 EX-1 | BR-131 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Members_neither_build_nor_see_a_draft_and_outsiders_get_404) | Deviation: docs/03-api/17-du-thao-bien-ban.md and the MSG397 catalogue row say a non-officer gets 404 while the minutes are a draft; the code answers 403 MSG397 on POST.../minutes in every state (as UC-70 EX-1 says).",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT06",
@@ -145,7 +160,10 @@
           "note": "UC-70 EX-2 | BR-131 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Minutes_are_built_only_once_the_meeting_has_ended)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT07",
@@ -167,7 +185,10 @@
           "note": "UC-70 EX-4 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Minutes_past_draft_are_locked)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT08",
@@ -190,7 +211,10 @@
           "note": "UC-70 EX-7 | BR-137, BR-138 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -209,7 +233,7 @@
           ],
           "expected": [
             "HTTP 200 OK.",
-            "Body: { \"minutes\": null, \"canManage\": true, \"draftChangedAt\": null, \"history\": [], \"canSubmit\": true, \"canApprove\": false }."
+            "Body: { \"minutes\": null, \"canManage\": true, \"draftChangedAt\": null, \"history\": [], \"canSubmit\": true, \"canApprove\": false, \"canIssue\": false }."
           ],
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
@@ -219,7 +243,10 @@
           "note": "UC-69 AF-1 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Secretary_builds_the_draft_from_the_records_of_the_meeting); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Draft_state_tells_each_officer_what_they_may_do) (empty-state flags)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT10",
@@ -240,7 +267,10 @@
           "note": "UC-69 EX-2 | BR-139 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Members_neither_build_nor_see_a_draft_and_outsiders_get_404); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Draft_state_tells_each_officer_what_they_may_do) (member history empty)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT11",
@@ -262,7 +292,10 @@
           "note": "UC-69 | BR-139 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Issued_minutes_tell_every_reader_with_the_exact_words) (working facts null)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -292,7 +325,10 @@
           "note": "UC-69 AF-2 | BR-137, BR-138 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT13",
@@ -314,7 +350,10 @@
           "note": "UC-69 | BR-131 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Chair_and_secretary_open_any_revision)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT14",
@@ -335,7 +374,10 @@
           "note": "UC-69 EX-2 | BR-139 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees; A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -357,7 +399,7 @@
             "Send GET /api/meetings/{meetingId}/minutes."
           ],
           "expected": [
-            "HTTP 200 OK, body { \"code\": \"MSG396\", \"message\": \"Đã lưu biên bản.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\" }.",
+            "HTTP 200 OK, body { \"code\": \"MSG396\", \"message\": \"Đã lưu biên bản.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\", \"canIssue\" }.",
             "\"minutes.content\" is the stored, normalized text \"<p>Bản của Chủ trì.</p><p>Dòng hai.</p>\"; \"minutes.updatedAt\" is the save time.",
             "\"minutes.builtFromDraftAt\" is unchanged by the save.",
             "Step 4 returns the saved text."
@@ -370,7 +412,10 @@
           "note": "UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Save_with_a_stale_updated_at_is_refused_and_keeps_the_newer_text; The_ai_draft_fills_sections_one_to_three_whether_reviewed_or_not)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT16",
@@ -395,7 +440,10 @@
           "note": "UC-71 EX-1 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Save_with_a_stale_updated_at_is_refused_and_keeps_the_newer_text)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT17",
@@ -417,7 +465,10 @@
           "note": "UC-71 EX-2 | UC-71, NFR | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Empty_or_oversized_content_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT18",
@@ -438,7 +489,10 @@
           "note": "UC-71 EX-2 | UC-71, NFR | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Empty_or_oversized_content_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT19",
@@ -459,7 +513,10 @@
           "note": "UC-71 EX-3 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Minutes_past_draft_are_locked)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT20",
@@ -480,7 +537,10 @@
           "note": "UC-71 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT21",
@@ -501,7 +561,10 @@
           "note": "UC-71 EX-4 | BR-131 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Minutes_past_draft_are_locked)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -531,7 +594,10 @@
           "note": "UC-71 AF-1 | UC-71, NFR | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Export_returns_a_word_file_of_the_draft)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT23",
@@ -554,7 +620,10 @@
           "note": "UC-71 AF-2 | UC-71, NFR | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (Export_returns_a_pdf_of_the_draft_in_its_own_font)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT24",
@@ -576,7 +645,10 @@
           "note": "UC-71 EX-8 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (An_unknown_export_format_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT25",
@@ -598,7 +670,10 @@
           "note": "UC-71 EX-6 | UC-69 EX-4 | BR-132 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesEndpointTests.cs (A_secret_meeting_minutes_are_not_exported); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Issued_minutes_of_a_secret_meeting_are_read_on_screen_only)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT26",
@@ -619,7 +694,10 @@
           "note": "UC-69 AF-3 | BR-139 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees; A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT27",
@@ -660,7 +738,7 @@
             "Sign in as the Chair and send GET /api/notifications."
           ],
           "expected": [
-            "HTTP 200 OK, body { \"code\": \"MSG424\", \"message\": \"Đã gửi biên bản cho Chủ toạ duyệt.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\" }.",
+            "HTTP 200 OK, body { \"code\": \"MSG424\", \"message\": \"Đã gửi biên bản cho Chủ toạ duyệt.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\", \"canIssue\" }.",
             "\"minutes.status\": \"WaitingApproval\", \"submittedBy.id\" is the Secretary, \"submittedAt\" is the time of the call.",
             "Step 3: the Chair has one notification of type \"MinutesWaitingApproval\", title \"Biên bản chờ duyệt\", body \"Thư ký đã gửi biên bản cuộc họp “Họp giao ban tháng 11” để Chủ toạ duyệt.\", targetType \"Meeting\". Nobody else is notified.",
             "The Member's GET .../minutes still returns \"minutes\": null and \"history\": []."
@@ -673,7 +751,10 @@
           "note": "UC-72 | BR-135, BR-136 | UC-72, UC-73, UC-74 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Issued_minutes_tell_every_reader_with_the_exact_words) (waiting notification title/body)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT29",
@@ -695,7 +776,10 @@
           "note": "UC-72 AF-2 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT30",
@@ -716,7 +800,10 @@
           "note": "UC-72 EX-1 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_secretary_submits_and_only_once_the_meeting_has_ended)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT31",
@@ -738,7 +825,10 @@
           "note": "UC-72 EX-2 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_secretary_submits_and_only_once_the_meeting_has_ended)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT32",
@@ -761,7 +851,10 @@
           "note": "UC-72 EX-4 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_secretary_submits_and_only_once_the_meeting_has_ended)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT33",
@@ -782,7 +875,10 @@
           "note": "UC-72 EX-3 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -799,11 +895,11 @@
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
             "Send POST /api/minutes/{minutesId}/approve",
             "   Headers: Authorization: Bearer <accessToken>; Content-Type: application/json",
-            "   Body: { \"updatedAt\": \"<minutes.updatedAt>\" }",
+            "   Body: { \"updatedAt\": \"<minutes.updatedAt>\", \"confirmed\": true }",
             "As the Admin, open the audit log (GET /api/audit-log) filtered on the minutes."
           ],
           "expected": [
-            "HTTP 200 OK, body { \"code\": \"MSG427\", \"message\": \"Đã duyệt và ban hành biên bản.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\" }.",
+            "HTTP 200 OK, body { \"code\": \"MSG427\", \"message\": \"Đã duyệt và ban hành biên bản.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\", \"canIssue\" }.",
             "\"minutes.status\": \"Issued\", \"approvedBy.id\" is the Chair, \"approvedAt\" and \"issuedAt\" are the time of the call.",
             "The meeting stays \"Ended\" (GET /api/meetings/{meetingId}).",
             "Step 3: one \"minutes.issued\" entry (\"Ban hành biên bản\") by the Chair, object type \"MeetingMinutes\", details { \"meetingId\", \"revisionNumber\": 1, \"supersedesId\": null }."
@@ -817,14 +913,42 @@
           "note": "UC-73 | BR-137, BR-138 | BR-010 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees; A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
+          "description": "Verify POST /api/minutes/{minutesId}/approve issues a Draft the Chair saved last, without it being sent for approval.",
+          "procedure": [
+            "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
+            "Send PUT /api/minutes/{minutesId} with { \"content\": \"<p>Chủ toạ sửa.</p>\", \"updatedAt\": \"<minutes.updatedAt>\" } and keep the new \"updatedAt\".",
+            "Send POST /api/minutes/{minutesId}/approve\n   Headers: Authorization: Bearer <accessToken>; Content-Type: application/json\n   Body: { \"updatedAt\": \"<updatedAt from step 2>\", \"confirmed\": true }",
+            "Sign in as the Secretary and send GET /api/notifications."
+          ],
+          "expected": [
+            "Step 2: HTTP 200 MSG396 with \"canIssue\": true for the Chair (the Secretary reads \"canIssue\": false).",
+            "Step 3: HTTP 200 OK, body { \"code\": \"MSG427\", \"message\": \"Đã duyệt và ban hành biên bản.\" }; \"minutes.status\": \"Issued\", \"approvedBy.id\" is the Chair, \"submittedBy\" is null.",
+            "No \"MinutesWaitingApproval\" notification is sent; the Secretary receives \"MinutesIssued\".",
+            "If the Secretary saves the draft after the Chair, the same approve answers 409 MSG429 until the Secretary submits it."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "Meeting \"Họp giao ban tháng 11\" with a current Chair, a current Secretary and a Member; the meeting is Ended.",
+            "Draft minutes built by the Secretary."
+          ],
+          "note": "UC-73 | BR-137, BR-138 | ADR-0101 | Deviation: the Chair issues without UC-72 when they wrote the draft last | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (The_chair_issues_a_draft_they_wrote_last_without_it_being_sent_to_them; A_draft_the_chair_built_is_issued_by_them_until_the_secretary_edits_it)",
           "id": "MIN_API_IT35",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "MIN_API_IT36",
           "description": "Verify POST /api/minutes/{minutesId}/approve tells every reader of the meeting in the app and by email.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
-            "Send POST /api/minutes/{minutesId}/approve with the current \"updatedAt\".",
+            "Send POST /api/minutes/{minutesId}/approve with the current \"updatedAt\" and \"confirmed\": true.",
             "Check GET /api/notifications for the Secretary, the Member, the Organizer, the Chair and the Outsider.",
             "Check the controlled inboxes."
           ],
@@ -842,14 +966,17 @@
           "note": "UC-73 | UC-72, UC-73, UC-74 | BR-139 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Secretary_submits_and_the_chair_issues_which_everyone_reading_the_meeting_then_sees); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Issued_minutes_tell_every_reader_with_the_exact_words) (issued notification title/body and email words/link)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT36",
+          "id": "MIN_API_IT37",
           "description": "Verify POST /api/minutes/{minutesId}/approve on a correction supersedes the revision it corrects.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
-            "Send POST /api/minutes/{correctionId}/approve with the current \"updatedAt\".",
+            "Send POST /api/minutes/{correctionId}/approve with the current \"updatedAt\" and \"confirmed\": true.",
             "Send GET /api/meetings/{meetingId}/minutes as the Member; check the Member's notifications and inbox."
           ],
           "expected": [
@@ -866,14 +993,17 @@
           "note": "UC-73 AF-1 | BR-137, BR-138 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Issuing_a_correction_tells_readers_it_is_a_correction) (correction notification body)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT37",
+          "id": "MIN_API_IT38",
           "description": "Verify POST /api/minutes/{minutesId}/approve answers 403 MSG428 to the Secretary and 404 to a Member.",
           "procedure": [
             "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
-            "Send POST /api/minutes/{minutesId}/approve with the current \"updatedAt\".",
+            "Send POST /api/minutes/{minutesId}/approve with the current \"updatedAt\" and \"confirmed\": true.",
             "Sign in as the Member and send the same request."
           ],
           "expected": [
@@ -889,14 +1019,17 @@
           "note": "UC-73 EX-1 | UC-73 EX-5 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT38",
+          "id": "MIN_API_IT39",
           "description": "Verify POST /api/minutes/{minutesId}/approve refuses minutes that are not waiting for approval.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
-            "Send POST /api/minutes/{draftId}/approve with its current \"updatedAt\" (a Draft).",
+            "Send POST /api/minutes/{draftId}/approve with its current \"updatedAt\" and \"confirmed\": true (a Draft the Secretary saved last).",
             "Approve a WaitingApproval revision (HTTP 200), then send the same approve again."
           ],
           "expected": [
@@ -906,19 +1039,22 @@
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
             "Meeting \"Họp giao ban tháng 11\" with a current Chair, a current Secretary and a Member; an Outsider account that is not on it.",
-            "One Ended meeting with Draft minutes and one with WaitingApproval minutes; the Chair chairs both."
+            "One Ended meeting with Draft minutes last saved by the Secretary and one with WaitingApproval minutes; the Chair chairs both."
           ],
           "note": "UC-73 EX-2 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT39",
+          "id": "MIN_API_IT40",
           "description": "Verify POST /api/minutes/{minutesId}/approve refuses an old copy of the minutes.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
-            "Send POST /api/minutes/{minutesId}/approve with the \"updatedAt\" the minutes had before they were submitted."
+            "Send POST /api/minutes/{minutesId}/approve with \"confirmed\": true and the \"updatedAt\" the minutes had before they were submitted."
           ],
           "expected": [
             "HTTP 409 Conflict, body { \"code\": \"MSG401\", \"message\": \"Biên bản vừa được người khác sửa. Tải lại để xem bản mới nhất.\" }.",
@@ -932,15 +1068,40 @@
           "note": "UC-73 EX-3 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT40",
+          "description": "Verify POST /api/minutes/{minutesId}/approve answers 400 MSG486 when the Chair has not confirmed reading the minutes.",
+          "procedure": [
+            "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
+            "Send POST /api/minutes/{minutesId}/approve with Body: { \"updatedAt\": \"<minutes.updatedAt>\" }.",
+            "Send the same request with Body: { \"updatedAt\": \"<minutes.updatedAt>\", \"confirmed\": false }."
+          ],
+          "expected": [
+            "Steps 2 and 3: HTTP 400 Bad Request, body { \"code\": \"MSG486\", \"message\": \"Xác nhận đã đọc nội dung trước khi duyệt.\" }.",
+            "The minutes stay \"WaitingApproval\"; no \"minutes.issued\" audit entry and no notification."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "Meeting \"Họp giao ban tháng 11\" with a current Chair, a current Secretary and a Member.",
+            "The meeting is Ended; the Secretary submitted the minutes (WaitingApproval) and the Chair read their \"updatedAt\"."
+          ],
+          "note": "UC-73 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Approving_without_the_read_confirmation_is_refused_with_MSG486_and_issues_nothing)",
+          "id": "MIN_API_IT41",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "MIN_API_IT42",
           "description": "Verify POST /api/minutes/{minutesId}/approve issues nothing when the state cannot be saved.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
             "Ask QA lead to stop the database.",
-            "Send POST /api/minutes/{minutesId}/approve with the current \"updatedAt\".",
+            "Send POST /api/minutes/{minutesId}/approve with the current \"updatedAt\" and \"confirmed\": true.",
             "Ask QA lead to start the database; read GET .../minutes, the audit log and the Member's notifications."
           ],
           "expected": [
@@ -956,7 +1117,10 @@
           "note": "UC-73 EX-4 | BR-010 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Approving_when_the_save_fails_issues_nothing)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -967,7 +1131,7 @@
       ],
       "cases": [
         {
-          "id": "MIN_API_IT41",
+          "id": "MIN_API_IT43",
           "description": "Verify POST /api/minutes/{minutesId}/reject returns the minutes to the Secretary with the reason.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -977,7 +1141,7 @@
             "Check GET /api/notifications for the Secretary and the Member."
           ],
           "expected": [
-            "HTTP 200 OK, body { \"code\": \"MSG430\", \"message\": \"Đã trả lại biên bản cho Thư ký.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\" }.",
+            "HTTP 200 OK, body { \"code\": \"MSG430\", \"message\": \"Đã trả lại biên bản cho Thư ký.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\", \"canIssue\" }.",
             "\"minutes.status\": \"Rejected\", \"rejectionReason\": \"Bổ sung kết luận mục 2.\" (trimmed), \"returnedBy.id\" is the Chair, \"returnedAt\" set.",
             "The Secretary gets one \"MinutesReturned\" notification, title \"Biên bản bị trả lại\", body \"Chủ toạ đã trả lại biên bản cuộc họp “Họp giao ban tháng 11”. Xem lý do trên tab Biên bản.\"; nobody gets \"MinutesIssued\".",
             "The Member's GET .../minutes still returns \"minutes\": null; the Secretary's shows the reason."
@@ -990,10 +1154,13 @@
           "note": "UC-74 | BR-135, BR-136 | UC-72, UC-73, UC-74 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting); Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Only_the_latest_return_reason_is_kept) (return notification title/body)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT42",
+          "id": "MIN_API_IT44",
           "description": "Verify POST /api/minutes/{minutesId}/reject refuses an empty reason.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1012,10 +1179,13 @@
           "note": "UC-74 EX-3 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT43",
+          "id": "MIN_API_IT45",
           "description": "Verify POST /api/minutes/{minutesId}/reject answers 403 MSG428 to the Secretary and 404 to a Member.",
           "procedure": [
             "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
@@ -1035,10 +1205,13 @@
           "note": "UC-74 EX-1 | UC-74 EX-5 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT44",
+          "id": "MIN_API_IT46",
           "description": "Verify POST /api/minutes/{minutesId}/reject refuses minutes that are not waiting for approval.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1056,10 +1229,13 @@
           "note": "UC-74 EX-2 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT45",
+          "id": "MIN_API_IT47",
           "description": "Verify POST /api/minutes/{minutesId}/reject refuses an old copy of the minutes.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1077,10 +1253,13 @@
           "note": "UC-74 EX-6 | UC-71 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Only_the_chair_approves_or_returns_and_only_what_is_waiting)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT46",
+          "id": "MIN_API_IT48",
           "description": "Verify POST /api/minutes/{minutesId}/reject keeps only the reason of the latest return.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1099,10 +1278,13 @@
           "note": "UC-74 | BR-135, BR-136 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Only_the_latest_return_reason_is_kept)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT47",
+          "id": "MIN_API_IT49",
           "description": "Verify POST /api/minutes/{minutesId}/reject changes nothing when the state cannot be saved.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1123,7 +1305,10 @@
           "note": "UC-74 EX-4 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Returning_when_the_save_fails_changes_nothing)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1134,7 +1319,7 @@
       ],
       "cases": [
         {
-          "id": "MIN_API_IT48",
+          "id": "MIN_API_IT50",
           "description": "Verify POST /api/minutes/{minutesId}/corrections creates a draft revision from the issued text.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1142,7 +1327,7 @@
             "Check GET /api/notifications for the Secretary and the Member."
           ],
           "expected": [
-            "HTTP 201 Created, body { \"code\": \"MSG432\", \"message\": \"Đã tạo bản đính chính.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\" }.",
+            "HTTP 201 Created, body { \"code\": \"MSG432\", \"message\": \"Đã tạo bản đính chính.\", \"minutes\", \"canManage\", \"draftChangedAt\", \"history\", \"canSubmit\", \"canApprove\", \"canIssue\" }.",
             "\"minutes\": { \"revisionNumber\": 2, \"status\": \"Draft\", \"supersedesId\": <revision 1>, \"content\" = the issued content }.",
             "\"history\" lists revision 2 \"Draft\" then revision 1 \"Issued\".",
             "No new notification for anyone (only when the correction is issued)."
@@ -1155,10 +1340,13 @@
           "note": "UC-75 | BR-137, BR-138 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT49",
+          "id": "MIN_API_IT51",
           "description": "Verify POST /api/minutes/{minutesId}/corrections answers 403 MSG397 to a reader of the issued minutes.",
           "procedure": [
             "Sign in as the Member (POST /api/auth/login) and keep the access token.",
@@ -1176,10 +1364,13 @@
           "note": "UC-75 EX-1 | BR-131 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT50",
+          "id": "MIN_API_IT52",
           "description": "Verify POST /api/minutes/{minutesId}/corrections allows one correction at a time.",
           "procedure": [
             "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
@@ -1197,10 +1388,13 @@
           "note": "UC-75 EX-3 | BR-137, BR-138 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT51",
+          "id": "MIN_API_IT53",
           "description": "Verify POST /api/minutes/{minutesId}/corrections refuses a revision that is not the issued one.",
           "procedure": [
             "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
@@ -1218,10 +1412,13 @@
           "note": "UC-75 EX-2 | BR-137, BR-138 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (A_correction_is_a_new_revision_that_replaces_the_issued_one_only_once_issued)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_API_IT52",
+          "id": "MIN_API_IT54",
           "description": "Verify POST /api/minutes/{minutesId}/corrections creates nothing when the revision cannot be saved.",
           "procedure": [
             "Sign in as the Chair (POST /api/auth/login) and keep the access token.",
@@ -1242,7 +1439,10 @@
           "note": "UC-75 EX-4 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesCoverageTests.cs (Correcting_when_the_save_fails_creates_nothing)",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

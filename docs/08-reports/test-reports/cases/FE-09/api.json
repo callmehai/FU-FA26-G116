@@ -29,7 +29,10 @@
           "note": "UC-51a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Secretary_stores_a_recording_with_consent_purpose_and_retention)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT02",
@@ -49,7 +52,10 @@
           "note": "UC-51a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Only_the_secretary_manages_and_only_the_roster_listens)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT03",
@@ -70,7 +76,10 @@
           "note": "UC-51a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Only_the_secretary_manages_and_only_the_roster_listens)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT04",
@@ -90,7 +99,10 @@
           "note": "UC-51a · Automated: tests/TrustCabinet.Web.Tests/Recordings/GuestSpeechClipTests.cs (A_guest_reads_hears_and_deletes_only_their_own_sentences_and_never_the_transcript)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT05",
@@ -112,7 +124,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_first_take_streams_in_parts_and_becomes_the_meetings_room_recording)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT06",
@@ -133,7 +148,10 @@
           "note": "UC-51a · UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (A_hybrid_meeting_is_recorded_live_and_takes_no_uploaded_file)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT07",
@@ -154,7 +172,10 @@
           "note": "UC-51a · ADR-0061 · Automated: tests/TrustCabinet.Web.Tests/Recordings/CombinedRecordingTests.cs (It_is_listed_played_and_never_sent_to_transcription)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -184,7 +205,10 @@
           "note": "UC-52c · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Secretary_stores_a_recording_with_consent_purpose_and_retention)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT09",
@@ -205,7 +229,10 @@
           "note": "UC-52c · Consent (Law 91/2025) · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Refused_uploads_leave_no_audio_behind)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT10",
@@ -226,7 +253,10 @@
           "note": "UC-52c · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingRound1Tests.cs (Upload_rejects_a_non_multipart_or_fileless_request)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT11",
@@ -247,7 +277,10 @@
           "note": "UC-52c · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (A_form_carries_a_file_recorded_elsewhere_and_codec_parameters_are_accepted)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT12",
@@ -268,7 +301,10 @@
           "note": "UC-52c · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Refused_uploads_leave_no_audio_behind)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT13",
@@ -289,7 +325,10 @@
           "note": "UC-52c · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Nothing_is_recorded_before_the_meeting_starts)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT14",
@@ -309,7 +348,10 @@
           "note": "UC-52c · ADR-0040 · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (An_online_meeting_has_no_room_recording)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT15",
@@ -329,7 +371,10 @@
           "note": "UC-52c · ADR-0061 · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (A_hybrid_meeting_is_recorded_live_and_takes_no_uploaded_file)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT16",
@@ -351,7 +396,10 @@
           "note": "UC-52c · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Only_the_secretary_manages_and_only_the_roster_listens)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -380,7 +428,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (Parts_come_in_order_at_their_size_from_the_takes_maker_until_it_is_saved)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT18",
@@ -399,7 +450,10 @@
           "note": "UC-52a · Boundary: partSize · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (Parts_come_in_order_at_their_size_from_the_takes_maker_until_it_is_saved)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -428,7 +482,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_first_take_streams_in_parts_and_becomes_the_meetings_room_recording)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT20",
@@ -448,7 +505,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_room_mic_switches_on_only_for_the_secretary_of_a_running_meeting_with_a_room)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT21",
@@ -468,7 +528,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_room_mic_switches_on_only_for_the_secretary_of_a_running_meeting_with_a_room)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -497,7 +560,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_first_take_streams_in_parts_and_becomes_the_meetings_room_recording)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT23",
@@ -517,7 +583,10 @@
           "note": "UC-52a · Consent (Law 91/2025) · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_room_mic_switches_on_only_for_the_secretary_of_a_running_meeting_with_a_room)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT24",
@@ -537,7 +606,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (A_later_take_is_appended_to_the_room_recording_and_the_whole_is_transcribed_again)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT25",
@@ -557,7 +629,10 @@
           "note": "UC-52a · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_room_mic_switches_on_only_for_the_secretary_of_a_running_meeting_with_a_room)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -587,7 +662,10 @@
           "note": "UC-52d · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (A_take_is_cut_out_of_the_room_recording_and_its_lines_out_of_the_transcript_keeping_the_rest)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT27",
@@ -608,7 +686,10 @@
           "note": "UC-52d · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (A_take_is_cut_out_of_the_room_recording_and_its_lines_out_of_the_transcript_keeping_the_rest)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "REC_API_IT28",
@@ -628,7 +709,58 @@
           "note": "UC-52d · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (A_take_is_cut_out_of_the_room_recording_and_its_lines_out_of_the_transcript_keeping_the_rest)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify DELETE /api/recordings/{recordingId}/takes/{take} keeps the text of a line the Secretary corrected across the erased take and ends it where the take began.",
+          "procedure": [
+            "Sign in as the meeting Secretary (POST /api/auth/login) and keep the access token.",
+            "Correct the line that runs from take 1 into take 2: PUT /api/transcript-segments/{segmentId} with { \"text\": \"Phần này Thư ký đã sửa tay.\" }.",
+            "Send DELETE /api/recordings/{recordingId}/takes/2\nHeaders: Authorization: Bearer <accessToken>",
+            "Send GET /api/recordings/{recordingId}/transcript."
+          ],
+          "expected": [
+            "Step 3: HTTP 200 with \"code\": \"MSG366\".",
+            "Step 4: the corrected line keeps \"Phần này Thư ký đã sửa tay.\" word for word and its \"endMs\" is 249, where take 2 began."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "An InPerson meeting with a Chair, a Secretary and a Member, and a room recording of three takes (249, 138 and 124 ms) whose transcript is Completed.",
+            "One line starts in take 1 and runs into take 2.",
+            "Active Secretary account of that meeting supplied by QA lead."
+          ],
+          "note": "UC-52d | BR-108 | SCRUM-284 gap A5 | Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (A_line_the_secretary_corrected_across_the_erased_take_keeps_the_corrected_words_and_ends_where_the_take_began)",
+          "id": "REC_API_IT29",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify a take recorded after DELETE /api/recordings/{recordingId}/takes/{take} starts where the kept takes end.",
+          "procedure": [
+            "Sign in as the meeting Secretary (POST /api/auth/login) and keep the access token.",
+            "Send DELETE /api/recordings/{recordingId}/takes/2.",
+            "Record a new take: POST /api/meetings/{meetingId}/recordings/takes, send its parts and complete it.",
+            "Send GET /api/meetings/{meetingId}/recordings."
+          ],
+          "expected": [
+            "Step 2: HTTP 200 with \"code\": \"MSG366\"; the takes are (0, 249 ms) and (249, 124 ms).",
+            "Step 3: the new take is appended to the same room recording.",
+            "Step 4: the takes are (0, 249), (249, 124) and (373, 124) ms; \"durationMs\" is 497; the new sound sits at the end of the file and overlaps no kept take."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "An InPerson meeting in InProgress with a Chair, a Secretary and a Member, and a room recording of three takes (249, 138 and 124 ms) whose transcript is Completed.",
+            "Active Secretary account of that meeting supplied by QA lead."
+          ],
+          "note": "UC-52a | UC-52d | BR-108 | SCRUM-284 gap A8 | Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (A_take_recorded_after_one_is_erased_starts_where_the_kept_takes_end)",
+          "id": "REC_API_IT30",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -639,7 +771,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT29",
+          "id": "REC_API_IT31",
           "description": "Verify DELETE /api/recordings/{recordingId} erases the audio and transcript but keeps the evidence row.",
           "procedure": [
             "Sign in as the Secretary of the meeting (POST /api/auth/login) and keep the access token.",
@@ -658,10 +790,13 @@
           "note": "UC-52e · Erasure on request · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Erasing_removes_the_audio_and_its_transcript_but_keeps_the_evidence)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT30",
+          "id": "REC_API_IT32",
           "description": "Verify DELETE /api/recordings/{recordingId} answers 403 MSG295 for a participant who is not the Secretary.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -680,10 +815,13 @@
           "note": "UC-52e · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Only_the_secretary_manages_and_only_the_roster_listens)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT31",
+          "id": "REC_API_IT33",
           "description": "Verify DELETE /api/recordings/{recordingId} refuses to erase a take that is still being recorded.",
           "procedure": [
             "Sign in as the Secretary of the meeting (POST /api/auth/login) and keep the access token.",
@@ -700,7 +838,10 @@
           "note": "UC-52e · Automated: tests/TrustCabinet.Web.Tests/Recordings/RoomTakeEndpointTests.cs (The_room_mic_switches_on_only_for_the_secretary_of_a_running_meeting_with_a_room)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -711,7 +852,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT32",
+          "id": "REC_API_IT34",
           "description": "Verify GET /api/recordings/{recordingId}/playback hands a participant a signed, expiring listening link.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -729,10 +870,13 @@
           "note": "UC-51b · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Playback_url_streams_with_ranges_and_cannot_be_forged_or_reused_late)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT33",
+          "id": "REC_API_IT35",
           "description": "Verify GET /api/recordings/{recordingId}/playback issues a link for the combined recording of a Hybrid meeting.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -749,7 +893,10 @@
           "note": "UC-51b · ADR-0061 · Automated: tests/TrustCabinet.Web.Tests/Recordings/CombinedRecordingTests.cs (It_is_listed_played_and_never_sent_to_transcription)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -760,7 +907,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT34",
+          "id": "REC_API_IT36",
           "description": "Verify GET /api/recordings/{recordingId}/audio streams the file with range support through a valid signed link and no token.",
           "procedure": [
             "Obtain a link from GET /api/recordings/{recordingId}/playback.",
@@ -778,10 +925,13 @@
           "note": "UC-51b · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Playback_url_streams_with_ranges_and_cannot_be_forged_or_reused_late)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT35",
+          "id": "REC_API_IT37",
           "description": "Verify GET /api/recordings/{recordingId}/audio answers 404 for a forged signature or a missing parameter.",
           "procedure": [
             "Send GET /api/recordings/{recordingId}/audio?expires=<valid>&signature=<changed by one character>.",
@@ -797,7 +947,10 @@
           "note": "UC-51b · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Playback_url_streams_with_ranges_and_cannot_be_forged_or_reused_late)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -808,7 +961,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT36",
+          "id": "REC_API_IT38",
           "description": "Verify GET /api/recordings/{recordingId}/download gives the Chair a link that saves the original file.",
           "procedure": [
             "Sign in as the Chair of the meeting (POST /api/auth/login) and keep the access token.",
@@ -827,10 +980,13 @@
           "note": "UC-51c · Automated: tests/TrustCabinet.Web.Tests/Recordings/ExportEndpointTests.cs (The_chair_or_a_secretary_saves_the_original_file_and_a_playback_link_cannot_be_turned_into_one)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT37",
+          "id": "REC_API_IT39",
           "description": "Verify GET /api/recordings/{recordingId}/download gives the Secretary the same link.",
           "procedure": [
             "Sign in as the Secretary of the meeting (POST /api/auth/login) and keep the access token.",
@@ -846,10 +1002,13 @@
           "note": "UC-51c · Automated: tests/TrustCabinet.Web.Tests/Recordings/ExportEndpointTests.cs (The_chair_or_a_secretary_saves_the_original_file_and_a_playback_link_cannot_be_turned_into_one)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT38",
+          "id": "REC_API_IT40",
           "description": "Verify GET /api/recordings/{recordingId}/download answers 403 MSG355 for a Member.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -867,10 +1026,13 @@
           "note": "UC-51c · Automated: tests/TrustCabinet.Web.Tests/Recordings/ExportEndpointTests.cs (The_chair_or_a_secretary_saves_the_original_file_and_a_playback_link_cannot_be_turned_into_one)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT39",
+          "id": "REC_API_IT41",
           "description": "Verify GET /api/recordings/{recordingId}/download answers 403 MSG356 for everybody on a Secret meeting.",
           "procedure": [
             "Sign in as the Chair of the meeting (POST /api/auth/login) and keep the access token.",
@@ -889,7 +1051,10 @@
           "note": "UC-51c · Automated: tests/TrustCabinet.Web.Tests/Recordings/ExportEndpointTests.cs (A_secret_meeting_keeps_its_audio_and_words_inside)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -901,7 +1066,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT40",
+          "id": "REC_API_IT42",
           "description": "Verify GET /api/meetings/{meetingId}/speech-clips lists the per-microphone sentences of the meeting for a participant.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -918,10 +1083,13 @@
           "note": "UC-51a · UC-53 · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_meeting_joined_from_afar_is_captured_per_mic)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT41",
+          "id": "REC_API_IT43",
           "description": "Verify GET /api/meetings/{meetingId}/speech-clips?since= returns only new or changed sentences and those within 2 seconds of them.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -939,10 +1107,13 @@
           "note": "UC-53 · Boundary: 2 seconds · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_quiet_copy_of_a_neighbours_sentence_is_marked_for_everyone_and_kept)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT42",
+          "id": "REC_API_IT44",
           "description": "Verify GET /api/meetings/{meetingId}/speech-clips shows an excluded sentence's text only to the Chair and Secretary.",
           "procedure": [
             "Sign in as the Chair of the meeting (POST /api/auth/login) and keep the access token.",
@@ -960,10 +1131,13 @@
           "note": "UC-55c · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_sentence_taken_out_of_the_record_is_heard_only_by_the_chair_and_the_secretary)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT43",
+          "id": "REC_API_IT45",
           "description": "Verify GET /api/meetings/{meetingId}/speech-clips gives the Secretary the editing and export rights and canCapture only for a running remote meeting.",
           "procedure": [
             "Sign in as the Secretary of the meeting (POST /api/auth/login) and keep the access token.",
@@ -980,10 +1154,13 @@
           "note": "UC-53 · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_secretary_corrects_a_sentence_and_nobody_else_can)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT44",
+          "id": "REC_API_IT46",
           "description": "Verify GET /api/meetings/{meetingId}/speech-clips returns only a Guest's own sentences.",
           "procedure": [
             "Join as a Guest through the guest link and keep the guest token.",
@@ -1000,7 +1177,10 @@
           "note": "UC-53 · ADR-0051 · Automated: tests/TrustCabinet.Web.Tests/Recordings/GuestSpeechClipTests.cs (A_guest_reads_hears_and_deletes_only_their_own_sentences_and_never_the_transcript)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1011,7 +1191,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT45",
+          "id": "REC_API_IT47",
           "description": "Verify PUT /api/meetings/{meetingId}/speech-clips/{clientClipId} transcribes and stores a member's sentence under their own name.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1029,10 +1209,13 @@
           "note": "UC-53 · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_sentence_from_my_mic_is_transcribed_without_diarization_and_named_after_me_once)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT46",
+          "id": "REC_API_IT48",
           "description": "Verify PUT /api/meetings/{meetingId}/speech-clips/{clientClipId} refuses a body that is not wav, webm or ogg audio.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1050,10 +1233,13 @@
           "note": "UC-53 · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_malformed_or_oversized_sentence_is_refused_before_the_worker_hears_it)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT47",
+          "id": "REC_API_IT49",
           "description": "Verify PUT /api/meetings/{meetingId}/speech-clips/{clientClipId} refuses a missing startedAt or durationMs.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1071,10 +1257,13 @@
           "note": "UC-53 · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_malformed_or_oversized_sentence_is_refused_before_the_worker_hears_it)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT48",
+          "id": "REC_API_IT50",
           "description": "Verify PUT /api/meetings/{meetingId}/speech-clips/{clientClipId} refuses an audio body over 3 MB.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1091,10 +1280,13 @@
           "note": "UC-53 · Boundary: 3 MB · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_malformed_or_oversized_sentence_is_refused_before_the_worker_hears_it)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT49",
+          "id": "REC_API_IT51",
           "description": "Verify PUT /api/meetings/{meetingId}/speech-clips/{clientClipId} still accepts a sentence kept on the device up to 7 days after the meeting ended and refuses it later.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1112,10 +1304,13 @@
           "note": "UC-53 · Boundary: 7 days · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_sentence_kept_on_the_device_still_arrives_up_to_a_week_after_the_meeting)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT50",
+          "id": "REC_API_IT52",
           "description": "Verify PUT /api/meetings/{meetingId}/speech-clips/{clientClipId} refuses a Guest who has not confirmed the recording notice.",
           "procedure": [
             "Use a Guest token whose session has no call.guest_admitted record (recording notice never acknowledged).",
@@ -1133,7 +1328,10 @@
           "note": "UC-53 · Consent (Law 91/2025) · Automated: tests/TrustCabinet.Web.Tests/Recordings/GuestSpeechClipTests.cs (A_guest_is_recorded_only_after_the_notice_and_reads_in_the_transcript_under_their_name_as_a_guest)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1144,7 +1342,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT51",
+          "id": "REC_API_IT53",
           "description": "Verify GET /api/speech-clips/{clipId}/playback answers 404 for an excluded sentence unless the caller is the Chair or Secretary.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1162,7 +1360,10 @@
           "note": "UC-55c · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (A_sentence_taken_out_of_the_record_is_heard_only_by_the_chair_and_the_secretary)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1173,7 +1374,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT52",
+          "id": "REC_API_IT54",
           "description": "Verify GET /api/speech-clips/{clipId}/audio streams a sentence through a valid signed link with range support and no token.",
           "procedure": [
             "Obtain a link from GET /api/speech-clips/{clipId}/playback.",
@@ -1191,10 +1392,13 @@
           "note": "UC-51b · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (Everyone_who_reads_the_transcript_hears_a_sentence_through_a_signed_link)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT53",
+          "id": "REC_API_IT55",
           "description": "Verify GET /api/speech-clips/{clipId}/audio answers 404 for a forged, expired or missing signature.",
           "procedure": [
             "Send GET <url> with the signature changed.",
@@ -1211,7 +1415,10 @@
           "note": "UC-51b · Boundary: link lifetime · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (Everyone_who_reads_the_transcript_hears_a_sentence_through_a_signed_link)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1223,7 +1430,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT54",
+          "id": "REC_API_IT56",
           "description": "Verify PUT /api/speech-clips/{clipId}/exclusion takes a sentence out of the record without deleting it.",
           "procedure": [
             "Sign in as the Chair of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1241,10 +1448,13 @@
           "note": "UC-55c · UC-53 · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_chair_or_a_secretary_takes_a_sentence_out_and_puts_it_back)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT55",
+          "id": "REC_API_IT57",
           "description": "Verify PUT /api/speech-clips/{clipId}/exclusion accepts reason Other and lets the Secretary exclude too.",
           "procedure": [
             "Sign in as the Secretary of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1261,10 +1471,13 @@
           "note": "UC-55c · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_chair_or_a_secretary_takes_a_sentence_out_and_puts_it_back)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT56",
+          "id": "REC_API_IT58",
           "description": "Verify PUT /api/speech-clips/{clipId}/exclusion answers 403 MSG353 for a Member.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1281,10 +1494,13 @@
           "note": "UC-55c · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_chair_or_a_secretary_takes_a_sentence_out_and_puts_it_back)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT57",
+          "id": "REC_API_IT59",
           "description": "Verify PUT /api/speech-clips/{clipId}/exclusion answers 403 for a Guest token.",
           "procedure": [
             "Use a Guest token.",
@@ -1301,7 +1517,10 @@
           "note": "UC-55c · ADR-0051 · Automated: tests/TrustCabinet.Web.Tests/Recordings/GuestSpeechClipTests.cs (A_guest_reads_hears_and_deletes_only_their_own_sentences_and_never_the_transcript)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1313,7 +1532,7 @@
       ],
       "cases": [
         {
-          "id": "REC_API_IT58",
+          "id": "REC_API_IT60",
           "description": "Verify DELETE /api/speech-clips/{clipId} lets a speaker take back their own sentence.",
           "procedure": [
             "Sign in as the Member who spoke the sentence (POST /api/auth/login) and keep the access token.",
@@ -1331,10 +1550,13 @@
           "note": "UC-53 · UC-55d · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_speaker_or_the_secretary_takes_a_sentence_back)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT59",
+          "id": "REC_API_IT61",
           "description": "Verify DELETE /api/speech-clips/{clipId} lets the Secretary delete another person's sentence.",
           "procedure": [
             "Sign in as the Secretary of the meeting (POST /api/auth/login) and keep the access token.",
@@ -1351,10 +1573,13 @@
           "note": "UC-55d · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_speaker_or_the_secretary_takes_a_sentence_back)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "REC_API_IT60",
+          "id": "REC_API_IT62",
           "description": "Verify DELETE /api/speech-clips/{clipId} answers 403 MSG323 for a participant who is neither the speaker nor the Secretary.",
           "procedure": [
             "Sign in as another Member or the Chair (POST /api/auth/login) and keep the access token.",
@@ -1372,7 +1597,10 @@
           "note": "UC-55d · Automated: tests/TrustCabinet.Web.Tests/Recordings/SpeechClipEndpointTests.cs (The_speaker_or_the_secretary_takes_a_sentence_back)",
           "round1": "Passed",
           "date1": "2026-10-31",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

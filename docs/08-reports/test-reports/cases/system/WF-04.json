@@ -150,7 +150,7 @@
           "id": "SYS_WF04_TC07",
           "description": "The Chair approves and issues the corrected minutes; they lock and the participants are told.",
           "procedure": [
-            "As Member A open tab \"Biên bản\", click \"Duyệt và ban hành\" and confirm in \"Duyệt và ban hành biên bản?\"."
+            "As Member A open tab \"Biên bản\", click \"Duyệt và ban hành\", tick \"Tôi đã đọc và đồng ý ban hành biên bản này.\" and confirm in \"Duyệt và ban hành biên bản?\"."
           ],
           "expected": [
             "Toast \"Đã duyệt và ban hành biên bản.\"; chip \"Đã ban hành\"; only \"Tải xuống\" and \"Tạo bản đính chính\" remain; \"Hoàng Minh Đức duyệt, ban hành lúc …\".",
@@ -159,10 +159,13 @@
           "preconditions": [
             "TC06 passed."
           ],
-          "aiNote": "BF-04 · UC-73 · BR-137, BR-138, BR-010 · MSG427 · 5.2: MIN_FT31, MIN_FT32 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain.",
+          "aiNote": "BF-04 · UC-73 · BR-137, BR-138, BR-010 · MSG427 · 5.2: MIN_FT31, MIN_FT32 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -183,10 +186,13 @@
           "preconditions": [
             "TC07 passed."
           ],
-          "aiNote": "BF-04 · UC-69 · 5.2: MIN_FT08, MIN_FT21 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain.",
+          "aiNote": "BF-04 · UC-69 · 5.2: MIN_FT08, MIN_FT21 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -200,7 +206,7 @@
             "As Member A open tab \"Biên bản\" of the issued minutes, click \"Tạo bản đính chính\" and click \"Tạo bản đính chính\" in the dialog.",
             "As Member B click \"Sửa\", change one line, click \"Lưu\", then \"Gửi duyệt\" and confirm.",
             "As Member C open the tab.",
-            "As Member A click \"Duyệt và ban hành\" and confirm; as Member C open the tab again and choose \"Bản gốc\" in \"Phiên bản biên bản\"."
+            "As Member A click \"Duyệt và ban hành\", tick \"Tôi đã đọc và đồng ý ban hành biên bản này.\" and confirm; as Member C open the tab again and choose \"Bản gốc\" in \"Phiên bản biên bản\"."
           ],
           "expected": [
             "Toast \"Đã tạo bản đính chính.\"; badge \"Đính chính · bản nháp\"; the paper holds the issued text; \"Phiên bản biên bản\" lists \"Đính chính 1\" and \"Bản gốc\".",

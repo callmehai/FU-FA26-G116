@@ -24,7 +24,10 @@
           "type": "Abnormal",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "N/A",
@@ -39,7 +42,10 @@
           "type": "Normal",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "N/A",
@@ -54,7 +60,10 @@
           "type": "Boundary",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "N/A",
@@ -69,7 +78,10 @@
           "type": "Boundary",
           "round1": "Passed",
           "date1": "2026-10-16",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

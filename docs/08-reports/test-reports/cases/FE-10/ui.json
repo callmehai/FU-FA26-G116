@@ -880,11 +880,13 @@
           "description": "Verify the Secretary approves the draft and others can then read it.",
           "procedure": [
             "Open the meeting from \"/mgmt/meetings\" and click the tab \"Biên bản\".",
-            "Click \"Duyệt\" in the card."
+            "Click \"Duyệt\" in the card.",
+            "In the dialog \"Duyệt dự thảo?\" tick \"Tôi đã đọc và xác nhận nội dung dự thảo do AI viết.\" and click \"Duyệt\"."
           ],
           "expected": [
-            "A toast shows \"Đã duyệt dự thảo.\" (200/MSG391); the chip changes to \"Đã duyệt\" and the \"Duyệt\" button disappears.",
-            "\"Duyệt\" is disabled with the tooltip \"Lưu thay đổi trước khi duyệt\" while edits are unsaved.",
+            "Step 2: the dialog \"Duyệt dự thảo?\" says \"Sau khi duyệt, mọi người dự họp đọc được dự thảo. Hệ thống ghi lại người duyệt.\"; its \"Duyệt\" stays disabled until the box is ticked.",
+            "Step 3: a toast shows \"Đã duyệt dự thảo.\" (200/MSG391); the chip changes to \"Đã duyệt\" and the \"Duyệt\" button disappears.",
+            "\"Duyệt\" in the card is disabled with the tooltip \"Lưu thay đổi trước khi duyệt\" while edits are unsaved.",
             "A Member in a second browser now sees the draft after a reload."
           ],
           "preconditions": [
@@ -892,7 +894,7 @@
             "Signed in as the Secretary on the \"Biên bản\" tab of an Ended meeting with an agenda and recorded speech; the AI server is running.",
             "A Ready, unreviewed draft; a Member in a second browser."
           ],
-          "note": "UC-61 | Manual UI check | Automated: tests/TrustCabinet.Web.Tests/Summaries/SummaryEndpointTests.cs (Members_see_nothing_until_the_draft_is_reviewed_then_read_it) · Evidence(AC42): tests/qa/out/SCRUM-197/20261124-134331-ece83cb4/01-member-AC42-desktop-thanh-vien-thay-du-thao-sau-duyet.png",
+          "note": "UC-61 | Read confirmation (Lộc 30/11/2026) | Manual UI check | Automated: tests/TrustCabinet.Web.Tests/Summaries/SummaryEndpointTests.cs (Members_see_nothing_until_the_draft_is_reviewed_then_read_it) · Evidence(AC42): tests/qa/out/SCRUM-197/20261124-134331-ece83cb4/01-member-AC42-desktop-thanh-vien-thay-du-thao-sau-duyet.png",
           "round1": "Passed",
           "date1": "2026-11-01",
           "tester1": "Phạm Gia Khánh"

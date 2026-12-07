@@ -30,7 +30,10 @@
           "note": "UC-80f | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_list_shows_both_directions_with_what_the_caller_may_do)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT02",
@@ -51,7 +54,10 @@
           "note": "UC-80f | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (A_member_lists_their_own_shares_but_never_shares_with_them)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT03",
@@ -72,7 +78,10 @@
           "note": "UC-80f · EX-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (A_database_outage_is_reported_and_nobody_is_told)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -101,7 +110,10 @@
           "note": "UC-80a | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Candidates_are_filtered_and_paged_on_the_server)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT05",
@@ -121,7 +133,10 @@
           "note": "UC-80b | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Candidates_are_filtered_and_paged_on_the_server)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT06",
@@ -142,7 +157,10 @@
           "note": "UC-80a | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Candidates_are_filtered_and_paged_on_the_server)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT07",
@@ -163,7 +181,10 @@
           "note": "UC-80a | Boundary: pageSize 1-100 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_bad_candidate_query_is_refused_without_a_body)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT08",
@@ -183,7 +204,10 @@
           "note": "UC-80a · EX-1 · BR-140, BR-141 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Only_a_meeting_organizer_may_ask)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT09",
@@ -204,7 +228,10 @@
           "note": "UC-80a · EX-6 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_candidate_read_failure_answers_MSG467)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -235,7 +262,10 @@
           "note": "UC-80a | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (An_organizer_asks_to_see_a_calendar_and_the_owner_is_told)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT11",
@@ -254,7 +284,10 @@
           "note": "UC-80a · EX-3 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_start_date_in_the_past_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT12",
@@ -273,7 +306,10 @@
           "note": "UC-80a · EX-3 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (An_end_date_before_the_start_date_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT13",
@@ -292,7 +328,10 @@
           "note": "UC-80a · EX-3 · BR-140, BR-141 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_missing_or_unknown_level_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT14",
@@ -312,7 +351,10 @@
           "note": "UC-80a · EX-1 · BR-140, BR-141 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Only_a_meeting_organizer_may_ask)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT15",
@@ -333,7 +375,10 @@
           "note": "UC-80a · EX-2 · BR-142, BR-143 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (One_open_share_per_direction_of_a_pair)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -363,7 +408,10 @@
           "note": "UC-80b | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (An_owner_shares_directly_at_level_1_and_the_recipient_answers)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT17",
@@ -384,7 +432,10 @@
           "note": "UC-80b · EX-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Only_an_active_meeting_organizer_can_receive_a_direct_share)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT18",
@@ -403,7 +454,10 @@
           "note": "UC-80b · EX-3 · UC-80a | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_direct_share_with_a_bad_range_answers_MSG443)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT19",
@@ -422,7 +476,10 @@
           "note": "UC-80b · BR-140, BR-141 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_member_may_share_their_own_calendar_directly)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -452,7 +509,10 @@
           "note": "UC-80c | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_owner_accepts_at_a_lower_level_and_a_shorter_range)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT21",
@@ -472,7 +532,10 @@
           "note": "UC-80c · EX-3 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (Accepting_a_wider_range_or_higher_level_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT22",
@@ -493,7 +556,10 @@
           "note": "UC-80c · EX-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Only_the_asked_side_answers_and_strangers_learn_nothing)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -523,7 +589,10 @@
           "note": "UC-80c | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_owner_declines_and_the_requester_is_told)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT24",
@@ -544,7 +613,10 @@
           "note": "UC-80c · AF-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_owner_declines_a_change_and_the_share_stays_as_it_was)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -574,7 +646,10 @@
           "note": "UC-80d | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_viewer_asks_for_more_and_the_owner_approves)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT26",
@@ -595,7 +670,10 @@
           "note": "UC-80d · EX-3 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_viewer_request_that_lowers_or_changes_nothing_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT27",
@@ -615,7 +693,10 @@
           "note": "UC-80d · UC-80a | Boundary: 366 days | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_change_past_365_days_from_the_start_is_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -644,7 +725,10 @@
           "note": "UC-80e | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_sender_withdraws_a_request_or_a_change)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT29",
@@ -665,7 +749,10 @@
           "note": "UC-80e | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (The_sender_withdraws_a_request_or_a_change)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT30",
@@ -685,7 +772,10 @@
           "note": "UC-80e · EX-2 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (Withdrawing_an_effective_share_with_nothing_pending_answers_MSG450)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT31",
@@ -705,7 +795,10 @@
           "note": "UC-80e | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_stranger_cannot_withdraw_a_share)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -735,7 +828,10 @@
           "note": "UC-80e · AF-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareEndpointTests.cs (Either_side_ends_an_effective_share)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT33",
@@ -756,7 +852,10 @@
           "note": "UC-80e · BR-142, BR-143 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareStopTests.cs (Taking_meeting_creator_off_a_role_stops_the_shares_its_holders_view)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -787,7 +886,10 @@
           "note": "UC-81c · BR-140, BR-141 · BR-144, BR-145 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SharedWeekEndpointTests.cs (The_week_shows_only_what_each_share_allows)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT35",
@@ -806,7 +908,10 @@
           "note": "UC-81c | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (Without_a_query_the_current_Vietnam_week_is_shown)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT36",
@@ -826,7 +931,10 @@
           "note": "UC-81c · BR-142, BR-143 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/CalendarShareRound1Tests.cs (A_stopped_share_is_listed_without_days)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT37",
@@ -845,7 +953,10 @@
           "note": "UC-81c · BR-142, BR-143 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SharedWeekEndpointTests.cs (Nobody_shared_yet_is_an_empty_week_and_only_organizers_may_look)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT38",
@@ -865,7 +976,10 @@
           "note": "UC-81c · EX-2 · BR-140, BR-141 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SharedWeekEndpointTests.cs (Nobody_shared_yet_is_an_empty_week_and_only_organizers_may_look)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -896,7 +1010,10 @@
           "note": "UC-81a · BR-144, BR-145 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (Common_slots_respect_shared_levels_statuses_and_roles)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT40",
@@ -916,7 +1033,10 @@
           "note": "UC-81a · D15 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (A_gap_keeps_slots_away_from_busy_periods)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT41",
@@ -937,7 +1057,10 @@
           "note": "UC-81a · AF-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (Without_a_common_slot_the_most_people_free_are_shown_with_who_is_busy)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT42",
@@ -957,7 +1080,10 @@
           "note": "UC-81a · BR-144, BR-145 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (People_without_a_live_share_are_not_shared_and_never_free)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT43",
@@ -977,7 +1103,10 @@
           "note": "UC-81a · EX-1 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (Broken_parameters_are_reported_by_field)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT44",
@@ -999,7 +1128,10 @@
           "note": "UC-81a | Boundary: 10 people | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotRound1Tests.cs (Ten_people_are_accepted_but_eleven_are_not)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT45",
@@ -1018,7 +1150,10 @@
           "note": "UC-81a | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (Dates_at_either_end_of_the_calendar_are_refused_not_crashed_on)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT46",
@@ -1037,7 +1172,10 @@
           "note": "UC-81a · EX-2 · BR-140, BR-141 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/MeetingSlotEndpointTests.cs (Only_a_Meeting_Organizer_may_search)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1049,7 +1187,7 @@
       "cases": [
         {
           "id": "CAL_API_IT47",
-          "description": "Verify POST /api/calendar/slots/draft creates a Draft meeting with the default roles from a free slot.",
+          "description": "Verify POST /api/calendar/slots/draft creates a Draft meeting with the default roles from a free slot when no roles are sent.",
           "procedure": [
             "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
             "Send POST /api/calendar/slots/draft with Authorization: Bearer <accessToken>; Content-Type: application/json.",
@@ -1067,10 +1205,56 @@
           "note": "UC-81b · BR-148 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (A_free_slot_becomes_a_Draft_with_the_default_roles)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
+          "description": "Verify POST /api/calendar/slots/draft keeps the roles chosen for each person: one Chair, any number of Secretaries.",
+          "procedure": [
+            "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
+            "Send POST /api/calendar/slots/draft with Authorization: Bearer <accessToken>; Content-Type: application/json.",
+            "Body: as for the default-role case, with \"userIds\": [\"<A id>\", \"<A2 id>\", \"<C id>\"], \"includeMe\": false and \"roles\": { \"<A id>\": \"Secretary\", \"<A2 id>\": \"Chair\", \"<C id>\": \"Secretary\", \"<B id>\": \"Member\" }.",
+            "Send GET /api/meetings/{id}/participants for the new meeting."
+          ],
+          "expected": [
+            "Step 2: HTTP 201 Created with { \"code\": \"MSG29\" }; meeting.status is \"Draft\".",
+            "Step 4: A2 is Chair, A and C are Secretary, B is Member, exactly as sent."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "Organizer B with MeetingCreator who can see the calendars of A, A2 and C (shared with B), supplied by QA lead.",
+            "The slot is free for A, A2 and C; a future date."
+          ],
+          "note": "UC-81b · BR-148 | Deviation: roles chosen per person instead of \"first person chairs, finder is Secretary\" (Hải 29/11/2026) | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (The_roles_chosen_on_the_page_are_kept_with_one_Chair_and_any_number_of_Secretaries)",
           "id": "CAL_API_IT48",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify POST /api/calendar/slots/draft answers 400 MSG277 for roles without exactly one Chair or outside the roster.",
+          "procedure": [
+            "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
+            "Send POST /api/calendar/slots/draft four times with \"userIds\": [\"<A id>\"] and, in turn, \"roles\": no Chair ({ \"<A id>\": \"Member\", \"<B id>\": \"Secretary\" }); two Chairs ({ \"<A id>\": \"Chair\", \"<B id>\": \"Chair\" }); a person not in the draft ({ \"<A id>\": \"Chair\", \"<unknown id>\": \"Member\" }); an unknown role ({ \"<A id>\": \"Chair\", \"<B id>\": \"Guest\" })."
+          ],
+          "expected": [
+            "Each call: HTTP 400 Bad Request, body { \"code\": \"MSG277\", \"message\": \"Danh sách thành phần tham dự không hợp lệ.\", \"errors\": { \"roles\": \"Chọn đúng một Chủ toạ; mỗi người là Chủ toạ, Thư ký hoặc Thành viên.\" } }.",
+            "No meeting is created by B."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "Organizer B with MeetingCreator and an active user A, supplied by QA lead; a free future slot."
+          ],
+          "note": "UC-81b | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (Roles_without_exactly_one_Chair_or_outside_the_roster_answer_MSG277)",
+          "id": "CAL_API_IT49",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "CAL_API_IT50",
           "description": "Verify POST /api/calendar/slots/draft answers 409 MSG446 when someone became busy since the search.",
           "procedure": [
             "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
@@ -1088,10 +1272,13 @@
           "note": "UC-81b · EX-1 · BR-148 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (Someone_who_became_busy_makes_the_slot_taken)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "CAL_API_IT49",
+          "id": "CAL_API_IT51",
           "description": "Verify POST /api/calendar/slots/draft is never blocked by a Mật meeting of an invitee.",
           "procedure": [
             "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
@@ -1108,10 +1295,13 @@
           "note": "UC-81b · BR-148 | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (A_Secret_meeting_never_blocks_a_draft)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "CAL_API_IT50",
+          "id": "CAL_API_IT52",
           "description": "Verify POST /api/calendar/slots/draft answers 400 MSG31 for invalid meeting values.",
           "procedure": [
             "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
@@ -1127,10 +1317,13 @@
           "note": "UC-81b · UC-13 | Boundary: 8 hours | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (Invalid_meeting_values_answer_MSG31)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "CAL_API_IT51",
+          "id": "CAL_API_IT53",
           "description": "Verify POST /api/calendar/slots/draft refuses times at the ends of the calendar without crashing.",
           "procedure": [
             "Sign in as Organizer B (POST /api/auth/login) and keep the access token.",
@@ -1146,7 +1339,10 @@
           "note": "UC-81b | Automated: tests/TrustCabinet.Web.Tests/CalendarSharing/SlotDraftEndpointTests.cs (Times_at_either_end_of_the_calendar_or_too_long_are_refused_not_crashed_on)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }
