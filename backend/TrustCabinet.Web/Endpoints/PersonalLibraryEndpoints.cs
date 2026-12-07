@@ -41,11 +41,11 @@ public static class PersonalLibraryEndpoints
     private const string Msg347DocumentNameInvalid = "MSG347";
     private const string Msg348TextTooLong = "MSG348";
 
-    private sealed record CreateFolderBody(string? Name, Guid? ParentId);
-    private sealed record NameBody(string? Name);
-    private sealed record ParentBody(Guid? ParentId);
-    private sealed record FileNameBody(string? FileName);
-    private sealed record FolderBody(Guid? FolderId);
+    internal sealed record CreateFolderBody(string? Name, Guid? ParentId);
+    internal sealed record NameBody(string? Name);
+    internal sealed record ParentBody(Guid? ParentId);
+    internal sealed record FileNameBody(string? FileName);
+    internal sealed record FolderBody(Guid? FolderId);
 
     public static void MapPersonalLibraryEndpoints(this IEndpointRouteBuilder app)
     {
@@ -67,20 +67,20 @@ public static class PersonalLibraryEndpoints
             });
         app.MapGroup("/api/documents").RequireActiveUser(Failed(Msg178UploadFailed))
             .MapPost("/upload", UploadAsync);
-        Change("PUT", "/api/documents/{documentId:guid}/name", Msg184RenameFailed,
+        Change("/api/documents/{documentId:guid}/name", Msg184RenameFailed).MapPut("",
             async (Guid documentId, FileNameBody body, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
                 Saved(await service.RenameDocumentAsync(CapabilityGate.GatedUserId(context.User), documentId, body.FileName, ct),
                     Msg184RenameFailed, document => new { code = Msg183Renamed, message = "Đã đổi tên tài liệu.", document }));
-        Change("PUT", "/api/documents/{documentId:guid}/folder", Msg186MoveFailed,
+        Change("/api/documents/{documentId:guid}/folder", Msg186MoveFailed).MapPut("",
             async (Guid documentId, FolderBody body, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
                 Saved(await service.MoveDocumentAsync(CapabilityGate.GatedUserId(context.User), documentId, body.FolderId, ct),
                     Msg186MoveFailed, document => new { code = Msg185Moved, message = "Đã chuyển tài liệu.", document }));
-        Change("DELETE", "/api/documents/{documentId:guid}", Msg181DeleteFailed,
+        Change("/api/documents/{documentId:guid}", Msg181DeleteFailed).MapDelete("",
             async (Guid documentId, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
                 Done(await service.DeleteDocumentAsync(CapabilityGate.GatedUserId(context.User), documentId, ct),
                     Msg181DeleteFailed, new { code = Msg180Deleted, message = "Đã xoá tài liệu khỏi kho của bạn." }));
 
-        Change("POST", "/api/folders", Msg190FolderCreateFailed,
+        Change("/api/folders", Msg190FolderCreateFailed).MapPost("",
             async (CreateFolderBody body, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
             {
                 var outcome = await service.CreateFolderAsync(CapabilityGate.GatedUserId(context.User), body.ParentId, body.Name, ct);
@@ -88,15 +88,15 @@ public static class PersonalLibraryEndpoints
                     ? Results.Json(new { code = Msg187FolderCreated, message = "Đã tạo thư mục.", folder }, statusCode: StatusCodes.Status201Created)
                     : Error(outcome.Failure, Msg190FolderCreateFailed);
             });
-        Change("PUT", "/api/folders/{folderId:guid}/name", Msg192FolderRenameFailed,
+        Change("/api/folders/{folderId:guid}/name", Msg192FolderRenameFailed).MapPut("",
             async (Guid folderId, NameBody body, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
                 Saved(await service.RenameFolderAsync(CapabilityGate.GatedUserId(context.User), folderId, body.Name, ct),
                     Msg192FolderRenameFailed, folder => new { code = Msg191FolderRenamed, message = "Đã đổi tên thư mục.", folder }));
-        Change("PUT", "/api/folders/{folderId:guid}/parent", Msg195FolderMoveFailed,
+        Change("/api/folders/{folderId:guid}/parent", Msg195FolderMoveFailed).MapPut("",
             async (Guid folderId, ParentBody body, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
                 Saved(await service.MoveFolderAsync(CapabilityGate.GatedUserId(context.User), folderId, body.ParentId, ct),
                     Msg195FolderMoveFailed, folder => new { code = Msg194FolderMoved, message = "Đã chuyển thư mục.", folder }));
-        Change("DELETE", "/api/folders/{folderId:guid}", Msg198FolderDeleteFailed,
+        Change("/api/folders/{folderId:guid}", Msg198FolderDeleteFailed).MapDelete("",
             async (Guid folderId, HttpContext context, IPersonalLibraryService service, CancellationToken ct) =>
                 Done(await service.DeleteFolderAsync(CapabilityGate.GatedUserId(context.User), folderId, ct),
                     Msg198FolderDeleteFailed, new { code = Msg197FolderDeleted, message = "Đã xoá thư mục." }));
@@ -115,8 +115,8 @@ public static class PersonalLibraryEndpoints
             Content(context, await service.OpenContentAsync(CapabilityGate.GatedUserId(context.User), userId, documentId, ct),
                 download));
 
-        void Change(string method, string pattern, string failedCode, Delegate handler)
-            => app.MapGroup(pattern).RequireActiveUser(Failed(failedCode)).MapMethods("", [method], handler);
+        // Each change maps its own lambda, not a Delegate: the request delegate generator builds it at compile time.
+        RouteGroupBuilder Change(string pattern, string failedCode) => app.MapGroup(pattern).RequireActiveUser(Failed(failedCode));
     }
 
     /// <summary>UC-39: the destination is checked before the body is read, then the same file checks and write order as UC-36a AF-1.</summary>
