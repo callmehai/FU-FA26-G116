@@ -50,7 +50,7 @@ public static class MeetingDocumentEndpoints
     internal const string StorageFullMessage =
         "Bộ nhớ tài liệu của hệ thống đã đầy. Chưa có tài liệu nào được tải lên. Hãy báo quản trị viên.";
     /// <summary>MSG164 and MSG288, for the vote and library uploads as well (UC-36a, UC-39, NFR, UC-36b).</summary>
-    internal const string InvalidFilesMessage = "Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB.";
+    internal const string InvalidFilesMessage = "Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.";
     internal const string SubmissionTooLargeMessage = "Mỗi lần tải tối đa 10 tệp, tổng dung lượng không quá 100 MB.";
     private const string Msg349MeetingCancelled = "MSG349";
     private const string Msg382FileMissing = "MSG382";
@@ -178,7 +178,7 @@ public static class MeetingDocumentEndpoints
     }
 
     /// <summary>
-    /// Streams the stored bytes unchanged (BR-068); the browser renders PDF and DOCX itself.
+    /// Streams the stored bytes unchanged (BR-068); the browser renders PDF, DOCX and XLSX itself.
     /// <paramref name="download"/> marks the attachment as a download, refused for a Secret meeting and, to a Guest, for an
     /// Internal one (BR-081, ADR-0089).
     /// </summary>

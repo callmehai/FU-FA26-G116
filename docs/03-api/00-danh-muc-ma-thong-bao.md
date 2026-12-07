@@ -139,7 +139,7 @@ Các dòng nguồn UC trong bảng phía dưới được giữ để đối chi
 |---|---|---|---|
 | `MSG161` | 201 | Tải lên thành công, kèm `addedCount` và `documents` | Đã thêm tài liệu vào cuộc họp. |
 | `MSG162` | 403 | Xem được cuộc họp nhưng không còn là Chủ toạ/Thư ký hiện tại | Bạn không còn quyền thêm tài liệu vào cuộc họp này. |
-| `MSG164` | 400 | Không có tệp, không phải multipart, multipart hỏng, hoặc tệp có đuôi khác `.pdf`/`.docx` / nội dung không khớp đuôi / rỗng / quá 10 MB (UC-36a, UC-39, NFR, họp 19/11/2026; trước là 50 MB); `errors["files[i]"]` | Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB. |
+| `MSG164` | 400 | Không có tệp, không phải multipart, multipart hỏng, hoặc tệp có đuôi khác `.pdf`/`.docx`/`.xlsx` (thêm `.xlsx` theo góp ý hội đồng, SCRUM-285) / nội dung không khớp đuôi / rỗng / quá 10 MB (UC-36a, UC-39, NFR, họp 19/11/2026; trước là 50 MB); `errors["files[i]"]` | Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB. |
 | `MSG166` | 503 | Kho tệp/DB lỗi hoặc chưa cấu hình kho tệp, hoặc chờ quá 30 giây mà chưa tới lượt kiểm PDF (ADR-0044 §6); đã xoá object của lần tải | Không thêm được tài liệu. Chưa có tài liệu nào được thêm. Vui lòng thử lại. |
 | `MSG172` | 409 | Cuộc họp `Ended`, kể cả khi vừa kết thúc trong lúc tải | Không thể thêm tài liệu sau khi cuộc họp đã kết thúc. |
 | `MSG349` | 409 | Cuộc họp `Cancelled` (BR-028) | Cuộc họp đã huỷ nên không thay đổi được nữa. |
@@ -162,7 +162,7 @@ cấp thêm sau lượt test E2E 02/11/2026.
 | `MSG485` | 403 | `?download=true` bởi Khách mời với cuộc họp `Internal` (BR-081, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)) | Khách mời chỉ được xem trực tuyến, không được tải tài liệu của cuộc họp Nội bộ. |
 | `MSG160` | 503 | Như `MSG158` nhưng khi `?download=true` | Không tải về được tài liệu. Vui lòng thử lại. |
 | `MSG382` | 410 | GET content (xem hoặc tải về) của tài liệu cuộc họp, của kho cá nhân, hay kho của tài khoản đã khoá: dòng còn nhưng object đã mất hẳn khỏi kho tệp (`NoSuchKey`) — thử lại không có ích, FE không hiện nút Thử lại | Tệp của tài liệu này không còn trên kho lưu trữ nên không mở được. Hãy báo quản trị viên. |
-| `MSG383` | — | — (FE, trình xem) Tệp đã về trình duyệt nhưng pdf.js / docx-preview không vẽ được (tệp hỏng, định dạng chưa hỗ trợ); không có nút Thử lại | Trình duyệt không hiển thị được tệp này. Tệp có thể bị hỏng hoặc dùng định dạng chưa hỗ trợ. |
+| `MSG383` | — | — (FE, trình xem) Tệp đã về trình duyệt nhưng pdf.js / docx-preview / bộ đọc XLSX không vẽ được (tệp hỏng, định dạng chưa hỗ trợ); không có nút Thử lại | Trình duyệt không hiển thị được tệp này. Tệp có thể bị hỏng hoặc dùng định dạng chưa hỗ trợ. |
 
 ## Kho tài liệu cá nhân — contract Backend SCRUM-110, SCRUM-111 (SCRUM-58)
 
@@ -195,7 +195,7 @@ cấp thêm sau lượt test E2E 02/11/2026.
 | `MSG197` | 200 | Xoá thư mục | Đã xoá thư mục. |
 | `MSG198` | 503 | Xoá thư mục lỗi DB | Không xoá được thư mục. Thư mục không thay đổi. |
 | `MSG346` | 409 | Bộ nhớ tài liệu của cả hệ thống không đủ chỗ cho lần tải (ADR-0034, ADR-0084, `FileStorage:MaxTotalGigabytes`, mặc định 250 GB): vào kho (UC-39), vào cuộc họp hoặc vào mục nghị sự (UC-36a, UC-36b AF-1); không tệp nào được thêm | Bộ nhớ tài liệu của hệ thống đã đầy. Chưa có tài liệu nào được tải lên. Hãy báo quản trị viên. |
-| `MSG347` | 400 | Đổi tên tài liệu: tên trống hoặc chỉ có phần đuôi, có ký tự điều khiển, dài quá 255 ký tự, hoặc đổi phần đuôi `.pdf`/`.docx` | Tên tài liệu không hợp lệ. Tên không được trống và phải giữ phần đuôi .pdf hoặc .docx của tệp. |
+| `MSG347` | 400 | Đổi tên tài liệu: tên trống hoặc chỉ có phần đuôi, có ký tự điều khiển, dài quá 255 ký tự, hoặc đổi phần đuôi `.pdf`/`.docx`/`.xlsx` | Tên tài liệu không hợp lệ. Tên không được trống và phải giữ phần đuôi .pdf, .docx hoặc .xlsx của tệp. |
 | `MSG348` | 400 | Tên thư mục quá 400 ký tự; góp ý quá 4.000 ký tự (SCRUM-23) | Nội dung vượt quá độ dài cho phép. |
 
 Dùng lại cho cùng tình huống: `MSG164`/`MSG288` (tải lên kho, như UC-36a AF-1), `MSG158`/`MSG160` (mở tệp trong kho
@@ -1050,7 +1050,7 @@ Các mã dưới đây cấp cho đặc tả ngày 14/10/2026; trạng thái the
 | `MSG161` | UC-36a / Normal Flow · Đã triển khai SCRUM-107 | Documents added to the Meeting successfully. |
 | `MSG162` | UC-36a / EX-1 · Đã triển khai SCRUM-107 | You no longer have permission to add documents to this Meeting. |
 | `MSG163` | ADR-0020 · Ngừng dùng | Retired: document addition and Agenda Item linking are separate operations under ADR-0020. Do not reuse. |
-| `MSG164` | UC-36a / EX-3 (also no file or an invalid request); UC-39 / EX-1 · Đã triển khai SCRUM-107 | Select valid PDF or DOCX files, each no larger than 10 MB. |
+| `MSG164` | UC-36a / EX-3 (also no file or an invalid request); UC-39 / EX-1 · Đã triển khai SCRUM-107 | Select valid PDF, DOCX or XLSX files, each no larger than 10 MB. |
 | `MSG165` | UC-36a / EX-4 · Đã triển khai SCRUM-112 | One or more selected documents are already attached to the Meeting. |
 | `MSG166` | UC-36a / EX-5 · Đã triển khai SCRUM-107 | Unable to add the documents. No documents were added. Please try again. |
 | `MSG167` | UC-36c / Normal Flow · Đã triển khai SCRUM-112 | Document removed from the Meeting successfully. |
@@ -1092,7 +1092,7 @@ Các mã dưới đây cấp cho đặc tả ngày 14/10/2026; trạng thái the
 | `MSG203` | Retired — mandatory PDF page reference removed · Ngừng dùng | Retired: a PDF comment does not require a page reference. Do not reuse. |
 | `MSG204` | UC-38 / EX-4 · Đã triển khai SCRUM-23 | Unable to load the document comments. Please try again. |
 | `MSG346` | UC-36a, UC-36b, UC-39, PO 27/10/2026 (hạn mức của cả hệ thống, ADR-0034; 250 GB từ 24/11/2026, ADR-0084) · Đã triển khai SCRUM-111; đặc tả đã bổ sung (BA 27/10/2026) | The system's document storage is full. No documents were uploaded. Please contact an administrator. |
-| `MSG347` | UC-40b (tên phải giữ phần đuôi của tệp) · Đã triển khai SCRUM-111; đặc tả đã bổ sung (BA 27/10/2026) | The document name is not valid. It must not be blank and must keep the.pdf or.docx extension of the file. |
+| `MSG347` | UC-40b (tên phải giữ phần đuôi của tệp) · Đã triển khai SCRUM-111; đặc tả đã bổ sung (BA 27/10/2026) | The document name is not valid. It must not be blank and must keep the .pdf, .docx or .xlsx extension of the file. |
 | `MSG348` | UC-41a, UC-41b, UC-38 (độ dài tối đa) · Đã triển khai SCRUM-110, SCRUM-23 | The text is longer than allowed. |
 
 

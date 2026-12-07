@@ -65,6 +65,26 @@ public sealed class MeetingDocumentEndpointsTests(DocumentFixture fixture) : IAs
     }
 
     [Fact]
+    public async Task An_xlsx_is_uploaded_listed_and_served_back_unchanged()
+    {
+        // SCRUM-285 (review council 03/12/2026).
+        var s = await fixture.Seed();
+        using var client = fixture.Client(s.Secretary);
+        var bytes = SampleFiles.Xlsx();
+
+        var body = await AssertCode(await client.PostAsync(s.Url, DocumentFixture.Form(("Số liệu quý 3.xlsx", bytes, "4"))), 201, "MSG161");
+
+        var added = Assert.Single(body.GetProperty("documents").EnumerateArray());
+        Assert.Equal(DocumentFileRules.XlsxContentType, added.GetProperty("contentType").GetString());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, added.GetProperty("pageCount").ValueKind);
+        using var member = fixture.Client(s.Member);
+        var response = await member.GetAsync(s.ContentUrl(added.GetProperty("id").GetGuid()));
+        Assert.Equal(200, (int)response.StatusCode);
+        Assert.Equal(bytes, await response.Content.ReadAsByteArrayAsync());
+        Assert.Equal(DocumentFileRules.XlsxContentType, response.Content.Headers.ContentType!.MediaType);
+    }
+
+    [Fact]
     public async Task Chair_may_upload_too()
     {
         var s = await fixture.Seed(MeetingStatus.Draft);
@@ -78,6 +98,8 @@ public sealed class MeetingDocumentEndpointsTests(DocumentFixture fixture) : IAs
     [InlineData("broken.docx")]   // a zip without word/document.xml
     [InlineData("header.pdf")]    // "%PDF-" and "%%EOF" with nothing between: the old header-only check let it in
     [InlineData("padded.pdf")]    // a real PDF with junk after its end, which sends a parser on a minutes-long search
+    [InlineData("macro.xlsx")]    // a macro-enabled workbook renamed to .xlsx (SCRUM-285)
+    [InlineData("so-lieu.xls")]   // Excel 97–2003 is not taken, whatever is inside
     public async Task A_file_that_is_not_really_pdf_or_docx_rejects_the_whole_submission(string badName)
     {
         var s = await fixture.Seed();
@@ -86,6 +108,8 @@ public sealed class MeetingDocumentEndpointsTests(DocumentFixture fixture) : IAs
         {
             "anh.pdf" => SampleFiles.Png(),
             "macro.docx" => SampleFiles.Docx("application/vnd.ms-word.document.macroEnabled.main+xml"),
+            "macro.xlsx" => SampleFiles.Xlsx("application/vnd.ms-excel.sheet.macroEnabled.main+xml"),
+            "so-lieu.xls" => SampleFiles.Xlsx(),
             "header.pdf" => "%PDF-1.4\n% chi co header\n%%EOF\n"u8.ToArray(),
             "padded.pdf" => [.. SampleFiles.Pdf("padded"), .. new byte[64 * 1024]],
             _ => SampleFiles.Docx(withDocument: false),
@@ -153,7 +177,7 @@ public sealed class MeetingDocumentEndpointsTests(DocumentFixture fixture) : IAs
         SampleFiles.Pdf().CopyTo(bytes, 0);
 
         var body = await AssertCode(await client.PostAsync(s.Url, DocumentFixture.Form(("lon.pdf", bytes, "1"))), 400, "MSG164");
-        Assert.Equal("Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB.", body.GetProperty("message").GetString());
+        Assert.Equal("Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.", body.GetProperty("message").GetString());
         Assert.Equal("lon.pdf: tệp lớn hơn 10 MB.", body.GetProperty("errors").GetProperty("files[0]")[0].GetString());
     }
 

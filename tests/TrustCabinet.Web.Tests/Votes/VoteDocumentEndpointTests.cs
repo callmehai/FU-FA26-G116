@@ -138,7 +138,7 @@ public sealed class VoteDocumentEndpointTests(DocumentFixture fixture) : IAsyncL
         (status, code, body) = await Read(await chair.PostAsync($"{Documents(s, vote)}/upload",
             DocumentFixture.Form(("lớn.pdf", big, "1"))));
         Assert.Equal((400, "MSG164"), (status, code));
-        Assert.Equal("Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB.", body.GetProperty("message").GetString());
+        Assert.Equal("Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.", body.GetProperty("message").GetString());
         Assert.Equal((400, "MSG288"), Pick(await Read(await chair.PostAsync($"{Documents(s, vote)}/upload",
             DocumentFixture.Form(Enumerable.Range(0, 11).Select(i => ($"{i}.pdf", SampleFiles.Pdf($"{i}"), (string?)"1")).ToArray())))));
 

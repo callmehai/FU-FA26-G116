@@ -54,6 +54,8 @@
   --danger-ink: #8e1b21;
   /* The PDF file icon: the red every reader knows PDF by; the one red that is not a warning. */
   --file-pdf: #d0342c;
+  /* The XLSX file icon: Excel's green (SCRUM-285). */
+  --file-xlsx: #1d6f42;
   /* Unread counts on the blue sidebar: brighter than --danger so it reads on blue. */
   --alert-dot: #d93a3a;
 
@@ -5155,6 +5157,7 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
 .file-icon-text { fill: #fff; font-family: inherit; font-weight: 700; letter-spacing: .2px; }
 .file-icon-pdf { color: var(--file-pdf); }
 .file-icon-docx { color: var(--chip-blue-fg); }
+.file-icon-xlsx { color: var(--file-xlsx); }
 .online-only {
   display: inline-flex;
   align-self: flex-start;
@@ -5405,6 +5408,17 @@ a.library-crumb:hover { color: var(--brand); text-decoration: underline; text-un
 /* The file's own CSS is scoped by a shadow root (renderers.tsx); paint containment keeps what it positions
    (fixed, absolute, z-index) inside the sheet, so a crafted DOCX cannot cover the header with a fake button. */
 .docx-sheet { margin: 0 auto; padding: 40px 48px; background: var(--surface); box-shadow: var(--shadow-sm); color: var(--ink); contain: paint; overflow-x: auto; }
+/* SCRUM-285: an XLSX as Excel's grid. The sheet is as wide as its columns and scrolls with the stage; headers are grey
+   like Excel's, numbers right-aligned. A cell keeps its line breaks and wraps past 320px. */
+/* The stage scrolls sideways under a wide sheet; the tabs and the note stay in view. */
+.xlsx-tabs { position: sticky; left: 0; margin-bottom: 12px; }
+.xlsx-note { position: sticky; left: 0; margin: 0 0 8px; }
+.xlsx-sheet { width: max-content; background: var(--surface); box-shadow: var(--shadow-sm); }
+.xlsx-table { border-collapse: collapse; color: var(--ink); font-size: 13px; }
+.xlsx-table th, .xlsx-table td { max-width: 320px; padding: 4px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.xlsx-table th { background: var(--surface-alt); color: var(--muted-ink); font-size: 12px; font-weight: 600; text-align: center; }
+.xlsx-table td.is-number { text-align: right; white-space: nowrap; }
+.xlsx-empty { margin: 0; padding: 48px 16px; color: var(--muted-ink); text-align: center; }
 @media (max-width: 720px) {
   .viewer-meeting { display: none; }
   .viewer-head { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }

@@ -322,6 +322,7 @@ public sealed class PersonalLibraryService(IPersonalLibraryRepository library, S
     {
         "pdf" => DocumentFileRules.PdfContentType,
         "docx" => DocumentFileRules.DocxContentType,
+        "xlsx" => DocumentFileRules.XlsxContentType,
         _ => null,
     };
 

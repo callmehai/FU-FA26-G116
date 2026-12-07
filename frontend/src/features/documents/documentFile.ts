@@ -1,4 +1,4 @@
-import { PDF_TYPE, type MeetingDocument } from '../../types/document'
+import { PDF_TYPE, XLSX_TYPE, type MeetingDocument } from '../../types/document'
 
 const size = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
 
@@ -10,6 +10,19 @@ export function formatBytes(bytes: number) {
 }
 
 export const isPdf = (doc: Pick<MeetingDocument, 'contentType'>) => doc.contentType === PDF_TYPE
+
+/** The kinds of file a meeting or a library takes (the server's DocumentFileRules). */
+export type FileKind = 'pdf' | 'docx' | 'xlsx'
+
+/** A stored document's kind, from the type the server detected. */
+export const fileKind = (doc: Pick<MeetingDocument, 'contentType'>): FileKind =>
+  doc.contentType === PDF_TYPE ? 'pdf' : doc.contentType === XLSX_TYPE ? 'xlsx' : 'docx'
+
+/** A picked file's or a title's kind from its extension; null for one the server would refuse. */
+export function fileKindOfName(name: string): FileKind | null {
+  const extension = name.toLowerCase().split('.').pop()
+  return extension === 'pdf' || extension === 'docx' || extension === 'xlsx' ? extension : null
+}
 
 /** The line under a name: page count (PDF only, when known) and comments, when there are any. */
 export function documentFacts(doc: MeetingDocument) {

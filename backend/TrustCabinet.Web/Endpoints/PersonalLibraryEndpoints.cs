@@ -174,7 +174,7 @@ public static class PersonalLibraryEndpoints
         LibraryFailure.NameRequired => Json(400, Msg188FolderNameRequired, "Hãy nhập tên thư mục."),
         LibraryFailure.NameTooLong => Json(400, Msg348TextTooLong, "Nội dung vượt quá độ dài cho phép."),
         LibraryFailure.NameInvalid => Json(400, Msg347DocumentNameInvalid,
-            "Tên tài liệu không hợp lệ. Tên không được trống và phải giữ phần đuôi .pdf hoặc .docx của tệp."),
+            "Tên tài liệu không hợp lệ. Tên không được trống và phải giữ phần đuôi .pdf, .docx hoặc .xlsx của tệp."),
         LibraryFailure.TooDeep => Json(409, Msg189TooDeep, "Thư mục chỉ lồng tối đa 5 cấp."),
         LibraryFailure.IntoItself => Json(409, Msg193IntoItself, "Không thể chuyển thư mục vào chính nó hoặc thư mục con của nó."),
         LibraryFailure.NotEmpty => Json(409, Msg196FolderNotEmpty, "Chỉ xoá được thư mục rỗng."),

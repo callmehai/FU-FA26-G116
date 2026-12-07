@@ -1,0 +1,256 @@
+/**
+ * An XLSX read in the browser into plain text cells (SCRUM-285): the cached values Excel saved, no formulas run, no
+ * styles beyond what a number or a date needs to read right. Every cell becomes text that React escapes, so nothing in
+ * the file can reach the page as markup.
+ */
+
+export interface Cell {
+  text: string
+  /** A number or a date: right-aligned, as Excel shows it. */
+  numeric: boolean
+}
+
+export interface Sheet {
+  name: string
+  /** Rectangular: every row as wide as the widest, empty cells null. */
+  rows: (Cell | null)[][]
+  /** Rows or columns past the limits were left out. */
+  truncated: boolean
+}
+
+/** What one sheet draws at most: a table this size is already far past a meeting paper. */
+export const MAX_ROWS = 1000
+export const MAX_COLUMNS = 52
+/**
+ * The largest XML part inflated. A 10 MB upload can inflate to gigabytes, which would freeze the tab while it parses.
+ */
+const MAX_PART_BYTES = 32 * 1024 * 1024
+
+/** Excel's built-in number formats that matter for reading (ECMA-376 §18.8.30); the rest show as General. */
+const BUILT_IN_FORMATS: Record<number, string> = {
+  1: '0',
+  2: '0.00',
+  3: '#,##0',
+  4: '#,##0.00',
+  9: '0%',
+  10: '0.00%',
+  14: 'dd/mm/yyyy',
+  15: 'd-mmm-yy',
+  16: 'd-mmm',
+  17: 'mmm-yy',
+  18: 'h:mm',
+  19: 'h:mm:ss',
+  20: 'h:mm',
+  21: 'h:mm:ss',
+  22: 'dd/mm/yyyy h:mm',
+  45: 'mm:ss',
+  46: 'h:mm:ss',
+  47: 'mm:ss',
+}
+
+/** "AB12" → 27: the zero-based column of a cell reference. */
+export function columnIndex(ref: string) {
+  let n = 0
+  for (const ch of ref.toUpperCase()) {
+    const code = ch.charCodeAt(0)
+    if (code < 65 || code > 90) break
+    n = n * 26 + code - 64
+  }
+  return n - 1
+}
+
+/** 27 → "AB": the header Excel shows over a column. */
+export function columnName(index: number) {
+  let name = ''
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + ((n - 1) % 26)) + name
+  return name
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/**
+ * A number as its format shows it: a date or a time, a percentage, grouped thousands, fixed decimals — in Vietnamese
+ * notation (1.234,5). Literal text in the format (a currency word, a colour) is left out.
+ */
+export function formatNumber(value: number, formatCode: string | undefined, date1904 = false) {
+  // The positive section, without "quoted text", [colours and locales] and \escaped characters.
+  const code = (formatCode ?? '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '').split(';')[0]
+  const general = !code || code.toLowerCase() === 'general'
+  if (!general && /[dmyhs]/i.test(code)) {
+    const date = /[dy]/i.test(code) || !/[hs]/i.test(code)
+    const time = /[hs]/i.test(code)
+    const text = serialDate(value, date1904, date, time, /s/i.test(code))
+    if (text) return text
+  }
+  const percent = code.includes('%')
+  // General shows what the number holds; a format shows exactly its decimals, none when it has no point.
+  const decimals = general ? undefined : (/\.([0#?]+)/.exec(code)?.[1].length ?? 0)
+  const text = (percent ? value * 100 : value).toLocaleString('vi-VN', {
+    useGrouping: /[#0],[#0]/.test(code),
+    minimumFractionDigits: decimals ?? 0,
+    maximumFractionDigits: decimals ?? 10,
+  })
+  return percent ? `${text}%` : text
+}
+
+/** Excel's day count as dd/mm/yyyy and/or HH:mm(:ss); null for a number no date can be. */
+function serialDate(value: number, date1904: boolean, date: boolean, time: boolean, seconds: boolean) {
+  if (!Number.isFinite(value) || value < 0 || value > 2958465) return null
+  const days = Math.floor(value)
+  // 1900 dates count the 29/02/1900 Lotus thought existed: day 60 is that, day 61 is 01/03/1900.
+  const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, days < 61 ? 31 : 30)
+  const d = new Date(epoch + days * 86_400_000 + Math.round((value - days) * 86_400) * 1000)
+  const parts = []
+  if (date) parts.push(`${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`)
+  if (time)
+    parts.push(`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}${seconds ? `:${pad(d.getUTCSeconds())}` : ''}`)
+  return parts.join(' ')
+}
+
+/** Elements by local name, whatever prefix the writer used (`<sheet>`, `<x:sheet>`, Strict's namespace). */
+const all = (root: Document | Element, name: string) => Array.from(root.getElementsByTagNameNS('*', name))
+const first = (root: Document | Element, name: string) =>
+  root.getElementsByTagNameNS('*', name)[0] as Element | undefined
+/** Direct children by local name: a sheet has tens of thousands of cells, and a live collection per cell is slow. */
+const children = (el: Element, name: string) => Array.from(el.children).filter((c) => c.localName === name)
+/** The relationship id of `<sheet r:id>`, in the Transitional or the Strict relationships namespace. */
+const relationshipId = (el: Element) =>
+  Array.from(el.attributes).find((a) => a.localName === 'id' && a.namespaceURI)?.value
+
+/** A relationship target against the folder of the part that names it; a leading "/" is from the package root. */
+function resolve(folder: string, target: string) {
+  const parts = target.startsWith('/') ? [] : folder.split('/').filter(Boolean)
+  for (const part of target.split('/')) {
+    if (part === '..') parts.pop()
+    else if (part && part !== '.') parts.push(part)
+  }
+  return parts.join('/')
+}
+
+const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
+const relsOf = (path: string) => `${folderOf(path)}_rels/${path.slice(path.lastIndexOf('/') + 1)}.rels`
+
+/** The visible sheets of a workbook. Throws when the file is not one this reader can draw (MSG383). */
+export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
+  const { default: JSZip } = await import('jszip')
+  const zip = await JSZip.loadAsync(blob)
+
+  async function xml(path: string) {
+    const file = zip.file(path)
+    if (!file) return null
+    // JSZip keeps the central directory's size here; not public API, so a missing one means "unknown", not "too big".
+    const size = (file as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize
+    if (size !== undefined && size > MAX_PART_BYTES) throw new Error(`${path} is too large to draw`)
+    const doc = new DOMParser().parseFromString(await file.async('string'), 'application/xml')
+    if (doc.getElementsByTagName('parsererror').length) throw new Error(`${path} is not XML`)
+    return doc
+  }
+
+  /** Relationship id → part path, and the first part of a type, for the part at `path`. */
+  async function relationships(path: string) {
+    const rels = await xml(relsOf(path))
+    const byId = new Map<string, string>()
+    const byType = new Map<string, string>()
+    for (const rel of rels ? all(rels, 'Relationship') : []) {
+      if (rel.getAttribute('TargetMode') === 'External') continue
+      const target = resolve(folderOf(path), rel.getAttribute('Target') ?? '')
+      byId.set(rel.getAttribute('Id') ?? '', target)
+      const type = (rel.getAttribute('Type') ?? '').split('/').pop() ?? ''
+      if (!byType.has(type)) byType.set(type, target)
+    }
+    return { byId, byType }
+  }
+
+  // The workbook is whichever part the package relationship names, as the server checked (DocumentFileRules).
+  const workbookPath = (await relationships('')).byType.get('officeDocument')
+  const workbook = workbookPath ? await xml(workbookPath) : null
+  if (!workbookPath || !workbook) throw new Error('No workbook part')
+  const parts = await relationships(workbookPath)
+  const date1904 = ['1', 'true'].includes(first(workbook, 'workbookPr')?.getAttribute('date1904') ?? '')
+
+  const stringsPart = parts.byType.get('sharedStrings')
+  const stringsXml = stringsPart ? await xml(stringsPart) : null
+  // A rich-text string is several runs; its phonetic guide (rPh) is not part of the text.
+  const strings = stringsXml
+    ? all(stringsXml, 'si').map((si) =>
+        all(si, 't')
+          .filter((t) => t.parentElement?.localName !== 'rPh')
+          .map((t) => t.textContent ?? '')
+          .join(''),
+      )
+    : []
+
+  const stylesPart = parts.byType.get('styles')
+  const styles = stylesPart ? await xml(stylesPart) : null
+  const customFormats = new Map(
+    (styles ? all(styles, 'numFmt') : []).map((f) => [
+      Number(f.getAttribute('numFmtId')),
+      f.getAttribute('formatCode') ?? '',
+    ]),
+  )
+  const cellFormats = (styles && first(styles, 'cellXfs') ? all(first(styles, 'cellXfs')!, 'xf') : []).map((xf) => {
+    const id = Number(xf.getAttribute('numFmtId') ?? 0)
+    return customFormats.get(id) ?? BUILT_IN_FORMATS[id]
+  })
+
+  const sheets: Sheet[] = []
+  for (const entry of all(workbook, 'sheet')) {
+    // Hidden sheets stay hidden, as in Excel.
+    if (['hidden', 'veryHidden'].includes(entry.getAttribute('state') ?? '')) continue
+    const path = parts.byId.get(relationshipId(entry) ?? '')
+    const sheet = path ? await xml(path) : null
+    // A chart sheet or a dialog sheet has no grid to draw.
+    if (!sheet || !first(sheet, 'sheetData')) continue
+    sheets.push(readSheet(entry.getAttribute('name') ?? '', sheet))
+  }
+  if (sheets.length === 0) throw new Error('No sheet to draw')
+  return sheets
+
+  function readSheet(name: string, sheet: Document): Sheet {
+    const rows: (Cell | null)[][] = []
+    let truncated = false
+    let width = 0
+    let rowNumber = 0
+    // ponytail: every row is read, even past MAX_ROWS, to know whether anything was left out; fine at 10 MB a file.
+    for (const row of children(first(sheet, 'sheetData')!, 'row')) {
+      rowNumber = Number(row.getAttribute('r')) || rowNumber + 1
+      const cells: (Cell | null)[] = []
+      let column = -1
+      for (const c of children(row, 'c')) {
+        const ref = c.getAttribute('r')
+        column = ref ? columnIndex(ref) : column + 1
+        const cell = readCell(c)
+        // Only a value counts: Excel writes formatted but empty cells and rows far past the data.
+        if (!cell) continue
+        if (column >= MAX_COLUMNS || rowNumber > MAX_ROWS) truncated = true
+        else cells[column] = cell
+      }
+      if (cells.length === 0) continue
+      rows[rowNumber - 1] = cells
+      width = Math.max(width, cells.length)
+    }
+    // Excel shows the empty rows and cells between the filled ones; so does the table.
+    const grid = Array.from({ length: rows.length }, (_, i) =>
+      Array.from({ length: width }, (_, j) => rows[i]?.[j] ?? null),
+    )
+    return { name, rows: grid, truncated }
+  }
+
+  function readCell(c: Element): Cell | null {
+    const type = c.getAttribute('t')
+    const value = children(c, 'v')[0]?.textContent ?? null
+    if (type === 'inlineStr') {
+      const text = all(children(c, 'is')[0] ?? c, 't')
+        .map((t) => t.textContent ?? '')
+        .join('')
+      return text ? { text, numeric: false } : null
+    }
+    if (value === null || value === '') return null
+    if (type === 's') return { text: strings[Number(value)] ?? '', numeric: false }
+    if (type === 'b') return { text: value === '1' ? 'TRUE' : 'FALSE', numeric: false }
+    if (type === 'str' || type === 'e' || type === 'd') return { text: value, numeric: false }
+    const number = Number(value)
+    if (!Number.isFinite(number)) return { text: value, numeric: false }
+    return { text: formatNumber(number, cellFormats[Number(c.getAttribute('s') ?? 0)], date1904), numeric: true }
+  }
+}

@@ -24,8 +24,17 @@ public static class DocumentFileRules
 
     public const string PdfContentType = "application/pdf";
     public const string DocxContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    /// <summary>Excel workbook (SCRUM-285, review council 03/12/2026). Not .xls: a binary workbook can carry macros the
+    /// server cannot rule out cheaply.</summary>
+    public const string XlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-    private const string DocxMainContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+    /// <summary>The main part's declared type for each accepted package; macro-enabled and template types are absent,
+    /// so a DOCM, XLSM, DOTX or XLTX is refused.</summary>
+    private static readonly Dictionary<string, string> PackageMainContentTypes = new()
+    {
+        ["application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"] = DocxContentType,
+        ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"] = XlsxContentType,
+    };
     /// <summary>Transitional, and ISO 29500 Strict (Word's "Strict Open XML Document").</summary>
     private static readonly string[] OfficeDocumentRelationships =
     [
@@ -52,7 +61,7 @@ public static class DocumentFileRules
     private const int PackageXmlReadLimit = 1024 * 1024;
 
     /// <summary>
-    /// A real DOCX has a few dozen entries. ZipArchive loads the whole central directory into
+    /// A real DOCX or XLSX has a few dozen entries. ZipArchive loads the whole central directory into
     /// memory, so a crafted one packed with entries would cost many times its size per file.
     /// </summary>
     private const int MaxZipEntries = 5000;
@@ -113,16 +122,16 @@ public static class DocumentFileRules
             if (name is null) problem = "tên tệp không hợp lệ.";
             else if (candidate.Length == 0) problem = "tệp rỗng.";
             else if (candidate.Length > MaxFileBytes) problem = "tệp lớn hơn 10 MB.";
-            else if (ExpectedContentType(name) is not { } expected) problem = "chỉ nhận tệp .pdf hoặc .docx.";
+            else if (ExpectedContentType(name) is not { } expected) problem = "chỉ nhận tệp .pdf, .docx hoặc .xlsx.";
             else
             {
                 await using var stream = candidate.OpenRead();
                 contentType = await DetectContentTypeAsync(stream, ct);
                 // The name must agree with the bytes: the file is downloaded under this name later,
                 // and a PDF-looking HTML page must not come back as "x.html" from our origin.
-                if (contentType != expected) problem = "không phải tệp PDF hoặc DOCX hợp lệ.";
+                if (contentType != expected) problem = "không phải tệp PDF, DOCX hoặc XLSX hợp lệ.";
                 else if (contentType == PdfContentType && (pageCount = await countPdfPages(stream, ct)) is null)
-                    problem = "không phải tệp PDF hoặc DOCX hợp lệ.";
+                    problem = "không phải tệp PDF, DOCX hoặc XLSX hợp lệ.";
                 else
                 {
                     stream.Position = 0;
@@ -142,8 +151,8 @@ public static class DocumentFileRules
         return errors.Count > 0 ? new(DocumentUploadFailure.Invalid, Errors: errors) : new(Files: files);
     }
 
-    /// <summary>PDF or DOCX from the bytes alone; null for anything else, including macro-enabled
-    /// documents and templates that share DOCX's zip layout, and zips too large to inspect safely.</summary>
+    /// <summary>PDF, DOCX or XLSX from the bytes alone; null for anything else, including macro-enabled
+    /// documents and templates that share their zip layout, and zips too large to inspect safely.</summary>
     public static async Task<string?> DetectContentTypeAsync(Stream stream, CancellationToken ct)
     {
         if (!stream.CanSeek) throw new ArgumentException("The file stream must be seekable.", nameof(stream));
@@ -173,7 +182,7 @@ public static class DocumentFileRules
             if (zip.GetEntry(partName[1..]) is null) return null;
             var types = (await ReadPackageXmlAsync(zip, "[Content_Types].xml", ct))?.Root;
             if (types is null) return null;
-            // The main part's own declaration, not any mention: a DOCM declares a macro-enabled type here.
+            // The main part's own declaration, not any mention: a DOCM or XLSM declares a macro-enabled type here.
             // An Override for the part wins, else the Default for its extension — which is all
             // System.IO.Packaging writes.
             var extension = Path.GetExtension(partName).TrimStart('.');
@@ -181,7 +190,7 @@ public static class DocumentFileRules
                     .FirstOrDefault(e => string.Equals((string?)e.Attribute("PartName"), partName, StringComparison.OrdinalIgnoreCase))
                 ?? types.Elements(ContentTypesNamespace + "Default")
                     .FirstOrDefault(e => string.Equals((string?)e.Attribute("Extension"), extension, StringComparison.OrdinalIgnoreCase));
-            return (string?)declared?.Attribute("ContentType") == DocxMainContentType ? DocxContentType : null;
+            return (string?)declared?.Attribute("ContentType") is { } main ? PackageMainContentTypes.GetValueOrDefault(main) : null;
         }
         catch (Exception ex) when (ex is InvalidDataException or XmlException)
         {
@@ -228,7 +237,8 @@ public static class DocumentFileRules
 
     private static string? ExpectedContentType(string fileName)
         => fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? PdfContentType
-            : fileName.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ? DocxContentType : null;
+            : fileName.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ? DocxContentType
+            : fileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) ? XlsxContentType : null;
 
     /// <summary>The last path segment, trimmed; null when nothing usable is left.</summary>
     public static string? NormalizeFileName(string? fileName)

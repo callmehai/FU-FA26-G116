@@ -12,7 +12,7 @@ public class DocumentComment : Entity
     public Guid MeetingDocumentId { get; set; }
     public MeetingDocument MeetingDocument { get; set; } = null!;
 
-    /// <summary>1-based page the comment refers to; PDF only, since DOCX has no pages in the viewer.</summary>
+    /// <summary>1-based page the comment refers to; PDF only, since DOCX and XLSX have no pages in the viewer.</summary>
     public int? PageNumber { get; set; }
 
     /// <summary>Null for a top-level comment.</summary>

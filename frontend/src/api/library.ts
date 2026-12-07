@@ -16,7 +16,7 @@ type Done = { code: string; message: string }
  * UC-37: every folder, and the documents at `folderId` (root when null). `q` searches that place only.
  * `meetingId` sets `inMeeting` on the documents whose file is already in that meeting (SCRUM-124).
  */
-export function getLibrary(folderId: string | null, q = '', type: '' | 'pdf' | 'docx' = '', meetingId?: string) {
+export function getLibrary(folderId: string | null, q = '', type: '' | 'pdf' | 'docx' | 'xlsx' = '', meetingId?: string) {
   const params = new URLSearchParams()
   if (folderId) params.set('folderId', folderId)
   if (meetingId) params.set('meetingId', meetingId)
