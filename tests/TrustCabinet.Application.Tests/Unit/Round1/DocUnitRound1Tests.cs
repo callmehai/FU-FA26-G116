@@ -32,6 +32,7 @@ public sealed class DocUnitRound1Tests
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly FakeAuditService _audit = new();
     private readonly FakeAgendaEffects _agenda;
+    private readonly FakeDocumentWatermarker _watermarker = new();
     private readonly FakePersonalLibraryRepository _library = new();
     private readonly FakeDocumentCommentRepository _comments = new();
     private readonly Guid _secretary = Guid.CreateVersion7();
@@ -63,7 +64,7 @@ public sealed class DocUnitRound1Tests
             new StoredFileWriter(_storedFiles, _storage, _unitOfWork, new FixedClock(Now),
                 Options.Create(options ?? new FileStorageOptions()),
                 (ILogger<StoredFileWriter>)(writerLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<StoredFileWriter>.Instance)),
-            _storage, _audit, _agenda, _unitOfWork, new FixedClock(Now),
+            _storage, _audit, _agenda, _watermarker, _unitOfWork, new FixedClock(Now),
             (ILogger<MeetingDocumentService>)(logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<MeetingDocumentService>.Instance));
 
     private PersonalLibraryService LibraryService(
@@ -623,10 +624,13 @@ public sealed class DocUnitRound1Tests
             new ParticipantActor(_member), true);
 
         Assert.Equal(DocumentReadFailure.None, outcome.Failure);
-        Assert.Equal(("M1.pdf", "application/pdf", 7L), (outcome.Content!.FileName, outcome.Content.ContentType,
-            outcome.Content.ByteSize));
+        // The copy handed over is the stamped one (ADR-0103), so its size is the copy's.
+        var (_, watermark) = Assert.Single(_watermarker.Stamps);
+        Assert.Equal(("M1.pdf", "application/pdf", outcome.Content!.Content.Length), (outcome.Content.FileName,
+            outcome.Content.ContentType, outcome.Content.ByteSize));
         Assert.Equal([AuditActions.DocumentDownloaded], _audit.Actions);
-        Assert.Equivalent(new { meetingId = _meeting, fileName = "M1.pdf", sensitivity = "Internal" }, _audit.Details.Single());
+        Assert.Equivalent(new { meetingId = _meeting, fileName = "M1.pdf", sensitivity = "Internal", watermark },
+            _audit.Details.Single());
     }
 
     [Fact(DisplayName = "MeetingDocumentService.OpenContentAsync: no audit row, no internal download")]

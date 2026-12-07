@@ -181,13 +181,29 @@ tài khoản đang hoạt động, **hoặc token Khách** của UC-04 — xem [
 
 ### `GET /api/meetings/{meetingId}/documents/{meetingDocumentId}/content[?download=true]` — UC-35b
 
-Trả **đúng byte đã tải lên**, đọc theo luồng từ kho tệp qua backend, không chuyển đổi (BR-068). Trình duyệt
-tự dựng bản xem: PDF bằng pdf.js, DOCX bằng `docx-preview`, XLSX bằng bộ đọc của FE (`features/documents/xlsx.ts`).
+Lần **xem** trả **đúng byte đã tải lên**, đọc theo luồng từ kho tệp qua backend, không chuyển đổi (BR-068). Trình
+duyệt tự dựng bản xem: PDF bằng pdf.js, DOCX bằng `docx-preview`, XLSX bằng bộ đọc của FE (`features/documents/xlsx.ts`),
+và FE phủ lên trên các dòng chéo tên, email người đang xem và giờ mở (watermark,
+[ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md), SCRUM-286).
+
+Lần **tải về** trả **một bản sao có watermark**, tệp gốc trong kho không đổi
+([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)). Dòng watermark là
+`{họ tên} · {email} · {HH:mm dd/MM/yyyy}` theo giờ Việt Nam; người dùng nội bộ lấy họ tên và email tài khoản, Khách lấy
+tên và email trên lời mời (`InvitedName`, không phải tên tự khai). Mỗi loại tệp gắn một cách:
+
+| Loại | Cách gắn |
+|---|---|
+| PDF | Bảy dòng chữ xám mờ xoay 35° trên một trang vuông, phủ lên **mọi trang** (QuestPDF vẽ, qpdf của QuestPDF chồng lớp). Số trang và nội dung giữ nguyên |
+| DOCX | Watermark kiểu Word (Design → Watermark: hình chữ VML bạc, mờ 50%, chéo 45°, sau chữ) chèn vào **mọi header** tệp đang dùng; section đầu chưa có header loại nào cần (mặc định, trang đầu khi có `titlePg`, trang chẵn khi bật `evenAndOddHeaders`) thì được thêm header riêng chỉ có watermark |
+| XLSX | Excel không có watermark: dòng đặt ở giữa **header trang** của mọi worksheet (`oddHeader`, cả `evenHeader`/`firstHeader` khi sheet dùng). Hiện khi in hoặc xem Page Layout; header giữa cũ của bản sao bị thay |
+
+Không gắn được (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không** trả bản chưa gắn:
+`422/MSG487`. Lần xem vẫn được.
 
 | Header | Giá trị |
 |---|---|
 | `Content-Type` | `contentType` đã lưu lúc tải lên (nhận diện theo nội dung) |
-| `Content-Length` | `byteSize` |
+| `Content-Length` | `byteSize` khi xem; độ dài bản sao có watermark khi tải về |
 | `Content-Disposition` | luôn `attachment; filename=…; filename*=UTF-8''…` — origin của mình không bao giờ render tệp tải lên thành trang |
 | `Cache-Control` | `private, no-store` |
 | `X-Content-Type-Options` | `nosniff` |
@@ -201,8 +217,9 @@ ASP.NET Core trả `400` không có `code`.
 duyệt. Với cuộc họp `Secret`, server chặn `download=true` và FE ẩn nút Tải về, nhưng người xem được vẫn có thể lưu
 blob đó (hoặc gọi `content` không có `download`); lần đó được ghi kiểm toán là `document.viewed`, vì server không
 phân biệt được. Đây là rủi ro đã biết khi không chuyển đổi tệp trên server (ADR-0018), không phải lỗ hổng sửa được ở
-endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server, không đóng dấu tên người
-xem). Cùng giới hạn đó áp cho Khách ở cuộc họp `Internal` (ADR-0089): `download=true` bị `MSG485` và nút Tải về bị ẩn,
+endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server). Từ SCRUM-286 trình xem phủ
+watermark tên người xem lên màn hình, nên ảnh chụp màn hình có tên; blob lưu từ lần xem thì vẫn là tệp gốc không có
+watermark ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)). Cùng giới hạn đó áp cho Khách ở cuộc họp `Internal` (ADR-0089): `download=true` bị `MSG485` và nút Tải về bị ẩn,
 nhưng lần xem vẫn đưa đúng byte gốc; khác `Secret`, lần xem `Internal` **không** ghi kiểm toán (bảng ở ADR-0089), nên
 Khách lưu blob của lần xem thì không để lại dấu vết. Muốn có dấu vết thì phải ghi kiểm toán lần xem của Khách ở mức
 `Internal` — việc của PO quyết định, chưa làm trong SCRUM-282 (review PR #573).
@@ -211,7 +228,8 @@ Khách lưu blob của lần xem thì không để lại dấu vết. Muốn có
 xem thành công — `action` `document.viewed` (tài liệu Mật không tải được); cuộc họp `Internal` ghi một dòng cho mỗi lần
 thành viên nội bộ **tải về** — `action` `document.downloaded` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282; xem tài liệu `Internal` không ghi).
 Cả hai dòng có `objectType` `MeetingDocument`,
-`objectId` là MeetingDocument ID, `details` có `meetingId`, `fileName`, `sensitivity`; Khách đọc thì `actorId` là `null`
+`objectId` là MeetingDocument ID, `details` có `meetingId`, `fileName`, `sensitivity` và `watermark` (dòng đã gắn
+vào bản tải về, `null` với lần xem; ADR-0103); Khách đọc thì `actorId` là `null`
 và `details` có thêm `guestInvitationId`. **Lưu ý cho màn nhật ký (SCRUM-16):** `actorId = null` vốn nghĩa là
 hệ thống tự làm (BR-029); dòng có `details.guestInvitationId` là Khách, phải hiện là Khách (tên mời / email của lời
 mời), không phải "Hệ thống". Dòng được ghi sau khi mở được
@@ -229,6 +247,7 @@ cuộc họp `Internal` chỉ ghi lần tải về. Object đã mất (`MSG382`)
 | 403 | `MSG485` | `content?download=true` | Khách tải tài liệu của cuộc họp `Internal` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)); xem vẫn được, không ghi kiểm toán |
 | 503 | `MSG158` | `content` | Không đưa được tệp, lỗi tạm thời: kho chưa cấu hình hoặc lỗi, DB lỗi, không ghi được nhật ký kiểm toán |
 | 410 | `MSG382` | `content` (xem và tải về) | Dòng tài liệu còn nhưng object đã mất hẳn khỏi kho (`NoSuchKey`, ví dụ ai đó xoá thẳng trong bucket). Trước 02/11/2026 trả `MSG158` "Vui lòng thử lại", thử lại không bao giờ được |
+| 422 | `MSG487` | `content?download=true` | Không gắn được watermark vào bản tải về (PDF hỏng hay có mật khẩu, part XML quá lớn); không trả bản chưa gắn, xem vẫn được ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)) |
 | 503 | `MSG160` | `content?download=true` | Như `MSG158`. Riêng lỗi DB ở bước kiểm tài khoản đang hoạt động (trước khi đọc tham số) luôn trả `MSG158` |
 
 ### Khách đọc tài liệu (SCRUM-123)

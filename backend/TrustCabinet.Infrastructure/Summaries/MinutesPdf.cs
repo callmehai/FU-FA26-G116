@@ -258,7 +258,7 @@ public static class MinutesPdf
     /// The text as the font can draw it: composed (NFC) so a decomposed "ế" is one glyph, tabs and other controls as
     /// spaces, joiners and variation selectors dropped, and anything the font lacks as "?".
     /// </summary>
-    private static string Clean(string run)
+    internal static string Clean(string run)
     {
         var text = run.Normalize(NormalizationForm.FormC);
         var clean = new StringBuilder(text.Length);

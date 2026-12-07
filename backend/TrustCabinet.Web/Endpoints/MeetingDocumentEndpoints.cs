@@ -55,6 +55,7 @@ public static class MeetingDocumentEndpoints
     private const string Msg349MeetingCancelled = "MSG349";
     private const string Msg382FileMissing = "MSG382";
     private const string Msg485GuestInternalNoDownload = "MSG485";
+    private const string Msg487WatermarkFailed = "MSG487";
 
     /// <summary>MSG382, for the library's content endpoints as well.</summary>
     internal static IResult FileMissing() => Results.Json(new
@@ -178,9 +179,9 @@ public static class MeetingDocumentEndpoints
     }
 
     /// <summary>
-    /// Streams the stored bytes unchanged (BR-068); the browser renders PDF, DOCX and XLSX itself.
+    /// Streams the stored bytes unchanged to view (BR-068); the browser renders PDF, DOCX and XLSX itself.
     /// <paramref name="download"/> marks the attachment as a download, refused for a Secret meeting and, to a Guest, for an
-    /// Internal one (BR-081, ADR-0089).
+    /// Internal one (BR-081, ADR-0089), and hands over a copy stamped with the reader's name, email and time (ADR-0103).
     /// </summary>
     private static async Task<IResult> ContentAsync(Guid meetingId, Guid meetingDocumentId, HttpContext context,
         IMeetingDocumentService service, IMeetingGuestIdentityResolver identities, CancellationToken ct, bool download = false)
@@ -219,6 +220,9 @@ public static class MeetingDocumentEndpoints
                 "Tài liệu của cuộc họp Mật chỉ được xem trực tuyến, không được tải về."),
             DocumentReadFailure.GuestDownloadForbidden => (403, Msg485GuestInternalNoDownload,
                 "Khách mời chỉ được xem trực tuyến, không được tải tài liệu của cuộc họp Nội bộ."),
+            // ADR-0103: the file could not be stamped with the reader's name, so no copy leaves; the viewer still shows it.
+            DocumentReadFailure.WatermarkFailed => (422, Msg487WatermarkFailed,
+                "Không gắn được watermark vào tài liệu này nên không tải về được. Bạn vẫn xem trực tuyến được."),
             _ when readFailedCode == Msg157ListFailed => (500, Msg157ListFailed, "Không tải được danh sách tài liệu. Vui lòng thử lại."),
             _ when readFailedCode == Msg160DownloadFailed => (503, Msg160DownloadFailed, "Không tải về được tài liệu. Vui lòng thử lại."),
             _ => (503, Msg158ViewFailed, "Không hiển thị được tài liệu. Vui lòng thử lại."),

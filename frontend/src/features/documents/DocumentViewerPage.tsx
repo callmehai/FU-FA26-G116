@@ -19,6 +19,7 @@ import { DocxView, PdfView, XlsxView } from './renderers'
 import { ViewerZoom } from './ViewerZoom'
 import { ZOOMS } from './zoom'
 import { useDocumentDownload } from './useDocumentDownload'
+import { ViewerWatermark, WatermarkTip } from './ViewerWatermark'
 import { everyDocument, useMeetingDocuments } from './useMeetingDocuments'
 
 type Content =
@@ -33,7 +34,7 @@ type Content =
  * UC-35b Preview Meeting Document (SCRUM-21, wireframe 7.5 / 7.5b), full screen. The server sends
  * the original bytes (BR-068) and the browser draws them: a PDF page by page with pdf.js, a
  * DOCX as one flowing text with docx-preview, an XLSX as a grid (SCRUM-285). Every open of a Secret meeting's
- * document is audited by the server (BR-011).
+ * document is audited by the server (BR-011). The reader's name, email and the time lie across it (ADR-0103).
  *
  * A click in the app opens it over the page instead (`MeetingDocumentViewer` in DocumentOverlay, Hải 19/11/2026), so
  * the call room keeps its call; this route is what a link opened in a new tab lands on, and "‹ Tài liệu" closes a tab
@@ -241,6 +242,7 @@ function Viewer({
           <span className="viewer-download-label">Góp ý</span>
           {commentCount > 0 && <span className="viewer-count">{commentCount}</span>}
         </button>
+        <WatermarkTip canDownload={canDownload} />
         {canDownload ? (
           <button
             type="button"
@@ -258,6 +260,8 @@ function Viewer({
 
       <div className="viewer-body">
         <main className="viewer-stage" ref={stage}>
+          {/* ADR-0103: every meeting document shows who is reading it; a downloaded copy is stamped by the server. */}
+          {content.state.kind === 'loaded' && <ViewerWatermark />}
           {content.state.kind === 'error' ? (
             <div className="viewer-message">
               <div className="alert alert-error" role="alert">

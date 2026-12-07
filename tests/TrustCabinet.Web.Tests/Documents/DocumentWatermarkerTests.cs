@@ -1,0 +1,197 @@
+using System.IO.Compression;
+using System.Text;
+using System.Xml.Linq;
+using Microsoft.Extensions.Logging.Abstractions;
+using TrustCabinet.Domain.Documents;
+using TrustCabinet.Infrastructure.Documents;
+using UglyToad.PdfPig;
+
+namespace TrustCabinet.Web.Tests.Documents;
+
+/// <summary>The real stamping of a downloaded copy (SCRUM-286, ADR-0103), on files built the way Word and Excel write them.</summary>
+public sealed class DocumentWatermarkerTests
+{
+    private const string Line = "Nguyễn Văn A · a@trustcabinet.local · 09:30 07/12/2026";
+    private static readonly XNamespace W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    private static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    private static readonly XNamespace V = "urn:schemas-microsoft-com:vml";
+    private static readonly XNamespace S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+    private readonly DocumentWatermarker _watermarker = new(NullLogger<DocumentWatermarker>.Instance);
+
+    private async Task<byte[]?> Stamp(byte[] original, string contentType)
+    {
+        await using var stamped = await _watermarker.StampAsync(new MemoryStream(original), contentType, Line,
+            CancellationToken.None);
+        if (stamped is null) return null;
+        using var copy = new MemoryStream();
+        await stamped.CopyToAsync(copy);
+        Assert.Equal(copy.Length, stamped.Length);
+        return copy.ToArray();
+    }
+
+    [Fact]
+    public async Task Every_pdf_page_carries_the_line_and_the_pages_stay()
+    {
+        var stamped = await Stamp(SampleFiles.Pdf("gốc", pages: 3), DocumentFileRules.PdfContentType);
+
+        using var pdf = PdfDocument.Open(stamped!);
+        Assert.Equal(3, pdf.NumberOfPages);
+        foreach (var page in pdf.GetPages())
+        {
+            Assert.Equal(595, page.Width, 1);
+            // Seven diagonal lines per page; spacing between words is the reader's guess, so compare without it.
+            Assert.Contains(Line.Replace(" ", ""), page.Text.Replace(" ", ""));
+        }
+    }
+
+    [Fact]
+    public async Task A_damaged_pdf_or_an_unknown_type_is_not_stamped()
+    {
+        Assert.Null(await Stamp("%PDF-1.7\nnot really"u8.ToArray(), DocumentFileRules.PdfContentType));
+        Assert.Null(await Stamp(SampleFiles.Pdf(), "image/png"));
+    }
+
+    [Fact]
+    public async Task A_docx_without_headers_gets_one_with_the_watermark()
+    {
+        var stamped = await Stamp(Docx(sections: ["<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/></w:sectPr>"]),
+            DocumentFileRules.DocxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var sectPr = Part(zip, "word/document.xml").Descendants(W + "sectPr").Single();
+        // A header reference comes first in sectPr, before the page size (CT_SectPr is a sequence).
+        var reference = Assert.IsType<XElement>(sectPr.FirstNode);
+        Assert.Equal(W + "headerReference", reference.Name);
+        Assert.Equal("default", (string?)reference.Attribute(W + "type"));
+        var id = (string)reference.Attribute(R + "id")!;
+        var target = Part(zip, "word/_rels/document.xml.rels").Root!.Elements()
+            .Single(r => (string?)r.Attribute("Id") == id).Attribute("Target")!.Value;
+        Assert.Equal(Line, Watermark(Part(zip, "word/" + target)));
+        Assert.Contains(Part(zip, "[Content_Types].xml").Root!.Elements(),
+            o => (string?)o.Attribute("PartName") == "/word/" + target
+                && ((string?)o.Attribute("ContentType"))!.EndsWith("header+xml", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_docx_header_keeps_its_text_and_gains_the_watermark_in_every_section_and_kind()
+    {
+        // Two sections: the first with its own header and a first-page one, the second inheriting.
+        var stamped = await Stamp(Docx(
+            sections:
+            [
+                "<w:sectPr><w:headerReference w:type=\"default\" r:id=\"rIdH1\"/><w:titlePg/></w:sectPr>",
+                "<w:sectPr/>",
+            ],
+            headers: ("rIdH1", "header1.xml", "<w:p><w:pPr><w:pStyle w:val=\"Header\"/></w:pPr><w:r><w:t>Công văn số 12</w:t></w:r></w:p>")),
+            DocumentFileRules.DocxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var header = Part(zip, "word/header1.xml");
+        Assert.Equal(Line, Watermark(header));
+        // Same paragraph, after its properties, so the header gains no empty line.
+        var paragraph = Assert.Single(header.Root!.Elements(W + "p"));
+        Assert.Equal(W + "pPr", ((XElement)paragraph.FirstNode!).Name);
+        Assert.Contains("Công văn số 12", paragraph.Value);
+
+        var sections = Part(zip, "word/document.xml").Descendants(W + "sectPr").ToList();
+        // titlePg shows a first-page header the file did not have: it gets the watermark's own.
+        var kinds = sections[0].Elements(W + "headerReference").Select(h => (string?)h.Attribute(W + "type")).ToList();
+        Assert.Equal(["first", "default"], kinds);
+        // The later section inherits the first one's headers, so it is left alone.
+        Assert.Empty(sections[1].Elements(W + "headerReference"));
+    }
+
+    [Fact]
+    public async Task Every_xlsx_worksheet_prints_the_line_in_its_header_where_the_schema_wants_it()
+    {
+        var stamped = await Stamp(Xlsx(
+            "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><tableParts count=\"0\"/></worksheet>",
+            "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><headerFooter differentFirst=\"1\"><oddFooter>Trang &amp;P</oddFooter></headerFooter></worksheet>"),
+            DocumentFileRules.XlsxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var first = Part(zip, "xl/worksheets/sheet1.xml").Root!;
+        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "tableParts"], first.Elements().Select(e => e.Name.LocalName));
+        Assert.Equal("&C" + Line, first.Element(S + "headerFooter")!.Element(S + "oddHeader")!.Value);
+
+        var second = Part(zip, "xl/worksheets/sheet2.xml").Root!.Element(S + "headerFooter")!;
+        Assert.Equal(["oddHeader", "oddFooter", "firstHeader"], second.Elements().Select(e => e.Name.LocalName));
+        Assert.Equal("Trang &P", second.Element(S + "oddFooter")!.Value);
+        Assert.Equal("&C" + Line, second.Element(S + "firstHeader")!.Value);
+    }
+
+    [Fact]
+    public async Task A_part_that_unpacks_past_the_limit_is_not_rewritten()
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            Write(zip, "_rels/.rels", Rels(("rId1", "officeDocument", "word/document.xml")));
+            using var stream = zip.CreateEntry("word/document.xml", CompressionLevel.SmallestSize).Open();
+            var zeros = new byte[1024 * 1024];
+            for (var i = 0; i <= DocumentWatermarker.MaxPartBytes / zeros.Length; i++) stream.Write(zeros);
+        }
+
+        Assert.Null(await Stamp(buffer.ToArray(), DocumentFileRules.DocxContentType));
+    }
+
+    private static string Watermark(XDocument header)
+        => header.Descendants(V + "textpath").Single(t => t.Attribute("string") is not null).Attribute("string")!.Value;
+
+    private static XDocument Part(ZipArchive zip, string name)
+    {
+        using var stream = zip.GetEntry(name)!.Open();
+        return XDocument.Load(stream);
+    }
+
+    private static byte[] Docx(string[] sections, (string Id, string File, string Body)? headers = null)
+    {
+        var body = string.Concat(sections.Take(sections.Length - 1)
+            .Select(s => $"<w:p><w:pPr>{s}</w:pPr><w:r><w:t>Phần</w:t></w:r></w:p>")) + "<w:p><w:r><w:t>Cuối</w:t></w:r></w:p>" + sections[^1];
+        return Package(zip =>
+        {
+            Write(zip, "[Content_Types].xml", Types(("/word/document.xml", SampleFiles.DocxMain)));
+            Write(zip, "_rels/.rels", Rels(("rId1", "officeDocument", "word/document.xml")));
+            Write(zip, "word/document.xml",
+                $"<w:document xmlns:w=\"{W}\" xmlns:r=\"{R}\"><w:body>{body}</w:body></w:document>");
+            if (headers is { } h)
+            {
+                Write(zip, "word/_rels/document.xml.rels", Rels((h.Id, "header", h.File)));
+                Write(zip, "word/" + h.File, $"<w:hdr xmlns:w=\"{W}\">{h.Body}</w:hdr>");
+            }
+        });
+    }
+
+    private static byte[] Xlsx(params string[] sheets) => Package(zip =>
+    {
+        Write(zip, "[Content_Types].xml", Types(("/xl/workbook.xml", SampleFiles.XlsxMain)));
+        Write(zip, "_rels/.rels", Rels(("rId1", "officeDocument", "xl/workbook.xml")));
+        Write(zip, "xl/workbook.xml", $"<workbook xmlns=\"{S}\"/>");
+        Write(zip, "xl/_rels/workbook.xml.rels",
+            Rels([.. sheets.Select((_, i) => ($"rId{i + 1}", "worksheet", $"worksheets/sheet{i + 1}.xml"))]));
+        for (var i = 0; i < sheets.Length; i++) Write(zip, $"xl/worksheets/sheet{i + 1}.xml", sheets[i]);
+    });
+
+    private static byte[] Package(Action<ZipArchive> fill)
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true)) fill(zip);
+        return buffer.ToArray();
+    }
+
+    private static string Types(params (string Part, string Type)[] overrides)
+        => "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+            + string.Concat(overrides.Select(o => $"<Override PartName=\"{o.Part}\" ContentType=\"{o.Type}\"/>")) + "</Types>";
+
+    private static string Rels(params (string Id, string Type, string Target)[] rels)
+        => "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+            + string.Concat(rels.Select(r => $"<Relationship Id=\"{r.Id}\" Type=\"{R}/{r.Type}\" Target=\"{r.Target}\"/>"))
+            + "</Relationships>";
+
+    private static void Write(ZipArchive zip, string name, string content)
+    {
+        using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
+        writer.Write(content);
+    }
+}
