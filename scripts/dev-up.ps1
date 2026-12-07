@@ -33,7 +33,17 @@ if ($Stop) { Stop-Port 5225; Stop-Port 5173; Write-Host 'backend and vite stoppe
 $services = @('postgres', 'redis', 'files')
 $profileArgs = @('--profile', 'calls')
 if ($Speech) { $profileArgs += @('--profile', 'speech'); $services += 'speech' }
-docker compose @profileArgs up -d @services livekit | Out-Null
+# Reuse containers that already exist (from the main checkout or created by hand): a worktree would otherwise
+# get its own compose project named after its folder and collide on the fixed container names.
+$missing = @()
+foreach ($s in $services + 'livekit') {
+  $name = "trustcabinet-$s"
+  if (docker ps -aq --filter "name=^$name$") { docker start $name | Out-Null } else { $missing += $s }
+}
+if ($missing) {
+  $env:COMPOSE_PROJECT_NAME = 'trustcabinet'
+  docker compose @profileArgs up -d @missing | Out-Null
+}
 docker start e2e-mailpit 2>$null | Out-Null   # SMTP :1025 for the mail the app sends; UI on :8025
 # SeaweedFS must have the bucket created explicitly, or it is writable but reads answer 503.
 $bucket = (dotnet user-secrets list --project backend/TrustCabinet.Web | Select-String '^FileStorage:BucketName = (.+)$').Matches.Groups[1].Value
@@ -41,7 +51,13 @@ if ($bucket) { curl.exe -s -o NUL -X PUT "http://localhost:8333/$bucket" }
 
 # Wait for postgres to be healthy before the backend migrates against it.
 $end = (Get-Date).AddSeconds(60)
-while ((docker inspect -f '{{.State.Health.Status}}' trustcabinet-postgres) -ne 'healthy') {
+function Test-Postgres {
+  $health = docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' trustcabinet-postgres
+  if ($health) { return $health -eq 'healthy' }
+  docker exec trustcabinet-postgres pg_isready -q *> $null   # container without a healthcheck
+  return $LASTEXITCODE -eq 0
+}
+while (-not (Test-Postgres)) {
   if ((Get-Date) -gt $end) { throw 'trustcabinet-postgres is not healthy' }
   Start-Sleep 2
 }

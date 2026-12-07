@@ -938,6 +938,136 @@
     .v8-verdict.on { opacity: 1; }
     .v8-verdict.bad { color: var(--bad); }
     .v8-verdict.good { color: var(--good); }
+
+    /* ---- V9: Tách transcript_segments & transcript_speakers vs gộp 1 bảng ---- */
+    .v9-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .v9-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+    .v9-step-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .v9-step-btn:hover { background: var(--surface-alt); }
+    .v9-step-btn.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .v9-desc {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+    .v9-tbl {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .v9-tbl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      background: var(--surface-head);
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 11.5px;
+    }
+    .v9-tbl-name { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+    .v9-tbl-sub { color: var(--label-ink); }
+    .v9-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 9px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11.5px;
+      line-height: 1.35;
+      transition: background 220ms ease, box-shadow 220ms ease;
+    }
+    .v9-row:first-of-type { border-top: 0; }
+    .v9-row.hit-bad {
+      background: var(--bad-soft);
+      box-shadow: inset 3px 0 0 var(--bad);
+    }
+    .v9-row.hit-good {
+      background: #dff4e8;
+      box-shadow: inset 3px 0 0 var(--good);
+    }
+    .v9-text { min-width: 0; flex: 1; color: var(--ink); }
+    .v9-pos { font-family: var(--mono); color: var(--label-ink); margin-right: 4px; font-weight: 600; }
+    .v9-cols { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+    .v9-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .v9-chip.s0 { border-color: var(--brand-wash-line); background: var(--brand-wash); color: var(--brand-ink); }
+    .v9-chip.s1 { border-color: #e6c678; background: #fff7e2; color: #7c4d00; }
+    .v9-chip.ok { border-color: #9dd4b5; background: #e9f7ef; color: var(--good); }
+    .v9-chip.bad { border-color: #e6a8ac; background: #fdecee; color: var(--bad); }
+    .v9-join {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--good);
+      font-weight: 600;
+      padding: 1px 0;
+    }
+    .v9-join code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: #ffffff;
+      border: 1px solid #a8d9bc;
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: var(--good);
+    }
+    .v9-ui {
+      border: 1px dashed #9dd4b5;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 7px 9px;
+      display: grid;
+      gap: 4px;
+    }
+    .v9-ui-title { font-size: 11px; font-weight: 700; color: var(--good); text-transform: uppercase; letter-spacing: 0.03em; }
+    .v9-ui-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11.5px; }
+    @media (max-width: 560px) { .v9-ui-grid { grid-template-columns: 1fr; } }
+    .v9-ui-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft); }
+    .v9-ui-line b { color: var(--ink); }
+    .v9-ui-line.hl b { color: var(--good); }
+    .v9-stat { font-size: 12px; font-weight: 600; padding-top: 2px; }
+    .v9-stat.bad { color: var(--bad); }
+    .v9-stat.good { color: var(--good); }
     /* ---- Ảnh sơ đồ System Processes (click mở full) ---- */
     .sys-img-wrap {
       margin: 10px 0 14px;
@@ -1515,7 +1645,12 @@
     transcripts ||--o{ transcript_segments : &quot;gồm các câu&quot;
     transcripts ||--o{ transcript_speakers : &quot;nhãn người nói&quot;
     voice_consents ||--o{ voice_samples : &quot;bảo trợ mẫu giọng&quot;</div></div>
-<ul class="bullet-list"><li><strong>Cách ly sinh trắc học (<code>voice_consents</code> &amp; <code>voice_samples</code>)</strong>: Mỗi người tối đa 1 <code>voice_consents</code> còn hiệu lực (<code>withdrawn_at IS NULL</code>); rút consent giữ lại dòng này nhưng <code>Cascade</code> xoá sạch <code>voice_samples</code> (bảng <strong>duy nhất</strong> được phép chứa vector giọng mã hoá AES-256-GCM; <code>DatabaseModelTests</code> chặn rò sang bảng khác).</li><li><strong><code>transcripts</code> &amp; <code>meeting_summaries</code></strong>: Tối đa 1 transcript mỗi <code>recording_id</code> và tối đa 1 <code>meeting_summaries</code> mỗi <code>meeting_id</code>; sửa text ở <code>transcript_segments</code> tự xoá <code>word_starts_ms</code>/<code>word_confidence</code>.</li></ul>
+<figure class="viz" data-viz="v9">
+  <div class="viz-head"><span class="viz-title">Hình DB-10 · Vì sao tách <code>transcript_segments</code> và <code>transcript_speakers</code> thay vì gộp 1 bảng?</span><button class="viz-play" type="button">Chạy lại</button></div>
+  <div class="viz-stage"></div>
+  <figcaption>Thay vì lặp lại 3 cột định danh (<code>suggested_user_id</code>, <code>assigned_user_id</code>, <code>assigned_guest_id</code>) lên hàng trăm câu nói, TrustCabinet tách bảng từ điển <code>transcript_speakers</code> nối qua <code>speaker_label = label</code>. Gán tên cho cả giọng nói chỉ <code>UPDATE</code> 1 dòng ở <code>transcript_speakers</code>; sửa 1 câu AI tách nhầm giọng chỉ đổi <code>speaker_label</code> của riêng dòng đó ở <code>transcript_segments</code>.</figcaption>
+</figure>
+<ul class="bullet-list"><li><strong>Tách <code>transcript_segments</code> &amp; <code>transcript_speakers</code> (ý đồ thiết kế)</strong>: Mỗi câu trong <code>transcript_segments</code> chỉ giữ nhãn tạm <code>speaker_label</code> (vd: <code>SPEAKER_00</code>), còn thông tin gợi ý AI (<code>suggested_user_id</code>) và người được gán thật (<code>assigned_user_id</code> hoặc <code>assigned_guest_id</code>) nằm ở <code>transcript_speakers</code> (1 dòng mỗi giọng). Gán tên <code>SPEAKER_00 = Nguyễn Văn A</code> chỉ sửa đúng 1 dòng nhưng toàn bộ các câu cùng nhãn tự động hiển thị đúng tên; nếu AI phân tách nhầm 1 câu riêng lẻ, Thư ký chỉ đổi <code>speaker_label</code> của riêng câu đó.</li><li><strong>Cách ly sinh trắc học (<code>voice_consents</code> &amp; <code>voice_samples</code>)</strong>: Mỗi người tối đa 1 <code>voice_consents</code> còn hiệu lực (<code>withdrawn_at IS NULL</code>); rút consent giữ lại dòng này nhưng <code>Cascade</code> xoá sạch <code>voice_samples</code> (bảng <strong>duy nhất</strong> được phép chứa vector giọng mã hoá AES-256-GCM; <code>DatabaseModelTests</code> chặn rò sang bảng khác).</li><li><strong><code>transcripts</code> &amp; <code>meeting_summaries</code></strong>: Tối đa 1 transcript mỗi <code>recording_id</code> và tối đa 1 <code>meeting_summaries</code> mỗi <code>meeting_id</code>; sửa text ở <code>transcript_segments</code> tự xoá <code>word_starts_ms</code>/<code>word_confidence</code>.</li></ul>
 <div class="subsec-head"><span class="subsec-num">7</span><span class="subsec-title">Điểm hay bị hỏi / Dễ nhầm</span></div>
 <ul class="bullet-list"><li><strong>Lệch UC Spec vs Code ở Voice ID</strong>: UC Spec ghi tối đa <strong>50</strong> mẫu thu hộ và notice <code>1.4</code>, nhưng code thực tế (<code>VoiceIdRuleTypes.cs</code>) đã siết còn <strong>5</strong> mẫu thu hộ (<code>MaxProxySamples = 5</code>), notice hiện hành là <strong><code>1.5</code></strong> và bỏ luồng Thư ký thu hộ trong phòng họp (chỉ <code>VoiceCollector</code> thu ngoài cuộc họp).</li><li><strong>Combined recording (<code>BR-122</code>)</strong>: Bản ghi tổng hợp chỉ để nghe/tải; gọi <code>POST /transcribe</code> trả <code>409 MSG479</code> vì lời nói đã được gỡ băng ở mic phòng và từng mic riêng. Bảng <code>ai_provider_settings</code> cũ đã bỏ theo ADR-0088.</li></ul></div></section><section class="card fe-card" id="fe-11--voting-management"><div class="card-header"><span class="fe-badge">FE-11</span><h2>Voting Management</h2></div><div class="card-body"><div class="subsec-head"><span class="subsec-num">1</span><span class="subsec-title">Tóm tắt</span></div><p class="lead-p">Quản lý vòng đời biểu quyết của cuộc họp từ tạo nháp, gắn tài liệu bắt buộc đọc, mở bỏ phiếu cho nhóm vai trò cố định, ghi nhận phiếu công khai/kín đến đóng kiểm phiếu và chốt kết luận.</p>
 <div class="subsec-head"><span class="subsec-num">2</span><span class="subsec-title">Luồng chính (Mermaid)</span></div>
@@ -3647,7 +3782,206 @@
       return { play: play };
     }
 
-    var BUILDERS = { v1: build1, v2: build2, v3: build3, v4: build4, v5: build5, v6: build6, v7: build7, v8: build8 };
+    /* ===== V9 — Tách transcript_segments & transcript_speakers vs gộp 1 bảng ===== */
+    function build9(stage) {
+      stage.classList.add("two");
+
+      var STEPS = [
+        {
+          btn: "1. AI vừa tách giọng",
+          desc: "AI tách âm thanh thành các câu thoại và gom các câu cùng chất giọng bằng nhãn tạm (SPEAKER_00, SPEAKER_01). Bảng transcript_speakers ghi nhận gợi ý từ Voice ID nhưng chưa gán chính thức.",
+          badCtr: "cột định danh lặp: <b>3 cột × mọi câu</b>",
+          badStat: "Cùng 1 giọng SPEAKER_00 nhưng suggested_user_id phải lặp lại trên cả 3 dòng câu nói (cuộc họp 1h là ~300–500 dòng).",
+          goodCtr: "tách gọn: <b>4 câu + 2 dòng giọng</b>",
+          goodStat: "transcript_segments chỉ lưu nhãn tạm SPEAKER_00 / SPEAKER_01; thông tin AI gợi ý nằm gọn 1 dòng bên transcript_speakers.",
+          badRows: [
+            { pos: 1, text: "Mời mọi người bắt đầu họp.", sug: "Gợi ý: A", asg: "NULL", hit: false },
+            { pos: 2, text: "Tôi báo cáo tiến độ quý này.", sug: "NULL", asg: "NULL", hit: false },
+            { pos: 3, text: "Phần ngân sách đã chốt xong.", sug: "Gợi ý: A", asg: "NULL", hit: false },
+            { pos: 4, text: "Cảm ơn, sang mục tiếp theo.", sug: "Gợi ý: A", asg: "NULL", hit: false }
+          ],
+          segRows: [
+            { pos: 1, text: "Mời mọi người bắt đầu họp.", label: "SPEAKER_00", hit: false },
+            { pos: 2, text: "Tôi báo cáo tiến độ quý này.", label: "SPEAKER_01", hit: false },
+            { pos: 3, text: "Phần ngân sách đã chốt xong.", label: "SPEAKER_00", hit: false },
+            { pos: 4, text: "Cảm ơn, sang mục tiếp theo.", label: "SPEAKER_00", hit: false }
+          ],
+          spkRows: [
+            { label: "SPEAKER_00", sug: "Nguyễn Văn A", asg: null, hit: false },
+            { label: "SPEAKER_01", sug: null, asg: null, hit: false }
+          ]
+        },
+        {
+          btn: "2. Gán tên (sửa 1 dòng)",
+          desc: "Thư ký gán SPEAKER_00 = Nguyễn Văn A (và SPEAKER_01 = Khách Trần Thị B). Cách tách 2 bảng chỉ UPDATE đúng 1 dòng cho mỗi giọng bên transcript_speakers — không chạm vào transcript_segments, toàn bộ câu SPEAKER_00 tự đổi tên.",
+          badCtr: "phải UPDATE: <b>3 dòng câu</b> (họp 1h: ~300)",
+          badStat: "Muốn gán SPEAKER_00 = Nguyễn Văn A phải UPDATE hàng loạt cả 3 dòng #1, #3, #4 (đổi lại người khác lại quét cả bảng lần nữa).",
+          goodCtr: "phải UPDATE: <b>1 dòng / giọng</b>",
+          goodStat: "Chỉ UPDATE dòng SPEAKER_00 ở transcript_speakers → cả 3 câu #1, #3, #4 tự động hiện Nguyễn Văn A lúc đọc (JOIN).",
+          badRows: [
+            { pos: 1, text: "Mời mọi người bắt đầu họp.", sug: "Gợi ý: A", asg: "User: Nguyễn Văn A", hit: true },
+            { pos: 2, text: "Tôi báo cáo tiến độ quý này.", sug: "NULL", asg: "Guest: Trần Thị B", hit: true },
+            { pos: 3, text: "Phần ngân sách đã chốt xong.", sug: "Gợi ý: A", asg: "User: Nguyễn Văn A", hit: true },
+            { pos: 4, text: "Cảm ơn, sang mục tiếp theo.", sug: "Gợi ý: A", asg: "User: Nguyễn Văn A", hit: true }
+          ],
+          segRows: [
+            { pos: 1, text: "Mời mọi người bắt đầu họp.", label: "SPEAKER_00", hit: false },
+            { pos: 2, text: "Tôi báo cáo tiến độ quý này.", label: "SPEAKER_01", hit: false },
+            { pos: 3, text: "Phần ngân sách đã chốt xong.", label: "SPEAKER_00", hit: false },
+            { pos: 4, text: "Cảm ơn, sang mục tiếp theo.", label: "SPEAKER_00", hit: false }
+          ],
+          spkRows: [
+            { label: "SPEAKER_00", sug: "Nguyễn Văn A", asg: "User: Nguyễn Văn A", hit: true },
+            { label: "SPEAKER_01", sug: null, asg: "Guest: Trần Thị B", hit: true }
+          ]
+        },
+        {
+          btn: "3. Sửa 1 câu tách nhầm (#3)",
+          desc: "Phát hiện câu #3 thực ra do Khách Trần Thị B nói nhưng AI tách nhầm sang SPEAKER_00. Thư ký chỉ đổi speaker_label của riêng câu #3 sang SPEAKER_01 (UPDATE 1 dòng); các câu khác và bảng transcript_speakers giữ nguyên.",
+          badCtr: "dữ liệu trộn lẫn: <b>mất nhóm giọng gốc</b>",
+          badStat: "Ghi đè assigned trực tiếp trên #3 làm mất dấu câu này từng thuộc nhóm giọng nào; gợi ý AI (A) và người gán (B) mâu thuẫn trên cùng dòng.",
+          goodCtr: "phải UPDATE: <b>đúng 1 dòng câu #3</b>",
+          goodStat: "Chỉ đổi speaker_label của #3 từ SPEAKER_00 → SPEAKER_01. Các câu #1, #4 và toàn bộ bảng transcript_speakers giữ nguyên.",
+          badRows: [
+            { pos: 1, text: "Mời mọi người bắt đầu họp.", sug: "Gợi ý: A", asg: "User: Nguyễn Văn A", hit: false },
+            { pos: 2, text: "Tôi báo cáo tiến độ quý này.", sug: "NULL", asg: "Guest: Trần Thị B", hit: false },
+            { pos: 3, text: "Phần ngân sách đã chốt xong.", sug: "Gợi ý: A (!)", asg: "Guest: Trần Thị B", hit: true },
+            { pos: 4, text: "Cảm ơn, sang mục tiếp theo.", sug: "Gợi ý: A", asg: "User: Nguyễn Văn A", hit: false }
+          ],
+          segRows: [
+            { pos: 1, text: "Mời mọi người bắt đầu họp.", label: "SPEAKER_00", hit: false },
+            { pos: 2, text: "Tôi báo cáo tiến độ quý này.", label: "SPEAKER_01", hit: false },
+            { pos: 3, text: "Phần ngân sách đã chốt xong.", label: "SPEAKER_01", hit: true },
+            { pos: 4, text: "Cảm ơn, sang mục tiếp theo.", label: "SPEAKER_00", hit: false }
+          ],
+          spkRows: [
+            { label: "SPEAKER_00", sug: "Nguyễn Văn A", asg: "User: Nguyễn Văn A", hit: false },
+            { label: "SPEAKER_01", sug: null, asg: "Guest: Trần Thị B", hit: false }
+          ]
+        }
+      ];
+
+      var bar = el("div", "v9-bar");
+      var stepWrap = el("div", "v9-steps");
+      var s = sched();
+      var btns = STEPS.map(function (st, idx) {
+        var b = el("button", "v9-step-btn", st.btn);
+        b.type = "button";
+        b.addEventListener("click", function () { s.clear(); render(idx); });
+        stepWrap.appendChild(b);
+        return b;
+      });
+      bar.appendChild(stepWrap);
+      stage.appendChild(bar);
+
+      var descEl = el("p", "v9-desc", "");
+      stage.appendChild(descEl);
+
+      var now = panel(stage, "Cách gộp 1 bảng (gắn user_id trực tiếp vào từng câu)", false);
+      var badTbl = el("div", "v9-tbl");
+      now.body.appendChild(badTbl);
+      var badStat = el("div", "v9-stat bad", "");
+      now.body.appendChild(badStat);
+
+      var aft = panel(stage, "TrustCabinet: tách 2 bảng nối qua speaker_label", true);
+      var segTbl = el("div", "v9-tbl");
+      aft.body.appendChild(segTbl);
+      var joinBar = el("div", "v9-join");
+      joinBar.appendChild(document.createTextNode("↕ JOIN theo "));
+      joinBar.appendChild(el("code", null, "speaker_label = label"));
+      aft.body.appendChild(joinBar);
+      var spkTbl = el("div", "v9-tbl");
+      aft.body.appendChild(spkTbl);
+      var uiBox = el("div", "v9-ui");
+      aft.body.appendChild(uiBox);
+      var goodStat = el("div", "v9-stat good", "");
+      aft.body.appendChild(goodStat);
+
+      function makeHead(name, sub) {
+        var h = el("div", "v9-tbl-head");
+        h.appendChild(el("span", "v9-tbl-name", name));
+        h.appendChild(el("span", "v9-tbl-sub", sub));
+        return h;
+      }
+
+      function render(idx) {
+        var st = STEPS[idx];
+        btns.forEach(function (b, i) { b.classList.toggle("is-active", i === idx); });
+        descEl.textContent = st.desc;
+        now.ctr.innerHTML = st.badCtr;
+        aft.ctr.innerHTML = st.goodCtr;
+        badStat.textContent = st.badStat;
+        goodStat.textContent = st.goodStat;
+
+        badTbl.innerHTML = "";
+        badTbl.appendChild(makeHead("transcript_segments (gộp)", "lặp 3 cột định danh"));
+        st.badRows.forEach(function (r) {
+          var row = el("div", "v9-row" + (r.hit ? " hit-bad" : ""));
+          var txt = el("div", "v9-text");
+          txt.appendChild(el("span", "v9-pos", "#" + r.pos));
+          txt.appendChild(document.createTextNode(r.text));
+          row.appendChild(txt);
+          var cols = el("div", "v9-cols");
+          cols.appendChild(el("span", "v9-chip", r.sug));
+          cols.appendChild(el("span", "v9-chip" + (r.hit ? " bad" : ""), r.asg));
+          row.appendChild(cols);
+          badTbl.appendChild(row);
+        });
+
+        segTbl.innerHTML = "";
+        segTbl.appendChild(makeHead("transcript_segments", "chỉ giữ speaker_label"));
+        st.segRows.forEach(function (r) {
+          var row = el("div", "v9-row" + (r.hit ? " hit-good" : ""));
+          var txt = el("div", "v9-text");
+          txt.appendChild(el("span", "v9-pos", "#" + r.pos));
+          txt.appendChild(document.createTextNode(r.text));
+          row.appendChild(txt);
+          var cols = el("div", "v9-cols");
+          cols.appendChild(el("span", "v9-chip " + (r.label === "SPEAKER_00" ? "s0" : "s1"), r.label));
+          row.appendChild(cols);
+          segTbl.appendChild(row);
+        });
+
+        var spkMap = {};
+        spkTbl.innerHTML = "";
+        spkTbl.appendChild(makeHead("transcript_speakers", "từ điển 1 dòng / giọng"));
+        st.spkRows.forEach(function (r) {
+          spkMap[r.label] = r;
+          var row = el("div", "v9-row" + (r.hit ? " hit-good" : ""));
+          var left = el("div", "v9-cols");
+          left.appendChild(el("span", "v9-chip " + (r.label === "SPEAKER_00" ? "s0" : "s1"), r.label));
+          left.appendChild(el("span", "v9-chip", "Gợi ý: " + (r.sug || "—")));
+          row.appendChild(left);
+          row.appendChild(el("span", "v9-chip" + (r.asg ? " ok" : ""), r.asg || "chưa gán"));
+          spkTbl.appendChild(row);
+        });
+
+        uiBox.innerHTML = "";
+        uiBox.appendChild(el("div", "v9-ui-title", "Hiển thị thực tế trên giao diện (tự ghép khi đọc)"));
+        var grid = el("div", "v9-ui-grid");
+        st.segRows.forEach(function (r) {
+          var sp = spkMap[r.label];
+          var who = sp && sp.asg ? sp.asg.replace(/^(User|Guest): /, "") : r.label;
+          var ln = el("div", "v9-ui-line" + (r.hit || (sp && sp.hit) ? " hl" : ""));
+          ln.appendChild(el("b", null, "#" + r.pos + " " + who + ": "));
+          ln.appendChild(document.createTextNode(r.text));
+          grid.appendChild(ln);
+        });
+        uiBox.appendChild(grid);
+      }
+
+      function play() {
+        s.clear();
+        if (RM) { render(1); return; }
+        render(0);
+        s.at(2100, function () { render(1); });
+        s.at(4800, function () { render(2); });
+      }
+      render(0);
+      return { play: play };
+    }
+
+    var BUILDERS = { v1: build1, v2: build2, v3: build3, v4: build4, v5: build5, v6: build6, v7: build7, v8: build8, v9: build9 };
     document.querySelectorAll(".viz[data-viz]").forEach(function (fig) {
       var build = BUILDERS[fig.getAttribute("data-viz")];
       if (!build) return;
