@@ -434,7 +434,7 @@ def build_book(book, m):
     widths = {col: min(cap, max(mn, longest[col] + 2))
               for col, (mn, cap) in CAPS.items()}
     widths['P'] = proto.column_dimensions['P'].width or 7.63
-    built = []
+    built, sheet_rows = [], {}
     for sheet, doc in docs:
         ws = wb.copy_worksheet(proto)
         ws.title = sheet['sheet']
@@ -485,6 +485,7 @@ def build_book(book, m):
             for cr in case_rows:
                 dv.add(f'{col}{cr}')
         ws.freeze_panes = 'B11'
+        sheet_rows[sheet['sheet']] = last
         built.append((sheet, doc, len(case_rows)))
     wb.remove(proto)
 
@@ -527,8 +528,15 @@ def build_book(book, m):
         ref = "'" + sheet['sheet'].replace("'", "''") + "'"
         ts[f'B{r}'] = i
         ts[f'C{r}'] = sheet['sheet']
-        for col, cell in zip('DEFGH', ('B6', 'C6', 'D6', 'E6', 'B4')):
-            ts[f'{col}{r}'] = f'={ref}!{cell}'
+        # Passed / Failed / N/A come from each case's latest executed round (Round 3, else 2, else 1), so a
+        # re-run of some cases counts their new result and the rest keep their earlier one. Untested is the rest.
+        rows = sheet_rows[sheet['sheet']]
+        f, i2, l3 = (f'{ref}!{c}12:{c}{rows}' for c in 'FIL')
+        for col, status in (('D', 'Passed'), ('E', 'Failed'), ('G', 'N/A')):
+            ts[f'{col}{r}'] = (f'=COUNTIFS({l3},"{status}")+COUNTIFS({l3},"",{i2},"{status}")'
+                               f'+COUNTIFS({l3},"",{i2},"",{f},"{status}")')
+        ts[f'H{r}'] = f'={ref}!B4'
+        ts[f'F{r}'] = f'=H{r}-D{r}-E{r}-G{r}'
     last = 10 + len(built)
     t = last + 1
     apply(ts, t, total_style)

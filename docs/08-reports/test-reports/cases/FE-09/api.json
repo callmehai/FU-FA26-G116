@@ -736,7 +736,10 @@
           "id": "REC_API_IT29",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a take recorded after DELETE /api/recordings/{recordingId}/takes/{take} starts where the kept takes end.",
@@ -760,7 +763,10 @@
           "id": "REC_API_IT30",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },

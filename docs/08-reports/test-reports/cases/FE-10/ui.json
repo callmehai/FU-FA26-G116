@@ -185,7 +185,7 @@
             "As the Chair or Secretary click the download icon \"Tải lời thoại (.txt)\"."
           ],
           "expected": [
-            "Each sentence shows time, speaker and text; the count of sentences sits beside the title; a speaker list \"Người nói\" with \"Xem <n> lượt\" filters by speaker and \"Bỏ lọc\" clears it.",
+            "Each sentence shows time, speaker and text; the count of sentences sits beside the title; a speaker list \"Người nói\" with \"<n> câu\" filters by speaker and \"Bỏ lọc\" clears it.",
             "The file saved is \"bản gỡ băng theo micro.txt\" and omits the sentences taken out of the record.",
             "A Member sees the card but no download icon."
           ],

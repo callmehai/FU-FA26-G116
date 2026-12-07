@@ -352,6 +352,23 @@ public sealed class MinUnitRound1Tests
         Assert.Empty(_logger.Records);
     }
 
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC006 approving without the read confirmation is refused")]
+    [Trait("UTC", "MinutesService.ApproveAsync/UTC006")]
+    [Trait("Trait", "UTC")]
+    public async Task Approve_WithoutReadConfirmationRefused()
+    {
+        var row = Revision(MinutesStatus.WaitingApproval);
+
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: false);
+
+        Assert.Equal(MinutesFailure.NotConfirmed, outcome.Failure);
+        Assert.Equal((MinutesStatus.WaitingApproval, (Guid?)null), (row.Status, row.ApprovedById));
+        Assert.Empty(_audit.Rows);
+        Assert.Empty(_notifications.Added);
+        Assert.Empty(_changes.MinutesChanged);
+        Assert.Empty(_logger.Records);
+    }
+
     // MinutesService.ReturnAsync (Minutes.Return/UTC001-UTC006)
 
     [Fact(DisplayName = "MinutesService.ReturnAsync/UTC001 chair returns the revision with a reason")]

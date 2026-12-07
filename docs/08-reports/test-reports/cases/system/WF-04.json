@@ -18,7 +18,7 @@
           "preconditions": [
             "SYS_WF03_TC07 passed; an audio file of the meeting; the speech worker is running."
           ],
-          "aiNote": "BF-04 · UC-52c, UC-54 · MSG290 · 5.2: REC_FT32, TRANS_FT01 · Expected corrected per review PR 507: an audio upload goes through the upload tray and shows no toast (UC-52c step 6, no MSG290 toast). · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 16:03 ICT (09:03Z, upload time on the recording row), server build 3b11d2c9 (deployed 08:56Z) (GitHub Deployments, server-app). Evidence: upload dialog https://drive.google.com/file/d/1mjj_eSG9IeN0WhVIYSOBb4gwIx0DnJb5/view, recording \"Có bản gỡ băng\" with times and speaker labels https://drive.google.com/file/d/1mci6HPTBCkkCEZHQhH-KbjYYNxg_u-YL/view.",
+          "aiNote": "BF-04 · UC-52c, UC-54 · MSG290 · 5.2: REC_FT29, TRANS_FT01 · Expected corrected per review PR 507: an audio upload goes through the upload tray and shows no toast (UC-52c step 6, no MSG290 toast). · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 16:03 ICT (09:03Z, upload time on the recording row), server build 3b11d2c9 (deployed 08:56Z) (GitHub Deployments, server-app). Evidence: upload dialog https://drive.google.com/file/d/1mjj_eSG9IeN0WhVIYSOBb4gwIx0DnJb5/view, recording \"Có bản gỡ băng\" with times and speaker labels https://drive.google.com/file/d/1mci6HPTBCkkCEZHQhH-KbjYYNxg_u-YL/view.",
           "round1": "Passed",
           "date1": "2026-11-25",
           "tester1": "Nguyễn Trường Huy"
@@ -112,7 +112,7 @@
           "preconditions": [
             "TC04 passed (draft minutes exist)."
           ],
-          "aiNote": "BF-04 · UC-70, UC-72 · MSG395, MSG424 · 5.2: MIN_FT01, MIN_FT08 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Case corrected per review PR 507: it now submits the TC04 draft instead of building one without an AI draft, which contradicted TC03/TC04. The QA runner run was on a local build without the local language model, so it built the draft from the fixed template (\"Chưa có dự thảo AI nên mục I–III để trống.\" → \"Tạo bản nháp\", MSG395) and then submitted it; the submit step checked here is the same.",
+          "aiNote": "BF-04 · UC-70, UC-72 · MSG395, MSG424 · 5.2: MIN_FT16, MIN_FT05 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Case corrected per review PR 507: it now submits the TC04 draft instead of building one without an AI draft, which contradicted TC03/TC04. The QA runner run was on a local build without the local language model, so it built the draft from the fixed template (\"Chưa có dự thảo AI nên mục I–III để trống.\" → \"Tạo bản nháp\", MSG395) and then submitted it; the submit step checked here is the same.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy"
@@ -136,7 +136,7 @@
           "preconditions": [
             "TC05 passed."
           ],
-          "aiNote": "BF-04 · UC-74, UC-72 · MSG430, MSG396, MSG424 · 5.2: MIN_FT25, MIN_FT20 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain.",
+          "aiNote": "BF-04 · UC-74, UC-72 · MSG430, MSG396, MSG424 · 5.2: MIN_FT26, MIN_FT20 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy"
@@ -159,7 +159,7 @@
           "preconditions": [
             "TC06 passed."
           ],
-          "aiNote": "BF-04 · UC-73 · BR-137, BR-138, BR-010 · MSG427 · 5.2: MIN_FT31, MIN_FT32 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
+          "aiNote": "BF-04 · UC-73 · BR-137, BR-138, BR-010 · MSG427 · 5.2: MIN_FT22, MIN_FT24 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
@@ -186,7 +186,7 @@
           "preconditions": [
             "TC07 passed."
           ],
-          "aiNote": "BF-04 · UC-69 · 5.2: MIN_FT08, MIN_FT21 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
+          "aiNote": "BF-04 · UC-69 · 5.2: MIN_FT14, MIN_FT08 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
@@ -217,7 +217,7 @@
           "preconditions": [
             "TC08 passed (minutes Đã ban hành)."
           ],
-          "aiNote": "BF-04 · UC-75, UC-72, UC-73 · BR-137, BR-138 · MSG432, MSG424, MSG427 · 5.2: MIN_FT29, MIN_FT30, MIN_FT31 · QA runner on a local build (f44dc1d6; Mailpit as the mailbox, nothing mailed out), 2026-11-25 08:47Z (15:47 ICT), run id SYS-WF04 20261125-084736-f44dc1d6. Evidence: screenshots https://drive.google.com/drive/folders/1-tvjUc1JS_J3uOcsuMyr3Z68Irq_g-Ml; on a meeting of its own with minutes issued from the fixed template. Added per review PR 507 (UC-75 was missing from WF-04).",
+          "aiNote": "BF-04 · UC-75, UC-72, UC-73 · BR-137, BR-138 · MSG432, MSG424, MSG427 · 5.2: MIN_FT30, MIN_FT31, MIN_FT32 · QA runner on a local build (f44dc1d6; Mailpit as the mailbox, nothing mailed out), 2026-11-25 08:47Z (15:47 ICT), run id SYS-WF04 20261125-084736-f44dc1d6. Evidence: screenshots https://drive.google.com/drive/folders/1-tvjUc1JS_J3uOcsuMyr3Z68Irq_g-Ml; on a meeting of its own with minutes issued from the fixed template. Added per review PR 507 (UC-75 was missing from WF-04).",
           "round1": "Passed",
           "date1": "2026-11-25",
           "tester1": "Nguyễn Trường Huy"

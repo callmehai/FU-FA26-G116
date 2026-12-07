@@ -714,10 +714,13 @@
             "Backend running on the test build (GET /api/health answers 200).",
             "An Ended Internal meeting with issued minutes; the Member is on it."
           ],
-          "note": "UC-69 | BR-010 | Manual only",
+          "note": "UC-69 | BR-010 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (Downloading_an_internal_meetings_minutes_is_audited_and_a_normal_ones_is_not)",
           "round1": "Passed",
           "date1": "2026-11-29",
-          "tester1": "Hoàng Đức Lộc"
+          "tester1": "Hoàng Đức Lộc",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -941,7 +944,10 @@
           "id": "MIN_API_IT35",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT36",
@@ -1093,7 +1099,10 @@
           "id": "MIN_API_IT41",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "MIN_API_IT42",

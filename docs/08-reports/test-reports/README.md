@@ -29,7 +29,7 @@ Agent đọc [AGENTS.md](AGENTS.md) trước — cấu trúc sheet, cách viết
 
 **Cả 5.2 và 5.2.2 sinh từ `cases/`** (nhóm thống nhất ngày 20/11/2026; bản 1.2 làm tay — 13 sheet, 411 case `XXX_IT01` — đã bỏ, ID cũ không còn). Kết quả chạy test ghi vào JSON (`round1`, `date1`, `tester1`…) chứ không gõ vào Excel, vì mỗi lần `build` workbook được dựng lại từ file mẫu.
 
-Số case trong `cases/` đã đồng bộ đánh số Feature theo Report 3 (`FE-01` → `FE-15`; bỏ placeholder `UC-69`), ánh xạ đầy đủ UC/BR ID mới và gắn ngày chạy test theo cuối từng Iteration của Report 2. Ngày 07/12/2026 (SCRUM-204) chạy lại Round 2 trên code `app` `65a059e6`: API `831` case đều `Passed` (gồm 4 case từng `Failed` của bug SCRUM-284, nay `TRANS_API_IT15` và `IT46` → `IT48`), UI `561` case (`560 Passed`, `1 Failed` tại `REC_FT02`), Unit `624` case đều `Passed`. Mọi vòng mới bắt đầu ở `Pending` cho tới khi chạy thật:
+Số case trong `cases/` đã đồng bộ đánh số Feature theo Report 3 (`FE-01` → `FE-15`; bỏ placeholder `UC-69`), ánh xạ đầy đủ UC/BR ID mới và gắn ngày chạy test theo cuối từng Iteration của Report 2. Ngày 07/12/2026 (SCRUM-204) chạy lại Round 2 trên code `app` `65a059e6`: API `831` case đều `Passed` (gồm 4 case từng `Failed` của bug SCRUM-284, nay `TRANS_API_IT15` và `IT46` → `IT48`), UI `561` case (`560 Passed`, `1 Failed` tại `REC_FT02`), Unit `626` case đều `Passed`. Sheet thống kê của 5.2 / 5.2.2 tính mỗi case theo vòng mới nhất đã chạy (Round 3, rồi 2, rồi 1). Mọi vòng mới bắt đầu ở `Pending` cho tới khi chạy thật:
 
 | Feature | Sheet | 5.2 UI | 5.2.2 API |
 |---|---|---:|---:|
@@ -52,7 +52,7 @@ Số case trong `cases/` đã đồng bộ đánh số Feature theo Report 3 (`F
 
 Ngày 27/11/2026 bỏ 7 case UI và 11 case API của màn Cấu hình AI ([ADR-0088](../../05-decisions/0088-bo-cau-hinh-ai-chi-dung-may-ai-cua-nhom.md)), thêm 2 case UI, 3 case API và 3 UTC (ở 5.1) cho quy tắc mức Nội bộ ([ADR-0089](../../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)), đồng thời chạy xác nhận 9 case từng `Pending` còn lại thành `Passed`.
 
-Ngày 07/12/2026 (SCRUM-204) thêm 8 case API, 3 case UI và 1 UTC theo code mới — hộp tích xác nhận khi duyệt dự thảo/ban hành (MSG486), Chủ toạ tự ban hành bản mình sửa sau cùng (ADR-0101), giữ vai trò khi tạo nháp từ khung giờ, xoá lượt ghi giữa chừng, đặt tên giọng sau dự thảo, email "Cuộc họp đã bắt đầu" và thông báo Thư ký bật mic phòng. Chèn case giữa Feature nên ID phía sau dịch lên (FE-09, FE-10, FE-12, FE-15; ví dụ `TRANS_API_IT45` → `IT47` cũ nay là `IT46` → `IT48`).
+Ngày 07/12/2026 (SCRUM-204) thêm 8 case API, 3 case UI và 3 UTC (`Minutes.Approve` UTC005–UTC006, `Summary.Review` UTC004) theo code mới — hộp tích xác nhận khi duyệt dự thảo/ban hành (MSG486), Chủ toạ tự ban hành bản mình sửa sau cùng (ADR-0101), giữ vai trò khi tạo nháp từ khung giờ, xoá lượt ghi giữa chừng, đặt tên giọng sau dự thảo, email "Cuộc họp đã bắt đầu" và thông báo Thư ký bật mic phòng. Chèn case giữa Feature nên ID phía sau dịch lên (FE-09, FE-10, FE-12, FE-15; ví dụ `TRANS_API_IT45` → `IT47` cũ nay là `IT46` → `IT48`).
 
 `generate-test-reports.cmd` bên dưới không còn đụng tới 5.1 / 5.2 / 5.2.2 / 5.3 / 5.4 NFRs; nó chỉ sinh 5.0 và `Report5.5_Acceptance_Test.xlsx`. Report 5.0 lấy số case 5.3 từ `cases/system/` và ảnh minh hoạ 5.3 từ workbook đã build, nên chạy `system_cases.py build --overwrite` trước khi sinh 5.0.
 

@@ -1231,7 +1231,10 @@
           "id": "CAL_API_IT48",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/calendar/slots/draft answers 400 MSG277 for roles without exactly one Chair or outside the roster.",
@@ -1251,7 +1254,10 @@
           "id": "CAL_API_IT49",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_API_IT50",

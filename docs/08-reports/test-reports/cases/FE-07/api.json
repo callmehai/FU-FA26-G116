@@ -1629,11 +1629,14 @@
             "Backend running on the test build (GET /api/health answers 200).",
             "A Published Internal meeting with an uploaded PDF and an internal Member."
           ],
-          "note": "UC-35b · BR-010 · Manual only",
+          "note": "UC-35b · BR-010 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Internal_meeting_downloads_are_audited_before_the_file_and_views_are_not)",
           "id": "DOC_API_IT65",
           "round1": "Passed",
           "date1": "2026-11-29",
-          "tester1": "Hoàng Đức Lộc"
+          "tester1": "Hoàng Đức Lộc",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest can view an Internal meeting's document online but is refused download with 403 MSG485.",
@@ -1649,11 +1652,14 @@
             "Backend running on the test build (GET /api/health answers 200).",
             "A verified Guest invitation for a Published Internal meeting with an uploaded PDF."
           ],
-          "note": "UC-35b · BR-055 · BR-081 · MSG485 · Manual only",
+          "note": "UC-35b · BR-055 · BR-081 · MSG485 · Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestDocumentAccessTests.cs (Guest_reads_an_internal_meetings_documents_online_but_cannot_download_them)",
           "id": "DOC_API_IT66",
           "round1": "Passed",
           "date1": "2026-11-27",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },

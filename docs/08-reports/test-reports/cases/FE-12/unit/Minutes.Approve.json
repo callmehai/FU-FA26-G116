@@ -103,7 +103,29 @@
           "note": "UC-73 · BR-137, BR-138 · MSG427 · Deviation: the Chair issues without UC-72 when they wrote the draft last (ADR-0101)",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Ended meeting; actor is the current Chair.",
+            "Revision WaitingApproval with UpdatedAt T; the caller read it at T."
+          ],
+          "inputs": "minutesId: the waiting revision; actor: the current Chair; loadedAt: T; confirmed: false.",
+          "return": "Failure NotConfirmed; 400 MSG486; status stays WaitingApproval, no approver.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-73 · MSG486",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

@@ -30,12 +30,20 @@
         "type": "M",
         "description": "Internal meeting rules (+3 UTCs, 607/607 Passed); rewrote 8 mis-copied UTCs; aligned FE/UC/BR IDs and iteration test dates to Reports 2 & 3; cleared template comments.",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "07/12/2026",
+        "version": "2.3",
+        "item": "All sheets",
+        "type": "M",
+        "description": "Round 2 run on app 65a059e6, 626/626 Passed; added Minutes.Approve UTC005 (Chair issues their own draft, ADR-0101), Minutes.Approve UTC006 and Summary.Review UTC004 (read confirmation missing, MSG486).",
+        "reference": "Report 5.0 Test Documentation"
       }
     ],
     "creator": "Phạm Gia Khánh",
     "reviewer": "Nguyễn Trường Huy",
-    "issueDate": "2026-11-27",
-    "version": "2.2"
+    "issueDate": "2026-12-07",
+    "version": "2.3"
   },
   "inventory": {
     "infrastructure": [

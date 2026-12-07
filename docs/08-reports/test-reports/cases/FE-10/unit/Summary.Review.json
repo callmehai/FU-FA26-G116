@@ -64,6 +64,24 @@
           "round2": "Passed",
           "date2": "2026-12-07",
           "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC004",
+          "preconditions": [
+            "A Ready draft exists, not yet reviewed; actor is the current secretary."
+          ],
+          "inputs": "meetingId: a meeting with a Ready draft; actorId: its current secretary; confirmed: false.",
+          "return": "Failure NotConfirmed (MSG486); nothing is marked.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-61 · MSG486",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

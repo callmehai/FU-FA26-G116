@@ -1087,7 +1087,10 @@
           "id": "TRANS_API_IT41",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1589,7 +1592,10 @@
           "id": "TRANS_API_IT59",
           "round1": "Passed",
           "date1": "2026-12-07",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },

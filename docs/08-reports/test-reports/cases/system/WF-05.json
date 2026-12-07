@@ -71,7 +71,7 @@
           "preconditions": [
             "TC01 passed; no open speaking request."
           ],
-          "aiNote": "BF-03 · UC-50 · BR-104–BR-106 · 5.2: ROOM_FT38, ROOM_FT40, ROOM_FT41 · Evidence: QA run SYS-WF05 20261123-065244-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF05 20261207-133428-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
+          "aiNote": "BF-03 · UC-50 · BR-104–BR-106 · 5.2: ROOM_FT38, ROOM_FT40, ROOM_FT41 · Evidence: QA run SYS-WF05 20261123-065244-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF05 20261207-133428-65a059e6 on a local build of app 65a059e6.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
