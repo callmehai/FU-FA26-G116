@@ -89,7 +89,7 @@ thông báo `MSG`.
 | `BR-066` | Each agenda item has at most one conclusion. |
 | `BR-067` | The Chair or the Secretary records the conclusion of an InProgress or Done item until the minutes draft is built. |
 | `BR-068` | An uploaded file never changes and has no versions; to change it, a new file is uploaded to replace the meeting document. |
-| `BR-069` | Only PDF and DOCX files are accepted. |
+| `BR-069` | Only PDF, DOCX and XLSX files are accepted. |
 | `BR-070` | Only the Chair or the Secretary adds or removes meeting documents and links them to agenda items. |
 | `BR-071` | Documents are added or removed from the time the Meeting can be viewed until it ends. |
 | `BR-072` | A meeting document comes from the adder's personal library or their computer; a file uploaded straight into a Meeting also goes into the personal library. |

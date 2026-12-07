@@ -307,7 +307,7 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
   `dd/mm/yyyy`, giờ `HH:mm`, phần trăm. Mỗi sheet tối đa 1.000 dòng × 52 cột (quá thì ghi chú "chỉ hiện … đầu"); part
   XML nở ra quá 32 MB, hay cả workbook quá 48 MB (kiểm trước khi đọc sheet nào), thì không vẽ (`MSG383`), để tệp 10 MB
   nén cao không treo tab. Mọi ô là text React tự escape, nên
-  tệp không chèn được HTML. Xác nhận đã đọc (UC-42) tính khi cuộn tới cuối sheet đang xem.
+  tệp không chèn được HTML. Xác nhận đã đọc (UC-42) tính khi cuộn tới cuối sheet đang xem, không bắt xem hết mọi sheet (PO chốt 07/12/2026).
 - pdf.js / docx-preview / bộ đọc XLSX không vẽ được tệp đã nhận (hỏng, định dạng chưa hỗ trợ): trình xem báo `MSG383` (FE), không có
   nút Thử lại.
 - DOCX có font nhúng: docx-preview nạp font qua URL `blob:`, nên `font-src` của CSP server test có `blob:` (02/11/2026);

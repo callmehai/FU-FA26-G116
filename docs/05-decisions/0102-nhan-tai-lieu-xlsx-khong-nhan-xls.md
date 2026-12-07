@@ -39,7 +39,7 @@ sách), nên nhóm chọn thêm Excel trước. Hai dạng Excel khác nhau hẳ
   `DocumentFileRules`. Bộ lọc loại tệp ở Kho tài liệu có thêm XLSX. Biểu tượng tệp XLSX màu xanh lá của Excel
   (`--file-xlsx`).
 - XLSX không có số trang (`pageCount` là `null`). Góp ý trên XLSX giống DOCX, không gắn trang. Xác nhận đã đọc
-  (UC-42) tính khi cuộn tới cuối sheet đang xem, không bắt xem hết mọi sheet — cần PO chốt nếu muốn chặt hơn.
+  (UC-42) tính khi cuộn tới cuối sheet đang xem, không bắt xem hết mọi sheet (PO chốt 07/12/2026).
 - Ô công thức mà tệp không lưu sẵn kết quả (tệp do một số chương trình xuất ra, không phải Excel hay LibreOffice) hiện
   trống, vì trình xem không tính công thức.
 - Bảng tính có định dạng phức tạp (biểu đồ, ô gộp, định dạng có điều kiện) sẽ trông khác Excel. Người được tải về thì
