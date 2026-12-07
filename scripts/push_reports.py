@@ -126,6 +126,11 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
         TEST_DIR / "Report5.5_Acceptance_Test.xlsx",
         None,
     ),
+    "6": (
+        "1d_z9XEz_rOqqop6W0Et_Q0kywj492EHG",
+        SOURCE_DIR / "Report-6_Software User Guides.docx",
+        REPORTS_DIR / "Report-6_Software User Guides.md",
+    ),
 }
 
 # Report files with no Drive counterpart yet: created in the Docs folder, then replaced
