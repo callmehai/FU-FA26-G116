@@ -179,4 +179,17 @@ public sealed class MeetingDocumentServiceTests
         Assert.Equal(DocumentReadFailure.WatermarkFailed, outcome.Failure);
         Assert.Null(outcome.Content);
     }
+
+    [Fact]
+    public async Task A_store_that_fails_while_the_copy_is_read_is_try_again_not_cannot_be_stamped()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        SeedAttachedFile();
+        _watermarker.Throw = new IOException("connection reset");
+
+        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), true);
+
+        Assert.Equal(DocumentReadFailure.ReadFailed, outcome.Failure);
+        Assert.Null(outcome.Content);
+    }
 }

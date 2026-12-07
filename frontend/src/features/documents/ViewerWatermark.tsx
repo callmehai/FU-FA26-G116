@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import { InfoTip } from '../../components/InfoTip'
-import { formatDateTime } from '../../lib/format'
 import { useAuth } from '../auth/useAuth'
 import { useGuest } from '../guest/guestContext'
+
+/** Vietnam time whatever the reader's zone, as the server stamps a downloaded copy (ADR-0103). */
+const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Asia/Ho_Chi_Minh',
+})
 
 /**
  * ADR-0103 (SCRUM-286): who is reading a meeting document and since when — the signed-in user, or the guest as invited,
@@ -11,11 +20,11 @@ import { useGuest } from '../guest/guestContext'
 function useWatermarkText() {
   const { user } = useAuth()
   const guest = useGuest()
-  const [openedAt] = useState(() => new Date().toISOString())
+  const [openedAt] = useState(() => vietnamTime.format(new Date()).replace(', ', ' '))
   const who = guest
     ? { name: guest.session.invitedName, email: guest.session.email }
     : user && { name: user.fullName, email: user.email }
-  return who ? `${who.name} · ${who.email} · ${formatDateTime(openedAt)}` : null
+  return who ? `${who.name} · ${who.email} · ${openedAt}` : null
 }
 
 /**

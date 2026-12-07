@@ -481,11 +481,15 @@ public sealed class FakeDocumentWatermarker : IDocumentWatermarker
 {
     public bool Refuse { get; set; }
 
+    /// <summary>Thrown as reading the original would, when the store fails midway.</summary>
+    public Exception? Throw { get; set; }
+
     public List<(string ContentType, string Text)> Stamps { get; } = [];
 
     public async Task<Stream?> StampAsync(Stream original, string contentType, string text, CancellationToken ct)
     {
         Stamps.Add((contentType, text));
+        if (Throw is not null) throw Throw;
         if (Refuse) return null;
         var copy = new MemoryStream();
         copy.Write(System.Text.Encoding.UTF8.GetBytes(text + "\n"));

@@ -106,9 +106,19 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
             }
             watermark = DocumentWatermark.Text(identity.Name, identity.Email, clock.GetUtcNow());
             Stream? stamped;
-            await using (content)
+            try
             {
-                stamped = await watermarker.StampAsync(content, file.ContentType, watermark, ct);
+                await using (content)
+                {
+                    stamped = await watermarker.StampAsync(content, file.ContentType, watermark, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                // The store failing midway through the read is "try again", as when opening it fails.
+                logger.LogError(ex, "Failed to read stored object {StorageKey} for document {DocumentId}", file.StorageKey,
+                    meetingDocumentId);
+                return new(DocumentReadFailure.ReadFailed);
             }
             if (stamped is null)
             {

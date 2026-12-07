@@ -19,7 +19,7 @@ namespace TrustCabinet.Infrastructure.Documents;
 /// over every page of the file, scaled to fit.</item>
 /// <item>DOCX: Word's own kind of watermark, a VML text shape behind the page, in every header the file uses, plus a
 /// header of its own for the first section when that section has none.</item>
-/// <item>XLSX: Excel has no watermark, so the line goes in the page header of every worksheet, where it prints.</item>
+/// <item>XLSX: Excel has no watermark, so the line goes in the page header of every sheet, where it prints.</item>
 /// </list>
 /// The stored original is copied to a temporary file first and never written.
 /// </summary>
@@ -31,34 +31,41 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     public async Task<Stream?> StampAsync(Stream original, string contentType, string text, CancellationToken ct)
     {
         var input = Path.GetTempFileName();
-        var output = Path.GetTempFileName();
+        string? output = null;
         var handedOver = false;
         try
         {
+            // Outside the catch below: a store that fails mid-read is "try again" for the caller, not a file that
+            // cannot be stamped.
             await using (var copy = File.Create(input)) await original.CopyToAsync(copy, ct);
-            var stamped = contentType switch
+            output = Path.GetTempFileName();
+            bool stamped;
+            try
             {
-                DocumentFileRules.PdfContentType => StampPdf(input, output, text),
-                DocumentFileRules.DocxContentType => StampPackage(input, output, zip => StampDocx(zip, text)),
-                DocumentFileRules.XlsxContentType => StampPackage(input, output, zip => StampXlsx(zip, text)),
-                _ => false,
-            };
+                stamped = contentType switch
+                {
+                    DocumentFileRules.PdfContentType => StampPdf(input, output, text),
+                    DocumentFileRules.DocxContentType => StampPackage(input, output, zip => StampDocx(zip, text)),
+                    DocumentFileRules.XlsxContentType => StampPackage(input, output, zip => StampXlsx(zip, text)),
+                    _ => false,
+                };
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // A damaged or password-protected file: refused, never handed over unstamped.
+                logger.LogWarning(ex, "Could not stamp a {ContentType} file", contentType);
+                return null;
+            }
             if (!stamped) return null;
             var result = new FileStream(output, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 81920,
                 FileOptions.Asynchronous | FileOptions.DeleteOnClose);
             handedOver = true;
             return result;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // A damaged or password-protected file: refused, never handed over unstamped.
-            logger.LogWarning(ex, "Could not stamp a {ContentType} file", contentType);
-            return null;
-        }
         finally
         {
             File.Delete(input);
-            if (!handedOver) File.Delete(output);
+            if (!handedOver && output is not null) File.Delete(output);
         }
     }
 
@@ -74,7 +81,8 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         {
             File.WriteAllBytes(layer, WatermarkPage(text));
             DocumentOperation.LoadFile(input)
-                .OverlayFile(new DocumentOperation.LayerConfiguration { FilePath = layer, RepeatSourcePages = "1" })
+                // Page 1 only: a very long name wraps and can spill onto a second page of the layer.
+                .OverlayFile(new DocumentOperation.LayerConfiguration { FilePath = layer, SourcePages = "1", RepeatSourcePages = "1" })
                 .Save(output);
             return true;
         }
@@ -139,7 +147,9 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         var relsPath = RelsOf(main);
         var rels = Load(zip, relsPath) ?? new XDocument(new XElement(PackageRels + "Relationships"));
 
-        var sections = document.Descendants(w + "sectPr").Where(s => s.Parent?.Name != w + "sectPrChange").ToList();
+        // A section break's old version kept by tracked changes is not a section.
+        var sections = document.Descendants(w + "sectPr")
+            .Where(s => !s.Ancestors().Any(a => a.Name == w + "sectPrChange" || a.Name == w + "pPrChange")).ToList();
         if (sections.Count == 0)
         {
             var added = new XElement(w + "sectPr");
@@ -162,10 +172,11 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             Save(zip, Resolve(main, target), part);
         }
 
-        // A later section with no header of a kind shows the previous section's, so only the first needs one of its own.
+        // A later section with no header of a kind shows the previous section's, so only the first needs one of its own;
+        // a first-page header too when any section shows one, since it falls back on the first section's.
         var first = sections[0];
         var kinds = new List<string> { "default" };
-        if (IsOn(first.Element(w + "titlePg"), w)) kinds.Add("first");
+        if (sections.Any(s => IsOn(s.Element(w + "titlePg"), w))) kinds.Add("first");
         if (EvenAndOddHeaders(zip, main, rels, w)) kinds.Add("even");
         var missing = kinds.Where(kind => !first.Elements(w + "headerReference")
             .Any(h => (string?)h.Attribute(w + "type") == kind)).ToList();
@@ -219,6 +230,8 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                     </v:shapetype>
                     """),
                 new XElement(V + "shape",
+                    // Declared here so an existing header that lacks them still gets Word's usual prefixes.
+                    new XAttribute(XNamespace.Xmlns + "o", O), new XAttribute(XNamespace.Xmlns + "w10", W10),
                     new XAttribute("id", $"TrustCabinetWatermark{number}"), new XAttribute("type", "#_x0000_t136"),
                     new XAttribute("style", style), new XAttribute(O + "allowincell", "f"),
                     new XAttribute("fillcolor", "silver"), new XAttribute("stroked", "f"),
@@ -236,16 +249,19 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             && Load(zip, Resolve(main, target))?.Root?.Element(w + "evenAndOddHeaders") is { } flag && IsOn(flag, w);
     }
 
-    /// <summary>The line goes in the centre of every worksheet's page header (and the even and first-page headers it uses).</summary>
+    /// <summary>
+    /// The line is the page header of every worksheet and chartsheet (and the even and first-page headers it uses), centred;
+    /// the copy's own header is replaced.
+    /// </summary>
     private static bool StampXlsx(ZipArchive zip, string text)
     {
         if (MainPart(zip) is not { } main || Load(zip, RelsOf(main)) is not { Root: { } rels }) return false;
         var sheets = rels.Elements(PackageRels + "Relationship")
             .Where(x => ((string?)x.Attribute("Type"))?.EndsWith("/worksheet", StringComparison.Ordinal) == true
-                && (string?)x.Attribute("TargetMode") != "External")
+                || ((string?)x.Attribute("Type"))?.EndsWith("/chartsheet", StringComparison.Ordinal) == true)
+            .Where(x => (string?)x.Attribute("TargetMode") != "External")
             .Select(x => Resolve(main, (string)x.Attribute("Target")!)).ToList();
-        // "&" starts a code in a header; the whole header is at most 255 characters.
-        var header = "&C" + (text.Length > 200 ? text[..200] : text).Replace("&", "&&", StringComparison.Ordinal);
+        var header = "&C" + HeaderText(text);
         var stamped = 0;
         foreach (var path in sheets)
         {
@@ -254,8 +270,9 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             if (sheet.Element(s + "headerFooter") is not { } headerFooter)
             {
                 headerFooter = new XElement(s + "headerFooter");
-                // CT_Worksheet is a sequence: headerFooter comes before these.
-                var after = sheet.Elements().FirstOrDefault(e => e.Name.Namespace == s && AfterHeaderFooter.Contains(e.Name.LocalName));
+                // CT_Worksheet and CT_Chartsheet are sequences: headerFooter comes before these, and before an element
+                // of another namespace, which is Excel's mc:AlternateContent around controls or OLE objects.
+                var after = sheet.Elements().FirstOrDefault(e => e.Name.Namespace != s || AfterHeaderFooter.Contains(e.Name.LocalName));
                 if (after is null) sheet.Add(headerFooter);
                 else after.AddBeforeSelf(headerFooter);
             }
@@ -266,6 +283,18 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             stamped++;
         }
         return stamped > 0;
+    }
+
+    /// <summary>
+    /// The line as header text: "&amp;" starts a code there, so it is doubled, and a header holds at most 255 characters,
+    /// "&amp;C" included; a cut never leaves half of a doubled "&amp;".
+    /// </summary>
+    internal static string HeaderText(string text)
+    {
+        var escaped = text.Replace("&", "&&", StringComparison.Ordinal);
+        if (escaped.Length <= 253) return escaped;
+        escaped = escaped[..253];
+        return (escaped.Length - escaped.TrimEnd('&').Length) % 2 == 1 ? escaped[..^1] : escaped;
     }
 
     private static readonly string[] AfterHeaderFooter =

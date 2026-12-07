@@ -5367,7 +5367,7 @@ a.library-crumb:hover { color: var(--brand); text-decoration: underline; text-un
 .viewer-zoom-value { min-width: 48px; font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
 /* The document and, beside it, its comments (SCRUM-23). */
 .viewer-body { display: flex; flex: 1; min-height: 0; }
-.viewer-stage { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.viewer-stage { position: relative; isolation: isolate; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 /* ADR-0103: the reader's name across the document, over the pages and the scroll, under nothing clickable. Twice the
    stage, turned, so the lines reach every corner whatever its shape; the stage clips the rest. */
 .viewer-watermark { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }

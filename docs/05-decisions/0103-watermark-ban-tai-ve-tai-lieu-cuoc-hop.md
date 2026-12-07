@@ -31,8 +31,8 @@ nhật ký nằm trên server, không đi theo tệp.
    - DOCX: chèn watermark kiểu của Word (Design → Watermark) vào mọi header tệp đang dùng: một hình chữ VML màu bạc,
      mờ 50%, chéo 45°, nằm sau chữ. Nếu section đầu thiếu header loại nào cần dùng thì thêm cho nó một header chỉ có
      watermark. Không chuyển DOCX sang PDF, vì server không có bộ chuyển.
-   - XLSX: Excel không có watermark, nên dòng này nằm ở giữa header trang của mọi worksheet. Nó hiện khi in hoặc khi
-     xem Page Layout.
+   - XLSX: Excel không có watermark, nên dòng này nằm ở giữa header trang của mọi worksheet và chartsheet. Nó hiện
+     khi in hoặc khi xem Page Layout. Header cũ của bản sao bị thay.
 5. Không gắn được watermark (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không trả bản chưa
    gắn**. Server trả mã mới `422/MSG487`. Người dùng vẫn xem trực tuyến được.
 6. Nhật ký tải về của cuộc họp Nội bộ (ADR-0089) ghi thêm `watermark`, là dòng đã gắn vào bản sao. Nhờ đó đối chiếu
@@ -52,8 +52,8 @@ nhật ký nằm trên server, không đi theo tệp.
 
 - `GET …/documents/{id}/content?download=true` trả bản sao có watermark. `Content-Length` là độ dài của bản sao. Mã
   mới `MSG487` (422).
-- Bản tải về khác byte gốc. BR-068 ("trả đúng byte đã tải lên") nay chỉ còn đúng cho lần xem. BA cần sửa BR-068,
-  UC-35b (AF-1) và BR-010/BR-081 trong Report 3.
+- Bản tải về khác byte gốc, còn tệp gốc trong kho (BR-068) không đổi. UC-35b (AF-1, EX-5) và BR-157 trong Report 3
+  đã ghi điều này.
 - **Giới hạn đã biết:** người xem được vẫn lưu được blob gốc qua công cụ của trình duyệt. Lớp phủ chỉ làm ảnh chụp màn
   hình có tên người xem. Watermark trong tệp có thể bị xoá bằng công cụ sửa PDF hay sửa Word. Nó giúp truy nguồn
   chứ không chống được người cố tình gỡ.

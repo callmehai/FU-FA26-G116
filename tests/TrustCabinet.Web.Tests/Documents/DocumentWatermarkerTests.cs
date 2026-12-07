@@ -19,9 +19,9 @@ public sealed class DocumentWatermarkerTests
 
     private readonly DocumentWatermarker _watermarker = new(NullLogger<DocumentWatermarker>.Instance);
 
-    private async Task<byte[]?> Stamp(byte[] original, string contentType)
+    private async Task<byte[]?> Stamp(byte[] original, string contentType, string line = Line)
     {
-        await using var stamped = await _watermarker.StampAsync(new MemoryStream(original), contentType, Line,
+        await using var stamped = await _watermarker.StampAsync(new MemoryStream(original), contentType, line,
             CancellationToken.None);
         if (stamped is null) return null;
         using var copy = new MemoryStream();
@@ -122,6 +122,68 @@ public sealed class DocumentWatermarkerTests
     }
 
     [Fact]
+    public async Task A_name_long_enough_to_wrap_still_stamps_every_page_alike()
+    {
+        // A guest's invited name and email may be hundreds of characters; the layer's spill-over must not reach page 2.
+        var line = new string('N', 200) + " · " + new string('e', 240) + "@trustcabinet.local · 09:30 07/12/2026";
+        var stamped = await Stamp(SampleFiles.Pdf("gốc", pages: 3), DocumentFileRules.PdfContentType, line);
+
+        using var pdf = PdfDocument.Open(stamped!);
+        var letters = pdf.GetPages().Select(p => p.Letters.Count).ToList();
+        Assert.Equal(3, letters.Count);
+        Assert.All(letters, count => Assert.Equal(letters[0], count));
+    }
+
+    [Fact]
+    public async Task A_store_that_fails_mid_read_is_not_taken_for_a_file_that_cannot_be_stamped()
+    {
+        await Assert.ThrowsAsync<IOException>(() => _watermarker.StampAsync(new FailingStream(), DocumentFileRules.PdfContentType,
+            Line, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_later_section_with_a_first_page_header_gets_the_watermark_through_the_first_section()
+    {
+        var stamped = await Stamp(Docx(sections: ["<w:sectPr/>", "<w:sectPr><w:titlePg/></w:sectPr>"]),
+            DocumentFileRules.DocxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var sections = Part(zip, "word/document.xml").Descendants(W + "sectPr").ToList();
+        var kinds = sections[0].Elements(W + "headerReference").Select(h => (string?)h.Attribute(W + "type")).Order().ToList();
+        Assert.Equal(["default", "first"], kinds);
+    }
+
+    [Fact]
+    public async Task A_chartsheet_is_stamped_and_the_header_goes_before_excels_alternate_content()
+    {
+        const string mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+        var stamped = await Stamp(Xlsx(
+            $"<worksheet xmlns=\"{S}\" xmlns:mc=\"{mc}\"><sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><mc:AlternateContent><mc:Fallback><controls/></mc:Fallback></mc:AlternateContent></worksheet>",
+            $"<chartsheet xmlns=\"{S}\"><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><drawing xmlns:r=\"{R}\" r:id=\"rId1\"/></chartsheet>"),
+            DocumentFileRules.XlsxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "AlternateContent"],
+            Part(zip, "xl/worksheets/sheet1.xml").Root!.Elements().Select(e => e.Name.LocalName));
+        var chart = Part(zip, "xl/worksheets/sheet2.xml").Root!;
+        Assert.Equal(["sheetViews", "headerFooter", "drawing"], chart.Elements().Select(e => e.Name.LocalName));
+        Assert.Equal("&C" + Line, chart.Element(S + "headerFooter")!.Element(S + "oddHeader")!.Value);
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(126, 252)]
+    [InlineData(127, 252)]
+    [InlineData(300, 252)]
+    public void A_header_full_of_ampersands_stays_within_excels_limit_and_never_splits_one(int ampersands, int expected)
+    {
+        var header = DocumentWatermarker.HeaderText(new string('&', ampersands));
+
+        Assert.Equal(expected, header.Length);
+        Assert.Equal(0, header.Length % 2);
+    }
+
+    [Fact]
     public async Task A_part_that_unpacks_past_the_limit_is_not_rewritten()
     {
         using var buffer = new MemoryStream();
@@ -168,8 +230,8 @@ public sealed class DocumentWatermarkerTests
         Write(zip, "[Content_Types].xml", Types(("/xl/workbook.xml", SampleFiles.XlsxMain)));
         Write(zip, "_rels/.rels", Rels(("rId1", "officeDocument", "xl/workbook.xml")));
         Write(zip, "xl/workbook.xml", $"<workbook xmlns=\"{S}\"/>");
-        Write(zip, "xl/_rels/workbook.xml.rels",
-            Rels([.. sheets.Select((_, i) => ($"rId{i + 1}", "worksheet", $"worksheets/sheet{i + 1}.xml"))]));
+        Write(zip, "xl/_rels/workbook.xml.rels", Rels([.. sheets.Select((sheet, i) => ($"rId{i + 1}",
+            sheet.StartsWith("<chartsheet", StringComparison.Ordinal) ? "chartsheet" : "worksheet", $"worksheets/sheet{i + 1}.xml"))]));
         for (var i = 0; i < sheets.Length; i++) Write(zip, $"xl/worksheets/sheet{i + 1}.xml", sheets[i]);
     });
 
@@ -193,5 +255,14 @@ public sealed class DocumentWatermarkerTests
     {
         using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
         writer.Write(content);
+    }
+
+    /// <summary>A store connection that drops after the first bytes.</summary>
+    private sealed class FailingStream : MemoryStream
+    {
+        public FailingStream() : base("%PDF-1.7"u8.ToArray()) { }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            => Position == 0 ? base.ReadAsync(buffer, cancellationToken) : throw new IOException("connection reset");
     }
 }
