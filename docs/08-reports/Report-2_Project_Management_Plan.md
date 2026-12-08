@@ -24,6 +24,8 @@ Table of Contents
 | 24/11/2026 | M, A, D | LocHD | Align with supervisor review and built system: approved minutes, AI setup, recording and app/main branches. |
 | 25/11/2026 | M | LocHD | Send outgoing email via Resend only, renumber FE-01–FE-15 without gaps and adjust heading page breaks. |
 | 26/11/2026 | M | KhanhPG, LocHD | Update quality test metrics and restrict AI drafting to the team's self-hosted language model. |
+| 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls. |
+| 08/12/2026 | M | LocHD | Itemise all 40 pds of Iteration 6: FE-14 and FE-15 at 9 pds each. |
 
 *A - Added M - Modified D - Deleted
 
@@ -80,6 +82,7 @@ TrustCabinet is a standalone capstone project with no delivery dependency on any
 | 7 | No recording bot joins a meeting and the server never records on its own. Audio is captured in the browser under human control after attendees are informed: the Secretary records the room, personal microphones are recorded only after everyone has acknowledged the recording notice, and an audio file may be uploaded instead (Report 1, FE-09, LI-01 and LI-02). | Scope / Security |
 | 8 | Meeting minutes are approved and issued by the Chair and are not signed: neither internal electronic signatures nor certificate-authority signatures on a USB token are in scope (Report 1, FE-12 and LI-06). | Scope |
 | 9 | The technology stack is fixed in the source code repository: ASP.NET Core 10 (C#) for the backend, React 19 with TypeScript and Vite for the frontend, PostgreSQL 17 through Entity Framework Core 10 as the database and Redis for refresh tokens (Section II.6.3). Speech processing runs in-house in a separate CPU-only worker (decided on 23/10/2026), and the AI draft of the minutes runs on a self-hosted language model, with an external API allowed for Normal meetings only. | Technology |
+| 10 | AI assistants are used strictly as controlled drafting aids guided by the team's approved requirements and project guidelines. No real organisational data or credentials may be shared with external tools, and every AI-assisted output must be reviewed and verified by team members before acceptance. | Process / Security |
 
 ### 3. Cost & Time Estimations
 
@@ -138,8 +141,8 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 | 5.6 | Code package & Report 5.1 Unit Test | 5 | 29/11/2026 |
 | 5.7 | Software Package v5.0 (increment 5) | 3 | 29/11/2026 |
 | 6 | Iteration 6: Reporting & Calendar - FE-14, FE-15 (weeks 12-13)30/11/2026 - 13/12/2026 | 40 |  |
-| 6.1 | FE-14 Reporting & Statistics | 5 | 13/12/2026 |
-| 6.2 | FE-15 Working Calendar & Meeting Time Search | 4 | 13/12/2026 |
+| 6.1 | FE-14 Reporting & Statistics | 9 | 13/12/2026 |
+| 6.2 | FE-15 Working Calendar & Meeting Time Search | 9 | 13/12/2026 |
 | 6.3 | Report 5.3 and 5.4: System Test cases and System Test report (FRs and NFRs) | 6 | 13/12/2026 |
 | 6.4 | Report 6: Software User Guides (installation guide, user manual) | 6 | 13/12/2026 |
 | 6.5 | Code package & Report 5.1 Unit Test | 4 | 13/12/2026 |
@@ -167,12 +170,34 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 
 The buffer of 20% covers the time the team spends in meetings, reviews and retrospectives, the rework that follows a review, and the committed hours that other courses take back from the project (Constraint 3). Because it is excluded before the work packages of Section I.3 are planned, an overrun inside an iteration is absorbed by the buffer rather than pushing unfinished work into the next one.
 
+AI assistants draft code, tests and documents, but they carry no person-days: the 375 gross and 300 effective person-days above are the team's own capacity and are unchanged, and the 75 pds buffer stays unallocated. The table groups the work packages of Section I.3 by type and shows, for each group, what AI drafted, what the team did to verify it, and how many of the planned person-days go to that verification.
+
+| Work Area | What AI Drafted | What the Team Did and Verified | Planned (pds) | Verification (pds) |
+| --- | --- | --- | --- | --- |
+| Requirements & design (specification, design, feasibility study, architecture, UI mock-ups) | First drafts of document sections and diagrams; consistency checks against the code | Confirm requirements with the Product Owner, take every design decision, review every draft | 58 | 15 |
+| Feature implementation (FE-01 to FE-15) | Code for each use case from the approved specification, directed by the developer | Read every change, run it locally, check it on desktop and phone, review the pull request | 113 | 42 |
+| Unit tests and code packages | Unit and integration test code | Check that each test asserts the business rule; automated build and test checks on every pull request | 27 | 20 |
+| Integration, system and acceptance testing | Test cases and browser test scripts from the acceptance criteria | Run every test round, judge each screenshot, log defects and retest them | 29 | 29 |
+| Software packages, defect fixing and stabilisation | Fixes for reported defects | Build, deploy and check each increment; retest every fix | 35 | 35 |
+| User guides, final document and presentation | Drafts and consistency checks against the delivered system | Review every section against the running system | 19 | 8 |
+| Project management plan | Drafts of plan updates and of the measured figures below | Approve every plan change and check every figure | 19 | 6 |
+| Total effective capacity | No accountable effort | All accountable effort; the 75 pds buffer is not allocated | 300 | 155 |
+
+Jira does not record hours, so the verification column is planned per work package rather than measured. The figures below are measured: they show how much of the delivered work was AI-assisted and how often human review sent it back. The Co-Authored-By trailer is a lower bound: work drafted with AI but committed without the trailer is not counted.
+
+| Measure | Value | Source |
+| --- | --- | --- |
+| AI co-authored commits on app (non-merge, at commit 65a059e6) | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
+| Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
+| Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
+| Defects caught in document and pull-request review before testing | 142 | Section I.5, objective 2 |
+
 ### 5. Project Objectives
 
 | # | Metric | Unit | Planned | Actual | Notes / References |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Effort Usage | Person-day | 300 | 300 | Total effective working capacity distributed across planned work packages and tracked in the project tracking workbook. |
-| 2 | Review Defects | No of defects | 30 | 142 | Defects identified during document and pull-request code reviews prior to test execution. |
+| 2 | Review Defects | No of defects | 30 | 142 | Defects found during document and pull-request reviews before testing, including verification of AI-assisted work. |
 | 3 | Unit Test Defects | No of defects | 40 | 1 | Defects found during developer-written unit testing of individual modules and functions. |
 | 4 | Integration Test Defects | No of defects | 30 | 9 | Defects found when integrating frontend, backend APIs and supporting services. |
 | 5 | System Test Defects | No of defects | 15 | 1 | Defects identified during end-to-end system testing against functional and non-functional requirements. |
@@ -192,6 +217,7 @@ Risks are reviewed at the end of every iteration. Probability and impact are re-
 | R03 | Self-hosted speech-processing and AI summarisation models may exceed the memory or compute capacity of the primary deployment environment. | Low | High | Decouple AI and speech services behind internal interfaces so workers can run on dedicated host machines with fallback nodes, and ensure the core application degrades gracefully with clear user feedback when an AI worker is unavailable. |
 | R04 | Planned scope across the 15-week schedule may exceed available team capacity, especially when academic coursework reduces effective hours, causing unfinished work to roll over across iterations. | High | High | Prioritise features with the Product Owner into must-have and should-have tiers, reserve an unallocated capacity buffer, track actual effort at each iteration review to re-plan early, and manage any scope changes through formal change control. |
 | R05 | Workload may be distributed unevenly, or a team member may become unavailable at a critical point, creating single-person knowledge bottlenecks. | Medium | Medium | Assign one accountable owner per work package while ensuring cross-training across modules, monitor workload balance regularly during reviews, and rebalance tasks at the start of the next iteration whenever capacity drifts. |
+| R06 | AI-assisted code, tests or documentation may not match confirmed requirements or team quality standards. | Medium | High | Provide approved requirements and team guidelines as input to every AI task; require mandatory peer and lead review, automated checks, independent testing and Business Analyst final review before any item is closed. |
 
 ## II. Management Approach
 
@@ -465,6 +491,16 @@ Quality is managed iteratively by embedding defect prevention, peer review and m
 
 ●  	Conduct formal acceptance with the Product Owner and ensure no critical or major defects remain open before handover.
 
+#### 2.7 AI-Assisted Quality Control
+
+●  	AI assistants are used across requirements, implementation, testing and documentation strictly as drafting support.
+
+●  	All AI usage follows shared team guidelines and checklists rather than ad-hoc prompts, keeping deliverables consistent with project scope and standards.
+
+●  	Human team members remain fully accountable: every AI-assisted deliverable must pass automated checks, peer and lead review, independent testing and Business Analyst final review before closure.
+
+●  	Each work item follows the same steps: the developer gives the AI assistant the approved requirement and the team's guidelines; the AI assistant drafts the backend, its tests and the frontend; the developer reads and runs every change on desktop and phone; automated build, test and architecture checks run on every pull request; a second team member reviews the pull request, and only a team member may approve and merge it; the Business Analyst then brings the requirements in line with the delivered code, and the Test Lead's independent test round closes the item.
+
 ### 3. Project Training Plan
 
 | Training Area | Participants | When, Duration |
@@ -496,6 +532,7 @@ View the full-size image on Google Drive
 | 5 | Hoang Duc Loc | Backend Lead; Member (Backend) |
 | 6 | Nguyen Truong Huy | Test Lead, Quality Assurance; Member (Frontend, Test) |
 | 7 | Nguyen Quang Huy | Architecture, Member (Backend, Frontend) |
+| 8 | AI Coding Assistants | Managed Support Member (non-accountable); assists with drafting code, test cases and documentation under team guidelines; holds no decision or approval authority |
 
 Responsibilities for the work packages listed in Section I.3 are assigned with a RACI chart, in which:
 
@@ -509,48 +546,48 @@ Responsibilities for the work packages listed in Section I.3 are assigned with a
 
 The responsibility assignment for this project is therefore as follows.
 
-RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed
+RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assisted Drafting (human-verified)
 
-| Responsibility | HaiTV | KhanhPG | LocHD | HuyNQ | HuyNT |
-| --- | --- | --- | --- | --- | --- |
-| Documents and Reports |  |  |  |  |  |
-| Report 1: Project Introduction | C | A/R | C | C | C |
-| Report 2: Project Management Plan | A/R | C | C | C | C |
-| Report 3: Software Requirement Specification | R | A/R | R | R | C |
-| Report 4: Software Design Specification | A/R | R | R | R | I |
-| Report 5: Test Documentation and test reports | C | R | R | R | A/R |
-| Report 6: Software User Guides | A/R | R | R | R | R |
-| Report 7: Final Project Document | A/R | R | R | R | R |
-| Presentation slides and demo | A/R | R | R | R | R |
-| Analysis and Design |  |  |  |  |  |
-| System architecture design | C | C | R | A/R | I |
-| Use case diagram and main workflow | R | A/R | R | R | C |
-| Database design | C | I | A/R | R | I |
-| Class, sequence and package diagrams | R | R | A/R | R | I |
-| UI design and mock-up | C | A/R | I | R | C |
-| Audio processing and AI summary design (FE-09, FE-10) | C | I | A/R | R | C |
-| Online meeting room design (FE-08) | C | R | A/R | R | C |
-| Implementation |  |  |  |  |  |
-| Decide the technology and tools to be used | A | C | R | C | C |
-| Coding convention and definition of done | C | R | A/R | R | R |
-| Frontend implementation | A/R | R | R | R | R |
-| Backend implementation | R | R | A/R | R | R |
-| Source code control and pull-request review | R | I | A/R | R | I |
-| CI pipeline and deployment to the staging environment | R | I | A/R | R | C |
-| Keeping track of development work in Jira | A/R | R | R | R | R |
-| Test |  |  |  |  |  |
-| Test plan and test strategy | C | I | I | I | A/R |
-| Unit test cases and execution | R | R | R | R | A |
-| Integration and regression test cases and execution | I | R | R | R | A/R |
-| System test cases and execution | C | R | R | R | A/R |
-| Acceptance test scripts and support | R | R | R | R | A/R |
-| Defect logging, triage and tracking | R | R | R | R | A/R |
-| Project Management |  |  |  |  |  |
-| Iteration planning and work allocation | A/R | R | R | R | R |
-| Iteration evaluation and re-planning | A/R | R | R | R | R |
-| Communication with the supervisor | A/R | I | C | I | I |
-| Risk monitoring and change request handling | A/R | C | C | C | C |
-| Document and configuration management | R | A/R | R | R | R |
+| Responsibility | HaiTV | KhanhPG | LocHD | HuyNQ | HuyNT | AI (R*) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Documents and Reports |  |  |  |  |  |  |
+| Report 1: Project Introduction | C | A/R | C | C | C | R* |
+| Report 2: Project Management Plan | A/R | C | C | C | C | R* |
+| Report 3: Software Requirement Specification | R | A/R | R | R | C | R* |
+| Report 4: Software Design Specification | A/R | R | R | R | I | R* |
+| Report 5: Test Documentation and test reports | C | R | R | R | A/R | R* |
+| Report 6: Software User Guides | A/R | R | R | R | R | R* |
+| Report 7: Final Project Document | A/R | R | R | R | R | — |
+| Presentation slides and demo | A/R | R | R | R | R | — |
+| Analysis and Design |  |  |  |  |  |  |
+| System architecture design | C | C | R | A/R | I | R* |
+| Use case diagram and main workflow | R | A/R | R | R | C | R* |
+| Database design | C | I | A/R | R | I | R* |
+| Class, sequence and package diagrams | R | R | A/R | R | I | R* |
+| UI design and mock-up | C | A/R | I | R | C | R* |
+| Audio processing and AI summary design (FE-09, FE-10) | C | I | A/R | R | C | — |
+| Online meeting room design (FE-08) | C | R | A/R | R | C | — |
+| Implementation |  |  |  |  |  |  |
+| Decide the technology and tools to be used | A | C | R | C | C | — |
+| Coding convention and definition of done | C | R | A/R | R | R | R* |
+| Frontend implementation | A/R | R | R | R | R | R* |
+| Backend implementation | R | R | A/R | R | R | R* |
+| Source code control and pull-request review | R | I | A/R | R | I | R* |
+| CI pipeline and deployment to the staging environment | R | I | A/R | R | C | R* |
+| Keeping track of development work in Jira | A/R | R | R | R | R | — |
+| Test |  |  |  |  |  |  |
+| Test plan and test strategy | C | I | I | I | A/R | — |
+| Unit test cases and execution | R | R | R | R | A | R* |
+| Integration and regression test cases and execution | I | R | R | R | A/R | R* |
+| System test cases and execution | C | R | R | R | A/R | R* |
+| Acceptance test scripts and support | R | R | R | R | A/R | R* |
+| Defect logging, triage and tracking | R | R | R | R | A/R | — |
+| Project Management |  |  |  |  |  |  |
+| Iteration planning and work allocation | A/R | R | R | R | R | — |
+| Iteration evaluation and re-planning | A/R | R | R | R | R | — |
+| Communication with the supervisor | A/R | I | C | I | I | — |
+| Risk monitoring and change request handling | A/R | C | C | C | C | — |
+| Document and configuration management | R | A/R | R | R | R | R* |
 
 ### 5. Project Communications
 
@@ -604,3 +641,4 @@ Merge conflicts are resolved by the branch owner with support from the relevant 
 | Deployment server | Two AWS Lightsail instances running Docker Compose behind Caddy, one for app and one for the frozen main demonstration. The speech worker runs on a team machine over Tailscale with a backup worker on the server, and the language model on team machines over Tailscale with a backup machine. |
 | Project management | Jira (iteration planning, task, defect and issue management) |
 | Communication | Google Meet (team and supervisor meetings), Messenger and Zalo (quick communication) |
+| AI Assistants | Claude Code and Codex used as managed drafting aids under team guidelines, review checklists and independent verification |
