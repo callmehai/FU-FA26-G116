@@ -89,6 +89,8 @@ public sealed class DocumentWatermarkerTests
         using var zip = new ZipArchive(new MemoryStream(stamped!));
         var header = Part(zip, "word/header1.xml");
         Assert.Equal(Line, Watermark(header));
+        // The file's header declared only w: the shape brings Word's own prefixes for what it adds.
+        Assert.Contains("<v:shape xmlns:v=", Encoding.UTF8.GetString(Bytes(zip, "word/header1.xml")));
         // Same paragraph, after its properties, so the header gains no empty line.
         var paragraph = Assert.Single(header.Root!.Elements(W + "p"));
         Assert.Equal(W + "pPr", ((XElement)paragraph.FirstNode!).Name);
@@ -107,7 +109,7 @@ public sealed class DocumentWatermarkerTests
     {
         var stamped = await Stamp(Xlsx(
             "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><tableParts count=\"0\"/></worksheet>",
-            "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><headerFooter differentFirst=\"1\"><oddFooter>Trang &amp;P</oddFooter></headerFooter></worksheet>"),
+            "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><headerFooter differentFirst=\"1\"><oddHeader>&amp;LSở Tài chính&amp;CDự toán</oddHeader><oddFooter>Trang &amp;P</oddFooter></headerFooter></worksheet>"),
             DocumentFileRules.XlsxContentType);
 
         using var zip = new ZipArchive(new MemoryStream(stamped!));
@@ -118,6 +120,7 @@ public sealed class DocumentWatermarkerTests
         var second = Part(zip, "xl/worksheets/sheet2.xml").Root!.Element(S + "headerFooter")!;
         Assert.Equal(["oddHeader", "oddFooter", "firstHeader"], second.Elements().Select(e => e.Name.LocalName));
         Assert.Equal("Trang &P", second.Element(S + "oddFooter")!.Value);
+        Assert.Equal("&LSở Tài chính&C" + Line, second.Element(S + "oddHeader")!.Value);
         Assert.Equal("&C" + Line, second.Element(S + "firstHeader")!.Value);
     }
 
@@ -171,16 +174,34 @@ public sealed class DocumentWatermarkerTests
     }
 
     [Theory]
-    [InlineData(1, 2)]
-    [InlineData(126, 252)]
-    [InlineData(127, 252)]
-    [InlineData(300, 252)]
+    [InlineData(1, 4)]
+    [InlineData(126, 254)]
+    [InlineData(127, 254)]
+    [InlineData(300, 254)]
     public void A_header_full_of_ampersands_stays_within_excels_limit_and_never_splits_one(int ampersands, int expected)
     {
-        var header = DocumentWatermarker.HeaderText(new string('&', ampersands));
+        var header = DocumentWatermarker.Header(null, new string('&', ampersands));
 
         Assert.Equal(expected, header.Length);
-        Assert.Equal(0, header.Length % 2);
+        Assert.StartsWith("&C", header);
+        Assert.Equal(0, (header.Length - 2) % 2);
+    }
+
+    [Theory]
+    // The left and right sections stay, codes and escaped ampersands as they were; the centre becomes the line.
+    [InlineData("&LCông ty A && B&CBáo cáo&R&P / &N", "&LCông ty A && B&CLINE&R&P / &N")]
+    [InlineData("Báo cáo&R&\"Arial,Bold\"Trang &P", "&CLINE&R&\"Arial,Bold\"Trang &P")]
+    [InlineData("&LMật", "&LMật&CLINE")]
+    [InlineData(null, "&CLINE")]
+    public void An_xlsx_header_keeps_its_left_and_right_sections(string? header, string expected)
+        => Assert.Equal(expected, DocumentWatermarker.Header(header, "LINE"));
+
+    [Fact]
+    public void Sides_too_long_to_leave_room_for_the_line_give_way_to_it()
+    {
+        var header = DocumentWatermarker.Header("&L" + new string('x', 200), Line);
+
+        Assert.Equal("&C" + Line, header);
     }
 
     [Fact]
@@ -200,6 +221,14 @@ public sealed class DocumentWatermarkerTests
 
     private static string Watermark(XDocument header)
         => header.Descendants(V + "textpath").Single(t => t.Attribute("string") is not null).Attribute("string")!.Value;
+
+    private static byte[] Bytes(ZipArchive zip, string name)
+    {
+        using var stream = zip.GetEntry(name)!.Open();
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
+    }
 
     private static XDocument Part(ZipArchive zip, string name)
     {

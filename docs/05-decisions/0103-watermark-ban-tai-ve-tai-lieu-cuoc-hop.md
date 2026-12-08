@@ -32,7 +32,8 @@ nhật ký nằm trên server, không đi theo tệp.
      mờ 50%, chéo 45°, nằm sau chữ. Nếu section đầu thiếu header loại nào cần dùng thì thêm cho nó một header chỉ có
      watermark. Không chuyển DOCX sang PDF, vì server không có bộ chuyển.
    - XLSX: Excel không có watermark, nên dòng này nằm ở giữa header trang của mọi worksheet và chartsheet. Nó hiện
-     khi in hoặc khi xem Page Layout. Header cũ của bản sao bị thay.
+     khi in hoặc khi xem Page Layout. Phần trái và phải của header cũ (số trang, tên đơn vị) được giữ, trừ khi chúng
+     dài tới mức dòng watermark không còn chỗ trong 255 ký tự Excel cho phép.
 5. Không gắn được watermark (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không trả bản chưa
    gắn**. Server trả mã mới `422/MSG487`. Người dùng vẫn xem trực tuyến được.
 6. Nhật ký tải về của cuộc họp Nội bộ (ADR-0089) ghi thêm `watermark`, là dòng đã gắn vào bản sao. Nhờ đó đối chiếu
@@ -54,8 +55,15 @@ nhật ký nằm trên server, không đi theo tệp.
   mới `MSG487` (422).
 - Bản tải về khác byte gốc, còn tệp gốc trong kho (BR-068) không đổi. UC-35b (AF-1, EX-5) và BR-157 trong Report 3
   đã ghi điều này.
-- **Giới hạn đã biết:** người xem được vẫn lưu được blob gốc qua công cụ của trình duyệt. Lớp phủ chỉ làm ảnh chụp màn
-  hình có tên người xem. Watermark trong tệp có thể bị xoá bằng công cụ sửa PDF hay sửa Word. Nó giúp truy nguồn
-  chứ không chống được người cố tình gỡ.
+- **Giới hạn đã biết:** lần xem trả tệp gốc (ADR-0018), nên ai xem được tài liệu cuộc họp Thường hay Nội bộ cũng lấy
+  được tệp không có watermark: gọi thẳng `GET …/content` không kèm `download=true`, không cần tới công cụ của trình
+  duyệt. Tệp bị từ chối `MSG487` khi tải về vẫn lấy được như vậy. Lớp phủ chỉ làm ảnh chụp màn hình có tên người xem.
+  Watermark trong tệp cũng xoá được bằng công cụ sửa PDF hay sửa Word. Vậy watermark giúp truy nguồn khi tài liệu
+  bị lộ vô ý, không chặn được người cố tình lấy bản sạch; BR-157 "không đưa bản chưa gắn" chỉ đúng cho nút tải về.
+- **Chi phí:** mỗi lần tải về chép tệp ra tệp tạm rồi chạy QuestPDF và qpdf, hoặc ghi lại gói zip, đồng bộ trên một
+  luồng, không dừng khi người dùng huỷ và không giới hạn số lần. Ở quy mô capstone (tệp ≤ 10 MB, vài chục người một
+  cuộc họp) như vậy là đủ; nếu tải thật cao thì thêm giới hạn đồng thời. qpdf của QuestPDF chỉ cần zlib, libstdc++,
+  libgcc và glibc ≥ 2.14, đều có sẵn trong image `aspnet:10.0` (Debian) mà server chạy
+  (`ldd` trong image đó không thiếu thư viện nào; test gắn watermark PDF/DOCX/XLSX chạy qua trong `sdk:10.0` Debian).
 - Biên bản tải về (UC-69, UC-71) không có watermark trong ticket này. Nếu cần thì làm theo cùng cách, vì PDF và DOCX
   của biên bản đều do server dựng.

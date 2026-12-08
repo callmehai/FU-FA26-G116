@@ -231,7 +231,8 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                     """),
                 new XElement(V + "shape",
                     // Declared here so an existing header that lacks them still gets Word's usual prefixes.
-                    new XAttribute(XNamespace.Xmlns + "o", O), new XAttribute(XNamespace.Xmlns + "w10", W10),
+                    new XAttribute(XNamespace.Xmlns + "v", V), new XAttribute(XNamespace.Xmlns + "o", O),
+                    new XAttribute(XNamespace.Xmlns + "w10", W10),
                     new XAttribute("id", $"TrustCabinetWatermark{number}"), new XAttribute("type", "#_x0000_t136"),
                     new XAttribute("style", style), new XAttribute(O + "allowincell", "f"),
                     new XAttribute("fillcolor", "silver"), new XAttribute("stroked", "f"),
@@ -250,8 +251,8 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     }
 
     /// <summary>
-    /// The line is the page header of every worksheet and chartsheet (and the even and first-page headers it uses), centred;
-    /// the copy's own header is replaced.
+    /// The line is the centre of the page header of every worksheet and chartsheet (and of the even and first-page headers
+    /// it uses); the header's left and right sections stay.
     /// </summary>
     private static bool StampXlsx(ZipArchive zip, string text)
     {
@@ -261,7 +262,6 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                 || ((string?)x.Attribute("Type"))?.EndsWith("/chartsheet", StringComparison.Ordinal) == true)
             .Where(x => (string?)x.Attribute("TargetMode") != "External")
             .Select(x => Resolve(main, (string)x.Attribute("Target")!)).ToList();
-        var header = "&C" + HeaderText(text);
         var stamped = 0;
         foreach (var path in sheets)
         {
@@ -276,9 +276,9 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                 if (after is null) sheet.Add(headerFooter);
                 else after.AddBeforeSelf(headerFooter);
             }
-            SetHeader(headerFooter, "oddHeader", header);
-            if (IsOn(headerFooter.Attribute("differentOddEven"))) SetHeader(headerFooter, "evenHeader", header);
-            if (IsOn(headerFooter.Attribute("differentFirst"))) SetHeader(headerFooter, "firstHeader", header);
+            SetHeader(headerFooter, "oddHeader", text);
+            if (IsOn(headerFooter.Attribute("differentOddEven"))) SetHeader(headerFooter, "evenHeader", text);
+            if (IsOn(headerFooter.Attribute("differentFirst"))) SetHeader(headerFooter, "firstHeader", text);
             Save(zip, path, part);
             stamped++;
         }
@@ -286,15 +286,47 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     }
 
     /// <summary>
-    /// The line as header text: "&amp;" starts a code there, so it is doubled, and a header holds at most 255 characters,
-    /// "&amp;C" included; a cut never leaves half of a doubled "&amp;".
+    /// A header with <paramref name="text"/> as its centre section: the left and right sections of <paramref name="header"/>
+    /// stay while they fit beside it in Excel's 255 characters, else the line wins. "&amp;" starts a code in a header, so the
+    /// line's own are doubled, and a cut never leaves half of a doubled one.
     /// </summary>
-    internal static string HeaderText(string text)
+    internal static string Header(string? header, string text)
     {
+        var (left, right) = Sides(header ?? "");
+        if (left.Length > 0) left = "&L" + left;
+        if (right.Length > 0) right = "&R" + right;
         var escaped = text.Replace("&", "&&", StringComparison.Ordinal);
-        if (escaped.Length <= 253) return escaped;
-        escaped = escaped[..253];
-        return (escaped.Length - escaped.TrimEnd('&').Length) % 2 == 1 ? escaped[..^1] : escaped;
+        // The sides go when keeping them would cut the line below 120 characters.
+        if (253 - left.Length - right.Length < Math.Min(escaped.Length, 120)) left = right = "";
+        var room = 253 - left.Length - right.Length;
+        if (escaped.Length > room)
+        {
+            escaped = escaped[..room];
+            if ((escaped.Length - escaped.TrimEnd('&').Length) % 2 == 1) escaped = escaped[..^1];
+        }
+        return left + "&C" + escaped + right;
+    }
+
+    /// <summary>
+    /// The left and right sections of a header, codes and all: "&amp;L", "&amp;C" and "&amp;R" start a section, "&amp;&amp;" is
+    /// a literal ampersand, and text before any section code is the centre.
+    /// </summary>
+    private static (string Left, string Right) Sides(string header)
+    {
+        var sections = new Dictionary<char, System.Text.StringBuilder> { ['L'] = new(), ['C'] = new(), ['R'] = new() };
+        var current = 'C';
+        for (var i = 0; i < header.Length; i++)
+        {
+            if (header[i] == '&' && i + 1 < header.Length && header[i + 1] is 'L' or 'C' or 'R')
+            {
+                current = header[++i];
+                continue;
+            }
+            sections[current].Append(header[i]);
+            // An escaped ampersand and the character after a code belong to the section as they are.
+            if (header[i] == '&' && i + 1 < header.Length) sections[current].Append(header[++i]);
+        }
+        return (sections['L'].ToString(), sections['R'].ToString());
     }
 
     private static readonly string[] AfterHeaderFooter =
@@ -307,18 +339,18 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     private static readonly string[] HeaderFooterOrder =
         ["oddHeader", "oddFooter", "evenHeader", "evenFooter", "firstHeader", "firstFooter"];
 
-    /// <summary>Replaces that header of the sheet's (the stored file keeps its own), in the order the schema wants.</summary>
-    private static void SetHeader(XElement headerFooter, string name, string value)
+    /// <summary>Puts the line in that header of the sheet's (the stored file keeps its own), in the order the schema wants.</summary>
+    private static void SetHeader(XElement headerFooter, string name, string text)
     {
         var s = headerFooter.Name.Namespace;
         if (headerFooter.Element(s + name) is { } existing)
         {
-            existing.Value = value;
+            existing.Value = Header(existing.Value, text);
             return;
         }
         var order = Array.IndexOf(HeaderFooterOrder, name);
         var next = headerFooter.Elements().FirstOrDefault(e => Array.IndexOf(HeaderFooterOrder, e.Name.LocalName) > order);
-        var element = new XElement(s + name, value);
+        var element = new XElement(s + name, Header(null, text));
         if (next is null) headerFooter.Add(element);
         else next.AddBeforeSelf(element);
     }

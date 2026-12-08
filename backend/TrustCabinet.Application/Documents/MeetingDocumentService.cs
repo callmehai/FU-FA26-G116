@@ -100,9 +100,10 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
         {
             if (identity is null)
             {
+                // Trying again would not find a name either: the copy cannot be stamped, as with a damaged file.
                 await content.DisposeAsync();
                 logger.LogError("No name to stamp document {DocumentId} with for its reader", meetingDocumentId);
-                return new(DocumentReadFailure.ReadFailed);
+                return new(DocumentReadFailure.WatermarkFailed);
             }
             watermark = DocumentWatermark.Text(identity.Name, identity.Email, clock.GetUtcNow());
             Stream? stamped;

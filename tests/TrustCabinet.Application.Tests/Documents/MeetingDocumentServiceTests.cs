@@ -192,4 +192,17 @@ public sealed class MeetingDocumentServiceTests
         Assert.Equal(DocumentReadFailure.ReadFailed, outcome.Failure);
         Assert.Null(outcome.Content);
     }
+
+    [Fact]
+    public async Task A_reader_with_no_name_to_stamp_is_refused_as_cannot_be_stamped_not_try_again()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        SeedAttachedFile();
+        _documents.ReaderIdentity = null;
+
+        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), true);
+
+        Assert.Equal(DocumentReadFailure.WatermarkFailed, outcome.Failure);
+        Assert.Empty(_watermarker.Stamps);
+    }
 }

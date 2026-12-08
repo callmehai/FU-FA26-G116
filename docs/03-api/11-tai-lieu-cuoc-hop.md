@@ -195,9 +195,9 @@ tên và email trên lời mời (`InvitedName`, không phải tên tự khai). 
 |---|---|
 | PDF | Bảy dòng chữ xám mờ xoay 35° trên một trang vuông, phủ lên **mọi trang** (QuestPDF vẽ, qpdf của QuestPDF chồng lớp). Số trang và nội dung giữ nguyên |
 | DOCX | Watermark kiểu Word (Design → Watermark: hình chữ VML bạc, mờ 50%, chéo 45°, sau chữ) chèn vào **mọi header** tệp đang dùng; section đầu chưa có header loại nào cần (mặc định, trang đầu khi một section bất kỳ có `titlePg`, trang chẵn khi bật `evenAndOddHeaders`) thì được thêm header riêng chỉ có watermark |
-| XLSX | Excel không có watermark: dòng đặt ở giữa **header trang** của mọi worksheet và chartsheet (`oddHeader`, cả `evenHeader`/`firstHeader` khi sheet dùng). Hiện khi in hoặc xem Page Layout; cả header cũ của bản sao (trái, giữa, phải) bị thay bằng dòng này |
+| XLSX | Excel không có watermark: dòng đặt ở giữa **header trang** của mọi worksheet và chartsheet (`oddHeader`, cả `evenHeader`/`firstHeader` khi sheet dùng). Hiện khi in hoặc xem Page Layout; phần giữa cũ bị thay, phần trái và phải (`&L`, `&R`) giữ nguyên trừ khi dài tới mức dòng không còn chỗ trong 255 ký tự |
 
-Không gắn được (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không** trả bản chưa gắn:
+Không gắn được (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB, hay không tìm được tên người đọc) thì **không** trả bản chưa gắn:
 `422/MSG487`. Lần xem vẫn được. Kho tệp lỗi giữa lúc đọc để gắn thì vẫn là `503/MSG160` (thử lại), không phải `MSG487`.
 
 | Header | Giá trị |
