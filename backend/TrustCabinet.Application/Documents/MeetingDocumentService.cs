@@ -16,7 +16,7 @@ namespace TrustCabinet.Application.Documents;
 
 public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeetingDocumentRepository documents,
     IMeetingDocumentAttacher attacher, StoredFileWriter writer, IFileStorage storage, IAuditService audit,
-    IAgendaGuestAccess guests, IUnitOfWork unitOfWork, TimeProvider clock,
+    IAgendaGuestAccess guests, IDocumentWatermarker watermarker, IUnitOfWork unitOfWork, TimeProvider clock,
     ILogger<MeetingDocumentService> logger) : IMeetingDocumentService
 {
     public async Task<MeetingDocumentListOutcome> ListAsync(Guid meetingId, ParticipantActor reader, CancellationToken ct = default)
@@ -49,14 +49,20 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
     {
         Meeting? meeting;
         AttachedDocumentFile? file;
+        DocumentReaderIdentity? identity = null;
         try
         {
-            (meeting, file) = await unitOfWork.ExecuteAsync(async token =>
+            (meeting, file, identity) = await unitOfWork.ExecuteAsync(async token =>
             {
                 var found = await FindReadableAsync(meetingId, reader, token);
-                if (found is null) return ((Meeting?)null, (AttachedDocumentFile?)null);
-                return (found, await documents.FindAttachedFileAsync(meetingId, meetingDocumentId,
-                    SeesDrafts(found, reader), token));
+                if (found is null) return ((Meeting?)null, (AttachedDocumentFile?)null, (DocumentReaderIdentity?)null);
+                var attached = await documents.FindAttachedFileAsync(meetingId, meetingDocumentId,
+                    SeesDrafts(found, reader), token);
+                // Only a download is stamped with who took it (ADR-0103).
+                var who = download && attached is not null
+                    ? await documents.FindReaderIdentityAsync(reader.UserId, reader.Guest?.InvitationId, token)
+                    : null;
+                return (found, attached, who);
             }, TransactionMode.None, ct);
         }
         catch (PersistenceException ex)
@@ -86,6 +92,45 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
             return new(ex is FileNotFoundException ? DocumentReadFailure.FileMissing : DocumentReadFailure.ReadFailed);
         }
 
+        // ADR-0103: a download is a copy stamped with who took it and when; the stored original is never written. A copy
+        // that cannot be stamped is not handed over unstamped.
+        string? watermark = null;
+        var byteSize = file.ByteSize;
+        if (download)
+        {
+            if (identity is null)
+            {
+                // Trying again would not find a name either: the copy cannot be stamped, as with a damaged file.
+                await content.DisposeAsync();
+                logger.LogError("No name to stamp document {DocumentId} with for its reader", meetingDocumentId);
+                return new(DocumentReadFailure.WatermarkFailed);
+            }
+            watermark = DocumentWatermark.Text(identity.Name, identity.Email, clock.GetUtcNow());
+            Stream? stamped;
+            try
+            {
+                await using (content)
+                {
+                    stamped = await watermarker.StampAsync(content, file.ContentType, watermark, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                // The store failing midway through the read is "try again", as when opening it fails.
+                logger.LogError(ex, "Failed to read stored object {StorageKey} for document {DocumentId}", file.StorageKey,
+                    meetingDocumentId);
+                return new(DocumentReadFailure.ReadFailed);
+            }
+            if (stamped is null)
+            {
+                logger.LogWarning("Could not stamp document {DocumentId} ({ContentType}) for download", meetingDocumentId,
+                    file.ContentType);
+                return new(DocumentReadFailure.WatermarkFailed);
+            }
+            content = stamped;
+            byteSize = stamped.Length;
+        }
+
         // A Secret meeting's views and an Internal meeting's downloads are audited (BR-010, ADR-0089); only a view of a
         // Secret meeting reaches here, and only an internal user downloads from an Internal one (both refused above).
         var auditAction = meeting.Sensitivity switch
@@ -101,10 +146,11 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
             try
             {
                 // A guest has no user row, so its invitation names who read it.
+                // A download also records the line its copy carries, so a leaked copy is matched to this row (ADR-0103).
                 object details = reader.Guest is { } guest
                     ? new { meetingId, fileName = file.FileName, sensitivity = meeting.Sensitivity.ToString(),
-                        guestInvitationId = guest.InvitationId }
-                    : new { meetingId, fileName = file.FileName, sensitivity = meeting.Sensitivity.ToString() };
+                        guestInvitationId = guest.InvitationId, watermark }
+                    : new { meetingId, fileName = file.FileName, sensitivity = meeting.Sensitivity.ToString(), watermark };
                 await audit.RecordAsync(auditAction,
                     AuditActions.MeetingDocumentObjectType, meetingDocumentId, reader.UserId, details, ct);
             }
@@ -117,7 +163,7 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
             }
         }
 
-        return new(Content: new(content, file.FileName, file.ContentType, file.ByteSize));
+        return new(Content: new(content, file.FileName, file.ContentType, byteSize));
     }
 
     /// <summary>Whether <paramref name="reader"/> sees draft votes and their documents: the Chair and the Secretary (BR-086, BR-087).</summary>

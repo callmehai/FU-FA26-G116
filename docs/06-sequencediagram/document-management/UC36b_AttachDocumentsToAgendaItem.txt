@@ -84,9 +84,9 @@ else Actor may link documents
         end
     else Source is Upload from computer - AF-1
         alt Any file is invalid or over the size limit - EX-2
-            DocumentService-->DocumentController: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
-            DocumentController-->DocumentsTab: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
-            DocumentsTab-->Actor: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
+            DocumentService-->DocumentController: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+            DocumentController-->DocumentsTab: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+            DocumentsTab-->Actor: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
         else Every file is valid
             DocumentService->FileStorage: Store each file
             activate FileStorage

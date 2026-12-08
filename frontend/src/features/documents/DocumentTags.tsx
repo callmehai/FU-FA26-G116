@@ -1,14 +1,16 @@
 import { Icon } from '../../components/Icon'
+import type { FileKind } from './documentFile'
 
 /**
- * The file-type icon in front of a name: a page with a folded corner and a band naming the type, red for PDF
- * and blue for DOCX, as readers know them. The band is drawn, so the type is also its label.
+ * The file-type icon in front of a name: a page with a folded corner and a band naming the type, red for PDF,
+ * blue for DOCX and green for XLSX, as readers know them. The band is drawn, so the type is also its label.
  */
-export function FileTypeTag({ pdf, size = 32 }: { pdf: boolean; size?: number }) {
-  const label = pdf ? 'PDF' : 'DOCX'
+export function FileTypeTag({ kind, size = 32 }: { kind: FileKind; size?: number }) {
+  const label = kind.toUpperCase()
+  const pdf = kind === 'pdf'
   return (
     <svg
-      className={pdf ? 'file-icon file-icon-pdf' : 'file-icon file-icon-docx'}
+      className={`file-icon file-icon-${kind}`}
       viewBox="0 0 24 28"
       width={(size * 24) / 28}
       height={size}

@@ -87,6 +87,18 @@ public sealed class MeetingDocumentRepository(TrustCabinetDbContext db) : IMeeti
                 d.StoredFile.ByteSize))
             .SingleOrDefaultAsync(ct);
 
+    public async Task<DocumentReaderIdentity?> FindReaderIdentityAsync(Guid? userId, Guid? guestInvitationId,
+        CancellationToken ct)
+    {
+        if (userId is { } user)
+            return await db.Users.AsNoTracking().Where(u => u.Id == user)
+                .Select(u => new DocumentReaderIdentity(u.FullName, u.Email)).SingleOrDefaultAsync(ct);
+        if (guestInvitationId is { } invitation)
+            return await db.MeetingGuestInvitations.AsNoTracking().Where(i => i.Id == invitation)
+                .Select(i => new DocumentReaderIdentity(i.InvitedName, i.Email)).SingleOrDefaultAsync(ct);
+        return null;
+    }
+
     public Task<MeetingDocument?> FindForRemoveAsync(Guid meetingId, Guid meetingDocumentId, CancellationToken ct)
         => db.MeetingDocuments.Include(d => d.AgendaItemLinks)
             .SingleOrDefaultAsync(d => d.Id == meetingDocumentId && d.MeetingId == meetingId && d.RemovedAt == null, ct);

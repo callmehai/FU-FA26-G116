@@ -1,5 +1,6 @@
 import { ApiError } from '../../api/client'
 import { errorMessage, isApiError } from '../../lib/errors'
+import type { FileKind } from '../documents/documentFile'
 
 export type UploadStatus = 'queued' | 'sending' | 'saving' | 'done' | 'failed' | 'canceled'
 
@@ -7,7 +8,7 @@ export type SendOptions = { onProgress: (loaded: number, total: number) => void;
 
 export interface UploadRequest {
   name: string
-  kind: 'pdf' | 'docx' | 'audio'
+  kind: FileKind | 'audio'
   /** Where the file goes, as the person reads it: a meeting's title, a library folder. */
   where: string
   href?: string

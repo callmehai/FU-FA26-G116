@@ -7,10 +7,10 @@ import { errorMessage, isApiError } from '../../lib/errors'
 import { routes } from '../../lib/routes'
 import type { LibraryDocument } from '../../types/document'
 import { useAccessLost } from '../auth/useAccessLost'
-import { isPdf, saveBlob } from './documentFile'
+import { fileKind, isPdf, saveBlob } from './documentFile'
 import { ViewerClose, ViewerGone } from './DocumentViewerPage'
 import { FileTypeTag } from './DocumentTags'
-import { DocxView, PdfView } from './renderers'
+import { DocxView, PdfView, XlsxView } from './renderers'
 import { ViewerZoom } from './ViewerZoom'
 import { ZOOMS } from './zoom'
 
@@ -93,7 +93,7 @@ export function LibraryViewer({
         )}
         {state.kind === 'loaded' && (
           <>
-            <FileTypeTag pdf={isPdf(state.doc)} />
+            <FileTypeTag kind={fileKind(state.doc)} />
             <h1 className="viewer-title" data-tooltip={state.doc.fileName}>
               {state.doc.fileName}
             </h1>
@@ -144,6 +144,8 @@ export function LibraryViewer({
         ) : state.kind === 'loaded' ? (
           isPdf(state.doc) ? (
             <PdfView blob={state.blob} zoom={ZOOMS[zoom]} onPage={setPage} />
+          ) : fileKind(state.doc) === 'xlsx' ? (
+            <XlsxView blob={state.blob} zoom={ZOOMS[zoom]} />
           ) : (
             <DocxView blob={state.blob} zoom={ZOOMS[zoom]} />
           )

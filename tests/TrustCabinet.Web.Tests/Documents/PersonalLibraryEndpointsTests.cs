@@ -329,6 +329,30 @@ public sealed class PersonalLibraryEndpointsTests(DocumentFixture fixture) : IAs
     }
 
     [Fact]
+    public async Task An_xlsx_goes_into_the_library_filters_by_type_and_keeps_its_extension()
+    {
+        // SCRUM-285 (review council 03/12/2026).
+        var owner = await NewUser(fixture);
+        await AddDocument(fixture, owner, "Tờ trình.pdf");
+        using var client = fixture.Client(owner);
+
+        var (status, code, body) = await Read(await client.PostAsync("/api/documents/upload",
+            DocumentFixture.Form(("Số liệu.xlsx", SampleFiles.Xlsx(), null))));
+        Assert.Equal((201, "MSG177"), (status, code));
+        var id = body.GetProperty("documents")[0].GetProperty("id").GetGuid();
+
+        var (_, _, view) = await Read(await client.GetAsync("/api/documents?type=xlsx"));
+        var listed = Assert.Single(view.GetProperty("documents").EnumerateArray());
+        Assert.Equal("Số liệu.xlsx", listed.GetProperty("fileName").GetString());
+        Assert.Equal(DocumentFileRules.XlsxContentType, listed.GetProperty("contentType").GetString());
+        Assert.Equal((400, "MSG347"), Pick(await Read(await Put(client, $"/api/documents/{id}/name", new { fileName = "Số liệu.docx" }))));
+        (status, code, body) = await Read(await Put(client, $"/api/documents/{id}/name", new { fileName = "Số liệu (bản cuối).XLSX" }));
+        Assert.Equal((200, "MSG183"), (status, code));
+        Assert.Equal("Tên tài liệu không hợp lệ. Tên không được trống và phải giữ phần đuôi .pdf, .docx hoặc .xlsx của tệp.",
+            (await Read(await Put(client, $"/api/documents/{id}/name", new { fileName = ".xlsx" }))).Body.GetProperty("message").GetString());
+    }
+
+    [Fact]
     public async Task Upload_checks_destination_files_and_limits()
     {
         var owner = await NewUser(fixture);
@@ -341,7 +365,7 @@ public sealed class PersonalLibraryEndpointsTests(DocumentFixture fixture) : IAs
             DocumentFixture.Form(("anh.pdf", SampleFiles.Png(), null))));
         Assert.Equal((400, "MSG164"), (status, code));
         Assert.True(body.GetProperty("errors").TryGetProperty("files[0]", out _));
-        Assert.Equal("Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB.", body.GetProperty("message").GetString());
+        Assert.Equal("Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.", body.GetProperty("message").GetString());
         // UC-36a, UC-39, NFR: 10 MB a file.
         var big = new byte[DocumentFileRules.MaxFileBytes + 1];
         SampleFiles.Pdf().CopyTo(big, 0);

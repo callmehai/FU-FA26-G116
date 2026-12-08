@@ -53,7 +53,7 @@ Markdown snapshot của Report 1–7.
    - `python scripts/push_reports.py <số>` — dry run, in ra file đích;
    - `python scripts/push_reports.py <số> --confirm` — ghi đè nội dung, giữ nguyên ID/link;
    - `python scripts/push_reports.py <số> --check` — phải ra `UP TO DATE`.
-   `<số>` nhận `1`–`4`, `5.0`–`5.3`, `5.2.2`, `5.5`; `tests` cho cả bộ Report 5; `minutes` cho cả thư
+   `<số>` nhận `1`–`4`, `5.0`–`5.3`, `5.2.2`, `5.5`, `6`; `tests` cho cả bộ Report 5; `minutes` cho cả thư
    mục biên bản họp; `all` cho mọi đích. Biên bản họp là file mới mỗi buổi nên `minutes` tạo file còn
    thiếu thay vì thay nội dung file cũ; `minutes --confirm --full` thay luôn file có chữ giống hệt
    (dùng khi chỉ đổi định dạng, vì `--check` chỉ so chữ).

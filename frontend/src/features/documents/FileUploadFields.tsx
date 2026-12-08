@@ -22,7 +22,7 @@ export function FileUploadFields({ upload, roomLeft }: { upload: FileUpload; roo
         <input
           type="file"
           multiple
-          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          accept=".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           onChange={(event) => {
             upload.add(event.target.files)
             // Picking the same file again after removing it must still fire a change.
@@ -39,7 +39,7 @@ export function FileUploadFields({ upload, roomLeft }: { upload: FileUpload; roo
           <p>{INVALID_FILES}</p>
           {tooBig.length > 0 && <p className="alert-hint">Quá 10 MB, không thêm: {tooBig.join(', ')}</p>}
           {wrongKind.length > 0 && (
-            <p className="alert-hint">Không phải PDF, DOCX hoặc tệp rỗng, không thêm: {wrongKind.join(', ')}</p>
+            <p className="alert-hint">Không phải PDF, DOCX, XLSX hoặc tệp rỗng, không thêm: {wrongKind.join(', ')}</p>
           )}
         </div>
       )}
@@ -65,7 +65,7 @@ export function FileUploadFields({ upload, roomLeft }: { upload: FileUpload; roo
         <ul className="upload-list" aria-label="Tệp đã chọn">
           {picked.map((p) => (
             <li key={p.key} className="upload-row">
-              <FileTypeTag pdf={p.pdf} />
+              <FileTypeTag kind={p.kind} />
               <span className="upload-row-name">
                 <strong>{p.file.name}</strong>
                 <small>{formatBytes(p.file.size)}</small>

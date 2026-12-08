@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { useUploads } from '../uploads/uploadsContext'
 import type { UploadRequest } from '../uploads/uploadStore'
+import { fileKindOfName, type FileKind } from './documentFile'
 
 // UC-36a, UC-39, NFR, UC-36b — the server's DocumentFileRules (meeting decision 19/11/2026: 10 MB a file, 10 files and
 // 100 MB an upload). Checked here first: a body past the limit is cut off while the browser is still sending,
@@ -11,10 +12,10 @@ const MAX_FILES = 10
 const MAX_TOTAL_BYTES = 100 * MB
 
 /** MSG164 and MSG288's wording: the same situations, caught before sending. */
-export const INVALID_FILES = 'Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB.'
+export const INVALID_FILES = 'Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.'
 export const OVER_LIMIT = 'Mỗi lần tải tối đa 10 tệp, tổng dung lượng không quá 100 MB.'
 /** The dropzone's line: the limits, before anything is picked. */
-export const LIMITS_HINT = 'PDF, DOCX, mỗi tệp tối đa 10 MB, mỗi lần tối đa 10 tệp, 100 MB'
+export const LIMITS_HINT = 'PDF, DOCX, XLSX, mỗi tệp tối đa 10 MB, mỗi lần tối đa 10 tệp, 100 MB'
 
 /** A file left out of the pick, and why: the too-big ones are named apart from the wrong kind. */
 export interface RejectedFile {
@@ -25,7 +26,7 @@ export interface RejectedFile {
 /** One picked file, for the request that sends it. */
 export interface PickedFile {
   file: File
-  pdf: boolean
+  kind: FileKind
 }
 
 interface Picked extends PickedFile {
@@ -65,11 +66,10 @@ export function useFileUpload({
     const ok: Picked[] = []
     const bad: RejectedFile[] = []
     for (const file of Array.from(files)) {
-      const name = file.name.toLowerCase()
-      const pdf = name.endsWith('.pdf')
-      if ((!pdf && !name.endsWith('.docx')) || file.size === 0) bad.push({ name: file.name, tooBig: false })
+      const kind = fileKindOfName(file.name)
+      if (!kind || file.size === 0) bad.push({ name: file.name, tooBig: false })
       else if (file.size > MAX_FILE_BYTES) bad.push({ name: file.name, tooBig: true })
-      else ok.push({ key: nextKey.current++, file, pdf })
+      else ok.push({ key: nextKey.current++, file, kind })
     }
     setRejected(bad)
     setPicked((p) => [...p, ...ok])

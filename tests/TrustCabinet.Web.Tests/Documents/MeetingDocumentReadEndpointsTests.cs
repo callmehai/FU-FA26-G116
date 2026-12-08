@@ -223,7 +223,7 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
         Assert.Empty(await Audit(id));
 
         // ADR-0089: an internal user may download it, and the download leaves a trace (BR-010).
-        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id, download: true)));
+        var copy = await client.GetByteArrayAsync(s.ContentUrl(id, download: true));
         var downloaded = Assert.Single(await Audit(id));
         Assert.Equal(AuditActions.DocumentDownloaded, downloaded.Action);
         Assert.Equal(AuditActions.MeetingDocumentObjectType, downloaded.ObjectType);
@@ -233,10 +233,41 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
         Assert.Equal("Nội bộ.pdf", details.GetProperty("fileName").GetString());
         Assert.Equal("Internal", details.GetProperty("sensitivity").GetString());
 
+        // ADR-0103: the copy is stamped with the member's name, email and the time, the audit row records that line, and
+        // the stored original is untouched.
+        User member;
+        await using (var db = fixture.Db()) member = await db.Users.AsNoTracking().SingleAsync(u => u.Id == s.Member);
+        var (name, email) = (member.FullName, member.Email);
+        var watermark = details.GetProperty("watermark").GetString()!;
+        Assert.StartsWith($"{name} · {email} · ", watermark);
+        using (var pdf = UglyToad.PdfPig.PdfDocument.Open(copy))
+            Assert.Contains(email, pdf.GetPage(1).Text.Replace(" ", ""));
+        Assert.NotEqual(bytes, copy);
+        await using (var db = fixture.Db())
+        {
+            var key = await db.MeetingDocuments.Where(d => d.Id == id).Select(d => d.StoredFile.StorageKey).SingleAsync();
+            Assert.Equal(bytes, fixture.Storage.Objects[key]);
+        }
+
         // No audit row, no file.
         fixture.SaveFailure.FailAudit = true;
         await AssertCode(await client.GetAsync(s.ContentUrl(id, download: true)), 503, "MSG160");
         Assert.Single(await Audit(id));
+    }
+
+    [Fact]
+    public async Task A_file_that_cannot_be_stamped_is_viewable_but_not_downloadable()
+    {
+        var s = await fixture.Seed();
+        var bytes = "%PDF-1.7\nnot a real PDF"u8.ToArray();
+        var id = await AddDocument(s.MeetingId, s.Secretary, "Hỏng.pdf", bytes);
+        using var client = fixture.Client(s.Member);
+
+        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id)));
+        // ADR-0103: never handed over unstamped.
+        var body = await AssertCode(await client.GetAsync(s.ContentUrl(id, download: true)), 422, "MSG487");
+        Assert.Equal("Không gắn được watermark vào tài liệu này nên không tải về được. Bạn vẫn xem trực tuyến được.",
+            body.GetProperty("message").GetString());
     }
 
     /// <summary>A vote of the meeting linking <paramref name="documents"/>, written straight to the database.</summary>

@@ -20,7 +20,7 @@ import type { Meeting } from '../../types/meeting'
 import { AddDocumentsDialog, type DocumentSource } from '../documents/AddDocumentsDialog'
 import { AttachMenu } from '../documents/AttachMenu'
 import { DocumentLink } from '../documents/DocumentLink'
-import { isPdf } from '../documents/documentFile'
+import { fileKind } from '../documents/documentFile'
 import { FileTypeTag } from '../documents/DocumentTags'
 import { everyDocument, useMeetingDocuments } from '../documents/useMeetingDocuments'
 import { useVoteDetail, useVoteDetails, useVotes, type VoteDetailEntry } from './useVotes'
@@ -718,7 +718,7 @@ function VoteDocuments({
       {detail.documents.map((doc) => (
         <li key={doc.id}>
           <DocumentLink meetingId={meetingId} documentId={doc.id} back="votes" read={voter && !doc.readConfirmedAt}>
-            <FileTypeTag pdf={isPdf(doc)} size={20} />
+            <FileTypeTag kind={fileKind(doc)} size={20} />
             <span>{doc.fileName}</span>
           </DocumentLink>
           {voter && (

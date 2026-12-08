@@ -25,7 +25,7 @@ import { latestSearchParams } from '../../lib/latestSearchParams'
 import type { LibraryDocument, LibraryFolder, LibraryView } from '../../types/document'
 import { useAccessLost } from '../auth/useAccessLost'
 import { useUploadsSettled } from '../uploads/uploadsContext'
-import { formatBytes, isPdf, saveBlob } from './documentFile'
+import { fileKind, fileKindOfName, formatBytes, saveBlob, type FileKind } from './documentFile'
 import { FileTypeTag } from './DocumentTags'
 import { LibraryUploadDialog, MoveDialog, NameDialog } from './LibraryDialogs'
 import { childrenOf, LIBRARY_ROOT, placeName, subtreeOf, trailOf } from './libraryTree'
@@ -33,12 +33,13 @@ import { opensInPlace, useOpenDocument } from './viewerOverlay'
 import { matchesSearch } from '../../lib/search'
 import { useRefetchOnFocus } from '../../lib/useRefetchOnFocus'
 
-type TypeFilter = '' | 'pdf' | 'docx'
+type TypeFilter = '' | FileKind
 
 const TYPE_OPTIONS = [
   { value: '', label: 'Mọi loại tệp' },
   { value: 'pdf', label: 'PDF' },
   { value: 'docx', label: 'DOCX' },
+  { value: 'xlsx', label: 'XLSX' },
 ] satisfies { value: TypeFilter; label: string }[]
 
 /** UC-37, UC-40b, UC-40c, UC-41a, UC-41b, UC-41c, UC-41d: a folder at the fifth level holds no further folder. */
@@ -55,7 +56,7 @@ type Dialog =
   | { kind: 'delete'; folder: LibraryFolder }
   | { kind: 'delete'; document: LibraryDocument }
 
-const extensionOf = (name: string) => /\.(pdf|docx)$/i.exec(name)?.[0] ?? ''
+const extensionOf = (name: string) => /\.(pdf|docx|xlsx)$/i.exec(name)?.[0] ?? ''
 
 /**
  * Each user's own document library (SCRUM-110, SCRUM-111; UC-37, UC-39, UC-40a–c, UC-41a–d), laid out as
@@ -73,7 +74,7 @@ export function DocumentsPage() {
   const folderId = params.get('folder') || null
   const q = params.get('q') ?? ''
   const rawType = params.get('type')
-  const type: TypeFilter = rawType === 'pdf' || rawType === 'docx' ? rawType : ''
+  const type: TypeFilter = rawType ? (fileKindOfName(`.${rawType}`) ?? '') : ''
   const [view, setView] = useState<LibraryView | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -359,7 +360,7 @@ export function DocumentsPage() {
                       <tr key={doc.id} className="row-link" onClick={view}>
                         <td className="cell-title">
                           <span className="library-name">
-                            <FileTypeTag pdf={isPdf(doc)} size={28} />
+                            <FileTypeTag kind={fileKind(doc)} size={28} />
                             <span className="library-name-col">
                               <Link
                                 to={open}

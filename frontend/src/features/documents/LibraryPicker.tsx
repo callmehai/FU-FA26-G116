@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon'
 import { errorMessage } from '../../lib/errors'
 import type { LibraryDocument, LibraryView } from '../../types/document'
 import { useAccessLost } from '../auth/useAccessLost'
-import { formatBytes, isPdf } from './documentFile'
+import { formatBytes, fileKind } from './documentFile'
 import { FileTypeTag } from './DocumentTags'
 import { childrenOf, LIBRARY_ROOT, trailOf } from './libraryTree'
 
@@ -121,7 +121,7 @@ export function LibraryPicker({
                           disabled={locked}
                           onChange={() => onToggle(doc)}
                         />
-                        <FileTypeTag pdf={isPdf(doc)} />
+                        <FileTypeTag kind={fileKind(doc)} />
                         <span className="picker-name">
                           <strong>{doc.fileName}</strong>
                           <small>
