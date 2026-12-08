@@ -34,7 +34,7 @@ Quy trình đưa AI vào đường ống này, phân vai Người–AI, bộ pro
 | [14-uc-diagram/](14-uc-diagram/README.md) | Use Case Diagram theo 7 actor, source draw.io nhiều trang và ảnh xuất |
 | [15-package-diagram/](15-package-diagram/README.md) | Package diagram theo code hiện có (backend bốn project, ADR-0064): tổng quan, backend, Application, Domain, frontend; source draw.io và ảnh xuất |
 | [16-architecture-diagram/](16-architecture-diagram/README.md) | Sơ đồ kiến trúc phần mềm tổng thể (Report 4, mục I.1), source draw.io và ảnh xuất |
-| [17-ai-workflow/](17-ai-workflow/README.md) | Quy trình sử dụng AI trong phát triển, phân vai Người–AI, bộ prompt/skill/subagent, sơ đồ draw.io và bằng chứng kiểm chứng (`SCRUM-289`) |
+| [17-ai-workflow/](17-ai-workflow/README.md) | Quy trình sử dụng AI trong phát triển, phân vai Người–AI, bộ prompt/skill/subagent, sơ đồ draw.io và bằng chứng kiểm chứng (`SCRUM-288`) |
 | [notes/](notes/) | Ghi chú rà soát và bàn giao cập nhật tài liệu cho người phụ trách |
 | [wireframe/](wireframe/) | Wireframe màn hình theo phiên bản: HTML, plugin Figma và ảnh cho report. Quy tắc bàn giao ở [wireframe/README.md](wireframe/README.md) |
 

@@ -2,7 +2,7 @@
 
 Tài liệu hóa cách nhóm **SEP490-G116** đưa AI coding assistant (Claude Code, Codex) vào vòng đời phát triển **TrustCabinet** một cách có kiểm soát: phân vai rõ giữa con người và AI, chuẩn đầu vào requirement, bộ skill/subagent/prompt mẫu, và hệ thống bằng chứng kiểm chứng (*verification*) thật trên Jira, GitHub PR, CI và QA.
 
-Tài liệu được lập theo nhận xét của Hội đồng Review cấp Khoa/Bộ môn (`XuanDT10`, `2026-12-03`, Edunext — `SCRUM-289`), đồng bộ với [Report 2 – Project Management Plan](../08-reports/Report-2_Project_Management_Plan.md) (`SCRUM-288`), và dùng làm phụ lục cho Report cũng như slide bảo vệ (`SCRUM-216`).
+Tài liệu được lập theo nhận xét của Hội đồng Review cấp Khoa/Bộ môn (`XuanDT10`, `2026-12-03`, Edunext — `SCRUM-288`), đồng bộ với [Report 2 – Project Management Plan](../08-reports/Report-2_Project_Management_Plan.md) (`SCRUM-289`), và dùng làm phụ lục cho Report cũng như slide bảo vệ (`SCRUM-216`).
 
 ## Mục lục
 

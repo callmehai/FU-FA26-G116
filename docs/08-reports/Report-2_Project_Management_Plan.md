@@ -81,7 +81,7 @@ TrustCabinet is a standalone capstone project with no delivery dependency on any
 | 7 | No recording bot joins a meeting and the server never records on its own. Audio is captured in the browser under human control after attendees are informed: the Secretary records the room, personal microphones are recorded only after everyone has acknowledged the recording notice, and an audio file may be uploaded instead (Report 1, FE-09, LI-01 and LI-02). | Scope / Security |
 | 8 | Meeting minutes are approved and issued by the Chair and are not signed: neither internal electronic signatures nor certificate-authority signatures on a USB token are in scope (Report 1, FE-12 and LI-06). | Scope |
 | 9 | The technology stack is fixed in the source code repository: ASP.NET Core 10 (C#) for the backend, React 19 with TypeScript and Vite for the frontend, PostgreSQL 17 through Entity Framework Core 10 as the database and Redis for refresh tokens (Section II.6.3). Speech processing runs in-house in a separate CPU-only worker (decided on 23/10/2026), and the AI draft of the minutes runs on a self-hosted language model, with an external API allowed for Normal meetings only. | Technology |
-| 10 | AI assistants are usedstrictly  as controlled drafting aids guided by the team's approved requirements and project guidelines. No real organisational data or credentials may be shared with external tools, and every AI-assisted output must be reviewed and verified by team members before acceptance. | Process / Security |
+| 10 | AI assistants are used strictly as controlled drafting aids guided by the team's approved requirements and project guidelines. No real organisational data or credentials may be shared with external tools, and every AI-assisted output must be reviewed and verified by team members before acceptance. | Process / Security |
 
 ### 3. Cost & Time Estimations
 
@@ -179,6 +179,15 @@ AI assistants help speed up initial drafting of code, test cases and documentati
 | Documentation & Final Review | Drafting report updates and checking consistency | Reviewing and aligning all reports, diagrams and Jira tickets with the delivered system (25 pds verification) | 25 |
 | Management, Reviews & Buffer | None (human-only) | Iteration planning, demos, supervisor/PO meetings, deployment, UAT and 20% buffer | 75 |
 | TOTAL GROSS CAPACITY | Support only (0 accountable pds) | 300 effective pds + 75 buffer pds (including 155 pds for review and verification) | 375 |
+
+The effort split above is the planned allocation. The measured figures below show how much of the delivered work was AI-assisted and how often human review sent it back. The Co-Authored-By trailer is a lower bound: work drafted with AI but committed without the trailer is not counted.
+
+| Measure | Value | Source |
+| --- | --- | --- |
+| AI co-authored commits on app (non-merge, at commit 65a059e6) | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
+| Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
+| Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
+| Defects caught in document and pull-request review before testing | 142 | Section I.5, objective 2 |
 
 ### 5. Project Objectives
 
@@ -486,6 +495,8 @@ Quality is managed iteratively by embedding defect prevention, peer review and m
 ●  	All AI usage follows shared team guidelines and checklists rather than ad-hoc prompts, keeping deliverables consistent with project scope and standards.
 
 ●  	Human team members remain fully accountable: every AI-assisted deliverable must pass automated checks, peer and lead review, independent testing and Business Analyst final review before closure.
+
+●  	The step-by-step workflow, the human and AI roles at each step, the requirement inputs and prompts given to AI, and the verification evidence are documented in docs/17-ai-workflow/01-quy-trinh-su-dung-ai.md in the source code repository.
 
 ### 3. Project Training Plan
 
