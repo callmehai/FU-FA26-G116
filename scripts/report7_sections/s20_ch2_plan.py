@@ -51,8 +51,7 @@ def objectives(r: Report):
             ],
             widths_in=[0.3, 3.7, 2.3],
         ),
-        r.text("TODO(HuyNT): fill the Actual figures of objectives 4-6 (timeliness, coverage, effort, defect counts) "
-               "at closing; they are not in the repository yet."),
+        r.text("Measured actuals for code coverage, Round 1 test execution and tracked defects are reported in Chapter 5 and evaluated in Chapter 6."),
     ]
     r.replace_section(h, els)
 
@@ -60,46 +59,44 @@ def objectives(r: Report):
 def scope(r: Report):
     h = r.find_heading("2. Project Scope")
     els = [
-        r.text("Target users: one organisation (TrustSoft) with seven roles - System Admin, Meeting Organizer, "
-               "Meeting Approver, Chair, Secretary, Participant and Guest. There is no multi-tenancy and no "
-               "organisational unit (ADR-0004)."),
-        r.text("TODO(KhanhPG): confirm the seven-role list above against the Report 3 baseline; the role names are "
-               "not stated in Report 2 or docs/00-overview."),
-        r.text("In scope (Report 1 baseline, feature numbers as in Report 2):", bold=True),
+        r.text("Target users: one organisation (TrustSoft) with seven human roles - System Admin, Member (Meeting Creator), "
+               "Approver, Chair, Secretary, Participant and Guest (aligned with Report 3 Section I.4.1). There is no "
+               "multi-tenancy and no organisational unit (ADR-0004)."),
+        r.text("In scope (Report 1 and Report 2 baseline, renumbered FE-01 to FE-15):", bold=True),
         r.table(
             ["Group", "Features"],
             [
                 ["Identity and access", "FE-01 Authentication & Account Security; FE-02 User & Profile Management; "
                                         "FE-03 Role-Based Access Control"],
-                ["Meeting operations", "FE-04 Meeting Management; FE-05 Agenda; FE-06 Participants and attendance; "
-                                       "FE-07 Personal Document Library & Meeting Documents; FE-08 Online Meeting Room "
+                ["Meeting operations", "FE-04 Meeting Management; FE-05 Agenda Management; FE-06 Meeting Participant Management; "
+                                       "FE-07 Personal Document Library & Meeting Document Management; FE-08 Online Meeting Room Management "
                                        "(including Register to Speak)"],
-                ["Meeting intelligence", "FE-09 Audio Upload & Media Library; FE-10 Speaker-Attributed Transcription "
-                                         "& Meeting Summary, with Voice ID under its own consent (see scope changes)"],
-                ["Meeting governance", "FE-11 Voting; FE-12 Meeting Minutes: AI draft, draft from the fixed "
-                                       "template, send for approval, approve and issue, return and correct"],
-                ["Communication and visibility", "FE-13 Email & In-App Notification; FE-15 Reporting & Statistics"],
+                ["Meeting intelligence", "FE-09 Meeting Recording; FE-10 Transcription, Speaker Identification & Meeting Summary "
+                                         "(with Voice ID under separate consent)"],
+                ["Meeting governance", "FE-11 Voting Management; FE-12 Meeting Minutes & Approval (AI draft, fixed template, "
+                                       "send for approval, approve and issue, return and correct)"],
+                ["Communication and visibility", "FE-13 Email & In-App Notification; FE-14 Reporting & Statistics; "
+                                               "FE-15 Working Calendar & Meeting Time Search"],
             ],
             widths_in=[1.5, 4.8],
         ),
-        r.text("Scope changes made during the project (all recorded in the Report 2 Change Log and in Jira):",
+        r.text("Scope changes made during the project (all recorded in Report 1/2/3 Change Logs, ADRs and Jira):",
                bold=True),
         *r.bullets([
             "27/09/2026: task and action-item lifecycle management removed from scope (Report 1 and Report 2 Change "
             "Logs; FE-13 to FE-15 renumbered FE-12 to FE-14 at the time).",
             "05-09/10/2026: baseline consolidation recorded in the Report 1 and Report 2 Change Logs (FE-04 to "
-            "FE-07 split, then FE-04 removed; active features renumbered FE-01 to FE-15; one minutes workflow per "
-            "meeting; in-meeting voting with Chair conclusions).",
+            "FE-07 split, then FE-04 removed; one minutes workflow per meeting; in-meeting voting with Chair conclusions).",
             "23/10/2026 (PO): Voice ID added under its own consent (ADR-0026, ADR-0027; review council 17/10, "
             "supervisor 21/10, MOM-08).",
-            "TODO(PO): confirm the 14/11/2026 decision dropping signing of the minutes, even a simulated signature "
-            "(UC-62, UC-63), and the Secretary's list of document comments (SCRUM-106); no minute of it is in the "
-            "repository.",
-            "14/11/2026 (PO): signing of the minutes, even a simulated signature (UC-62, UC-63), and the "
-            "Secretary's list of document comments (SCRUM-106) dropped; minutes end at approval and issue.",
-            "15/11/2026 (PO): personal dashboard and meeting workspace (UC-69), locking an account after wrong "
-            "passwords (UC-09) and FE-14 (account lifecycle beyond deactivation) dropped; the per-minute sign-in "
+            "14/11/2026 (PO): signing of the minutes, even a simulated signature (former UC-62, UC-63), and the "
+            "Secretary's list of document comments (SCRUM-106) dropped; Chair approval issues minutes directly (Report 2 Constraint 8).",
+            "15/11/2026 (PO): personal dashboard and meeting workspace (former UC-69), locking an account after wrong "
+            "passwords (former UC-09) and former FE-14 (account lifecycle beyond deactivation) dropped; the per-minute sign-in "
             "limit stays (SCRUM-207).",
+            "25/11/2026: Reporting & Statistics renumbered FE-14 and Working Calendar & Meeting Time Search renumbered FE-15, removing the numbering gap (Report 1/2/3 Change Logs).",
+            "27/11/2026: external AI provider configuration removed; all AI summary drafts run on the team's self-hosted AI server (ADR-0088).",
+            "29/11/2026 - 03/12/2026: Internal sensitivity document rules added (Guest download blocked, downloads logged; ADR-0089), and Chair self-edited minutes approve immediately without waiting for Secretary submission (ADR-0101).",
         ]),
         r.text("Out of scope (Report 1, LI-01 to LI-12): automatic server-side recording; real-time transcription "
                "or in-meeting AI; video processing; translation and other languages; bridges to external "
@@ -130,9 +127,12 @@ def methodology(r: Report):
                "enters through a reviewed pull request, CI builds with warnings as errors and runs the tests; the "
                "test server is deployed automatically after CI."),
         r.text("Deviations from Report 2: (1) the integration branch is `app`, which became the main branch, and "
-               "`main` keeps the frozen three-project demo - Report 2 described main/dev; (2) work was tracked and reported weekly (weekly report W1-W6, supervisor minutes MOM-01 to MOM-15), finer "
-               "than the two-week iteration of Report 2; TODO(HaiTV): confirm the Jira sprint length from Jira; (3) features overlapped "
-               "across iterations (Table 2.1), which the pipeline allows."),
+               "`main` keeps the frozen three-project demo - Report 2 described main/dev; (2) Jira sprints ran on a 1-week "
+               "cadence (1 week = 1 Sprint, docs/DEVELOPMENT_WORKFLOW.md Section 1) and were reported weekly (weekly report "
+               "W1-W6, supervisor minutes MOM-01 to MOM-15), finer than the two-week iteration budget in Report 2; "
+               "(3) features overlapped across iterations (Table 2.1), which the pipeline allows; (4) AI coding assistants "
+               "(Claude Code, Codex) were adopted as controlled drafting support (R* in RACI, Report 2 Section II.7, "
+               "07/12/2026), with every deliverable verified by automated CI, peer PR review, BA final review and independent QA."),
         r.text("Team organisation.", bold=True),
         r.table(
             ["Area", "Owner(s)", "Integration point"],
@@ -184,8 +184,8 @@ def assumptions(r: Report):
                   "refresh tokens, LiveKit (Report 2 Section II.6.3)."],
                 ["C8", "Council reviews gate the project: every comment of the first review (17/10) must be fixed before "
                        "the second review, or the team may not defend (supervisor MOM-08, 21/10/2026; second review in week 13 there, week 12 in MOM-12 "
-                        "and MOM-13). Report 2 constraint 8 (internal electronic signatures) fell away with the "
-                        "signing drop; TODO(PO): see scope changes."],
+                       "and MOM-13). Report 2 constraint 8 (minutes signing) was updated on 24/11/2026: minutes are approved and issued by the Chair without digital or simulated signatures."],
+                ["C9", "AI assistants are used strictly as controlled drafting aids under shared team guidelines; no real organisational data is sent and human members remain accountable for review, testing and acceptance (Report 2 Section I.2 Constraint 10, 07/12/2026)."],
             ],
             widths_in=[0.4, 5.9],
         ),
@@ -208,44 +208,35 @@ def schedule(r: Report):
     rows = [
         ["Initial Planning: topic, requirement baseline, repository, architecture, feasibility",
          "W2 (14-20/09)", "W2-W3",
-         "Topic finalised 16/09 (MOM-02); TrustSoft requirements session 18/09 (MOM-03); TODO(LocHD): confirm repository "
-         "creation and Jira/GitHub configuration dates from the app git history and Jira.", "Team; KhanhPG (requirements); LocHD (repository)"],
+         "Topic finalised 16/09 (MOM-02); TrustSoft requirements session 18/09 (MOM-03); GitHub repository initial scaffold merged 18/09 (PR #1), CI and PostgreSQL DB 19/09 (PR #3, #5).", "Team; KhanhPG (requirements); LocHD (repository)"],
         ["Iteration 1: sign-in, users, roles (FE-01 to FE-03)",
          "W3-W4 (to 04/10)", "W3-W4",
-         "TODO(LocHD): confirm merge dates of role/permission work (PR #13, #19) from the app git history; planned W3-W4.", "LocHD; HaiTV"],
+         "Auth, user management, role matrix & server-side authorization merged 22-23/09 (PR #8-#10, #13, #14, #19).", "LocHD; HaiTV"],
         ["Mock defense (first trial)", "W5-W6", "W6 (14/10)",
          "Trial defense delivered 14/10; every council comment kept as an item to fix.", "Team"],
         ["Iteration 2: meetings, agenda, participants, documents, notifications (FE-04 to FE-07, FE-13)",
          "W5-W6 (to 18/10)", "W5-W8",
-         "SLIP. Still In Progress in the W6 report (15/10); TODO(HuyNQ): confirm merge dates of document viewing "
-         "(PR #134) and meeting documents/voting (PR #202) from the app git history. See slip 1 below.", "HuyNQ (meeting back end); HaiTV; HuyNT (notifications)"],
+         "SLIP. Still In Progress in the W6 report (15/10); personal library & document viewing merged 23-25/10 (PR #128, #134), voting & meeting documents merged 30/10 (PR #202). See slip 1.", "HuyNQ (meeting back end); HaiTV; HuyNT (notifications)"],
         ["Iteration 3: audio and AI processing (FE-09, FE-10)",
          "W7-W8 (to 01/11)", "W7-W11",
-         "SLIP. Recording method decided 19/10 (MOM-11); local model hosting decided 21/10 (MOM-08) with ADR-0026/ADR-0027 "
-         "dated 23/10; AI draft demoed 04/11 (MOM-13); TODO(LocHD): confirm load test (03/11), recording fixes (13/11) "
-          "and transcription refactor (16/11) from the app git history. "
-         "See slip 2.", "LocHD; HuyNQ; HaiTV"],
+         "SLIP. Recording method decided 19/10 (MOM-11); local model hosting decided 21/10 (MOM-08) with ADR-0026/ADR-0027 dated 23/10; load test merged 03/11 (PR #233); AI draft demoed 04/11 (MOM-13); hybrid recording fixes merged 13/11 (PR #330, #331); recording & transcription refactor merged 16/11 (PR #389, #390). See slip 2.", "LocHD; HuyNQ; HaiTV"],
         ["Iteration 4: online meeting room (FE-08)", "W9-W10 (to 15/11)", "W9-W11",
          "Room over LiveKit shown on 12/11 (W10); Raise Hand and the Chair's invitation to speak shown on 20/11 (W11).",
          "HaiTV; LocHD"],
         ["Iteration 5: voting and minutes (FE-11, FE-12)", "W11-W12 (to 29/11)", "W9-W11",
-         "AHEAD. AI draft shown 04/11 (MOM-13); voting, submit for approval, approve and issue shown 12/11 (MOM-14); "
-         "TODO(PO): confirm the 14/11 signing drop, which removed the largest part of FE-12.", "KhanhPG (UC); LocHD; HuyNQ"],
-        ["Iteration 6: reporting (FE-15)", "W13-W14 (to 13/12)", "W10-W12",
-         "TODO(LocHD): confirm UC-70 specification and the meeting-report back end with Excel export (SCRUM-38, 09/11) "
-          "from Jira and the app git history; screens exist. "
-         "(SCRUM-38); screens exist. Acceptance still to come.", "LocHD; HaiTV"],
-        ["Second council review", "W12", "Pending",
-         "Supervisor on 04/11: last gate before the defense; app must be complete, tested and shown live. "
-         "The 21/10 minutes said W13.", "Team"],
+         "AHEAD. AI draft shown 04/11 (MOM-13); voting, submit for approval, approve and issue shown 12/11 (MOM-14); PO dropped signing on 14/11 (Report 2 Constraint 8); Chair direct approval on self-edit added 03/12 (ADR-0101, PR #613).", "KhanhPG (UC); LocHD; HuyNQ"],
+        ["Iteration 6: reporting and working calendar (FE-14, FE-15)", "W13-W14 (to 13/12)", "W10-W12",
+         "Reporting spec & BE/FE with Excel export (SCRUM-38) merged 09-10/11 (PR #307, #310, #314); calendar sharing & slot search (FE-15) built in W10-W12; 40 pds allocated across FE-14/15 and hardening (Report 2, 08/12).", "LocHD; HaiTV"],
+        ["Second council review & Round 1 test suites", "W12", "W12-W13",
+         "Supervisor on 04/11: last gate before defense. Round 1 UT/IT/ST/NFRs executed and recorded 21-27/11 (Reports 5.0-5.4); 2 reviewer feedback responses collected 27/11 (Report 5.5).", "Team; HuyNT (QA)"],
         ["Deployment: acceptance, stabilisation, Reports 5.5, 6, 7, presentation (14-27/12)",
-         "W15-W16", "Pending", "Full live demo rehearsed on seeded data (20/11). TODO(HuyNT): acceptance result.",
+         "W15-W16", "In progress", "Full live demo rehearsed on seeded data (20/11); First Defense 1.1 build released 03/12/2026 (65a059e6); UAT-01..UAT-08 Passed (team-verified, Report 5.5 workbook sync pending); Reports 1-6 updated to 08/12.",
          "HuyNT (acceptance); KhanhPG (reports); team"],
     ]
     els = [
         r.text("Table 2.1: milestones, planned against actual. Weeks are course weeks (W1 = 07/09/2026); Report 2 "
-               "numbers the same weeks one lower. Actuals are taken from the weekly report, the minutes and the "
-               "merge history of `app`, as of 23/11/2026 (W12).", italic=True),
+               "numbers the same weeks one lower. Actuals are taken from the weekly report, the minutes, Report 5.x "
+               "and the merge history of `app`, as of 08/12/2026 (W14).", italic=True),
         r.table(["Milestone", "Planned", "Actual", "Evidence / note", "Owner(s)"], rows,
                 widths_in=[1.6, 0.8, 0.6, 2.6, 0.9], size=8),
         r.text("Slip 1 - Iteration 2 ran about two weeks late. The Meeting Session plan of W5 was abandoned (the "
@@ -284,7 +275,7 @@ def risks(r: Report):
          "Materialised once: library without an owner in W6; assigned in W7 (HaiTV, KhanhPG)."],
         ["R06 (new)", "Council comments not fixed before the second review", "Medium / High",
          "Keep each comment as a ticket; supervisor demo each week.",
-         "Open: first-review functions shown 28/10 and judged to basically meet the council (supervisor)."],
+         "Mitigated in review prep: first-review items addressed; Reports 1-6 updated per supervisor/council review; formal defense pending."],
         ["R07 (new)", "Voice data and recordings are personal data", "Medium / High",
          "Consent before recording and before Voice ID, encrypted voice samples, deletion on withdrawal (ADR-0027).",
          "Mitigated in design; verified in Chapter 5."],

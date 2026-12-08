@@ -35,12 +35,15 @@ BFS = [
     ("BF-04", "Post-Meeting Processing & Formal Records",
      "Trigger: the meeting is Ended. End condition: the minutes are approved by the Chair, issued, locked and searchable by permission.",
      "BF-04_Post_Meeting_Processing_Formal_Records.drawio.png"),
+    ("BF-05", "Meeting Document Sharing & Review",
+     "Trigger: the Chair or Secretary needs to share documents for a meeting. End condition: documents are saved, read according to permission, commented on and confirmed read.",
+     "BF-05_Meeting_Document_Sharing_Review.drawio.png"),
 ]
 
 ACTORS = [  # (title, file)
     ("System Admin", "uc-system-admin.png"),
-    ("Meeting Organizer", "uc-meeting-organizer.png"),
-    ("Meeting Approver", "uc-meeting-approver.png"),
+    ("Member", "uc-member.png"),
+    ("Approver", "uc-approver.png"),
     ("Chair", "uc-chair.png"),
     ("Secretary", "uc-secretary.png"),
     ("Participant", "uc-participant.png"),
@@ -65,7 +68,7 @@ def fill_cover(r: Report):
             for run in p.runs[1:]:
                 run.text = ""
             tnr(p.runs[0])
-            p.runs[0].text = "– Hanoi, Nov 2026 –"
+            p.runs[0].text = "– Hanoi, Dec 2026 –"
             date_p = p._p
             break
     for t in doc.tables[:3]:

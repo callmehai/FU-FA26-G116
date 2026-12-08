@@ -14,9 +14,26 @@ from report7_lib import DOCS, Report, _text
 
 W = 6.3
 
+DEPLOY_ARCH = DOCS / "16-architecture-diagram" / "trien-khai-vat-ly.png"
+CLASS_FE04 = DOCS / "07-classdiagram" / "feature-04-meeting-management-class-diagram.drawio.png"
+CLASS_FE07 = DOCS / "07-classdiagram" / "feature-07-document-management-class-diagram.drawio.png"
+CLASS_FE08 = DOCS / "07-classdiagram" / "feature-08-online-meeting-room-class-diagram.drawio.png"
+CLASS_FE10 = DOCS / "07-classdiagram" / "feature-10-transcription-voice-id-class-diagram.drawio.png"
+CLASS_FE11 = DOCS / "07-classdiagram" / "feature-11-voting-management-class-diagram.drawio.png"
 CLASS_FE12 = DOCS / "07-classdiagram" / "feature-12-minutes-management-class-diagram.drawio.png"
-SEQ_UC61 = DOCS / "06-sequencediagram" / "minutes-management" / "UC61_SubmitMeetingMinutesForApproval.png"
-SEQ_UC64 = DOCS / "06-sequencediagram" / "minutes-management" / "UC64_ApproveAndIssueMeetingMinutes.png"
+SEQ_UC04 = DOCS / "06-sequencediagram" / "auth" / "UC04_AccessMeetingViaGuestInvitation.png"
+SEQ_UC18 = DOCS / "06-sequencediagram" / "meeting-management" / "UC18_ReviewMeetingApproval.png"
+SEQ_UC36A = DOCS / "06-sequencediagram" / "document-management" / "UC36a_UploadDocumentsToMeeting.png"
+SEQ_UC43 = DOCS / "06-sequencediagram" / "online-meeting-room" / "UC43_JoinMeetingRoom.png"
+SEQ_UC58 = DOCS / "06-sequencediagram" / "transcription-voice-id" / "UC58_GenerateMeetingSummary.png"
+SEQ_UC65 = DOCS / "06-sequencediagram" / "voting-management" / "UC65_CastVote.png"
+SEQ_UC72 = DOCS / "06-sequencediagram" / "minutes-management" / "UC72_SubmitMeetingMinutesForApproval.png"
+SEQ_UC73 = DOCS / "06-sequencediagram" / "minutes-management" / "UC73_ApproveAndIssueMeetingMinutes.png"
+SM_MEETING = DOCS / "10-statemachine" / "SM-01_Meeting.png"
+SM_AGENDA = DOCS / "10-statemachine" / "SM-02_Agenda.png"
+SM_VOTING = DOCS / "10-statemachine" / "SM-08_Voting.png"
+SM_SUMMARY = DOCS / "10-statemachine" / "SM-12_MeetingSummary.png"
+SM_MINUTES = DOCS / "10-statemachine" / "SM-13_Minutes.png"
 
 
 def _keep_figures(r: Report, h):
@@ -46,10 +63,10 @@ def fill_architecture(r: Report):
         r.text("TrustCabinet is a three-tier web application with one back-end process. A React single-page application "
                "runs in the browser; one ASP.NET Core 10 application serves the REST API, the SignalR hubs and, in "
                "production, the built front-end from the same origin (so there is no CORS); PostgreSQL holds the data. "
-               "Voice and video go through a self-hosted LiveKit media server and speech recognition runs on an in-house "
-               "worker, so meeting audio is not sent to an outside AI service. The diagram shows the test server, where "
+               "Voice and video go through a self-hosted LiveKit media server, speech recognition runs on an in-house "
+               "worker and AI drafting runs on the team's self-hosted language model, so meeting audio is never sent to an outside AI service. The diagram shows the test server, where "
                "every part is a Docker Compose service behind the Caddy reverse proxy. In development the Vite dev "
-               "server proxies /api and /hubs instead of Caddy, and SeaweedFS stands in for Cloudflare R2. Full "
+               "server proxies /api and /hubs instead of Caddy, and SeaweedFS serves object storage on the Docker network in both environments. Full "
                "component list: Report 4, section I.1."),
         r.table(
             ["Tier", "Component", "Responsibility and key design choice"],
@@ -82,8 +99,8 @@ def fill_architecture(r: Report):
                 ("Data", "Redis 8",
                  "Refresh tokens and password-reset tokens only, expiring by TTL. Losing it only signs users out."),
                 ("Data", "Object storage and server volume",
-                 "Meeting documents and personal library on S3-compatible storage (Cloudflare R2 on the test server, "
-                 "SeaweedFS in development); audio recordings on a server disk volume, erased after the retention period."),
+                 "Meeting documents and personal library on S3-compatible SeaweedFS inside the Docker network (250 GB "
+                 "limit, ADR-0084); audio recordings and MP3 playback copies on a server disk volume, erased after the retention period."),
                 ("External", "LiveKit SFU (self-hosted), speech worker, local language model",
                  "Call rooms; Vietnamese transcription, speaker separation and voice vectors; AI draft of the minutes. "
                  "See section 5."),
@@ -92,6 +109,8 @@ def fill_architecture(r: Report):
                  "delivery webhook. See sections 4.1 and 5."),
             ],
             [0.8, 1.9, 3.6]),
+        r.text("Physical deployment on the staging server (Docker Compose behind Caddy, with Tailscale link to the team's speech/AI host):", bold=True),
+        *r.figure(4, DEPLOY_ARCH, "Physical Deployment Architecture of TrustCabinet (staging server and AI/speech nodes)"),
     ]
     _append(r, anchor, els)
 
@@ -140,11 +159,11 @@ def fill_database(r: Report):
     anchor = _keep_figures(r, h)
     els = [
         r.text("The database is PostgreSQL 17 through EF Core 10, code-first: the model is C# code and the schema comes "
-               "from migrations; nobody edits the schema by hand. The target model has 37 business entities, four join "
-               "tables (MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, DocumentReadConfirmation) and "
-               "technical tables such as GuestVerificationChallenge and MeetingInvitationDispatch (43 tables in the "
-               "ERD). The full per-table description with columns is in Report 4, section I.3; this section states the "
-               "conventions that apply across the model, then describes each core table in detail."),
+               "from migrations; nobody edits the schema by hand. The target model has 36 business entities (AiProviderSetting "
+               "was removed in ADR-0088), four join tables (MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, "
+               "DocumentReadConfirmation) and technical tables such as GuestVerificationChallenge and MeetingInvitationDispatch "
+               "(42 tables in the current ERD). The full per-table description with columns is in Report 4, section I.3; "
+               "this section states the conventions that apply across the model, then describes each core table in detail."),
         r.text("General conventions", bold=True),
         r.table(
             ["Convention", "Decision and reason"],
@@ -191,11 +210,11 @@ def fill_database(r: Report):
                  "(PresenterId) or guest (PresenterGuestInvitationId, never both), Conclusion + ConclusionUpdatedBy/At "
                  "(max 2,000 chars), ActualStartedAt/EndedAt."),
                 ("stored_files, documents, folders",
-                 "Immutable file objects + personal library. StoredFile: StorageKey (R2 object), OriginalFileName, "
+                 "Immutable file objects + personal library. StoredFile: StorageKey (SeaweedFS S3 object), OriginalFileName, "
                  "ContentType (from content, PDF/DOCX), ByteSize, ContentSha256, PageCount (PDF only), UploadedById/At, "
                  "PurgedAt. Document: OwnerId, FolderId (null = library root), StoredFileId, FileName. Folder: OwnerId, "
                  "ParentId (max 5 levels), MeetingId for auto-created upload folders. No versioning (ADR-0018); "
-                 "an orphan-file job purges unreferenced objects."),
+                 "an orphan-file job purges unreferenced objects; total system quota 250 GB (ADR-0084)."),
                 ("meeting_documents (+ meeting_document_agenda_items), document_comments",
                  "Meeting's view of files. MeetingDocument: MeetingId, StoredFileId, DocumentId (nullable source row, "
                  "SetNull), FileName, AddedBy/At, RemovedAt/By (soft remove); unique (MeetingId, StoredFileId) while "
@@ -225,15 +244,15 @@ def fill_database(r: Report):
                  "SpeechClip: one spoken sentence with its audio for replay, exactly one of SpeakerId/GuestInvitationId."),
                 ("meeting_minutes",
                  "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML, ADR-0055), Status "
-                 "(Draft/WaitingApproval/Rejected/Issued/Superseded), SubmittedBy/At, ApprovedBy/At, IssuedAt, "
+                 "(Draft/WaitingApproval/Rejected/Issued/Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, IssuedAt, "
                  "RejectionReason (max 2,000), ReturnedBy/At, SupersedesId (correction points at the replaced "
-                 "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision."),
-                ("meeting_summaries, ai_provider_settings",
-                 "AI draft loop (SCRUM-36). MeetingSummary: one row per meeting doubling as the job queue "
+                 "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision; Chair self-edits "
+                 "approve immediately (ADR-0101)."),
+                ("meeting_summaries",
+                 "AI draft loop. MeetingSummary: one row per meeting doubling as the job queue "
                  "(RequestedBy/At, Status Queued/Running/Ready/Failed, ErrorMessage, GeneratedAt), Content (JSON of "
-                 "the three fixed sections), review fields (ReviewedBy/At, EditedBy/At). AiProviderSetting: single "
-                 "row (fixed id), Mode Local/Api, ApiBaseUrl/ApiModel, ApiKeyCiphertext (AES-256-GCM, never "
-                 "returned) + 4-char hint."),
+                 "the three fixed sections), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's AI "
+                 "server (AiProviderSetting removed per ADR-0088)."),
                 ("notifications, email_messages",
                  "Notifications: UserId (exactly one owner), MeetingId (nullable context), TargetType/TargetId "
                  "(API builds the action URL; routes are not stored), ReadAt (null = unread), DeduplicationKey "
@@ -256,79 +275,93 @@ def fill_functional(r: Report):
     end = r.find_heading("4. NFR Design Specifications")
     H = r.heading
     els = [
-        r.text("The key feature is the meeting-minutes loop (FE-12, UC-58–UC-61, UC-64, UC-65 and UC-83 (UC-62/UC-63 signing dropped by PO 14/11/2026); SCRUM-32, SCRUM-33): the "
-               "Secretary drafts the minutes from the meeting records, the Chair approves and issues them, and an issued "
-               "revision is never edited \u2014 a correction is a new revision. It is the feature that closes the meeting "
-               "loop: TrustCabinet stops at the approved minutes. Full class and sequence diagrams of every feature are in "
-               "Report 4, Part II; this section shows the three representative FE-12 diagrams and summarises the rest "
-               "in compact tables with the key design decisions."),
+        r.text("The key feature is the meeting-minutes loop (FE-12, UC-69 to UC-75; signing UC-62/UC-63 dropped by PO 14/11/2026): "
+               "the Secretary (or Chair) drafts the minutes from the meeting records, the Chair approves and issues them, "
+               "and an issued revision is never edited \u2014 a correction is a new revision. It is the feature that closes "
+               "the meeting loop: TrustCabinet stops at the approved minutes. Full class and sequence diagrams of every "
+               "feature are in Report 4, Part II; this section shows the representative FE-12 diagrams, three core state "
+               "machine diagrams, and summarises the loop with the key design decisions."),
         H("3.1 Class Diagram", 3),
-        r.text("Participating classes of the minutes approval loop (FE-12, UC-58–UC-61, UC-64, UC-65, UC-83). "
-               "Source: docs/07-classdiagram/feature-12-minutes-management-class-diagram.drawio.png "
-               "(drawn 20/11/2026, PR #419 review; entities per docs/02-design/02-erd.md)."),
-        *r.figure(4, CLASS_FE12, "Class Diagram of FE-12 Minutes Management (UC-58–UC-61, UC-64, UC-65, UC-83)"),
+        r.text("Representative class diagrams covering the main domains: Meeting Management (FE-04), Document Management (FE-07), "
+               "Online Meeting Room (FE-08), Transcription & Voice ID (FE-10), Voting (FE-11) and Meeting Minutes (FE-12). "
+               "Sources: docs/07-classdiagram/*.drawio.png (entities per docs/02-design/02-erd.md)."),
+        *r.figure(4, CLASS_FE04, "Class Diagram of FE-04 Meeting Management"),
+        *r.figure(4, CLASS_FE07, "Class Diagram of FE-07 Document Management"),
+        *r.figure(4, CLASS_FE08, "Class Diagram of FE-08 Online Meeting Room"),
+        *r.figure(4, CLASS_FE10, "Class Diagram of FE-10 Transcription & Voice ID"),
+        *r.figure(4, CLASS_FE11, "Class Diagram of FE-11 Voting Management"),
+        *r.figure(4, CLASS_FE12, "Class Diagram of FE-12 Minutes Management (UC-69 to UC-75)"),
         r.text("Reading guide for the diagram", bold=True),
         r.table(
             ["Class", "Responsibility"],
             [
                 ("MeetingMinutes (Domain entity)", "One revision of the minutes: MeetingId, RevisionNumber, Content, Status "
-                 "(Draft, WaitingApproval, Rejected, Issued, Superseded), SubmittedBy/At, ApprovedBy/At, RejectionReason, "
-                 "ReturnedBy/At, IssuedAt, SupersedesId pointing at the replaced revision, BuiltFromDraftAt."),
-                ("MeetingSummary (Domain entity)", "The AI draft the minutes are built from (SCRUM-36, UC-47-UC-50); one row "
-                 "per meeting; the Secretary reviews it (UC-50), and the minutes take the current draft reviewed or not (BR-382)."),
-                ("MinutesService (Application, IMinutesService)", "Use cases UC-58-UC-61, UC-64, UC-65 and UC-83: read, build from records, "
+                 "(Draft, WaitingApproval, Rejected, Issued, Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, "
+                 "RejectionReason, ReturnedBy/At, IssuedAt, SupersedesId pointing at the replaced revision, BuiltFromDraftAt."),
+                ("MeetingSummary (Domain entity)", "The AI draft the minutes are built from (UC-58 to UC-61); one row "
+                 "per meeting; the Chair or Secretary reviews it (UC-61), and the minutes take the current draft reviewed or not (BR-129)."),
+                ("MinutesService (Application, IMinutesService)", "Use cases UC-69 to UC-75: read, build from records, "
                  "save, submit, approve, return, correct, export. Runs inside IUnitOfWork; state change and notifications "
                  "are saved together so nobody is told what did not happen."),
-                ("MinutesEndpoints (Web)", "REST routes: GET+POST on meetings/{id}/minutes (read, build), PUT (save), POST /submit, /approve, /reject (return UC-65), "
+                ("MinutesEndpoints (Web)", "REST routes: GET+POST on meetings/{id}/minutes (read, build), PUT (save), POST /submit, /approve, /reject (return UC-74), "
                  "/corrections, read one revision, /export. Re-authorises the caller on every route."),
                 ("MinutesTemplate / MinutesRenderer (Application)", "Builds the draft content from agenda, conclusions, vote "
                  "results and the Secretary's notes; sanitises saved HTML against a fixed allow-list (ADR-0055) and "
                  "renders the Word/PDF export."),
-                ("Notification, EmailMessage, AuditLogEntry", "In-app notification saved with each state change (BR-411) and "
-                 "pushed by the dispatcher; email outbox; the business action is written to the append-only audit log."),
+                ("Notification, EmailMessage, AuditLogEntry", "In-app notification saved with each state change and "
+                 "pushed by the dispatcher; email outbox; issue and Internal/Secret downloads are written to the append-only audit log (BR-010)."),
             ],
             [2.0, 4.3]),
         H("3.2 Sequence Diagram(s)", 3),
-        r.text("Main flow of the approval loop, condensed from the sequence diagrams in Report 4, section II.12 "
-               "(UC-58-UC-61, UC-64, UC-65, UC-83). Only the Chair and the Secretary see a revision before it is issued "
-               "(BR-386, BR-412); everyone entitled to read the meeting sees it once issued. "
-               "Two representative diagrams are shown below; the full set of seven FE-12 sequence diagrams stays in "
-               "Report 4 and docs/06-sequencediagram/minutes-management/."),
-        *r.figure(4, SEQ_UC61, "Sequence Diagram of UC-61 Submit Meeting Minutes for Approval (source: "
-                               "docs/06-sequencediagram/minutes-management/UC61_SubmitMeetingMinutesForApproval.png)"),
-        *r.figure(4, SEQ_UC64, "Sequence Diagram of UC-64 Approve and Issue Meeting Minutes (source: "
-                               "docs/06-sequencediagram/minutes-management/UC64_ApproveAndIssueMeetingMinutes.png)"),
+        r.text("Representative interaction flows across guest verification, meeting approval, document upload, online room join, "
+               "AI summary, in-meeting voting and the minutes approval loop, condensed from Report 4, Part II. Only the Chair "
+               "and the Secretary see a minutes revision before it is issued (BR-131, BR-139); everyone entitled to read the "
+               "meeting sees it once issued. The full set of sequence diagrams across all 15 features stays in Report 4 and docs/06-sequencediagram/."),
+        *r.figure(4, SEQ_UC04, "Sequence Diagram of UC-04 Access Meeting via Guest Invitation"),
+        *r.figure(4, SEQ_UC18, "Sequence Diagram of UC-18 Review Meeting Approval"),
+        *r.figure(4, SEQ_UC36A, "Sequence Diagram of UC-36a Upload Documents to Meeting"),
+        *r.figure(4, SEQ_UC43, "Sequence Diagram of UC-43 Join Meeting Room"),
+        *r.figure(4, SEQ_UC58, "Sequence Diagram of UC-58 Generate / Regenerate Meeting Summary"),
+        *r.figure(4, SEQ_UC65, "Sequence Diagram of UC-65 Cast Vote"),
+        *r.figure(4, SEQ_UC72, "Sequence Diagram of UC-72 Submit Meeting Minutes for Approval"),
+        *r.figure(4, SEQ_UC73, "Sequence Diagram of UC-73 Approve and Issue Meeting Minutes"),
         r.table(
             ["Step", "Actor and action", "State change"],
             [
-                ("1. View (UC-58)", "Secretary or Chair opens the minutes tab; the service returns the current revision "
+                ("1. View (UC-69)", "Secretary or Chair opens the minutes tab; the service returns the current revision "
                  "plus the list of earlier revisions.", "None; a reader who is neither officer learns nothing about the draft."),
-                ("2. Generate draft (UC-59)", "Secretary builds the draft from the meeting records (agenda conclusions, vote "
-                 "results, Secretary's notes) and the current AI draft (SCRUM-36; reviewed or not, per BR-382).", "Draft created (RevisionNumber 1, or kept); BuiltFromDraftAt recorded."),
-                ("3. Edit and save (UC-60)", "Secretary edits the rich text and saves as often as needed; the server keeps "
+                ("2. Generate draft (UC-70)", "Secretary (or Chair) builds the draft from the meeting records (agenda conclusions, vote "
+                 "results, Secretary's notes) and the current AI draft (UC-58 to UC-61).", "Draft created (RevisionNumber 1, or kept); BuiltFromDraftAt recorded."),
+                ("3. Edit and save (UC-71)", "Secretary (or Chair) edits the rich text and saves as often as needed; the server keeps "
                  "only the allow-listed HTML (ADR-0055).", "Stays Draft (or Rejected); only Draft or Rejected revisions are editable."),
-                ("4. Submit (UC-61)", "Secretary sends the revision to the Chair; the Chair is notified (BR-411).",
+                ("4. Submit (UC-72)", "Secretary sends the revision to the Chair; the Chair is notified.",
                  "Draft/Rejected becomes WaitingApproval; SubmittedBy/At recorded."),
-                ("5a. Approve and issue (UC-64)", "Chair approves; earlier issued revisions become Superseded; readers of the "
-                 "meeting are notified in-app and by email (BR-411) and the issue is written to the audit log (BR-446).", "WaitingApproval becomes Issued; IssuedAt and ApprovedBy/At recorded; content locked."),
-                ("5b. Return (UC-65)", "Chair returns the revision with a reason; the Secretary is notified.",
+                ("5a. Approve and issue (UC-73)", "Chair approves (or creates/edits directly and approves immediately per ADR-0101); "
+                 "earlier issued revisions become Superseded; readers are notified in-app and by email and the issue is audited (BR-010).",
+                 "Becomes Issued immediately; IssuedAt and ApprovedBy/At recorded; content locked."),
+                ("5b. Return (UC-74)", "Chair returns the revision with a reason; the Secretary is notified.",
                  "WaitingApproval becomes Rejected; RejectionReason, ReturnedBy/At recorded; editable again."),
-                ("6. Correct (UC-83)", "After issue, Secretary creates a correction: a new revision pointing at the issued "
+                ("6. Correct (UC-75)", "After issue, Secretary or Chair creates a correction: a new revision pointing at the issued "
                  "one, going through steps 3-5 again.", "New revision starts at Draft; the old one stays Issued until the new one is approved, then becomes Superseded."),
             ],
             [1.2, 2.9, 2.2]),
         r.text("Key design decisions", bold=True),
         *r.bullets([
-            "One approver: only the Chair issues or returns, only the Secretary submits (meeting-role check in the "
-            "service, not just the UI).",
+            "One approver: only the Chair issues or returns; the Secretary submits, and Chair self-edits approve immediately without waiting for submission (ADR-0101).",
             "Issued text is immutable: a correction is a new revision with SupersedesId, so what was issued at the time "
-            "survives as evidence.",
-            "Draft confidentiality: until issued, a revision is visible only to the Chair and the Secretary (BR-386, BR-412).",
-            "Notifications are part of the transaction: the state change and the bell notification are saved in one unit "
-            "of work (BR-411).",
-            "Export (Word/PDF) renders the locked issued content through MinutesRenderer; the two officers may also export a draft "
-            "for review but is not the issued record.",
+            "survives as evidence (BR-138).",
+            "Draft confidentiality: until issued, a revision is visible only to the Chair and the Secretary (BR-131, BR-139).",
+            "Notifications are part of the transaction: the state change and the bell notification are saved in one unit of work.",
+            "Export (Word/PDF) renders the locked issued content through MinutesRenderer; Internal downloads are audited and Secret downloads are blocked (BR-010, BR-132).",
         ]),
+        H("3.3 Key State Machine Diagrams", 3),
+        r.text("Five core business lifecycles govern the system end to end (source: docs/10-statemachine/): Meeting, "
+               "Agenda Item, in-meeting Voting, AI Meeting Summary, and Meeting Minutes revisions."),
+        *r.figure(4, SM_MEETING, "State Machine Diagram of Meeting Lifecycle (SM-01)"),
+        *r.figure(4, SM_AGENDA, "State Machine Diagram of Agenda Item Lifecycle (SM-02)"),
+        *r.figure(4, SM_VOTING, "State Machine Diagram of Voting Lifecycle (SM-08)"),
+        *r.figure(4, SM_SUMMARY, "State Machine Diagram of AI Meeting Summary Lifecycle (SM-12)"),
+        *r.figure(4, SM_MINUTES, "State Machine Diagram of Meeting Minutes Lifecycle (SM-13)"),
     ]
     r.replace_until(h, end, els)
 
@@ -383,7 +416,7 @@ def fill_nfr(r: Report):
                  "the invited meeting."),
                 ("Row-level access", "List endpoints filter rows on the server by participation, sensitivity and meeting role "
                  "(MeetingAudience, read policies); a record the caller may not see never reaches the browser. Documents follow "
-                 "the right to view the meeting (ADR-0020)."),
+                 "the right to view the meeting (ADR-0020); Internal sensitivity blocks Guest downloads and Secret blocks all downloads (ADR-0089)."),
                 ("403 or 404", "401 when not signed in; 403 for a missing capability on a fixed endpoint; 404 for one specific "
                  "resource the caller may not read, so its existence is not confirmed; a restricted UI route renders the same "
                  "404 as an unknown URL."),
@@ -405,9 +438,8 @@ def fill_nfr(r: Report):
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
                  "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account ends "
                  "Voice ID (ADR-0049). Recordings and speech clips are erased after the retention period.", "-"),
-                ("AI provider key", "AES-256-GCM ciphertext; only the last four characters are ever shown.", "Sent to the provider over HTTPS."),
-                ("Documents", "Immutable objects in object storage reached only by the back-end; type checked by content (PDF, DOCX).", "Streamed through the API after the access check."),
-                ("Media", "Recordings on a server volume.", "WebRTC (DTLS-SRTP) between browser and LiveKit."),
+                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX).", "Streamed through the API after the access check; Secret documents are view-only and Internal downloads are audited."),
+                ("Media", "Recordings and lightweight MP3 playback copies (ADR-0094) on a server volume.", "WebRTC (DTLS-SRTP) between browser and LiveKit."),
             ],
             [1.4, 3.1, 1.8]),
         H("4.1.4 Input Validation Strategy", 4),
@@ -459,8 +491,8 @@ def fill_nfr(r: Report):
             ],
             [1.7, 4.6]),
         H("4.2.3 Scaling Approach", 4),
-        r.text("Current deployment is one Lightsail machine (2 vCPU, 4 GB) running all Compose services; scale-out is "
-               "not implemented. Measured with tests/load on that server (3 Nov 2026):"),
+        r.text("Current deployment is one Lightsail machine (4 vCPU, ADR-0082) running all Compose services; scale-out is "
+               "not implemented. Earlier load checks were measured with tests/load on the 2 vCPU / 4 GB server (3 Nov 2026):"),
         r.table(
             ["Aspect", "Measured or designed behaviour"],
             [
@@ -492,22 +524,21 @@ def fill_other(r: Report):
                  "Back-end creates rooms and issues 10-minute access tokens through LiveKit's server API; signalling "
                  "passes Caddy at /rtc, media goes straight to ports 7881/7882; a worker reconciles rooms every 30 s.",
                  "Call endpoints answer 503; the rest of the system works."),
-                ("Speech worker (Python, sherpa-onnx, CPU)", "Vietnamese transcription, speaker separation, voice vectors (ADR-0026)",
+                ("Speech worker (Python, sherpa-onnx & pyannote, CPU)", "Vietnamese transcription, word-level speaker separation, voice vectors (ADR-0026, ADR-0095, ADR-0096)",
                  "In-house HTTP service with an API key, reached over the Docker network or Tailscale (ADR-0036); keeps no data and "
-                 "calls no outside AI. Transcription runs one recording at a time.",
+                 "calls no outside AI. Transcription runs one recording at a time; pyannote refines speaker turns per word.",
                  "Transcription and Voice ID answer 503 / MSG312; browsers keep and resend the speech clips."),
-                ("Local language model", "AI draft of the minutes (ADR-0054)",
-                 "OpenAI-compatible chat completions API served by a team machine (for example Ollama) over Tailscale; "
-                 "transcript cut per agenda item, temperature 0, spoken numbers converted by code; output is always labelled "
-                 "as AI and visible only to the Chair and Secretary until approved. Normal meetings may use an external API "
-                 "chosen by the administrator (ADR-0056); a second local machine is the fallback (ADR-0063).",
+                ("Local language model", "AI draft of the minutes (ADR-0054, ADR-0088)",
+                 "OpenAI-compatible chat completions API served exclusively by the team's own AI machine (for example Ollama) over Tailscale; "
+                 "transcript cut per agenda item, temperature 0, spoken numbers converted and conclusions/speakers verified by code (ADR-0097, ADR-0098); "
+                 "output is always labelled as AI and visible only to the Chair and Secretary until approved; a second local machine is the fallback (ADR-0063).",
                  "Draft button reports an error; the rest works."),
                 ("Resend (email API)", "Invitations, reminders, password reset (ADR-0031)",
                  "Outbox table with de-duplication key; a worker sends with retry (8 attempts, 60 s apart); a signed webhook "
                  "returns delivery status. SMTP is available as an alternative provider.",
                  "Mail waits in the outbox and is retried."),
-                ("Cloudflare R2 (S3 API)", "Meeting documents and personal library (ADR-0024)",
-                 "S3 client with bucket and keys from configuration; SeaweedFS replaces it in development.",
+                ("SeaweedFS (S3 API)", "Meeting documents and personal library (ADR-0024, ADR-0084)",
+                 "Self-hosted S3-compatible object store running inside the Docker network on both dev and staging servers (250 GB quota).",
                  "Upload and download answer 503 / MSG166."),
                 ("Google Identity Services", "Sign-in with Google (ADR-0009)", "ID token verified by the back-end; allowed in the CSP.", "Password sign-in still works."),
             ],

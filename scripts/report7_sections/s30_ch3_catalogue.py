@@ -30,56 +30,32 @@ FEATURES = {
     "FE-11": "Voting Management",
     "FE-12": "Meeting Minutes & Approval",
     "FE-13": "Email & In-App Notification",
-    "FE-15": "Reporting & Statistics",
-    "FE-16": "Working Calendar & Meeting Time Search",
+    "FE-14": "Reporting & Statistics",
+    "FE-15": "Working Calendar & Meeting Time Search",
 }
 
 ACTORS = [
     ("Guest", "An external person without an internal account, invited to one specific meeting by name and email. "
               "The Guest verifies the invited email and then uses only the permitted functions of that meeting."),
-    ("Meeting Organizer", "A user who creates, updates, submits for approval, publishes, reschedules and cancels the "
-                          "meetings they organise, and assigns the Secretary when one is missing."),
-    ("Meeting Approver", "A user assigned to one meeting approval request who approves it or rejects it with a reason. "
-                         "The approval permission alone does not give access to every meeting."),
+    ("Member", "An internal user whose system role may create meetings; creates, updates, submits for approval, "
+               "publishes, reschedules and cancels the meetings they organise."),
+    ("Approver", "A system-authorised user assigned to one meeting approval request who approves it or rejects it with a reason. "
+                 "The approval permission alone does not give access to every meeting."),
     ("System Admin", "Manages user accounts, roles, permissions and system-wide configuration, and reads the audit log."),
     ("Chair", "The user chairing one meeting: starts and ends it, runs the agenda, opens and closes votes and records "
               "their conclusions, moderates the online room, approves or returns the minutes."),
     ("Secretary", "The user supporting one meeting: prepares the agenda, manages the roster, attendance and documents, "
-                  "takes notes, uploads audio, reviews transcripts and summaries, and prepares and submits the minutes."),
+                  "takes notes, records or uploads audio, reviews transcripts and summaries, and prepares and submits the minutes."),
     ("Participant", "An internal user invited to one meeting: responds to the invitation, joins the online room, reads "
                     "and comments on documents, votes, and reads the issued minutes."),
-    ("Voice sample collector", "A user holding the permission to collect voice samples on behalf of attendees who "
-                               "consented to Voice ID (UC-86). By default this is the System Admin."),
     ("Identity provider (Google)", "Secondary actor. Confirms the identity of a user who signs in with a Google account (UC-02)."),
     ("Email delivery service", "Secondary actor. Delivers password-reset messages, meeting invitations, guest verification "
                                "codes and notification emails."),
-    ("File storage service", "Secondary actor. Keeps the uploaded documents and returns them to authorised users "
-                             "(UC-32 to UC-36)."),
-    ("AI drafting service", "Secondary actor. Writes the draft of the meeting content from the transcript, the agenda and "
-                            "the vote results (UC-47). It receives text only, never audio; it runs on the team's own server "
-                            "unless the administrator chooses an outside service for a Normal meeting (BR-381)."),
 ]
 
-EXTRA_SCREENS = [  # screens that exist in the application but not in Report 3's list
-    ("5.4", "Meeting Detail – Notes Tab", "FE-05",
-     "Allows the Secretary to take notes live, by agenda item or for the whole meeting; the Chair reads them (UC-82)."),
-    ("8.8", "In-Room Speaking Panel", "FE-08",
-     "Allows a person in the room to raise a hand; the Chair sees the hands in order and invites one person at a time (UC-79)."),
-    ("10.3", "My Voice ID", "FE-10",
-     "Allows a user to give or withdraw Voice ID consent, record and play their voice samples, and see who collected them (UC-81)."),
-    ("10.4", "Voice Sample Collection", "FE-10",
-     "Allows a holder of the collection permission to record, play and delete voice samples for another user (UC-86)."),
-    ("10.5", "AI Settings", "FE-10",
-     "Allows the System Admin to choose which AI service writes the meeting draft for a Normal meeting."),
-    ("16.1", "Calendar Sharing", "FE-16",
-     "Allows a user to request, share, answer, change and withdraw calendar sharing and to see the shares they take part in (UC-84)."),
-    ("16.2", "Find Meeting Time", "FE-16",
-     "Allows the Meeting Organizer to find free slots common to up to ten people, view shared calendars and create a Draft meeting from a slot (UC-85)."),
-]
+EXTRA_SCREENS = []  # All 66 screens (1.1 to 15.7) are now documented in Report 3's screen table.
 
-SCREEN_FIXES = {  # stale descriptions in Report 3, rewritten to match the application
-    "8.5": "Allows eligible voters in the online room to follow the open Vote and cast a ballot without leaving the room.",
-}
+SCREEN_FIXES = {}
 
 EXTERNAL = [
     ("Google sign-in", "Browser → Google → TrustCabinet",
@@ -95,11 +71,11 @@ EXTERNAL = [
     ("Speech recognition", "TrustCabinet → speech service (own server)",
      "Turns recorded meeting audio into a Vietnamese transcript with separated speakers and, for people who consented to "
      "Voice ID, suggests the speaker name. It runs on the team's own server; audio does not leave the system."),
-    ("Language model (AI draft)", "TrustCabinet → language model (own server or chosen outside service)",
+    ("Language model (AI draft)", "TrustCabinet → language model (own server)",
      "Writes the three-section draft of the meeting content from the transcript, the agenda and the vote results. "
-     "Text only is sent; an outside service is used only for a Normal meeting and only when the administrator chooses it."),
-    ("File storage", "TrustCabinet ↔ object storage",
-     "Keeps the bytes of personal and meeting documents and recordings in a private store. TrustCabinet reads a file back "
+     "Text only is sent and all processing stays on the team's own server (ADR-0088)."),
+    ("File storage", "TrustCabinet ↔ object storage (internal)",
+     "Keeps the bytes of personal and meeting documents and recordings in an internal store. TrustCabinet reads a file back "
      "only after checking the permission of the caller."),
 ]
 
@@ -121,6 +97,7 @@ SCRUB = [  # (regex, replacement) applied to text read from Report 3
     (r"\bSMTP\b", "email"),
     (r"\bLiveKit\b", "the media server"),
     (r"\bCloudflare R2\b", "file storage"),
+    (r"\bSeaweedFS\b", "file storage"),
 ]
 
 
@@ -219,13 +196,13 @@ def fill(r: Report):
     h = r.find_heading("1.4.3 Use Case Inventory")
     rows = []
     for uc_id, name, feat, desc in ucs:
-        if re.fullmatch(r"UC-\d+[a-z]", uc_id):
+        if re.fullmatch(r"UC-\d+[a-z]", uc_id) and uc_id not in ("UC-37a", "UC-80f"):
             continue  # sub-use cases are listed inside their parent's specification
         rows.append((uc_id, scrub(name), scrub(feat), short(desc, 170)))
-    rows.sort(key=lambda x: int(x[0][3:].rstrip("abcdef")))
+    rows.sort(key=lambda x: (int(re.match(r"UC-(\d+)", x[0]).group(1)), x[0]))
     r.replace_section(h, [
-        r.text(f"The system has {len(rows)} use cases in 15 features. Sub-use cases (UC-06a, UC-44b…) are specified "
-               "under their parent in Chapter 3, Part 2. UC-51 is retired and keeps its number."),
+        r.text(f"The system has {len(rows)} use cases in 15 features. Sub-use cases (UC-06a, UC-11a, UC-80a–e…) are specified "
+               "under their parent in Report 3, Part II."),
         tbl(r, ["ID", "Use Case", "Feature", "Description"], rows, [0.55, 1.65, 1.35, 2.75], size=8),
     ])
 

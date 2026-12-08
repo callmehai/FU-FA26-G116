@@ -7,11 +7,11 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
 MEMBERS = [
-    ("Tran Viet Hai", "Team Leader, Frontend Lead"),
-    ("Pham Gia Khanh", "Business Analyst, UI/UX"),
-    ("Hoang Duc Loc", "Backend Lead, Architecture"),
-    ("Nguyen Quang Huy", "Backend, Frontend"),
-    ("Nguyen Truong Huy", "Test Lead, Quality Assurance"),
+    ("Tran Viet Hai", "HE190610", "Team Leader, Frontend Lead"),
+    ("Pham Gia Khanh", "HE190566", "Business Analyst, UI/UX"),
+    ("Hoang Duc Loc", "HE190814", "Backend Lead, Architecture"),
+    ("Nguyen Quang Huy", "HE190495", "Backend, Frontend"),
+    ("Nguyen Truong Huy", "HE190850", "Test Lead, Quality Assurance"),
 ]
 
 ACRONYMS = [
@@ -25,7 +25,7 @@ ACRONYMS = [
     ("Chair", "The person who presides over a meeting, starts and ends it, and approves its minutes"),
     ("Diarization", "Splitting a recording into segments by speaker (\"Speaker 1, 2, 3...\")"),
     ("ERD", "Entity Relationship Diagram"),
-    ("FE", "Feature (FE-01 to FE-15 in Report 1); also Front-End in technical text"),
+    ("FE", "Feature (FE-01 to FE-15 in Report 1 and Report 3); also Front-End in technical text"),
     ("JWT", "JSON Web Token - the signed token used for sign-in sessions"),
     ("LI / EX", "Limitation / Exclusion - an item deliberately out of scope (Report 1, Section V.2)"),
     ("LiveKit", "Open-source SFU used for the online meeting room"),
@@ -73,8 +73,7 @@ def fill_cover(r: Report):
         for row in t.rows:
             label = row.cells[0].text.strip()
             if label == "Group Members":
-                _cell_lines(row.cells[1], [f"{n} - {role}" for n, role in MEMBERS]
-                            + ["TODO(team): student code (RollNo) of each member is not in the repo."])
+                _cell_lines(row.cells[1], [f"{n} ({roll}) - {role}" for n, roll, role in MEMBERS])
             elif label == "Supervisor":
                 _cell_lines(row.cells[1], ["Nguyen Quang Hung"])
             elif label == "Ext Supervisor":
@@ -151,7 +150,7 @@ def fill_ch1(r: Report):
             ("Customer", "TrustSoft Company, Hanoi - Product Owner: Dinh Van Toi"),
             ("Supervisor", "Nguyen Quang Hung"),
             ("Duration", "15 weeks, 14/09/2026 - 27/12/2026 (Report 2)"),
-            ("Team", "; ".join(f"{n} ({role})" for n, role in MEMBERS)),
+            ("Team", "; ".join(f"{n} ({roll}, {role})" for n, roll, role in MEMBERS)),
         ], [1.5, 4.8]),
         r.text("TrustCabinet is a centralised, internally hosted system that takes a meeting from preparation to "
                "issued minutes in one place. Its main capabilities are:"),
@@ -161,7 +160,7 @@ def fill_ch1(r: Report):
             "An online meeting room hosted by the system itself, with audio, video, screen sharing, chat and Register to Speak (FE-08).",
             "Meeting intelligence: audio recording, Vietnamese transcription with speaker attribution, optional Voice ID, and an AI draft of the minutes from one fixed template (FE-09, FE-10).",
             "Governance: in-meeting voting with recorded Chair conclusions, and minutes that are sent for approval, returned for correction or issued (FE-11, FE-12).",
-            "Communication and visibility: in-app and email notifications, and reports and statistics (FE-13, FE-15).",
+            "Communication and visibility: in-app and email notifications, reports and statistics, and working calendar & meeting time search (FE-13 to FE-15).",
         ]),
         r.text("Out of scope by decision of the PO: signing the minutes (even a simulated signature), the "
                "Secretary's list of document comments, the personal dashboard and meeting workspace, locking an "
@@ -203,14 +202,14 @@ def fill_ch1(r: Report):
         r.heading("3.2 Feasibility Study", 3),
         r.table(["Dimension", "Finding"], [
             ("Technical", "Feasible with open-source parts. A proof of concept for the online room and Vietnamese transcription was done in the planning week (Report 2, WP 0.2). The room runs on a self-hosted LiveKit SFU (ADR-0010); transcription and speaker separation run on CPU in a small in-house worker (ADR-0026); the AI draft of the minutes runs on a local language model behind an OpenAI-compatible API (ADR-0054). The main technical risks were the first real-time media work (R01) and Vietnamese accuracy (R02)."),
-            ("Economic", "No budget; only free, open-source or student-licensed tools are used (Report 2, constraint 2). The shared test server is one small AWS Lightsail instance paid from the team's student credit (ADR-0003, ADR-0015); file storage is on Cloudflare R2 (ADR-0024). The cost to the customer is hosting only, with no per-user or per-meeting licence, unlike the subscription tools in Section 4."),
+            ("Economic", "No budget; only free, open-source or student-licensed tools are used (Report 2, constraint 2). The shared test server is one AWS Lightsail instance (4 vCPU, ADR-0082) paid from the team's student credit (ADR-0003, ADR-0015); file storage uses self-hosted SeaweedFS inside the server's Docker network with a 250 GB system limit (ADR-0084). The cost to the customer is hosting only, with no per-user or per-meeting licence, unlike the subscription tools in Section 4."),
             ("Operational", "TrustSoft already holds the meetings this system supports, and its Product Owner confirmed the scope and accepted every iteration. Staff use a web browser and sign in with email or Google, so nothing is installed. Risks: speech recognition is less accurate than large cloud models, so the transcript is always marked as machine-made and reviewed by the Secretary; recording and voice data are personal data, handled under explicit consent and deletion rules (Law 91/2025/QH15, ADR-0027)."),
         ], [1.1, 5.2]),
         r.heading("3.3 Proposed (To-Be) Process Design", 3),
-        r.text("The to-be process is modelled as four business flows, BF-01 to BF-04, as swimlane diagrams in "
-               "Chapter 3, Section 1.2 (Figures 3.2 to 3.5): access and administration; meeting preparation and "
-               "approval; execution and decision making; post-meeting processing and formal records. The table "
-               "states what changes relative to Section 3.1."),
+        r.text("The to-be process is modelled as five business flows, BF-01 to BF-05, as swimlane diagrams in "
+               "Chapter 3, Section 1.2 (Figures 3.2 to 3.6): access and administration; meeting preparation and "
+               "approval; execution and decision making; post-meeting processing and formal records; and meeting "
+               "document sharing and review. The table states what changes relative to Section 3.1."),
         r.table(["To-be step", "Change relative to as-is"], TOBE, [3.6, 2.7]),
     ])
 
@@ -268,17 +267,17 @@ def fill_ch1(r: Report):
             ("Transcript and AI summary", "Yes", "Yes", "Yes", "Via AI Studio scripts", "Yes", "Yes, Vietnamese, local"),
             ("Self-hosted / data in-house", "No", "No", "No", "No", "Yes, air-gapped", "Yes, single server"),
             ("Meeting approval and roles", "No", "No", "Limited", "No",
-             "TODO(compare): approval/roles in AI-eCabinet not confirmed in repo sources", "Yes"),
+             "Yes (OpenFGA + meeting lifecycle)", "Yes"),
             ("Structured voting and Chair conclusion", "Reactions only", "No", "No", "No", "Yes", "Yes"),
             ("Formal minutes, approval and issue", "Recaps", "Summaries", "Docs", "Manual", "Yes, with signing", "Yes (no signing)"),
             ("Task / action-item tracking", "Notes only", "Via integrations", "Yes", "Asana",
-             "TODO(compare): task tracking in AI-eCabinet not confirmed in repo sources", "No (out of scope)"),
+             "Not documented in survey", "No (out of scope)"),
             ("Cost model", "Subscription", "Subscription", "Subscription", "Several subscriptions",
-             "TODO(compare): AI-eCabinet cost/licensing not documented in repo", "Hosting only"),
+             "Internal system (TrustSoft)", "Hosting only"),
         ], [1.3, 0.75, 0.8, 0.75, 0.9, 0.9, 0.9], size=8),
         r.text("Source: Report 1, Section III (survey of September 2026; commercial cells may have changed), "
                "docs/00-overview/04-so-sanh-ai-ecabinet.md (AI-eCabinet column), and Report 1 Sections IV-V "
-               "plus ADRs (TrustCabinet column). Cells marked TODO could not be verified from repo sources."),
+               "plus ADRs (TrustCabinet column)."),
         r.text("AI-eCabinet vs TrustCabinet. TrustCabinet keeps AI-eCabinet's vocabulary and meeting life "
                "cycle (a meeting is one sitting; voting happens inside the meeting; the Chair records Adopted / "
                "Not adopted / Postponed) and the layout of its screens. It differs on purpose:"),
@@ -305,8 +304,8 @@ def fill_ch1(r: Report):
             ("EF Core 10 + Npgsql; PostgreSQL 17", "Code-first model, migrations, all business data", "Free, fits a 4 GB server. Alternative: SQL Server, rejected for RAM and image size (ADR-0003)."),
             ("Redis 8", "Refresh tokens for sign-in, expiring by TTL", "Losing it only forces a new sign-in. Alternative: a database table."),
             ("JWT bearer + Google sign-in", "Sessions and optional Google sign-in", "No separate identity provider (ADR-0004, ADR-0009)."),
-            ("S3-compatible storage: SeaweedFS (dev), Cloudflare R2 (test server)", "Document, audio and file bytes", "One S3 API for both; every byte passes through the backend (ADR-0024)."),
-            ("MailKit and Resend", "Invitation and reset emails, delivery results", "Delivery status is visible, unlike personal SMTP (ADR-0031)."),
+            ("S3-compatible storage: SeaweedFS (dev and server)", "Document, audio and file bytes", "One S3 API in Docker Compose; every byte passes through the backend, 250 GB limit (ADR-0024, ADR-0084)."),
+            ("Resend", "Invitation, change, guest OTP and reset emails, delivery results", "Delivery status is visible via webhook, unlike personal SMTP (ADR-0031)."),
             ("QuestPDF, PdfPig, AngleSharp", "Minutes export, PDF page counting, HTML minutes handling", "In-process libraries; no external service."),
         ], [1.9, 2.0, 2.4], size=8),
         r.heading("5.2 Front end", 3),
@@ -320,9 +319,9 @@ def fill_ch1(r: Report):
         r.heading("5.3 Real-time media, speech and AI", 3),
         r.table(["Technology", "Used for", "Why / alternative considered"], [
             ("LiveKit server v1.13 (SFU, self-hosted)", "Audio, video, screen sharing in the room", "Proven, Apache-2.0, includes TURN. Alternative: peer-to-peer mesh, which does not scale (ADR-0010)."),
-            ("Python worker with sherpa-onnx (CPU)", "Vietnamese speech to text, speaker separation, voice vectors", "Audio never leaves the team's server. Alternative: Whisper / PhoWhisper, too heavy without a GPU (ADR-0026)."),
+            ("Python worker with sherpa-onnx & pyannote (CPU)", "Vietnamese speech to text, word-level speaker separation, voice vectors, MP3 playback", "Audio never leaves the team's server; pyannote refines speaker turns (ADR-0026, ADR-0095, ADR-0096)."),
             ("Gipformer 1.5 (RNN-T), 3D-Speaker ERes2Net, Silero VAD, viBERT-capu", "Transcription, speaker embeddings, silence filter, punctuation", "Open licences (MIT, Apache-2.0, CC BY-SA); hashes checked at start (workers/speech)."),
-            ("Local LLM through an OpenAI-compatible API (default Ollama, qwen2.5:7b-instruct)", "AI draft of the minutes", "Model and machine change by configuration only; a fallback machine exists (ADR-0054, ADR-0063)."),
+            ("Local LLM through an OpenAI-compatible API (default Ollama, qwen2.5:7b-instruct)", "AI draft of the minutes", "Runs only on the team's AI server (with fallback); external AI settings removed (ADR-0054, ADR-0063, ADR-0088)."),
         ], [2.1, 1.9, 2.3], size=8),
         r.heading("5.4 Delivery and quality tools", 3),
         r.table(["Tool", "Used for"], [

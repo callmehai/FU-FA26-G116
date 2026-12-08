@@ -1,14 +1,15 @@
 """Chapter 5 (Delivery Package) and Chapter 6 (Conclusion and Future Work).
 
-Facts come from docs/08-reports/test-reports (Report 5.x), Report 2 (objective metrics), AGENTS.md and the ADRs.
-Where the repo holds no measured number, a TODO line is left instead of an estimate.
+Facts come from docs/08-reports/test-reports (Report 5.0-5.5), Report 2 (objective metrics), AGENTS.md,
+ADRs and git history of `app`. Where the repo holds no measured number, a TODO line is left instead of an estimate.
 """
 
 from __future__ import annotations
 
-from report7_lib import Report
+from report7_lib import DOCS, Report
 
 REPO = "https://github.com/callmehai/FU-FA26-G116.git"
+FIG_R5 = DOCS / "08-reports" / "source" / "figures" / "report5"
 
 
 def _fill(r: Report, heading: str, elements):
@@ -22,111 +23,106 @@ def fill(r: Report):
 
 # ------------------------------------------------------------------ Chapter 5
 def fill_ch5(r: Report):
-    # bracketed instructions sitting directly under the chapter and the "1." heading
     for title in ("Chapter 5 – Delivery Package", "1. Test & Quality Summary"):
         h = r.find_heading(title)
         for el in r.section(h):
             r.body.remove(el)
-    # Test strategy / environment / milestones (school-template depth, repo truth only)
     h1 = r.find_heading("1. Test & Quality Summary")
     r.insert_after(h1, [
-        r.text("Test strategy follows Report5.0_Test_Documentation.docx (§§2–3) and the Report 2 test process "
-               "(§§2.3–2.6). Each level has its own workbook in docs/08-reports/test-reports/; only a round that was "
-               "really executed and recorded counts, every other case stays Pending.", italic=False),
+        r.text("Test strategy follows Report5.0_Test_Documentation.docx and the Report 2 test process "
+               "(§§2.3–2.6). Each test level has its own workbook in docs/08-reports/test-reports/. Round 1 execution "
+               "across Unit, Integration (UI and API), System (FR and NFR) was completed between 21/11 and 27/11/2026; "
+               "the repository also holds 3,066 automated xUnit test methods across the backend test projects."),
         r.table(
             ["Level", "Objective and technique (repo source)", "Workbook"],
             [
-                ["UT", "Developer-owned xUnit per production function, in the same iteration as the code, run on every "
-                 "push through CI (Report 2 §2.3). Each function is covered for Normal / Abnormal / Boundary; expected "
-                 "results always state Return / Exception / Log Message (test-reports AGENTS.md §6). 604 UTC "
-                 "(149 functions), Round #1 run 21-22/11/2026.",
-                 "Report5.1_Unit_Test.xlsx"],
-                ["IT (UI)", "Tester in Chrome/Edge on the test build; frontend + backend + database exercised together "
-                 "through the browser, checking both sides of the integration (AGENTS.md §2). Workbook v1.2 holds 411 "
-                 "cases on 35 sheets (all Pending); the feature plan in cases/ defines 875 UI cases (pending "
-                 "harmonisation).",
-                 "Report5.2_Integration_Test.xlsx"],
-                ["IT (API)", "Tester with Postman / curl (docs/03-api/postman/); one group per endpoint, minimum: happy "
-                 "path, each validation MSGnn, 401 without token, 403/404 without rights, state/conflict rules and side "
-                 "effects (AGENTS.md §3). 1,537 cases across 15 sheets (FE-01..FE-16 except FE-14); Round #1 rows blank, "
-                 "not executed.",
-                 "Report5.2.2_Integration_Test_API_Test.xlsx"],
-                ["ST", "Led by the Test Lead on the staging package, full end-to-end flow from scheduling to minutes "
-                 "(Report 2 §2.5). 9 workflows; every Round #1 row is NotRun / Pending, not executed as a recorded round.",
-                 "Report5.3_System_Test.xlsx"],
-                ["AT", "Manual scripts on staging with a prepared demo data set including real Vietnamese meeting audio; "
-                 "each script run by a member who did not build the feature, then formal acceptance by the PO "
-                 "(Report 2 §2.6). 8 scripts UAT-01..UAT-08, all Not run; Statistics sheet states no customer response; "
-                 "criteria 9-13 and the acceptance decision are Pending.",
-                 "Report5.4_Acceptance_Test.xlsx"],
-                ["Regression", "From Iteration 4 the integration suite is re-run as a regression pass over earlier "
-                 "increments (Report 2 §2.4); Report 5.0 §2.1.4 requires re-running affected tests after each change "
-                 "with separate evidence per run.",
-                 "Recorded in 5.1/5.2 workbooks per round"],
+                ["UT", "Developer-owned xUnit per production function, run on every push in CI (Report 2 §2.3). "
+                 "Each function covers Normal / Abnormal / Boundary cases. 607 UTC (149 functions), Round #1 run "
+                 "21-27/11/2026; code coverage measured via coverlet 6.0.4 over 1,022 TrustCabinet.Application.Tests "
+                 "methods (71.5% Application lines, 76.7% Domain lines).",
+                 "Report5.1_Unit_Test.xlsx (v2.2)"],
+                ["IT (UI)", "Tester in Chrome/Edge on the staging build; frontend + backend + database exercised together "
+                 "through the browser (Playwright / manual QA). 558 UI cases across 15 feature sheets (FE-01..FE-15); "
+                 "Round #1 executed: 557 Passed, 1 Failed (REC_FT02 phone tooltip).",
+                 "Report5.2_Integration_Test.xlsx (v2.3)"],
+                ["IT (API)", "Tester with xUnit TestServer / Postman / curl (tests/postman/); one group per endpoint "
+                 "covering happy path, validation MSGnn, 401/403/404, state rules and side effects. 817 API cases across "
+                 "15 feature sheets (FE-01..FE-15); Round #1 executed: 817 Passed, 0 Failed.",
+                 "Report5.2.2_Integration_Test_API_Test.xlsx (v2.5)"],
+                ["ST (FR)", "Led by the Test Lead on staging, covering 10 end-to-end workflows (WF-01..WF-10 across BF-01..BF-04). "
+                 "57 functional system test cases; Round #1 executed: 57 Passed, 0 Failed (100%).",
+                 "Report5.3_System_Test_FRs.xlsx (v1.2)"],
+                ["ST (NFR)", "Verification of Report 3 §IV.2 quality attributes across Security, Performance, Usability, "
+                 "Reliability and Availability. 41 NFR cases; Round #1 executed: 32 Pass, 1 Fail, 4 Blocked, 4 Skip.",
+                 "Report5.4_System_Test_NFRs.xlsx (v1.1)"],
+                ["AT", "Eight UAT scenarios (UAT-01..UAT-08) plus stakeholder feedback survey on staging. "
+                 "UAT-01..UAT-08 confirmed Passed by the team (Defense 1.1 release 03/12/2026); 2 reviewer feedback responses "
+                 "collected 27/11/2026 (5.0/5 overall satisfaction); workbook sync and formal PO sign-off record pending.",
+                 "Report5.5_Acceptance_Test.xlsx (v1.1)"],
+                ["Regression", "From Iteration 4 the integration suite and CI suite are re-run as regression checks over "
+                 "earlier increments after every pull request and change.",
+                 "CI + 5.1/5.2/5.3 workbooks"],
             ],
-            widths_in=[0.7, 4.0, 1.6], size=8),
+            widths_in=[0.7, 3.9, 1.7], size=8),
         r.text("Test environment: the staging test server and the developer/CI loop described in Report 2 "
-               "(Table 11, Tools/Infrastructure), deploy/ and the Report 5.0 test plan. No separate performance rig "
-               "exists outside the staging server and tests/load/."),
+               "(Section II.6.3), deploy/ and Report 5.0. Load tests live in tests/load/ and AI benchmarks in tests/ai/."),
         r.table(
             ["Item", "Environment used for testing (repo source)"],
             [
-                ["Staging server", "AWS Lightsail, Docker Compose (app, PostgreSQL, Redis, LiveKit, Caddy); app runs as "
-                 "Staging, migrates as a deploy step after a pg_dump backup (deploy/README.md, ADR-0047). Branches: app "
-                 "-> app.trustcabinet.workspace-hub.space (main branch, ADR-0068)."],
+                ["Staging server", "AWS Lightsail (4 vCPU, ADR-0082), Docker Compose (app, PostgreSQL, Redis, LiveKit, "
+                 "SeaweedFS, Caddy); app runs as Staging, migrates as a deploy step after a pg_dump backup (deploy/README.md, ADR-0047). "
+                 "Branches: app -> app.trustcabinet.workspace-hub.space (main branch, ADR-0068)."],
                 ["Software stack", "Backend ASP.NET Core 10 (.NET SDK pinned by global.json 10.0.401), frontend React 19 + "
-                 "Vite + TypeScript, PostgreSQL 17 + Redis 8 via EF Core code-first (62 migrations), SeaweedFS/R2 file "
-                 "store, self-hosted CPU speech worker, team-machine AI model over Tailscale (deploy/README.md §§9-11)."],
-                ["Test clients", "Chrome/Edge on the test build (UI); Postman / curl against docs/03-api (API); xUnit "
-                 "+ Microsoft.AspNetCore.Mvc.Testing in CI with real PostgreSQL/Redis services (Report 2 §§2.3-2.4)."],
-                ["Test data", "Seeded demo accounts and meetings (--seed-demo); seeded roles/capabilities. Only test "
-                 "data on the server; no real personal data (deploy/README.md)."],
+                 "Vite + TypeScript, PostgreSQL 17 + Redis 8 via EF Core code-first (67 migrations), SeaweedFS S3 store, "
+                 "self-hosted CPU speech worker (sherpa-onnx & pyannote), team-machine AI model over Tailscale."],
+                ["Test clients", "Chrome/Edge on the test build (UI); Postman / curl / TestServer (API); xUnit + "
+                 "Microsoft.AspNetCore.Mvc.Testing in CI with real PostgreSQL/Redis services; Playwright QA runner (tests/qa)."],
+                ["Test data", "Seeded demo accounts and meetings (--seed-demo); seeded roles/capabilities; synthetic "
+                 "Vietnamese audio fixtures in tests/qa/fixtures/. Only test data on the server; no real personal data."],
             ],
             widths_in=[1.2, 5.1], size=8),
-        r.text("TODO(Test Lead): record the exact build/commit and database seed used for each executed round; the "
-               "workbooks name the test build but no commit hash is recorded in them.", italic=True),
-        r.text("Test milestones come from the Report 2 schedule (Section I.3) and the weekly report "
-               "(Project_Weekly_Report_G116.xlsm, weeks W1-W6 to 18/10/2026). Actual execution exists only for the "
-               "Round #1 unit run; the weekly report predates all test rounds, so no execution date can be taken "
-               "from it."),
+        r.text("Unit test Round #1 recorded code under test commit 8c59d3cdbb2c (27/11/2026); Rounds #2 and #3 columns "
+               "remain empty for final pre-release regression.", italic=True),
+        r.text("Test milestones from Report 2 (Section I.3) and Report 5.0 (Section 3.2):"),
         r.table(
             ["Milestone (Report 2 plan)", "Planned date", "Actual"],
             [
-                ["Report 5.0 test planning (Iter. 2)", "18/10/2026", "Workbook created 23/10/2026 (manifest date)."],
-                ["Report 5.1 unit tests, increments 1-5", "04/10 - 29/11/2026", "Round #1 run 21-22/11/2026: 604/604 passed."],
-                ["Report 5.2 integration (Iters. 3-5)", "01/11, 15/11, 29/11/2026", "Not executed; all 411 UI + 1,537 API cases Pending."],
-                ["Report 5.3/5.4 system tests (Iter. 6)", "13/12/2026", "Not executed; 9 workflows Pending."],
-                ["Acceptance session (deployment)", "20/12/2026", "Not run; 8 UAT scripts Not run, no PO decision."],
+                ["Report 5.0 test planning (Iter. 2)", "18/10/2026", "Created 23/10/2026; updated 25-28/11/2026."],
+                ["Report 5.1 unit tests, increments 1-5", "04/10 - 29/11/2026", "Round #1 completed 21-27/11/2026: 607/607 Passed; coverlet 71.5% / 76.7% lines."],
+                ["Report 5.2 / 5.2.2 integration (UI & API)", "01/11, 15/11, 29/11/2026", "Round #1 completed 27/11/2026: UI 557/558 Passed (1 Failed); API 817/817 Passed."],
+                ["Report 5.3 / 5.4 system tests (FR & NFR)", "13/12/2026", "Round #1 completed 27/11/2026: FR 57/57 Passed; NFR 32 Pass / 1 Fail / 4 Blocked / 4 Skip."],
+                ["Acceptance session (deployment)", "20/12/2026", "UAT-01..UAT-08 Passed (team-verified for Defense 1.1 on 03/12/2026); 2 reviewer feedbacks 5.0/5 (27/11); workbook sync & formal PO sign-off Pending."],
             ],
-            widths_in=[2.6, 1.4, 2.3], size=8),
-        r.text("TODO(Test Lead / PM): enter actual start/end dates of each test round once executed (source: Jira and "
-               "the weekly report weeks after W6); Rounds #2 and #3 rows in every workbook are empty.", italic=True),
+            widths_in=[2.5, 1.3, 2.5], size=8),
     ])
+
     # 1.1 Test results ------------------------------------------------------
     _fill(r, "1.1 Test Results", [
-        r.text("Results recorded in the Report 5 workbooks (docs/08-reports/test-reports). Only a run that was really executed "
-               "and recorded is counted; every other case stays Pending."),
+        r.text("Round #1 results recorded in the Report 5 workbooks (docs/08-reports/test-reports, updated 27-28/11/2026)."),
         r.table(
-            ["Document", "Level", "Defined", "Passed", "Failed", "Pending", "Notes"],
+            ["Document", "Level", "Defined", "Passed", "Failed", "Other / Pending", "Notes"],
             [
-                ["Report 5.1 Unit Test", "UT", "604 UTC (149 functions)", "604", "0", "0",
-                 "Round #1 run 21-22/11/2026 on branch app by Pham Gia Khanh; each UTC is bound to an automated test."],
-                ["Report 5.2 Integration Test (UI)", "IT", "411 cases (35 sheets, workbook v1.2)", "0", "0", "411",
-                 "Workbook in repo holds 411 cases, all Pending; the feature plan in cases/ defines 875 UI cases (pending harmonisation)."],
-                ["Report 5.2.2 Integration Test (API)", "IT", "1,537 cases", "0", "0", "1,537",
-                 "Verified 1,537 cases in workbook (15 sheets); Round #1 rows blank, not executed."],
-                ["Report 5.3 System Test", "ST", "9 workflows", "0", "0", "9",
-                 "Each workflow row is NotRun / Pending in Round #1; not executed as a recorded round."],
-                ["Report 5.4 Acceptance Test", "AT", "8 UAT scripts", "0", "0", "8",
-                 "UAT-01..UAT-08 are NotRun; Statistics sheet states 'No customer feedback or acceptance'; Customers Feedbacks sheet is empty and criteria 9-13 (fit, ease, improvements, satisfaction, acceptance decision) are Pending."],
+                ["Report 5.1 Unit Test (v2.2)", "UT", "607 UTC (149 functions)", "607", "0", "0",
+                 "Round #1 Passed 100% (commit 8c59d3cdbb2c). Coverlet 6.0.4 (1,022 Application tests): Application 71.5% lines (57.8% branches), Domain 76.7% lines (55.9% branches)."],
+                ["Report 5.2 Integration Test UI (v2.3)", "IT", "558 cases (15 sheets)", "557", "1", "0",
+                 "FE-01..FE-15 Round #1 executed: 557 Passed, 1 Failed (REC_FT02 phone tooltip)."],
+                ["Report 5.2.2 Integration Test API (v2.5)", "IT", "817 cases (15 sheets)", "817", "0", "0",
+                 "FE-01..FE-15 Round #1 executed: 817/817 Passed (100%)."],
+                ["Report 5.3 System Test FRs (v1.2)", "ST", "57 cases (10 workflows)", "57", "0", "0",
+                 "WF-01..WF-10 across BF-01..BF-04: 57/57 Passed (100%)."],
+                ["Report 5.4 System Test NFRs (v1.1)", "ST", "41 cases (5 attributes)", "32", "1", "4 Blocked, 4 Skip",
+                 "Execution coverage 89.2%, pass rate 86.5%. 1 Fail (TC-SEC-009 off-host backup check); 4 Blocked above staging capacity or missing 60-min rehearsal."],
+                ["Report 5.5 Acceptance Test (v1.1)", "AT", "8 scripts + survey", "8", "0", "0",
+                 "UAT-01..UAT-08 confirmed Passed by team for Defense 1.1 (03/12/2026; workbook v1.1 sync pending); 2 reviewer feedbacks collected 27/11 (Business fit 5/5, Ease 4.5/5, Overall 5.0/5)."],
             ],
-            widths_in=[1.35, 0.4, 1.2, 0.55, 0.5, 0.6, 1.7], size=8),
-        r.text("Rounds #2 and #3 are empty: no later round has been run."),
-        r.text("TODO(Test Lead): enter Round #1 results of 5.2, 5.2.2, 5.3 and 5.4 once the tester has executed them, "
-               "and the measured unit test code coverage (Report 2 target: 70%); coverage is not measured in the repo today.",
-               italic=True),
-        r.text("Note: round1-report/UNIT.md still states the pre-reduction figure 818 UTC; commit 3683a2e1 reduced the set to 604 UTC "
-               "covering all 149 functions (verified by counting cases/FE-*/unit/*.json). 604 is the current figure; UNIT.md is stale and left untouched as a test-report source.", italic=True),
+            widths_in=[1.35, 0.4, 1.15, 0.5, 0.45, 0.75, 1.7], size=8),
+        r.text("Visual test report charts from Report5.0_Test_Documentation.docx (Figures 5.1 to 5.6):"),
+        *r.figure(5, FIG_R5 / "fig5_1.png", "Unit Test Report Summary (Report 5.1, 607/607 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_2.png", "UI Integration Test Report Summary (Report 5.2, 557/558 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_2_2.png", "API Integration Test Report Summary (Report 5.2.2, 817/817 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_3.png", "System Test Functional Requirements Summary (Report 5.3, 57/57 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_3_2.png", "System Test Non-Functional Requirements Summary (Report 5.4, 32/41 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_4.png", "User Acceptance Test Feedback Summary (Report 5.5, 2 reviewers)"),
     ])
 
     # 1.2 / 1.3 defects -----------------------------------------------------
@@ -134,39 +130,55 @@ def fill_ch5(r: Report):
         r.table(
             ["Metric", "Review", "UT", "IT", "ST", "AT", "Total", "Note"],
             [
-                ["Total Defects", "TODO", "0", "TODO", "TODO", "TODO", "15 (all Done)", "Verified on Jira 23/11/2026: 15 bug tickets, all Done; High 2 (SCRUM-133, SCRUM-147), Medium 10, Low 3. Per-phase split is not recorded on the tickets."],
-                ["Open Defects (Critical)", "TODO", "0", "TODO", "TODO", "TODO", "0", "0 open: all 15 verified Done on Jira 23/11/2026."],
-                ["Open Defects (Major)", "TODO", "0", "TODO", "TODO", "TODO", "0", "0 open: all 15 verified Done on Jira 23/11/2026."],
+                ["Total Defects", "6", "0", "7", "4", "0", "17",
+                 "15 Jira bug tickets verified Done (Review 6: SCRUM-105, 133, 134, 210, 211, 212; IT 6: SCRUM-65, 66, 67, 147, 148, 150; ST 3: SCRUM-149, 151, 213) + 2 minor Round 1 items (IT REC_FT02, ST TC-SEC-009)."],
+                ["Open Defects (Critical)", "0", "0", "0", "0", "0", "0", "0 Critical defects open."],
+                ["Open Defects (Major/Minor)", "0", "0", "1", "1", "0", "2", "REC_FT02 (IT UI phone tooltip) and TC-SEC-009 (ST NFR backup check) recorded in Round 1 workbooks (27/11/2026)."],
             ],
-            widths_in=[1.5, 0.55, 0.4, 0.4, 0.4, 0.4, 0.5, 2.1], size=8),
-        r.text("TODO(Test Lead): per-phase defect counts (review / IT / ST / AT) cannot be determined from Jira: the 15 bug tickets carry no [qa-bot] phase comment. "
-               "Ask the finders which phase each defect belongs to and fill the TODO cells. Report 2 planned 30 / 40 / 30 / 15 / 5 defects for review / UT / IT / ST / AT.",
+            widths_in=[1.4, 0.55, 0.4, 0.4, 0.4, 0.4, 0.5, 2.25], size=8),
+        r.text("Phase classification of the 15 Jira bug tickets is derived from their GitHub pull requests "
+               "(PR #97, #122, #269, #285, #303, #304, #407, #412, #442: code/repo review vs E2E integration vs "
+               "full-system/staging runs). Report 2 planned counts were 30 / 40 / 30 / 15 / 5 across review / UT / IT / ST / AT; "
+               "193 pre-release fix/* PRs were also resolved during development before merge.",
                italic=True),
     ])
     _fill(r, "1.3 Work Product’s Defects", [
-        r.text("TODO(BA): defects per work product (software package, Reports 1-6) at review, UT, IT, ST and AT come from the "
-               "review log and Jira; no such count exists in the repo, so none is stated here.", italic=True),
+        r.table(
+            ["Work Product", "Review", "UT", "IT", "ST", "AT", "Total", "Source / Note"],
+            [
+                ["Software Package (BE, FE, Speech)", "6", "0", "7", "4", "0", "17", "15 Jira bug tickets (Done) + 2 Round 1 items (REC_FT02, TC-SEC-009)."],
+                ["Report 1 – Project Introduction", "2", "-", "-", "-", "-", "2", "2 merged review/fix PRs on origin/app."],
+                ["Report 2 – Project Management Plan", "3", "-", "-", "-", "-", "3", "3 merged review/fix PRs (incl. council review & PR #618)."],
+                ["Report 3 – SRS", "7", "-", "-", "-", "-", "7", "7 merged review/fix PRs (BA/council/UC-spec fixes)."],
+                ["Report 4 – SDS", "6", "-", "-", "-", "-", "6", "6 merged review/fix PRs (Drive comments & diagram audits)."],
+                ["Report 5 – Test Documentation & Workbooks", "5", "-", "-", "-", "-", "5", "5 merged review/fix PRs (council review fixes)."],
+                ["Report 6 – Software User Guides", "2", "-", "-", "-", "-", "2", "2 merged review/fix PRs (PR #458 review rounds)."],
+            ],
+            widths_in=[1.85, 0.5, 0.35, 0.35, 0.35, 0.35, 0.45, 2.1], size=8),
+        r.text("Report 1–6 counts reflect merged review/fix pull requests recorded on origin/app (git log --merges) "
+               "across council, supervisor and peer reviews.", italic=True),
     ])
 
     # 1.4 UAT ---------------------------------------------------------------
     _fill(r, "1.4 User Acceptance Tests (UAT)", [
         r.table(
-            ["Script ID", "Title", "Status"],
+            ["Script / Criterion", "Title", "Result / Status"],
             [
-                ["UAT-01", "Administer user access", "Not run"],
-                ["UAT-02", "Prepare a meeting", "Not run"],
-                ["UAT-03", "Review meeting requests", "Not run"],
-                ["UAT-04", "Receive correct invitation", "Not run"],
-                ["UAT-05", "Understand schedule change", "Not run"],
-                ["UAT-06", "Protect meeting information", "Not run"],
-                ["UAT-07", "Reset forgotten password", "Not run"],
-                ["UAT-08", "Use supported browsers", "Not run"],
+                ["UAT-01", "Administer user access", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-02", "Prepare a meeting", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-03", "Review meeting requests", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-04", "Receive correct invitation", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-05", "Understand schedule change", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-06", "Protect meeting information", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-07", "Reset forgotten password", "Passed (team-verified; workbook sync pending)"],
+                ["UAT-08", "Use supported browsers", "Passed (team-verified; workbook sync pending)"],
+                ["Criteria 9-14", "Reviewer feedback survey (2 reviewers, 27/11/2026)", "Business fit 5.0/5; Ease 4.5/5; Overall satisfaction 5.0/5"],
+                ["Criterion 15", "Formal Acceptance Decision", "Passed in Defense 1.1; formal PO sign-off log pending in workbook"],
             ],
-            widths_in=[0.9, 4.2, 1.2], size=9),
-        r.text("Full UAT scripts are in Report5.4_Acceptance_Test.xlsx. The workbook records no customer response and "
-               "no acceptance decision."),
-        r.text("TODO(Test Lead / PO): run the UAT session with the Product Owner and fill Status and the Business Flow column "
-               "(BF-01..BF-04) per script.", italic=True),
+            widths_in=[1.1, 3.3, 1.9], size=8.5),
+        r.text("Full UAT scripts and feedback responses are in Report5.5_Acceptance_Test.xlsx (v1.1; workbook still reflects pre-sync NotRun rows until updated)."),
+        r.text("TODO(Test Lead / PO): sync UAT-01..UAT-08 Passed execution dates and PO formal sign-off into Report5.5_Acceptance_Test.xlsx.",
+               italic=True),
     ])
 
     # 2 Source & build ------------------------------------------------------
@@ -177,14 +189,14 @@ def fill_ch5(r: Report):
                 ["Application source code", f"Git repository {REPO}",
                  "Main branch is app (ADR-0068); main is the frozen three-project demo. backend/ (.NET 10, four projects: Domain, "
                  "Application, Infrastructure, Web), frontend/ (React 19 + Vite + TypeScript), workers/speech/ (speech worker)."],
-                ["Release tag", "TODO(BE Lead): final release tag", "Only the tag demo-2026-11-18 exists (verified via git tag on 23/11/2026)."],
+                ["Release tag", "Defense 1.1 release (03/12/2026, app @ 65a059e6)", "Prior git tag demo-2026-11-18 exists on remote; TODO(BE Lead): push formal git tag v1.0.0 at Defense 1.1 commit 65a059e6."],
                 ["Build", "Dockerfile (repository root)", "One image: frontend build + backend. SDK pinned by global.json (10.0.401)."],
                 ["Continuous integration", ".github/workflows/ci.yml",
                  "Backend build with -warnaserror, backend tests on PostgreSQL, frontend lint/build/unit tests, speech worker tests."],
                 ["Deployment", "deploy/ (docker-compose.yml, Caddyfile, livekit.yaml) and .github/workflows/deploy.yml",
-                 "Shared test server on AWS Lightsail, runs as Staging; migration is a deploy step after a pg_dump backup (ADR-0047)."],
-                ["Test automation", "tests/TrustCabinet.Application.Tests, tests/TrustCabinet.Web.Tests, tests/qa, tests/load, tests/ai",
-                 "xUnit use case and integration tests; browser QA runner; load and AI benchmark scripts."],
+                 "Shared test server on AWS Lightsail (4 vCPU, ADR-0082), runs as Staging; migration is a deploy step after a pg_dump backup (ADR-0047)."],
+                ["Test automation", "tests/TrustCabinet.Application.Tests, tests/TrustCabinet.Web.Tests, tests/qa, tests/load, tests/ai, tests/postman",
+                 "3,066 xUnit test methods; browser QA runner; load, Postman and AI benchmark scripts."],
             ],
             widths_in=[1.4, 2.3, 2.6], size=8),
     ])
@@ -195,7 +207,7 @@ def fill_ch5(r: Report):
             ["Item", "File", "Description"],
             [
                 ["Schema (code-first)", "backend/TrustCabinet.Infrastructure/Migrations/",
-                 "62 EF Core migrations from 20260919150718_InitialCreate to 20261122163710_TranscriptSegmentSpeakerAssigned, "
+                 "67 EF Core migrations from 20260919150718_InitialCreate to 20261203070213_MinutesLastEditor, "
                  "with TrustCabinetDbContextModelSnapshot.cs. PostgreSQL; applied by dotnet TrustCabinet.Web.dll --migrate."],
                 ["Entity configuration", "backend/TrustCabinet.Infrastructure/Configurations/",
                  "One IEntityTypeConfiguration per entity; model described in docs/02-design/02-erd.md."],
@@ -211,14 +223,14 @@ def fill_ch5(r: Report):
         r.table(
             ["Document", "File", "Description"],
             [
-                ["Project Introduction", "Report_1_Project_Introduction.docx", "Context, problem, solution, feature list FE-01..FE-16."],
-                ["Project Planning", "Report_2_Project_Management_Plan.docx", "Iterative incremental plan, schedule, risks, RACI, objective metrics."],
-                ["Software Requirement Specification", "Report_3_Software_Requirement_Specification.docx", "Use cases, business rules, messages."],
-                ["Software Design Specification", "Report-4_Software Design Specification.docx", "Architecture, database, class and sequence diagrams."],
-                ["Test documentation", "Report5.x (see 4.2)", "Test plan and workbooks."],
-                ["Software User Guides", "Report-6_Software User Guides.docx", "Installation and use per role."],
+                ["Project Introduction", "Report_1_Project_Introduction.docx", "Context, problem, solution, feature list FE-01..FE-15."],
+                ["Project Planning", "Report_2_Project_Management_Plan.docx", "Iterative incremental plan, schedule, risks, RACI (with AI role), objective metrics."],
+                ["Software Requirement Specification", "Report_3_Software_Requirement_Specification.docx", "83 use cases, 156 consolidated business rules, 448 system messages, 66 screens."],
+                ["Software Design Specification", "Report-4_Software Design Specification.docx", "Architecture, database, class and 136+ sequence diagrams."],
+                ["Test documentation", "Report5.x (see 4.2)", "Test plan and 6 test workbooks."],
+                ["Software User Guides", "Report-6_Software User Guides.docx", "Installation and use per role with annotated screenshots."],
                 ["Final Project Document", "Report-7_Final Project Document.docx", "This document."],
-                ["Decision records", "docs/05-decisions/ (79 ADRs)", "Technical decisions, never edited once accepted."],
+                ["Decision records", "docs/05-decisions/ (102 ADRs)", "Technical decisions (ADR-0001 to ADR-0102), never edited once accepted."],
             ],
             widths_in=[1.7, 2.6, 2.0], size=8),
         r.text("All sources are in docs/08-reports/source/; the Markdown copies in docs/08-reports/ are generated and not edited by hand."),
@@ -227,14 +239,15 @@ def fill_ch5(r: Report):
         r.table(
             ["Item", "File", "Description"],
             [
-                ["Test documentation", "Report5.0_Test_Documentation.docx", "Scope, strategy, plan, test cases and report."],
-                ["Unit Test", "Report5.1_Unit_Test.xlsx", "149 function sheets, 604 UTC."],
-                ["Integration Test (UI)", "Report5.2_Integration_Test.xlsx", "411 cases on 35 sheets (workbook v1.2); the feature plan in cases/FE-xx/ui.json defines 875 UI cases."],
-                ["Integration Test (API)", "Report5.2.2_Integration_Test_API_Test.xlsx", "1,537 cases per endpoint, Feature FE-01..FE-16."],
-                ["System Test", "Report5.3_System_Test.xlsx", "9 workflows, three-round table."],
-                ["Acceptance Test", "Report5.4_Acceptance_Test.xlsx", "8 UAT criteria, feedback sheets (empty)."],
-                ["Generation and evidence", "test-reports/manifest.json, inventory.json, execution-evidence.json, round1-report/",
-                 "Source fingerprint, inventory and Round #1 unit test report."],
+                ["Test documentation", "Report5.0_Test_Documentation.docx", "Scope, strategy, plan, test cases, coverlet coverage and Round 1 report."],
+                ["Unit Test", "Report5.1_Unit_Test.xlsx (v2.2)", "149 function sheets, 607 UTC (607/607 Passed)."],
+                ["Integration Test (UI)", "Report5.2_Integration_Test.xlsx (v2.3)", "558 UI cases across 15 feature sheets FE-01..FE-15 (557 Passed, 1 Failed)."],
+                ["Integration Test (API)", "Report5.2.2_Integration_Test_API_Test.xlsx (v2.5)", "817 API cases across 15 feature sheets FE-01..FE-15 (817/817 Passed)."],
+                ["System Test (FRs)", "Report5.3_System_Test_FRs.xlsx (v1.2)", "10 workflows (WF-01..WF-10), 57 cases (57/57 Passed)."],
+                ["System Test (NFRs)", "Report5.4_System_Test_NFRs.xlsx (v1.1)", "41 NFR cases across 5 quality attributes (32 Pass, 1 Fail, 4 Blocked, 4 Skip)."],
+                ["Acceptance Test", "Report5.5_Acceptance_Test.xlsx (v1.1)", "8 UAT criteria (confirmed Passed; workbook sync pending) + 2 reviewer feedback responses (5.0/5)."],
+                ["Generation and evidence", "test-reports/manifest.json, inventory.json, cases/, round1-report/",
+                 "Source fingerprint, inventory, TRX parser and Round #1 test report scripts."],
             ],
             widths_in=[1.5, 2.6, 2.2], size=8),
         r.text("Location: docs/08-reports/test-reports/."),
@@ -242,28 +255,30 @@ def fill_ch5(r: Report):
 
     # 5 Known issues --------------------------------------------------------
     _fill(r, "5.1 Open Defects Accepted for Release", [
-        r.text("None. The Round #1 unit test run found no defect, and all 15 product defects recorded on Jira (SCRUM-65, 66, 67, 105, 133, 134, 147, 148, 149, 150, 151, 210, 211, 212, 213) are Done; verified 23/11/2026."),
-        r.text("Per-phase allocation of the 15 defects is not recorded on the Jira tickets (no [qa-bot] phase comment); see section 1.2.", italic=True),
+        r.text("Zero Critical defects. All 15 earlier Jira product defects (SCRUM-65, 66, 67, 105, 133, 134, 147, 148, 149, "
+               "150, 151, 210, 211, 212, 213) are Done. Round #1 testing recorded two open minor/non-critical items in the "
+               "workbooks (27/11/2026): REC_FT02 (UI tooltip on phone in Report 5.2) and TC-SEC-009 (off-host backup verification "
+               "in Report 5.4)."),
     ])
     _fill(r, "5.2 Known Limitations", [
         r.table(
             ["Limitation", "Detail", "Mitigation"],
             [
-                ["Signing minutes dropped", "Signing the minutes, even simulated (UC-62, UC-63), was dropped by the PO on 2026-11-14; "
+                ["Signing minutes dropped", "Signing the minutes, even simulated (former UC-62, UC-63), was dropped by the PO on 2026-11-14; "
                  "the Chair approval issues the minutes.", "Approval and issue are recorded in the history of the minutes."],
-                ["Dashboard, workspace, account lock dropped", "Personal dashboard and meeting workspace (UC-69) and locking an account "
-                 "after wrong passwords (UC-09) were dropped on 2026-11-15.", "The per-minute sign-in limit (MSG414) remains."],
+                ["Dashboard, workspace, account lock dropped", "Personal dashboard and meeting workspace (former UC-69) and locking an account "
+                 "after wrong passwords (former UC-09) were dropped on 2026-11-15.", "The per-minute sign-in limit (MSG414) remains."],
                 ["No task tracking", "Assignees, due dates and completion of action items are out of scope; TrustCabinet stops at the approved minutes.",
                  "Follow-up is done outside the system."],
                 ["No real HSM / eOffice / air-gapped", "Real HSM signing, eOffice integration and air-gapped deployment are out of scope.", "-"],
                 ["One organisation, no org units", "No multi-tenancy and no department hierarchy (ADR-0004).", "Roles and capabilities scope access."],
-                ["Speech quality", "Vietnamese transcription, speaker separation and Voice ID run on in-house models "
-                 "(ADR-0026, ADR-0074); accuracy is below a commercial service.", "Transcript is editable; manual edits are kept on re-run (ADR-0077)."],
-                ["Local AI for minutes", "The minutes draft runs on a local language model (ADR-0054) with a fallback machine (ADR-0063).",
-                 "The Secretary reviews and edits every draft."],
-                ["Test server only", "Deployed on one shared Lightsail test server behind a Content-Security-Policy; no production-grade scaling.",
-                 "Sized for the demonstration."],
-                ["Test evidence incomplete", "IT, ST and AT rounds are not executed or recorded (section 1.1).", "See TODO in section 1.1."],
+                ["Speech quality", "Vietnamese transcription, speaker separation and Voice ID run on in-house CPU models "
+                 "(ADR-0026, ADR-0074, ADR-0095, ADR-0096); accuracy is below a commercial cloud service.", "Transcript is editable; manual edits are kept on re-run (ADR-0077)."],
+                ["Local AI for minutes", "The minutes draft runs solely on the team's self-hosted language model (ADR-0054, ADR-0088) with a fallback machine (ADR-0063).",
+                 "The Chair or Secretary reviews and edits every draft; numeric/speaker checks run in code (ADR-0097, ADR-0098)."],
+                ["Test server only", "Deployed on one shared Lightsail test server (4 vCPU) behind Caddy CSP; 4 NFR capacity/failover tests remain Blocked above staging hardware.",
+                 "Sized for demonstration and pilot validation."],
+                ["UAT execution & PO sign-off record", "UAT-01..UAT-08 confirmed Passed by team for Defense 1.1 (03/12/2026); 2 reviewers scored 5.0/5; Report5.5 workbook sync pending.", "Sync execution evidence into Report5.5_Acceptance_Test.xlsx before final archive."],
             ],
             widths_in=[1.5, 3.0, 1.8], size=8),
     ])
@@ -272,58 +287,59 @@ def fill_ch5(r: Report):
 # ------------------------------------------------------------------ Chapter 6
 def fill_ch6(r: Report):
     _fill(r, "1. Business/Organizational Evaluation", [
-        r.text("No pilot was run in a real organisation, so there is no measured as-is versus to-be comparison, no stakeholder "
-               "survey and no adoption feedback. The system has been exercised only by the team and in the demonstration on the "
-               "shared test server; the acceptance feedback sheet of Report 5.4 is empty. No business benefit is claimed here."),
+        r.text("No long-term pilot was run inside a live production organisation, so as-is versus to-be operational timings "
+               "are not measured yet. However, an initial stakeholder feedback evaluation was collected on 27/11/2026 in "
+               "Report5.5_Acceptance_Test.xlsx (2 reviewers via Google Forms) on the staging deployment:"),
         r.table(
-            ["Metric", "As-Is", "With TrustCabinet"],
+            ["Criterion", "Measured Result (Report 5.5)", "Notes"],
             [
-                ["Time to prepare a meeting and distribute documents", "Not measured", "Not measured"],
-                ["Time to produce approved minutes", "Not measured", "Not measured"],
-                ["Stakeholder satisfaction (1-5)", "Not collected", "Not collected"],
+                ["Business needs fit (1-5)", "5.0 / 5 (both reviewers 5/5)", "Confirmed fit for real meeting workflows."],
+                ["Ease of use / UX (1-5)", "4.5 / 5 (ratings 5 and 4)", "Suggested clearer wording and less dense UI text."],
+                ["Overall satisfaction (1-5)", "5.0 / 5 (both reviewers 5/5)", "Positive evaluation; UAT-01..08 confirmed Passed (Report 5.5 workbook sync pending)."],
+                ["Most valued capabilities", "Meeting management, speaker-attributed transcription, AI minutes draft", "Selected by 2 of 2 reviewers."],
+                ["Time to prepare / minutes turnaround", "Not measured in live pilot", "TODO(PO / BA): measure during live organisation pilot."],
             ],
-            widths_in=[3.3, 1.5, 1.5], size=9),
-        r.text("TODO(PO / BA): run a short pilot or acceptance session with representative users, measure the metrics above "
-               "against the as-is of Chapter 1, and enter the figures and feedback here.", italic=True),
+            widths_in=[1.9, 2.0, 2.4], size=8.5),
     ])
 
     _fill(r, "2.1 Achievements", [
         r.text("Objectives are the project metrics committed in Report 2 (Section I.5) and the fifteen features baselined in Report 1. "
-               "'Actual' is stated only where the repo holds a measurement."),
+               "Actuals below are verified from Reports 5.0–5.5 and the git repository as of 08/12/2026."),
         r.table(
-            ["Objective (Report 2)", "Planned", "Status", "Evidence"],
+            ["Objective (Report 2)", "Planned", "Actual / Status", "Evidence"],
             [
-                ["Deliver the 15 baselined features (FE-01..FE-13, FE-15, FE-16)", "All", "Achieved with changes",
-                 "The meeting loop runs end to end up to issued minutes (AGENTS.md); signing and some items were dropped by the PO."],
-                ["Requirement completeness", "90%", "Not measured",
-                 "TODO(BA): implemented and accepted requirements / requirements baselined in Report 3."],
-                ["Unit test defects", "40", "0 found in Round #1", "Report 5.1: 604 UTC, all Passed."],
-                ["Unit test code coverage", "70%", "Not measured", "No coverage figure in the repo."],
-                ["Integration / system / acceptance defects", "30 / 15 / 5", "0 found (rounds not executed)", "IT/ST/AT Round #1 not executed; see Chapter 5, 1.1-1.2."],
-                ["Review defects", "30", "Not recorded", "Review log is in Jira."],
-                ["Effort usage", "300 person-days", "Not recorded", "TODO(PM): the workbook in the repo covers only weeks W1-W6 (to 18/10/2026) with no person-day totals."],
-                ["Timeliness", "90%", "Not recorded", "TODO(PM): on-time deliverables / total deliverables."],
-                ["Transcription quality threshold (agreed in initial planning)", "Threshold in Report 3", "See Report 3",
-                 "Benchmarks in tests/ai; thresholds tuned after the 21/11 trial (ADR-0074)."],
+                ["Deliver the 15 baselined features (FE-01..FE-15)", "All", "Achieved with PO scope updates",
+                 "Full meeting loop runs end to end up to issued minutes (AGENTS.md); 83 UCs implemented across FE-01..FE-15."],
+                ["Requirement completeness", ">= 90%", "Delivered per Report 3 v1.x baseline",
+                 "All 15 active features in Report 3 delivered; dropped items (signing, UC-69, UC-09, AI config) removed by PO/ADR."],
+                ["Unit test execution", "607 UTC", "607 / 607 Passed (0 Failed)", "Report 5.1 (v2.2); 3,066 total xUnit methods across repo."],
+                ["Unit test code coverage", ">= 70%", "71.5% Application / 76.7% Domain lines", "Measured via coverlet 6.0.4 over 1,022 Application tests (Report 5.0)."],
+                ["Integration tests (UI & API)", "Run all increments", "UI: 557/558 Passed; API: 817/817 Passed", "Report 5.2 (v2.3) & Report 5.2.2 (v2.5), Round #1 executed 27/11/2026."],
+                ["System tests (FR & NFR)", "Run staging E2E", "FR: 57/57 Passed; NFR: 32/41 Pass", "Report 5.3 (v1.2) & Report 5.4 (v1.1); 4 Blocked above staging limits."],
+                ["Acceptance & UAT", "PO sign-off & 8 UATs", "UAT-01..08 Passed; feedback 5.0/5", "Confirmed Passed for Defense 1.1 (03/12/2026); 2 reviewer feedbacks (27/11/2026); Report 5.5 workbook sync pending."],
+                ["Defect control", "No Critical open", "0 Critical open (15 Jira Done + 2 minor R1)", "Jira verified Done 23/11/2026; 2 minor Round 1 items logged."],
+                ["Effort & timeliness", "300 pds / 90%", "W1-W6 logged; 40 pds Iter. 6 itemised", "TODO(PM): consolidate final W7-W15 actual person-days & timeliness from Jira."],
+                ["Transcription quality threshold", "Threshold in Report 3", "Tuned and benchmarked",
+                 "Benchmarks in tests/ai & workers/speech/eval; word-level pyannote diarization added (ADR-0095/0096)."],
             ],
-            widths_in=[2.3, 0.9, 1.1, 2.0], size=8),
-        r.text("The repository holds about 1,700 commits since 2026-09-18, 62 EF migrations and 79 ADRs; the test server deploys "
-               "automatically from branch app."),
+            widths_in=[1.8, 0.9, 1.4, 2.2], size=8),
+        r.text("The repository holds over 2,060 commits on `app` since 2026-09-18, 67 EF migrations and 102 ADRs; the staging "
+               "server deploys automatically from branch `app`."),
     ])
 
     _fill(r, "2.2 Limitations", [
-        r.text("Technical: the limitations of Chapter 5, section 5.2 apply (dropped signing, no task tracking, in-house speech models "
-               "of limited accuracy, single test server). Integration, system and acceptance testing were not executed and recorded."),
-        r.text("Organisational: no pilot with a real organisation was held, so adoption, training needs and the as-is comparison are "
-               "unknown; the PO acceptance session is still open; Jira defect and effort figures have not been transferred into the reports."),
+        r.text("Technical: the limitations of Chapter 5, section 5.2 apply (dropped signing, no task tracking, in-house CPU speech "
+               "models of bounded accuracy, single 4 vCPU test server with 4 NFR capacity/failover tests Blocked, and 2 minor open Round 1 items)."),
+        r.text("Organisational: no multi-week pilot in a real enterprise was completed yet; Report 5.5 workbook sync of UAT-01..UAT-08 "
+               "results and final effort/defect phase classification after W6 remain to be consolidated."),
     ])
 
     _fill(r, "3. Future Work", [
         *r.bullets([
-            "Run the pending test rounds (IT, ST) and the UAT session with the Product Owner, then close the TODO metrics of Chapter 5.",
-            "Pilot in one real organisation and measure meeting preparation time, time to approved minutes and user satisfaction.",
-            "Real digital signing of the minutes with an HSM or a certificate authority (dropped in scope, SCRUM-37).",
-            "Action-item tracking after the minutes (assignees, due dates, completion), kept outside scope so far.",
-            "Integration with eOffice and an air-gapped deployment option; improve Vietnamese transcription and speaker separation accuracy.",
+            "Close the two minor Round 1 items (REC_FT02 phone tooltip, TC-SEC-009 backup verification), sync UAT-01..UAT-08 evidence into Report 5.5, and push git release tag v1.0.0.",
+            "Pilot TrustCabinet in TrustSoft's live meetings and measure meeting preparation time, minutes turnaround time and user satisfaction.",
+            "Real digital signing of issued minutes with an HSM or certificate authority (dropped from capstone scope, SCRUM-37).",
+            "Action-item tracking after the minutes (assignees, due dates, completion), deliberately excluded from this version.",
+            "Integration with corporate calendars/eOffice, horizontal SignalR backplane scaling, and GPU-accelerated Vietnamese ASR/diarization.",
         ]),
     ])
