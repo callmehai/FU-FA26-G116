@@ -5,6 +5,7 @@ boundary "Meeting Management Page" as MeetingPage
 control ":Meeting Controller" as MeetingController
 control ":Meeting Service" as MeetingService
 participant ":Meeting Repository" as MeetingRepository
+participant ":Online Meeting Room" as Room
 database ":Database" as Database
 
 Chair->MeetingPage: End meeting
@@ -31,7 +32,7 @@ alt Meeting cannot be ended - EX-1
     MeetingPage-->Chair: MSG114 - This meeting cannot be ended.
 
 else Eligible
-    MeetingService->MeetingRepository: Complete agenda, delete draft votes, change status to Ended (BR-026, BR-086, BR-087, BR-022, BR-023)
+    MeetingService->MeetingRepository: Complete the InProgress Agenda Item and delete only Draft Votes never opened (BR-087)\nSet Meeting Ended and record history (BR-022, BR-023); retain opened Votes and ballots (BR-026)
     activate MeetingRepository
     MeetingRepository->Database: Save status, agenda, votes, history
     activate Database
@@ -39,6 +40,13 @@ else Eligible
     deactivate Database
     MeetingRepository-->MeetingService: Ended
     deactivate MeetingRepository
+
+    opt Online or Hybrid Meeting
+        MeetingService->Room: Close the room after status and history are saved (BR-025)
+        activate Room
+        Room-->MeetingService: Room closed
+        deactivate Room
+    end
 
     MeetingService-->MeetingController: End successful
     MeetingController-->MeetingPage: MSG111 - Meeting ended successfully.

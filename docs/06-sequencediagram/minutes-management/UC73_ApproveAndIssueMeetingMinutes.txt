@@ -7,12 +7,12 @@ control ":Minutes Service" as MinutesService
 participant ":Minutes Repository" as MinutesRepository
 database ":Database" as Database
 
-Actor->MeetingPage: Select Approve and issue
+Actor->MeetingPage: Confirm reading and select Approve and issue
 activate MeetingPage
 
 MeetingPage->MinutesController: Approve and issue meeting minutes
 activate MinutesController
-MinutesController->MinutesService: approveAndIssue(meetingId, actorId)
+MinutesController->MinutesService: approveAndIssue(minutesId, actorId, loadedAt, confirmed)
 activate MinutesService
 
 MinutesService->MinutesRepository: Load the revision
@@ -25,20 +25,27 @@ MinutesRepository-->MinutesService: Revision
 deactivate MinutesRepository
 
 alt Actor is the current Secretary, not the Chair - EX-1
-    MinutesService-->MinutesController: MSG428 - Only the Chair may approve or return the minutes.
-    MinutesController-->MeetingPage: MSG428 - Only the Chair may approve or return the minutes.
+    MinutesService-->MinutesController: MSG428
+    MinutesController-->MeetingPage: MSG428
     MeetingPage-->Actor: MSG428 - Only the Chair may approve or return the minutes.
 else Actor is the Chair
-    alt Minutes are not waiting for approval - EX-2
-        MinutesService-->MinutesController: MSG429 - These minutes are not waiting for approval.
-        MinutesController-->MeetingPage: MSG429 - These minutes are not waiting for approval.
+    opt Draft or returned revision - AF-2
+        MinutesService->MinutesService: Check that the Meeting has ended and the Chair last edited the revision
+    end
+    alt Neither waiting for approval nor eligible for direct issue - EX-2
+        MinutesService-->MinutesController: MSG429
+        MinutesController-->MeetingPage: MSG429
         MeetingPage-->Actor: MSG429 - These minutes are not waiting for approval.
-    else Minutes are waiting for approval
+    else Waiting for approval or eligible for direct issue
         alt Minutes changed after the actor opened them - EX-3
-            MinutesService-->MinutesController: MSG401 - The minutes were just changed by someone else. Reload to see the latest version.
-            MinutesController-->MeetingPage: MSG401 - The minutes were just changed by someone else. Reload to see the latest version.
-            MeetingPage-->Actor: MSG401 - The minutes were just changed by someone else. Reload to see the latest version.
-        else Revision is unchanged
+            MinutesService-->MinutesController: MSG401
+            MinutesController-->MeetingPage: MSG401
+            MeetingPage-->Actor: MSG401 - The minutes were just changed by someone else. \nReload to see the latest version.
+        else Chair has not confirmed reading - EX-4
+            MinutesService-->MinutesController: MSG486
+            MinutesController-->MeetingPage: MSG486
+            MeetingPage-->Actor: MSG486 - Confirm that you have read the content before approving.
+        else Revision is unchanged and reading confirmed
             MinutesService->MinutesRepository: Mark revision issued
             activate MinutesRepository
             MinutesRepository->Database: Update revision, audit and notifications
@@ -48,8 +55,8 @@ else Actor is the Chair
             MinutesRepository-->MinutesService: Updated
             deactivate MinutesRepository
 
-            MinutesService-->MinutesController: MSG427 - Minutes approved and issued.
-            MinutesController-->MeetingPage: MSG427 - Minutes approved and issued.
+            MinutesService-->MinutesController: MSG427
+            MinutesController-->MeetingPage: MSG427
             MeetingPage-->Actor: MSG427 - Minutes approved and issued.
         end
     end

@@ -30,9 +30,9 @@ else Access granted
     VoiceRepository-->CollectionService: Consent and samples
     deactivate VoiceRepository
 
-    CollectionService-->CollectionController: Consent state and collected samples out of 50 (BR-118, BR-119, BR-124)
+    CollectionService-->CollectionController: Consent state and collected samples out of 5 (BR-118, BR-119, BR-124)
     CollectionController-->UsersPage: Voice collection
-    UsersPage-->Collector: Show the consent state with Record while fewer than 50 collected samples (BR-118, BR-119)
+    UsersPage-->Collector: Show consent and offer Record only with current consent\nand fewer than 5 collected samples (BR-118, BR-119)
 end
 
 deactivate CollectionService

@@ -43,7 +43,7 @@ else At least one meeting left running
             LifecycleService-->OverdueService: Not ended
 
         else Meeting still overruns
-            LifecycleService->AgendaItemRepository: Complete the InProgress Agenda Item, if any (BR-026)
+            LifecycleService->AgendaItemRepository: Complete the InProgress Agenda Item, if any
             activate AgendaItemRepository
             AgendaItemRepository->Database: Save Agenda Item Done with actual end time
             activate Database
@@ -52,7 +52,7 @@ else At least one meeting left running
             AgendaItemRepository-->LifecycleService: Agenda Item completed
             deactivate AgendaItemRepository
 
-            LifecycleService->MeetingRepository: In one transaction: delete Draft Votes not yet opened\n(with one audit log entry for each deleted Draft Vote); set Meeting Ended,\nrecord Actual End Time and lifecycle history with action AutoEnd and actor System (BR-086, BR-087, BR-027)
+            LifecycleService->MeetingRepository: Delete Draft Votes never opened and audit each deletion (BR-087)\nSave Meeting Ended, actual end time and AutoEnd history atomically (BR-027)\nRetain opened Votes and ballots (BR-026)
             activate MeetingRepository
             MeetingRepository->Database: Save Meeting and history atomically
             activate Database
