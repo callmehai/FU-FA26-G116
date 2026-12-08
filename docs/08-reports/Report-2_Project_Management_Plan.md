@@ -25,6 +25,7 @@ Table of Contents
 | 25/11/2026 | M | LocHD | Send outgoing email via Resend only, renumber FE-01–FE-15 without gaps and adjust heading page breaks. |
 | 26/11/2026 | M | KhanhPG, LocHD | Update quality test metrics and restrict AI drafting to the team's self-hosted language model. |
 | 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls. |
+| 08/12/2026 | M | LocHD | Itemise all 40 pds of Iteration 6: FE-14 and FE-15 at 9 pds each. |
 
 *A - Added M - Modified D - Deleted
 
@@ -140,8 +141,8 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 | 5.6 | Code package & Report 5.1 Unit Test | 5 | 29/11/2026 |
 | 5.7 | Software Package v5.0 (increment 5) | 3 | 29/11/2026 |
 | 6 | Iteration 6: Reporting & Calendar - FE-14, FE-15 (weeks 12-13)30/11/2026 - 13/12/2026 | 40 |  |
-| 6.1 | FE-14 Reporting & Statistics | 5 | 13/12/2026 |
-| 6.2 | FE-15 Working Calendar & Meeting Time Search | 4 | 13/12/2026 |
+| 6.1 | FE-14 Reporting & Statistics | 9 | 13/12/2026 |
+| 6.2 | FE-15 Working Calendar & Meeting Time Search | 9 | 13/12/2026 |
 | 6.3 | Report 5.3 and 5.4: System Test cases and System Test report (FRs and NFRs) | 6 | 13/12/2026 |
 | 6.4 | Report 6: Software User Guides (installation guide, user manual) | 6 | 13/12/2026 |
 | 6.5 | Code package & Report 5.1 Unit Test | 4 | 13/12/2026 |
