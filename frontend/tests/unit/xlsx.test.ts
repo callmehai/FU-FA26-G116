@@ -1,7 +1,8 @@
 // SCRUM-285: the XLSX viewer shows Excel's saved values the way Excel formats them. Run with `npm test`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { columnIndex, columnName, formatNumber, unescapeText } from '../../src/features/documents/xlsx.ts'
+import JSZip from 'jszip'
+import { BUILT_IN_FORMATS, columnIndex, columnName, formatNumber, inflateText, unescapeText } from '../../src/features/documents/xlsx.ts'
 
 test('column letters and indexes round-trip', () => {
   assert.equal(columnIndex('A1'), 0)
@@ -41,4 +42,36 @@ test('a format without a decimal point rounds to whole numbers', () => {
 test('General with a suffix is still General, and Excel escapes come back as characters', () => {
   assert.equal(formatNumber(2.5, 'General "kg"'), '2,5')
   assert.equal(unescapeText('Dòng_x000D_\nhai'), 'Dòng\r\nhai')
+})
+
+test("Excel's Comma Style and currency formats, which styles.xml never spells out, group thousands", () => {
+  // A budget in Comma Style points at numFmtId 43 and nothing else.
+  assert.equal(formatNumber(12500000, BUILT_IN_FORMATS[43]), '12.500.000,00')
+  assert.equal(formatNumber(12500000, BUILT_IN_FORMATS[41]), '12.500.000')
+  assert.equal(formatNumber(1234.5, BUILT_IN_FORMATS[7]), '1.234,50')
+  for (const id of [5, 6, 7, 8, 37, 38, 39, 40, 41, 42, 43, 44]) assert.ok(BUILT_IN_FORMATS[id], `numFmtId ${id}`)
+})
+
+/** A zip whose part claims, in both its headers, to unpack to 100 bytes. */
+async function lyingZip(bytes: number) {
+  const zip = new JSZip().file('xl/big.xml', '<a>' + ' '.repeat(bytes) + '</a>')
+  const data = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
+  const view = new DataView(data.buffer)
+  for (let i = 0; i + 4 <= data.length; i++) {
+    const signature = view.getUint32(i, true)
+    if (signature === 0x04034b50) view.setUint32(i + 22, 100, true)
+    if (signature === 0x02014b50) view.setUint32(i + 24, 100, true)
+  }
+  return JSZip.loadAsync(data)
+}
+
+test('a part is refused once it inflates past the limit, whatever size the zip claims', async () => {
+  const zip = await lyingZip(4 * 1024 * 1024)
+  await assert.rejects(inflateText(zip.file('xl/big.xml')!, 1024 * 1024), /too large/)
+})
+
+test('a part within the limit comes back whole, with its byte count', async () => {
+  const zip = new JSZip().file('a.xml', '<a>Tổng</a>')
+  const loaded = await JSZip.loadAsync(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }))
+  assert.deepEqual(await inflateText(loaded.file('a.xml')!, 1024), { text: '<a>Tổng</a>', bytes: 13 })
 })

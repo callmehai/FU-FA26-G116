@@ -325,7 +325,8 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
   Excel đã lưu** dưới dạng chữ (không chạy công thức, không màu/viền/ô gộp); số theo kiểu Việt Nam (`1.234,5`), ngày
   `dd/mm/yyyy`, giờ `HH:mm`, phần trăm. Mỗi sheet tối đa 1.000 dòng × 52 cột (quá thì ghi chú "chỉ hiện … đầu"); part
   XML nở ra quá 32 MB, hay cả workbook quá 48 MB (kiểm trước khi đọc sheet nào), thì không vẽ (`MSG383`), để tệp 10 MB
-  nén cao không treo tab. Mọi ô là text React tự escape, nên
+  nén cao không treo tab. Giới hạn đếm byte thật trong lúc giải nén và dừng ngay khi vượt, không tin cỡ tệp zip tự khai.
+  Định dạng số có sẵn của Excel mà `styles.xml` không ghi ra (tiền tệ 5–8, kế toán/Comma Style 37–44) vẫn có phân cách hàng nghìn. Mọi ô là text React tự escape, nên
   tệp không chèn được HTML. Xác nhận đã đọc (UC-42) tính khi cuộn tới cuối sheet đang xem, không bắt xem hết mọi sheet (PO chốt 07/12/2026).
 - pdf.js / docx-preview / bộ đọc XLSX không vẽ được tệp đã nhận (hỏng, định dạng chưa hỗ trợ): trình xem báo `MSG383` (FE), không có
   nút Thử lại.
