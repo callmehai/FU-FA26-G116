@@ -6,7 +6,7 @@ Precondition: No database needed; pure rules.
 
 ## RecordingRules.Export
 
-Layer: Application · `backend/TrustCabinet.Application/Recordings/RecordingContracts.cs:296`
+Layer: Application · `backend/TrustCabinet.Application/Recordings/RecordingContracts.cs:336`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

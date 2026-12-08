@@ -30,7 +30,10 @@
           "note": "UC-43 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Invited_member_sees_the_room_and_gets_a_token)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT02",
@@ -50,7 +53,10 @@
           "note": "UC-43 AF-3 | BR-025 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Room_status_follows_meeting_status_and_mode)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT03",
@@ -70,7 +76,10 @@
           "note": "UC-43 EX-2 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Room_status_follows_meeting_status_and_mode)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT04",
@@ -90,7 +99,10 @@
           "note": "UC-43 EX-1 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Room_status_follows_meeting_status_and_mode)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT05",
@@ -111,7 +123,10 @@
           "note": "UC-43 EX-6 | BR-028 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Room_status_follows_meeting_status_and_mode)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT06",
@@ -131,7 +146,10 @@
           "note": "UC-43 EX-3 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Unconfigured_livekit_reports_the_room_unavailable)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT07",
@@ -152,7 +170,10 @@
           "note": "UC-43 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Room_view_counts_people_in_the_room_and_survives_livekit_being_down)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT08",
@@ -174,7 +195,10 @@
           "note": "UC-43 PRE-3 | EX-4 | BR-044 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Someone_not_invited_gets_the_same_empty_404_as_an_unknown_meeting)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT09",
@@ -194,7 +218,10 @@
           "note": "UC-43 PRE-3 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Deactivated_member_reads_nothing) · Rewritten after app PR #535 removed attendance delegation (InvitationResponse.Delegated gone): the old delegation case is replaced by the deactivated-member refusal, which the code answers with 403.",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT10",
@@ -214,7 +241,10 @@
           "note": "UC-43 AF-2 | SCRUM-59 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT11",
@@ -234,7 +264,10 @@
           "note": "UC-43 EX-4 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Guest_token_of_another_meeting_gets_the_same_empty_404)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -265,7 +298,10 @@
           "note": "UC-43 | BR-100 | UC-46 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Invited_member_sees_the_room_and_gets_a_token)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT13",
@@ -286,7 +322,10 @@
           "note": "UC-43 AF-3 | BR-025 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Join_refusals_carry_their_code)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT14",
@@ -306,7 +345,10 @@
           "note": "UC-43 EX-1 | SCRUM-69 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Join_is_refused_in_order_not_invited_in_person_not_open_not_configured)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT15",
@@ -326,7 +368,10 @@
           "note": "UC-43 EX-2 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Join_refusals_carry_their_code)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT16",
@@ -347,7 +392,10 @@
           "note": "UC-43 PRE-3 | EX-4 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Someone_not_invited_gets_the_same_empty_404_as_an_unknown_meeting)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT17",
@@ -369,7 +417,10 @@
           "note": "UC-43 EX-9 | SCRUM-59 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT18",
@@ -392,7 +443,10 @@
           "note": "UC-43 EX-9 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT19",
@@ -417,7 +471,10 @@
           "note": "UC-43 step 5 | SCRUM-59 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice) | Automated: tests/TrustCabinet.Web.Tests/Calls/GuestCallRoomServiceTests.cs (Guest_gets_a_member_ticket_only_after_confirming_the_recording_notice_and_it_is_audited)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT20",
@@ -437,7 +494,10 @@
           "note": "UC-43 EX-4 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Guest_token_of_another_meeting_gets_the_same_empty_404)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT21",
@@ -458,7 +518,10 @@
           "note": "UC-43 EX-1 | Automated: tests/TrustCabinet.Web.Tests/Calls/GuestCallRoomServiceTests.cs (Guest_of_another_meeting_or_without_access_is_not_found_and_the_room_rules_still_apply)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -488,7 +551,10 @@
           "note": "UC-47 | BR-102 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Only_the_chair_mutes_and_only_someone_with_a_microphone)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT23",
@@ -510,7 +576,10 @@
           "note": "UC-47 EX-1 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Only_the_chair_mutes_and_only_someone_with_a_microphone)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT24",
@@ -532,7 +601,10 @@
           "note": "UC-47 EX-1 | UC-46 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Former_chair_mutes_nothing_after_handover)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT25",
@@ -552,7 +624,10 @@
           "note": "UC-47 EX-5 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Mute_in_a_room_that_is_not_open_is_MSG117)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT26",
@@ -573,7 +648,10 @@
           "note": "UC-47 | SCRUM-59 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice) | Automated: tests/TrustCabinet.Web.Tests/Calls/GuestCallRoomServiceTests.cs (Chair_mutes_a_guest_like_any_member)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT27",
@@ -593,7 +671,10 @@
           "note": "UC-47 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT28",
@@ -613,7 +694,10 @@
           "note": "UC-47 EX-1 | ADR-0016 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Verified_guest_reads_the_room_and_joins_only_after_confirming_the_recording_notice)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT29",
@@ -633,7 +717,10 @@
           "note": "UC-47 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Outsider_mutes_nothing)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -666,7 +753,10 @@
           "note": "UC-43 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Webhook_with_a_bad_signature_is_401_and_a_good_one_is_handled) | Automated: tests/TrustCabinet.Web.Tests/Calls/LiveKitWebhookParsingTests.cs (A_header_signed_with_another_secret_or_missing_is_rejected; A_body_changed_after_signing_is_rejected)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT31",
@@ -692,7 +782,10 @@
           "note": "UC-43 POST-1 | BR-101 | Automated: tests/TrustCabinet.Web.Tests/Calls/CallEndpointsTests.cs (Webhook_with_a_bad_signature_is_401_and_a_good_one_is_handled) | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (Repeated_join_webhooks_open_one_stint_and_leave_closes_it)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT32",
@@ -713,7 +806,10 @@
           "note": "UC-45c AF-1 | UC-45c | Automated: tests/TrustCabinet.Web.Tests/Calls/CallRoomServiceTests.cs (A_new_screen_share_mutes_the_previous_presenter)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -743,7 +839,10 @@
           "note": "UC-50 step 3 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_twice_keeps_one_request_and_the_queue_follows_request_order)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT34",
@@ -764,7 +863,10 @@
           "note": "UC-50 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_twice_keeps_one_request_and_the_queue_follows_request_order)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT35",
@@ -783,7 +885,10 @@
           "note": "UC-50 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Organizer_outside_the_roster_still_reads_the_queue)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT36",
@@ -803,7 +908,10 @@
           "note": "UC-50 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_needs_an_in_progress_meeting_the_room_and_a_readable_meeting)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -833,7 +941,10 @@
           "note": "UC-50 steps 1-2 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_twice_keeps_one_request_and_the_queue_follows_request_order; Readers_hear_the_queue_change_and_only_the_invited_person_hears_the_invitation)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT38",
@@ -856,7 +967,10 @@
           "note": "UC-50 EX-2 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_twice_keeps_one_request_and_the_queue_follows_request_order)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT39",
@@ -876,7 +990,10 @@
           "note": "UC-50 step 2 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_needs_an_in_progress_meeting_the_room_and_a_readable_meeting)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -906,7 +1023,10 @@
           "note": "UC-50 AF-1 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Raising_needs_an_in_progress_meeting_the_room_and_a_readable_meeting)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT41",
@@ -928,7 +1048,10 @@
           "note": "UC-50 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingReviewGapTests.cs (Someone_elses_request_answers_404_whatever_the_meeting_status)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -959,7 +1082,10 @@
           "note": "UC-50 steps 4-5 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (A_turn_runs_invited_speaking_finished_and_its_times_are_kept; Readers_hear_the_queue_change_and_only_the_invited_person_hears_the_invitation)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT43",
@@ -980,7 +1106,10 @@
           "note": "UC-50 PRE-2 | Deviation: UC-50 PRE-2 requires the actor in the room; the code lets the Chair run turns from outside it (noted on SCRUM-27). | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Chair_invites_from_the_meeting_page)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT44",
@@ -1001,7 +1130,10 @@
           "note": "UC-50 step 4 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT45",
@@ -1022,7 +1154,10 @@
           "note": "UC-50 PRE-3 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1051,7 +1186,10 @@
           "note": "UC-50 step 6 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (A_turn_runs_invited_speaking_finished_and_its_times_are_kept)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1083,7 +1221,10 @@
           "note": "UC-50 step 7 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (A_turn_runs_invited_speaking_finished_and_its_times_are_kept)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT48",
@@ -1105,7 +1246,10 @@
           "note": "UC-50 step 7 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Chair_finishes_an_invited_turn_that_never_started)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT49",
@@ -1128,7 +1272,10 @@
           "note": "UC-50 step 7 | Deviation: the Chair needs no room connection to close a turn (noted on SCRUM-27). | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingReviewGapTests.cs (The_chair_finishes_a_turn_from_outside_the_room_and_the_speaker_cannot)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT50",
@@ -1149,7 +1296,10 @@
           "note": "UC-50 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT51",
@@ -1171,7 +1321,10 @@
           "note": "UC-50 EX-4 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1201,7 +1354,10 @@
           "note": "UC-50 AF-3 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT53",
@@ -1224,7 +1380,10 @@
           "note": "UC-50 AF-3 | Automated: tests/TrustCabinet.Web.Tests/Calls/RoomRound1Tests.cs (Declining_an_invited_person_frees_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT54",
@@ -1245,7 +1404,10 @@
           "note": "UC-50 PRE-3 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1274,7 +1436,10 @@
           "note": "UC-50 AF-2 | BR-104–BR-106 | Deviation: no screen offers reordering; UC-50 AF-2 is reachable only through this endpoint. | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT56",
@@ -1295,7 +1460,10 @@
           "note": "UC-50 AF-2 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingReviewGapTests.cs (Moving_at_the_ends_of_the_queue_changes_nothing_and_only_queued_requests_move) | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (A_move_that_changes_nothing_sends_no_event)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT57",
@@ -1316,7 +1484,10 @@
           "note": "UC-50 PRE-3 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1345,7 +1516,10 @@
           "note": "UC-50 AF-2 | BR-104–BR-106 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingReviewGapTests.cs (Moving_at_the_ends_of_the_queue_changes_nothing_and_only_queued_requests_move)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT59",
@@ -1366,7 +1540,10 @@
           "note": "UC-50 PRE-3 | Automated: tests/TrustCabinet.Web.Tests/Speaking/SpeakingEndpointTests.cs (Only_the_current_chair_manages_the_queue_and_one_person_holds_the_floor)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1394,7 +1571,10 @@
           "note": "UC-28 | BR-134 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Secretary_writes_notes_and_the_chair_reads_them_read_only)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT61",
@@ -1414,7 +1594,10 @@
           "note": "UC-28 | UC-55b | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Secretary_writes_notes_and_the_chair_reads_them_read_only)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT62",
@@ -1435,7 +1618,10 @@
           "note": "UC-28 EX-8 | UC-55b | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Only_the_secretary_writes_and_only_the_chair_and_secretary_read)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT63",
@@ -1455,7 +1641,10 @@
           "note": "UC-28 EX-8 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (An_administrator_who_is_not_on_the_meeting_sees_no_notes)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT64",
@@ -1477,7 +1666,10 @@
           "note": "UC-28 EX-1 | UC-55b | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (A_secretary_who_is_replaced_stops_writing_and_the_new_one_starts_blank)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT65",
@@ -1496,7 +1688,10 @@
           "note": "UC-28 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (The_state_says_whether_the_meeting_is_secret)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT66",
@@ -1516,7 +1711,10 @@
           "note": "UC-28 EX-2 | UC-60, UC-61 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Notes_are_not_written_before_the_sitting_starts_or_after_it_is_cancelled)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1547,7 +1745,10 @@
           "note": "UC-28 | BR-134 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Secretary_writes_notes_and_the_chair_reads_them_read_only)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT68",
@@ -1567,7 +1768,10 @@
           "note": "UC-28 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Secretary_writes_notes_and_the_chair_reads_them_read_only)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT69",
@@ -1586,7 +1790,10 @@
           "note": "UC-28 EX-1 | UC-55b | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Only_the_secretary_writes_and_only_the_chair_and_secretary_read)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT70",
@@ -1606,7 +1813,10 @@
           "note": "UC-28 EX-1 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Only_the_secretary_writes_and_only_the_chair_and_secretary_read)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT71",
@@ -1626,7 +1836,10 @@
           "note": "UC-28 EX-2 | UC-60, UC-61 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (Notes_are_not_written_before_the_sitting_starts_or_after_it_is_cancelled)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT72",
@@ -1649,7 +1862,10 @@
           "note": "UC-28 EX-2 | UC-60, UC-61 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (After_the_meeting_ends_notes_are_written_until_the_minutes_draft_is_built)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_API_IT73",
@@ -1669,7 +1885,10 @@
           "note": "UC-28 | Automated: tests/TrustCabinet.Web.Tests/Summaries/MeetingNoteEndpointTests.cs (A_save_tells_the_chair_and_secretary_windows_but_nobody_else)",
           "round1": "Passed",
           "date1": "2026-11-14",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

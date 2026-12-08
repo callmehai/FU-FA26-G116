@@ -30,7 +30,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/votes answers 404 for a caller who may not read the meeting.",
@@ -50,7 +53,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/votes answers 500 Internal Server Error MSG206 when the database fails.",
@@ -74,7 +80,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -104,7 +113,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/votes/{voteId} answers 404 for an unknown vote or another meeting's vote.",
@@ -124,7 +136,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/votes/{voteId} answers 500 Internal Server Error MSG208 when the database fails.",
@@ -148,7 +163,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -179,7 +197,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/votes rejects a bad configuration with one error per field.",
@@ -202,7 +223,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/votes refuses a caller who may not manage drafts.",
@@ -222,7 +246,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -252,7 +279,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/meetings/{meetingId}/votes/{voteId} with openImmediately keeps the old draft when the vote cannot open.",
@@ -273,7 +303,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/meetings/{meetingId}/votes/{voteId} answers 404 for a Member.",
@@ -292,7 +325,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -320,7 +356,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE /api/meetings/{meetingId}/votes/{voteId} answers 404 for a Member and 409 for an open vote.",
@@ -340,7 +379,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -370,7 +412,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify attaching a document that is not in the meeting answers 404.",
@@ -390,7 +435,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify attaching an already linked document answers 409.",
@@ -409,7 +457,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify attaching documents to a vote that is no longer a draft answers 409.",
@@ -428,7 +479,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -458,7 +512,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify attaching from the library with no documents answers 400.",
@@ -477,7 +534,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -505,7 +565,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify uploading a non-PDF/DOCX file answers 400.",
@@ -525,7 +588,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify uploading more than 10 files or 100 MB in one request answers 400.",
@@ -545,7 +611,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify uploading to a draft answers 409 MSG346 when the system document storage is full.",
@@ -565,7 +634,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -593,7 +665,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify detaching a document that was never linked answers 404.",
@@ -612,7 +687,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -640,7 +718,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify opening a draft answers 409 when the caller is not the current Chair.",
@@ -659,7 +740,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify opening a second vote while one is open answers 409.",
@@ -679,7 +763,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify opening a vote with nobody eligible answers 409 and does not open.",
@@ -699,7 +786,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -729,7 +819,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a second ballot from the same voter answers 409 and changes nothing.",
@@ -750,7 +843,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a voter outside the fixed eligible list answers 409.",
@@ -770,7 +866,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify voting on a vote that is no longer open answers 409.",
@@ -789,7 +888,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a ballot without an optionId answers 400.",
@@ -809,7 +911,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a ballot with an optionId from another vote answers 400.",
@@ -829,7 +934,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a voter with unread vote documents answers 409 until every document is confirmed read.",
@@ -850,7 +958,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a verified Guest votes once by invitation.",
@@ -870,7 +981,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a read confirmation refused with MSG254 does not unlock the ballot.",
@@ -891,7 +1005,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -920,7 +1037,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify closing an open vote answers 409 for anyone but the current Chair.",
@@ -939,7 +1059,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -970,7 +1093,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a conclusion outside Passed/NotPassed/Deferred answers 400.",
@@ -989,7 +1115,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify recording a conclusion answers 409 when the vote is not closed.",
@@ -1008,7 +1137,10 @@
           ],
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

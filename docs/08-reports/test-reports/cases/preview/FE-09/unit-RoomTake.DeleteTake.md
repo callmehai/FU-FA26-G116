@@ -6,7 +6,7 @@ Precondition: Meeting in progress; storage recorder.
 
 ## RoomTakeService.DeleteTakeAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Recordings/RoomTakeService.cs:264`
+Layer: Application · `backend/TrustCabinet.Application/Recordings/RoomTakeService.cs:269`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

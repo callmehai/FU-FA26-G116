@@ -636,4 +636,80 @@ public sealed class RoomTakeEndpointTests(RecordingFixture fixture) : IClassFixt
         Assert.Contains("Lượt một đây.", said);
         Assert.Contains("Lượt ba đây.", said);
     }
+
+    [Fact]
+    public async Task A_line_the_secretary_corrected_across_the_erased_take_keeps_the_corrected_words_and_ends_where_the_take_began()
+    {
+        // SCRUM-284 note, gap A5: a corrected line has no word times left, so the cut cannot split its words.
+        var (_, secretary, room) = await RecordedThreeTakes(new(511, "vi", "gipformer-1.5-68m-int8@abc123def456", "", [
+            new(10, 3010, "SPEAKER_00", "Lượt một đây.", WordStartsMs: [10L, 60L, 120L]),
+            new(100, 280, "SPEAKER_00", "Phần này vẫn được giữ lại rồi bỏ", WordStartsMs: [100L, 110L, 120L, 140L, 160L, 190L, 230L, 260L]),
+            new(397, 3397, "SPEAKER_00", "Lượt ba đây.", WordStartsMs: [397L, 420L, 450L])],
+            [new("SPEAKER_00", 273, [])]));
+        using var _ = secretary;
+        var lines = (await secretary.GetFromJsonAsync<JsonElement>($"/api/recordings/{room}/transcript"))
+            .GetProperty("segments").EnumerateArray().ToArray();
+        var spanning = lines.Single(l => l.GetProperty("text").GetString()!.StartsWith("Phần này")).GetProperty("id").GetGuid();
+        Assert.True((await secretary.PutAsJsonAsync($"/api/transcript-segments/{spanning}",
+            new { text = "Phần này Thư ký đã sửa tay." })).IsSuccessStatusCode);
+
+        await AssertCode(await secretary.DeleteAsync($"/api/recordings/{room}/takes/2"), 200, "MSG366");
+
+        var kept = (await secretary.GetFromJsonAsync<JsonElement>($"/api/recordings/{room}/transcript"))
+            .GetProperty("segments").EnumerateArray().Single(l => l.GetProperty("id").GetGuid() == spanning);
+        Assert.Equal("Phần này Thư ký đã sửa tay.", kept.GetProperty("text").GetString());
+        Assert.Equal(249, kept.GetProperty("endMs").GetInt64());
+    }
+
+    [Fact]
+    public async Task A_take_recorded_after_one_is_erased_starts_where_the_kept_takes_end()
+    {
+        // SCRUM-284 note, gap A8: the new take must not land on the time of the kept ones.
+        var (s, secretary, room) = await RecordedThreeTakes(new(511, "vi", "gipformer-1.5-68m-int8@abc123def456", "", [
+            new(10, 3010, "SPEAKER_00", "Lượt một đây.", WordStartsMs: [10L, 60L, 120L])],
+            [new("SPEAKER_00", 273, [])]));
+        using var _ = secretary;
+        await AssertCode(await secretary.DeleteAsync($"/api/recordings/{room}/takes/2"), 200, "MSG366");
+
+        var fourth = Tape(Part + 12, 4);
+        Assert.Equal(room, (await Record(secretary, await Open(secretary, s, consent: false), fourth)).GetProperty("recordingId").GetGuid());
+
+        var item = (await secretary.GetFromJsonAsync<JsonElement>(s.Url)).GetProperty("items")[0];
+        Assert.Equal([(0L, 249L), (249L, 124L), (373L, 124L)], item.GetProperty("takes").EnumerateArray()
+            .Select(t => (t.GetProperty("offsetMs").GetInt64(), t.GetProperty("durationMs").GetInt64())).ToArray());
+        Assert.Equal(249 + 124 + 124, item.GetProperty("durationMs").GetInt64());
+        var stored = await StoredBytes(room);
+        Assert.Equal(fourth[44..], stored[^(fourth.Length - 44)..]);
+    }
+
+    [Fact]
+    public async Task Naming_a_voice_after_the_draft_makes_the_draft_read_as_behind_and_the_next_one_reads_the_name()
+    {
+        // SCRUM-284 note, gap B1: naming a voice changes what the draft reads, so a draft made before is out of date.
+        var (s, secretary, room) = await RecordedThreeTakes(new(511, "vi", "gipformer-1.5-68m-int8@abc123def456", "", [
+            new(10, 3010, "SPEAKER_00", "Lượt một đây.", WordStartsMs: [10L, 60L, 120L]),
+            new(259, 3259, "SPEAKER_01", "Lượt hai đây.", WordStartsMs: [259L, 290L, 320L])],
+            [new("SPEAKER_00", 273, []), new("SPEAKER_01", 91, [])]));
+        using var _ = secretary;
+        async Task<DateTimeOffset> Changed()
+            => (await secretary.GetFromJsonAsync<JsonElement>($"/api/meetings/{s.MeetingId}/summary"))
+                .GetProperty("readiness").GetProperty("transcriptChangedAt").GetDateTimeOffset();
+        async Task<string> Read()
+        {
+            await using var db = fixture.Db();
+            var read = await new MeetingTranscriptReader(new MeetingTranscriptQuery(db)).ReadAsync(s.MeetingId, default);
+            return string.Join(" | ", read.Select(l => $"{l.Speaker}: {l.Text}"));
+        }
+        var before = await Changed();
+        Assert.Contains("Người nói 1", await Read());
+        fixture.Clock.Now = fixture.Clock.Now.AddMinutes(3);
+
+        Assert.True((await secretary.PutAsJsonAsync($"/api/recordings/{room}/speakers/SPEAKER_00", new { userId = s.Chair }))
+            .IsSuccessStatusCode);
+
+        Assert.True(await Changed() > before);
+        var said = await Read();
+        Assert.DoesNotContain("Người nói 1", said);
+        Assert.Contains("Lượt một đây.", said);
+    }
 }

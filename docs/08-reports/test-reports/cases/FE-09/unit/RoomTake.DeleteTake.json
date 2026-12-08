@@ -9,7 +9,7 @@
       "method": "RoomTakeService.DeleteTakeAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Recordings/RoomTakeService.cs",
-      "line": 264,
+      "line": 269,
       "cases": [
         {
           "id": "UTC001",
@@ -26,7 +26,10 @@
           "note": "UC-52d · BR-108 · MSG366",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
@@ -41,7 +44,10 @@
           "note": "UC-52d · BR-108 · MSG366",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -56,7 +62,10 @@
           "note": "UC-52d · BR-108 · UC-54a · MSG366",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -71,7 +80,10 @@
           "note": "UC-52d · BR-108 · MSG367",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC005",
@@ -86,7 +98,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC006",
@@ -101,7 +116,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC007",
@@ -116,7 +134,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC008",
@@ -131,7 +152,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC009",
@@ -146,7 +170,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC010",
@@ -161,7 +188,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC011",
@@ -176,7 +206,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC012",
@@ -191,7 +224,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC013",
@@ -206,7 +242,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC014",
@@ -221,7 +260,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC015",
@@ -236,7 +278,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC016",
@@ -251,7 +296,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC017",
@@ -266,7 +314,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC018",
@@ -281,7 +332,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC019",
@@ -296,7 +350,10 @@
           "note": "UC-52d · BR-108 · Defect: SCRUM-284",
           "round1": "Failed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC020",
@@ -311,7 +368,10 @@
           "note": "UC-52d · BR-108",
           "round1": "Passed",
           "date1": "2026-11-28",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

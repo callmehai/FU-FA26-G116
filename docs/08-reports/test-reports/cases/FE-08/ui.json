@@ -940,13 +940,13 @@
           "procedure": [
             "Member raises a hand.",
             "Chair clicks \"Mời\" on the Member's row.",
-            "Member clicks \"Bật micro\" in the banner, then \"Bắt đầu phát biểu\".",
-            "Member clicks \"Kết thúc phát biểu\"."
+            "Member clicks \"Bắt đầu phát biểu\" in the banner \"Đến lượt bạn phát biểu\".",
+            "Member clicks \"Kết thúc phát biểu\" in the banner."
           ],
           "expected": [
             "After \"Mời\" the row shows the badge \"Đã mời\"; the Member sees the banner \"Đến lượt bạn phát biểu\" and the microphone is still off (BR-104–BR-106).",
-            "After starting, the row shows \"Đang nói\" and the Member's panel shows \"Bạn đang nói\"; \"Mời\" is hidden for the others.",
-            "After finishing, the Member's request leaves the queue and the button returns to \"Giơ tay\"; the speaking time is kept for the minutes."
+            "After starting, the microphone turns on by itself; the banner shows \"Bạn đang phát biểu\" with \"Kết thúc phát biểu\", the row shows \"Đang nói\", and \"Mời\" is hidden for the others.",
+            "After finishing, the microphone turns off, the request leaves the queue and the button returns to \"Giơ tay\"; the speaking time is kept for the minutes."
           ],
           "preconditions": [
             "Backend and frontend running on the test build with LiveKit configured.",
@@ -954,10 +954,13 @@
             "Chrome or Edge with microphone and camera allowed (a fake device is fine).",
             "Chair and Member in the room in two browsers."
           ],
-          "note": "UC-50 | BR-104–BR-106 | Manual only · Evidence(AC20): tests/qa/out/SCRUM-195/20261122-040048-eb5a3255/13-chair-AC20-desktop-den-luot-thanh-vien-cua-so-chinh-nguoi-thu-hai.png; tests/qa/out/SCRUM-195/20261122-040048-eb5a3255/19-chair-AC20-desktop-dang-noi.png; tests/qa/out/SCRUM-195/20261122-040048-eb5a3255/20-chair-AC20-desktop-ket-thuc-luot.png · Mời: badge Đã mời, banner + Bắt đầu phát biểu, micro vẫn tắt (BR-104–BR-106). Nút Mời ở dòng chờ ẩn hẳn (hidden) thay vì disabled như câu chữ case — chủ ý theo code. Bắt đầu: Đang nói/Bạn đang nói; kết thúc: lượt rời hàng đợi, nút về Giơ tay.",
+          "note": "UC-50 | BR-104–BR-106 | Manual only | Mic follows the turn (Lộc 30/11/2026) · Evidence(AC20): tests/qa/out/SCRUM-195/20261122-040048-eb5a3255/13-chair-AC20-desktop-den-luot-thanh-vien-cua-so-chinh-nguoi-thu-hai.png; tests/qa/out/SCRUM-195/20261122-040048-eb5a3255/19-chair-AC20-desktop-dang-noi.png; tests/qa/out/SCRUM-195/20261122-040048-eb5a3255/20-chair-AC20-desktop-ket-thuc-luot.png · Mời: badge Đã mời, banner + Bắt đầu phát biểu, micro vẫn tắt (BR-104–BR-106). Nút Mời ở dòng chờ ẩn hẳn (hidden) thay vì disabled như câu chữ case — chủ ý theo code. Bắt đầu: Đang nói/Bạn đang nói; kết thúc: lượt rời hàng đợi, nút về Giơ tay. · Round2 Passed (2026-12-07, local build 65a059e6): FE-08 AC20",
           "round1": "Passed",
           "date1": "2026-11-15",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "ROOM_FT42",

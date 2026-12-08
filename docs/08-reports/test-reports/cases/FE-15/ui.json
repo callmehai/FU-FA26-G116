@@ -820,24 +820,30 @@
       "cases": [
         {
           "id": "CAL_FT39",
-          "description": "Verify a chosen slot becomes a draft meeting with the default roles.",
+          "description": "Verify a chosen slot becomes a draft meeting with the roles chosen in the dialog.",
           "procedure": [
             "Search free slots for A and C and click a start-time chip, then click \"Tạo nháp\" in its detail.",
-            "In the dialog \"Tạo cuộc họp nháp\" enter \"Tên cuộc họp\" = \"Giao ban tuần 40\", keep the roster and click \"Tạo nháp\"."
+            "In the dialog \"Tạo cuộc họp nháp\" enter \"Tên cuộc họp\" = \"Giao ban tuần 40\".",
+            "In the role list of C choose \"Chủ toạ\".",
+            "Click \"Tạo nháp\"."
           ],
           "expected": [
-            "The dialog shows \"Giờ theo khung đã chọn\", the roster with A first as \"Chủ toạ\", C as \"Thành viên\" and the user as \"Thư ký\", and \"Người đầu danh sách làm Chủ toạ. Bạn là Thư ký.\".",
-            "POST /api/calendar/slots/draft answers 201 MSG29; a toast confirms and the draft appears in the meeting list with status \"Nháp\"; it follows the normal approval flow."
+            "Step 1: the dialog shows \"Giờ theo khung đã chọn\" and a role list per person: A \"Chủ toạ\", C \"Thành viên\", the user \"(Tôi)\" \"Thư ký\".",
+            "Step 3: C becomes \"Chủ toạ\", A turns to \"Thành viên\" and the line \"<A> chuyển thành Thành viên.\" shows under the list.",
+            "Step 4: POST /api/calendar/slots/draft answers 201 MSG29; a toast confirms and the draft appears in the meeting list with status \"Nháp\", C as Chair; it follows the normal approval flow."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Organizers A and B and a Member without MeetingCreator, supplied by QA lead; two browser profiles for the two-user cases.",
             "A free slot for A and C."
           ],
-          "note": "UC-81b | Manual only · Round1 Passed (2026-11-21): AC9: tests/qa/out/SCRUM-203/20261121-212415-eb5a3255/20-chair-AC9-desktop-hop-thoai-tao-nhap.png; tests/qa/out/SCRUM-203/20261121-212415-eb5a3255/21-chair-AC9-desktop-cuoc-hop-nhap-da-tao.png",
+          "note": "UC-81b | Deviation: roles chosen per person (Hải 29/11/2026) | Manual only · Round1 Passed (2026-11-21): AC9: tests/qa/out/SCRUM-203/20261121-212415-eb5a3255/20-chair-AC9-desktop-hop-thoai-tao-nhap.png; tests/qa/out/SCRUM-203/20261121-212415-eb5a3255/21-chair-AC9-desktop-cuoc-hop-nhap-da-tao.png · Round2 Passed (2026-12-07, local build 65a059e6): manual, in-app browser",
           "round1": "Passed",
           "date1": "2026-11-27",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "CAL_FT40",

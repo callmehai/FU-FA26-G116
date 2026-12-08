@@ -9,7 +9,7 @@
       "method": "MinutesService.ApproveAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-      "line": 225,
+      "line": 233,
       "cases": [
         {
           "id": "UTC001",
@@ -18,15 +18,18 @@
             "Revision WaitingApproval with UpdatedAt T; the caller read it at T.",
             "Meeting participants and organizer accounts are active."
           ],
-          "inputs": "minutesId: the waiting revision; actor: the current Chair; loadedAt: T.",
+          "inputs": "minutesId: the waiting revision; actor: the current Chair; loadedAt: T; confirmed: true.",
           "return": "Status Issued with ApprovedBy = the Chair and ApprovedAt = IssuedAt = now; 200 MSG427.",
           "exception": "N/A",
-          "log": "Saved: status, approver and issue times; audit row for the issue (actor = the Chair, details carry meeting, revision and replaced-revision ids); notification \"Biên bản đã ban hành\" to every reader except the Chair (\"Biên bản cuộc họp \"…\" đã được ban hành.\"); issue emails queued for the same readers; realtime minutes-changed push to the meeting's readers.",
+          "log": "Saved: status, approver and issue times; audit row for the issue (actor = the Chair, details carry meeting, revision and replaced-revision ids and confirmed = true); notification \"Biên bản đã ban hành\" to every reader except the Chair (\"Biên bản cuộc họp \"…\" đã được ban hành.\"); issue emails queued for the same readers; realtime minutes-changed push to the meeting's readers.",
           "type": "Normal",
           "note": "UC-73 · BR-137, BR-138 · UC-72, UC-73, UC-74 · BR-010 · MSG427",
           "round1": "Passed",
           "date1": "2026-11-24",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
@@ -34,7 +37,7 @@
             "Ended meeting; actor is the current Chair.",
             "WaitingApproval correction whose SupersedesId points at revision 1 (Issued); the caller read it at T."
           ],
-          "inputs": "minutesId: the waiting correction; actor: the current Chair; loadedAt: T.",
+          "inputs": "minutesId: the waiting correction; actor: the current Chair; loadedAt: T; confirmed: true.",
           "return": "Status Issued; revision 1 becomes Superseded and stays readable; 200 MSG427 with the correction message.",
           "exception": "N/A",
           "log": "Saved: the correction Issued, the earlier revision Superseded; audit row; notifications and emails carry \"Bản đính chính biên bản cuộc họp \"…\" đã được ban hành.\"; realtime minutes-changed push to the meeting's readers.",
@@ -42,7 +45,10 @@
           "note": "UC-73 · UC-75 · BR-137, BR-138 · MSG427",
           "round1": "Passed",
           "date1": "2026-11-24",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -50,7 +56,7 @@
             "Ended meeting; actor is the current Secretary.",
             "Revision WaitingApproval with UpdatedAt T."
           ],
-          "inputs": "minutesId: the waiting revision; actor: the current Secretary; loadedAt: T.",
+          "inputs": "minutesId: the waiting revision; actor: the current Secretary; loadedAt: T; confirmed: true.",
           "return": "Failure NotChair; 403 MSG428; status unchanged.",
           "exception": "N/A",
           "log": "N/A",
@@ -58,7 +64,10 @@
           "note": "UC-73 · BR-135, BR-136 · MSG428",
           "round1": "Passed",
           "date1": "2026-11-24",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -66,7 +75,7 @@
             "Ended meeting; actor is the current Chair.",
             "WaitingApproval revision read at T, then saved by someone else."
           ],
-          "inputs": "minutesId: the waiting revision; actor: the current Chair; loadedAt: T.",
+          "inputs": "minutesId: the waiting revision; actor: the current Chair; loadedAt: T; confirmed: true.",
           "return": "Failure Stale; 409 MSG401; status unchanged.",
           "exception": "N/A",
           "log": "N/A",
@@ -74,7 +83,49 @@
           "note": "UC-73 · UC-71 · MSG401",
           "round1": "Passed",
           "date1": "2026-11-24",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Ended meeting; actor is the current Chair.",
+            "Revision Draft with UpdatedAt T, last saved by the Chair (LastEditedBy = the Chair); never submitted.",
+            "Meeting participants and organizer accounts are active."
+          ],
+          "inputs": "minutesId: the draft; actor: the current Chair; loadedAt: T; confirmed: true.",
+          "return": "Status Issued with ApprovedBy = the Chair and SubmittedBy still empty; 200 MSG427.",
+          "exception": "N/A",
+          "log": "Saved: status, approver and issue times; audit row for the issue; notification \"Biên bản đã ban hành\" to every reader except the Chair; no \"waiting approval\" notification.",
+          "type": "Normal",
+          "note": "UC-73 · BR-137, BR-138 · MSG427 · Deviation: the Chair issues without UC-72 when they wrote the draft last (ADR-0101)",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Ended meeting; actor is the current Chair.",
+            "Revision WaitingApproval with UpdatedAt T; the caller read it at T."
+          ],
+          "inputs": "minutesId: the waiting revision; actor: the current Chair; loadedAt: T; confirmed: false.",
+          "return": "Failure NotConfirmed; 400 MSG486; status stays WaitingApproval, no approver.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-73 · MSG486",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

@@ -18,7 +18,10 @@
           "return": "SignInResult Success with the user, capabilities [MeetingCreator], an access token, a refresh token (stored for the user) and access-token expiry = now + configured lifetime.",
           "round1": "Passed",
           "tester1": "Phạm Gia Khánh",
-          "type": "Normal"
+          "type": "Normal",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "date1": "2026-10-02",
@@ -33,7 +36,10 @@
           "return": "SignInResult Failure(InvalidCredentials) (MSG01); the password is still verified against a dummy hash so timing does not reveal the missing account.",
           "round1": "Passed",
           "tester1": "Phạm Gia Khánh",
-          "type": "Abnormal"
+          "type": "Abnormal",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "date1": "2026-10-02",
@@ -48,7 +54,10 @@
           "return": "SignInResult Failure(AccountDeactivated) (MSG02); no token issued.",
           "round1": "Passed",
           "tester1": "Phạm Gia Khánh",
-          "type": "Abnormal"
+          "type": "Abnormal",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "date1": "2026-10-02",
@@ -63,7 +72,10 @@
           "return": "SignInResult Failure(InvalidCredentials) (MSG01); the account store is not read and nothing is recorded.",
           "round1": "Passed",
           "tester1": "Phạm Gia Khánh",
-          "type": "Boundary"
+          "type": "Boundary",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "date1": "2026-10-02",
@@ -78,7 +90,10 @@
           "return": "SignInResult Failure(InvalidCredentials) (MSG01); no token issued.",
           "round1": "Passed",
           "tester1": "Phạm Gia Khánh",
-          "type": "Abnormal"
+          "type": "Abnormal",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "date1": "2026-10-02",
@@ -93,7 +108,10 @@
           "return": "SignInResult Failure(InvalidCredentials) (MSG01); the caller cannot tell the account is deactivated (not MSG02).",
           "round1": "Passed",
           "tester1": "Phạm Gia Khánh",
-          "type": "Abnormal"
+          "type": "Abnormal",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ],
       "file": "backend/TrustCabinet.Application/Authentication/AuthenticationService.cs",

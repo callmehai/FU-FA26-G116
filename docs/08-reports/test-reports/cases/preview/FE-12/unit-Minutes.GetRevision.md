@@ -6,7 +6,7 @@ Precondition: Minutes with revisions.
 
 ## MinutesService.GetRevisionAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Summaries/MinutesService.cs:184`
+Layer: Application · `backend/TrustCabinet.Application/Summaries/MinutesService.cs:192`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

@@ -31,7 +31,10 @@
           "note": "UC-79a | UC-79a BR-149, BR-150 BR-152 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Counts_the_readable_meetings_per_month_status_and_sensitivity_in_vietnam_time)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT02",
@@ -52,7 +55,10 @@
           "note": "UC-79a | BR-149, BR-150 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Counts_the_readable_meetings_per_month_status_and_sensitivity_in_vietnam_time)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT03",
@@ -73,7 +79,10 @@
           "note": "UC-79a | BR-149, BR-150 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportRound1Tests.cs (Report_CancelledMeetingIsCounted)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT04",
@@ -94,7 +103,10 @@
           "note": "UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Without_a_period_the_report_covers_the_twelve_months_ending_this_month)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT05",
@@ -118,7 +130,10 @@
           "note": "UC-79a | BR-149, BR-150 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportRound1Tests.cs (Report_AdminCountsOnlyReadableMeetings)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT06",
@@ -142,7 +157,10 @@
           "note": "UC-79a | BR-151 BR-151 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Averages_attendance_and_minutes_turnaround_over_ended_meetings)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT07",
@@ -163,7 +181,10 @@
           "note": "UC-79a AF-2 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (A_viewer_with_nothing_readable_gets_zeros_and_no_averages)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT08",
@@ -185,7 +206,10 @@
           "note": "UC-79a EX-1 | UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Twenty_four_months_is_the_longest_period; The_last_year_a_period_may_reach_is_9998)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT09",
@@ -207,7 +231,10 @@
           "note": "UC-79a EX-1 | UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (An_invalid_period_is_refused_by_both_endpoints)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT10",
@@ -227,7 +254,10 @@
           "note": "UC-79a EX-1 | UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Twenty_four_months_is_the_longest_period)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT11",
@@ -248,7 +278,10 @@
           "note": "UC-79a | BR-149, BR-150 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Anonymous_callers_guests_and_deactivated_accounts_are_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT12",
@@ -270,7 +303,10 @@
           "note": "UC-79a EX-2 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (A_read_failure_answers_msg464_and_msg465)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT13",
@@ -292,7 +328,10 @@
           "note": "UC-79a | BR-010 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Viewing_the_report_records_nothing)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -326,7 +365,10 @@
           "note": "UC-79b | BR-152 BR-010 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (Export_returns_the_same_figures_as_an_excel_file_and_records_the_export)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT15",
@@ -346,7 +388,10 @@
           "note": "UC-79b | UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportRound1Tests.cs (Export_WithoutPeriodExportsTwelveMonthsEndingThisMonth)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT16",
@@ -368,7 +413,10 @@
           "note": "UC-79b EX-1 | UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (An_invalid_period_is_refused_by_both_endpoints)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT17",
@@ -391,7 +439,10 @@
           "note": "UC-79b EX-2 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (A_read_failure_answers_msg464_and_msg465)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT18",
@@ -413,7 +464,10 @@
           "note": "UC-79b EX-2 | BR-010 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportEndpointTests.cs (No_file_leaves_when_the_export_cannot_be_recorded)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -444,7 +498,10 @@
           "note": "UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportQueryEndpointTests.cs (Groups_only_the_meetings_the_caller_may_read_and_names_them_when_grouped_by_meeting; A_member_sees_no_draft_vote_unissued_minutes_and_an_approver_off_the_roster_no_recording)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT20",
@@ -466,7 +523,10 @@
           "note": "UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportQueryEndpointTests.cs (A_parameter_the_table_does_not_have_is_refused_with_msg484)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT21",
@@ -487,7 +547,10 @@
           "note": "UC-79a | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportQueryEndpointTests.cs (An_invalid_period_is_msg463_before_any_parameter)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT22",
@@ -510,7 +573,10 @@
           "note": "UC-79a EX-2 · UC-79b EX-2 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportQueryEndpointTests.cs (Viewing_records_nothing_and_failures_answer_msg464_and_msg465)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "RPT_API_IT23",
@@ -532,7 +598,10 @@
           "note": "UC-79a | BR-149, BR-150 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportQueryEndpointTests.cs (Anonymous_callers_guests_and_deactivated_accounts_are_refused)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -563,7 +632,10 @@
           "note": "UC-79b | BR-152 BR-010 | Automated: tests/TrustCabinet.Web.Tests/Reports/ReportQueryEndpointTests.cs (Export_writes_the_table_with_what_was_asked_and_records_it)",
           "round1": "Passed",
           "date1": "2026-11-26",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }
