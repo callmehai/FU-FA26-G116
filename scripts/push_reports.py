@@ -11,6 +11,7 @@ Run:
     python scripts/push_reports.py minutes --confirm
     python scripts/push_reports.py minutes --confirm --full   # also when only formatting changed
     python scripts/push_reports.py tests --check      # the whole Report 5 set
+    python scripts/push_reports.py ai-workflow --check   # docs/17-ai-workflow DOCX
     python scripts/push_reports.py all --check        # every target
 
 Reports 1-4 and 5.0-5.5 (5.2.2 is created on first push) each have one fixed Drive file, listed in
@@ -130,6 +131,13 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
         "1d_z9XEz_rOqqop6W0Et_Q0kywj492EHG",
         SOURCE_DIR / "Report-6_Software User Guides.docx",
         REPORTS_DIR / "Report-6_Software User Guides.md",
+    ),
+    # Not a report: the AI-assisted development workflow written for the review council
+    # (SCRUM-288). Edited in Word in place, so it has no Markdown snapshot.
+    "ai-workflow": (
+        "1SMP6Brd5UbL4j7IqHD3QL457NWB_Jee5",
+        ROOT / "docs" / "17-ai-workflow" / "AI_Development_Workflow.docx",
+        None,
     ),
 }
 
@@ -520,7 +528,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "target", help="report key (1-4, 5.0-5.5, 5.2.2), 'tests', 'minutes' or 'all'"
+        "target", help="report key (1-4, 5.0-5.5, 5.2.2, 6), 'ai-workflow', 'tests', 'minutes' or 'all'"
     )
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="compare Drive with the local file")
