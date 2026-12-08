@@ -24,7 +24,7 @@ Table of Contents
 | 24/11/2026 | M, A, D | LocHD | Align with supervisor review and built system: approved minutes, AI setup, recording and app/main branches. |
 | 25/11/2026 | M | LocHD | Send outgoing email via Resend only, renumber FE-01–FE-15 without gaps and adjust heading page breaks. |
 | 26/11/2026 | M | KhanhPG, LocHD | Update quality test metrics and restrict AI drafting to the team's self-hosted language model. |
-| 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls (SCRUM-288, SCRUM-289). |
+| 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls. |
 
 *A - Added M - Modified D - Deleted
 
@@ -169,18 +169,20 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 
 The buffer of 20% covers the time the team spends in meetings, reviews and retrospectives, the rework that follows a review, and the committed hours that other courses take back from the project (Constraint 3). Because it is excluded before the work packages of Section I.3 are planned, an overrun inside an iteration is absorbed by the buffer rather than pushing unfinished work into the next one.
 
-AI assistants help speed up initial drafting of code, test cases and documentation, while total committed team capacity remains 375 gross person-days (300 effective pds plus 75 pds buffer). AI carries zero accountable person-days; team effort is allocated across planning, AI-assisted delivery and human verification as follows:
+AI assistants draft code, tests and documents, but they carry no person-days: the 375 gross and 300 effective person-days above are the team's own capacity and are unchanged, and the 75 pds buffer stays unallocated. The table groups the work packages of Section I.3 by type and shows, for each group, what AI drafted, what the team did to verify it, and how many of the planned person-days go to that verification.
 
-| Work Area | AI Support Role | Human Ownership & Verification Effort | Effort (pds) |
-| --- | --- | --- | --- |
-| Requirements & Design | Drafting initial document and diagram templates | Confirming requirements with the PO, design decisions and reviewing baselines (~15 pds review) | 45 |
-| Implementation (BE & FE) | Drafting code modules from approved specifications | Guiding AI outputs, handling complex features, and reviewing pull requests (~35 pds review) | 150 |
-| Testing & Quality Verification | Preparing initial test cases and test scripts | Running and checking all test rounds, verifying on desktop and mobile, and confirming fixes (80 pds verification) | 80 |
-| Documentation & Final Review | Drafting report updates and checking consistency | Reviewing and aligning all reports, diagrams and Jira tickets with the delivered system (25 pds verification) | 25 |
-| Management, Reviews & Buffer | None (human-only) | Iteration planning, demos, supervisor/PO meetings, deployment, UAT and 20% buffer | 75 |
-| TOTAL GROSS CAPACITY | Support only (0 accountable pds) | 300 effective pds + 75 buffer pds (including 155 pds for review and verification) | 375 |
+| Work Area | What AI Drafted | What the Team Did and Verified | Planned (pds) | Verification (pds) |
+| --- | --- | --- | --- | --- |
+| Requirements & design (specification, design, feasibility study, architecture, UI mock-ups) | First drafts of document sections and diagrams; consistency checks against the code | Confirm requirements with the Product Owner, take every design decision, review every draft | 58 | 15 |
+| Feature implementation (FE-01 to FE-15) | Code for each use case from the approved specification, directed by the developer | Read every change, run it locally, check it on desktop and phone, review the pull request | 113 | 42 |
+| Unit tests and code packages | Unit and integration test code | Check that each test asserts the business rule; automated build and test checks on every pull request | 27 | 20 |
+| Integration, system and acceptance testing | Test cases and browser test scripts from the acceptance criteria | Run every test round, judge each screenshot, log defects and retest them | 29 | 29 |
+| Software packages, defect fixing and stabilisation | Fixes for reported defects | Build, deploy and check each increment; retest every fix | 35 | 35 |
+| User guides, final document and presentation | Drafts and consistency checks against the delivered system | Review every section against the running system | 19 | 8 |
+| Project management plan | Drafts of plan updates and of the measured figures below | Approve every plan change and check every figure | 19 | 6 |
+| Total effective capacity | No accountable effort | All accountable effort; the 75 pds buffer is not allocated | 300 | 155 |
 
-The effort split above is the planned allocation. The measured figures below show how much of the delivered work was AI-assisted and how often human review sent it back. The Co-Authored-By trailer is a lower bound: work drafted with AI but committed without the trailer is not counted.
+Jira does not record hours, so the verification column is planned per work package rather than measured. The figures below are measured: they show how much of the delivered work was AI-assisted and how often human review sent it back. The Co-Authored-By trailer is a lower bound: work drafted with AI but committed without the trailer is not counted.
 
 | Measure | Value | Source |
 | --- | --- | --- |
@@ -490,13 +492,13 @@ Quality is managed iteratively by embedding defect prevention, peer review and m
 
 #### 2.7 AI-Assisted Quality Control
 
-●  	AI assistants are used across requirements, implementation, testing and documentation strictly as drafting support, following the team's documented AI workflow and process diagram.
+●  	AI assistants are used across requirements, implementation, testing and documentation strictly as drafting support.
 
 ●  	All AI usage follows shared team guidelines and checklists rather than ad-hoc prompts, keeping deliverables consistent with project scope and standards.
 
 ●  	Human team members remain fully accountable: every AI-assisted deliverable must pass automated checks, peer and lead review, independent testing and Business Analyst final review before closure.
 
-●  	The step-by-step workflow, the human and AI roles at each step, the requirement inputs and prompts given to AI, and the verification evidence are documented in docs/17-ai-workflow/01-quy-trinh-su-dung-ai.md in the source code repository.
+●  	Each work item follows the same steps: the developer gives the AI assistant the approved requirement and the team's guidelines; the AI assistant drafts the backend, its tests and the frontend; the developer reads and runs every change on desktop and phone; automated build, test and architecture checks run on every pull request; a second team member reviews the pull request, and only a team member may approve and merge it; the Business Analyst then brings the requirements in line with the delivered code, and the Test Lead's independent test round closes the item.
 
 ### 3. Project Training Plan
 
@@ -548,8 +550,8 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | Responsibility | HaiTV | KhanhPG | LocHD | HuyNQ | HuyNT | AI (R*) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Documents and Reports |  |  |  |  |  |  |
-| Report 1: Project Introduction | C | A/R | C | C | C | — |
-| Report 2: Project Management Plan | A/R | C | C | C | C | — |
+| Report 1: Project Introduction | C | A/R | C | C | C | R* |
+| Report 2: Project Management Plan | A/R | C | C | C | C | R* |
 | Report 3: Software Requirement Specification | R | A/R | R | R | C | R* |
 | Report 4: Software Design Specification | A/R | R | R | R | I | R* |
 | Report 5: Test Documentation and test reports | C | R | R | R | A/R | R* |
@@ -557,11 +559,11 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | Report 7: Final Project Document | A/R | R | R | R | R | — |
 | Presentation slides and demo | A/R | R | R | R | R | — |
 | Analysis and Design |  |  |  |  |  |  |
-| System architecture design | C | C | R | A/R | I | — |
-| Use case diagram and main workflow | R | A/R | R | R | C | — |
-| Database design | C | I | A/R | R | I | — |
+| System architecture design | C | C | R | A/R | I | R* |
+| Use case diagram and main workflow | R | A/R | R | R | C | R* |
+| Database design | C | I | A/R | R | I | R* |
 | Class, sequence and package diagrams | R | R | A/R | R | I | R* |
-| UI design and mock-up | C | A/R | I | R | C | — |
+| UI design and mock-up | C | A/R | I | R | C | R* |
 | Audio processing and AI summary design (FE-09, FE-10) | C | I | A/R | R | C | — |
 | Online meeting room design (FE-08) | C | R | A/R | R | C | — |
 | Implementation |  |  |  |  |  |  |
@@ -569,7 +571,7 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | Coding convention and definition of done | C | R | A/R | R | R | R* |
 | Frontend implementation | A/R | R | R | R | R | R* |
 | Backend implementation | R | R | A/R | R | R | R* |
-| Source code control and pull-request review | R | I | A/R | R | I | — |
+| Source code control and pull-request review | R | I | A/R | R | I | R* |
 | CI pipeline and deployment to the staging environment | R | I | A/R | R | C | R* |
 | Keeping track of development work in Jira | A/R | R | R | R | R | — |
 | Test |  |  |  |  |  |  |
@@ -577,7 +579,7 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | Unit test cases and execution | R | R | R | R | A | R* |
 | Integration and regression test cases and execution | I | R | R | R | A/R | R* |
 | System test cases and execution | C | R | R | R | A/R | R* |
-| Acceptance test scripts and support | R | R | R | R | A/R | — |
+| Acceptance test scripts and support | R | R | R | R | A/R | R* |
 | Defect logging, triage and tracking | R | R | R | R | A/R | — |
 | Project Management |  |  |  |  |  |  |
 | Iteration planning and work allocation | A/R | R | R | R | R | — |
