@@ -16,6 +16,8 @@ Report 6 – Software User Guides
 | 25/11/2026 | M, D | LocHD | [PR #548] §2: email through Resend only; documents only on the self-hosted SeaweedFS, the Cloudflare R2 rows removed. |
 | 26/11/2026 | M, D | KhanhPG, LocHD | No outside AI service: the AI Configuration section and its figure removed, later figures renumbered; the sensitivity levels and the administrator’s tasks updated. |
 | 27/11/2026 | M | LocHD | AI Configuration menu item removed from the administrator screenshots. |
+| 07/12/2026 | M | LocHD | [SCRUM-285] Meeting documents can also be uploaded as XLSX. |
+| 07/12/2026 | M | LocHD | [SCRUM-286] Documents show the reader's name, email and time as a watermark. |
 
 *A - Added M - Modified D - Deleted
 
@@ -533,11 +535,11 @@ The Tài liệu (Documents) tab groups documents Theo nội dung họp (by agend
 
 - Trong cuộc họp (In this meeting) — only when adding to an agenda item or a vote: pick documents already in the meeting; they stay where they are and are also attached here;
 
-- Tải từ máy (Upload) — drag PDF or DOCX files in, up to 10 MB each, 10 files and 100 MB at a time. The files are also saved in your document library, in the meeting's folder; or
+- Tải từ máy (Upload) — drag PDF, DOCX or XLSX files in, up to 10 MB each, 10 files and 100 MB at a time. The files are also saved in your document library, in the meeting's folder; or
 
 - Từ kho của tôi (From my library) — pick documents you already have.
 
-Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded.
+Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it.
 
 Figure 22: Documents tab, grouped by agenda item
 

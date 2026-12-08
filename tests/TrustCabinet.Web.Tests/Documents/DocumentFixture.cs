@@ -226,6 +226,12 @@ internal static class SampleFiles
         return buffer.ToArray();
     }
 
+    internal const string XlsxMain = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
+
+    /// <summary>An Excel workbook (SCRUM-285): the same package rules as a DOCX, the main part xl/workbook.xml.</summary>
+    internal static byte[] Xlsx(string mainContentType = XlsxMain, bool byExtension = false)
+        => Docx(mainContentType, mainPart: "xl/workbook.xml", byExtension: byExtension);
+
     internal static byte[] Png() => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52];
 
     private static void Write(ZipArchive zip, string name, string content, bool bom = false)

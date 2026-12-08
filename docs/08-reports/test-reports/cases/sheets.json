@@ -4,8 +4,8 @@
   "books": {
     "ui": {
       "file": "Report5.2_Integration_Test.xlsx",
-      "version": "2.3",
-      "issueDate": "2026-11-27",
+      "version": "2.4",
+      "issueDate": "2026-12-07",
       "title": "INTEGRATION TEST DOCUMENT",
       "environment": "1. TrustCabinet test build (frontend + backend + PostgreSQL + Redis + SeaweedFS)\n2. LiveKit and the speech worker for the online room and transcription\n3. Google Chrome (latest)\n4. Microsoft Edge (latest)\n5. A controlled mailbox for invitation and verification emails",
       "note": "Statuses: Passed, Failed, Pending, N/A. Round 1 starts as Pending; only a real execution sets Passed or Failed. Visible Column O summarizes actual result, evidence, deviations and defects.",
@@ -13,8 +13,8 @@
     },
     "api": {
       "file": "Report5.2.2_Integration_Test_API_Test.xlsx",
-      "version": "2.5",
-      "issueDate": "2026-11-27",
+      "version": "2.6",
+      "issueDate": "2026-12-07",
       "title": "API TEST",
       "environment": "1. TrustCabinet test build (backend + PostgreSQL + Redis + SeaweedFS)\n2. Postman or curl (docs/03-api/postman)\n3. A controlled mailbox for invitation and verification emails",
       "note": "Statuses: Passed, Failed, Pending, N/A. Round 1 starts as Pending; only a real execution sets Passed or Failed. One group per endpoint. Visible Column O summarizes actual result, evidence and automated test references.",
@@ -125,6 +125,28 @@
         "item": "All sheets",
         "type": "M",
         "description": "Aligned FE-01..FE-15, UC/BR IDs and iteration test dates to Reports 2 & 3; 557 Passed, 1 Failed (REC_FT02); concise Column O.",
+        "reference": "Report 5.0 Test Documentation",
+        "books": [
+          "ui"
+        ]
+      },
+      {
+        "date": "07/12/2026",
+        "version": "2.6",
+        "item": "FE-09, FE-10, FE-12, FE-15",
+        "type": "A",
+        "description": "Code of app 65a059e6: +8 cases (REC_API_IT29/30, TRANS_API_IT41/59, MIN_API_IT35/41, CAL_API_IT48/49), later IDs shifted; 3 manual-only cases cite their automated tests; Round 2 run, 831/831 Passed; Test Statistics counts each case's latest round.",
+        "reference": "Report 5.0 Test Documentation",
+        "books": [
+          "api"
+        ]
+      },
+      {
+        "date": "07/12/2026",
+        "version": "2.4",
+        "item": "FE-08, FE-09, FE-10, FE-12, FE-13, FE-15",
+        "type": "A",
+        "description": "Code of app 65a059e6: +3 cases (REC_FT22, MIN_FT23, NOTI_FT25; 561 total), later IDs shifted; Round 2 for MIN_FT22, ROOM_FT41, CAL_FT39; 560 Passed, 1 Failed (REC_FT02); Test Statistics counts each case's latest round.",
         "reference": "Report 5.0 Test Documentation",
         "books": [
           "ui"

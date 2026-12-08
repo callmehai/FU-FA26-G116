@@ -29,7 +29,7 @@ hay chuyển đi giữa lúc đang ghi vào.
 |---|---|
 | `folderId` | Thư mục đang mở; bỏ trống = gốc kho |
 | `q` | Tìm theo tên tài liệu, không phân biệt hoa thường và dấu (`bao cao` khớp `Báo cáo`, 20/11/2026), **trong thư mục đang mở** (AF-1). `%` và `_` là ký tự thường. Thư mục con do FE lọc theo cùng cách (`lib/search.ts`) |
-| `type` | `pdf` hoặc `docx`; giá trị khác bị bỏ qua |
+| `type` | `pdf`, `docx` hoặc `xlsx` (SCRUM-285); giá trị khác bị bỏ qua |
 | `meetingId` | Tuỳ chọn (SCRUM-124): đánh dấu `inMeeting` theo cuộc họp này. Hộp "Thêm tài liệu chung" (UC-36a) gửi kèm |
 
 `200`:
@@ -74,7 +74,7 @@ Multipart giống hệt `POST /api/meetings/{id}/documents/upload` (part `files`
 [11-tai-lieu-cuoc-hop.md](11-tai-lieu-cuoc-hop.md#endpoint)). Thứ tự kiểm:
 
 1. Thư mục đích (nếu có) của chính mình — **trước khi đọc body**; không thì `404 MSG179`. Kho tệp chưa cấu hình → `503 MSG178`.
-2. Giới hạn mỗi lần như UC-36a: ≤ 10 tệp, tổng ≤ 100 MB (`400 MSG288`, PO 27/10/2026 áp cho cả UC-39); từng tệp PDF/DOCX
+2. Giới hạn mỗi lần như UC-36a: ≤ 10 tệp, tổng ≤ 100 MB (`400 MSG288`, PO 27/10/2026 áp cho cả UC-39); từng tệp PDF/DOCX/XLSX
    theo nội dung, ≤ 10 MB (`400 MSG164`, `errors["files[i]"]`).
 3. Ghi `StoredFile` dưới khoá chung của hệ thống, chỉ khi bộ nhớ còn đủ: không thì `409 MSG346`, **không tệp nào** được
    thêm (ADR-0034).
@@ -101,7 +101,7 @@ chủ kho tự mở. Lỗi: `404 MSG175`; `410 MSG382` khi object đã mất h�
 ## Đổi tên — `PUT /api/documents/{documentId}/name` (UC-40b)
 
 Body `{ "fileName": "Tờ trình (bản cuối).pdf" }`. Tên được cắt khoảng trắng hai đầu và bỏ phần đường dẫn; phải
-**giữ đúng phần đuôi** của tệp (`.pdf` cho PDF, `.docx` cho DOCX, không phân biệt hoa thường), không trống, không chỉ có
+**giữ đúng phần đuôi** của tệp (`.pdf` cho PDF, `.docx` cho DOCX, `.xlsx` cho XLSX, không phân biệt hoa thường), không trống, không chỉ có
 phần đuôi, ≤ 255 ký tự,
 không có ký tự điều khiển. Sai → `400 MSG347`. Tên đã chép vào cuộc họp **không đổi theo** (UC-40b).
 

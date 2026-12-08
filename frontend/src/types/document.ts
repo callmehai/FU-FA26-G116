@@ -8,15 +8,17 @@ import type { VoteStatus } from './vote'
 
 export const PDF_TYPE = 'application/pdf'
 export const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+/** Excel workbook, accepted since SCRUM-285. */
+export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 /** One row of GET /api/meetings/{id}/documents. */
 export interface MeetingDocument {
   id: string
   fileName: string
-  /** Detected from the content at upload: `PDF_TYPE` or `DOCX_TYPE`. */
+  /** Detected from the content at upload: `PDF_TYPE`, `DOCX_TYPE` or `XLSX_TYPE`. */
   contentType: string
   byteSize: number
-  /** PDF only, counted by the server from the file (ADR-0044); always null for DOCX. */
+  /** PDF only, counted by the server from the file (ADR-0044); always null for DOCX and XLSX. */
   pageCount: number | null
   /** Every comment and reply. */
   commentCount: number

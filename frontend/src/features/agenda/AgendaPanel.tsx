@@ -29,6 +29,7 @@ import type { Meeting } from '../../types/meeting'
 import { AddDocumentsDialog, type DocumentSource } from '../documents/AddDocumentsDialog'
 import { AttachMenu } from '../documents/AttachMenu'
 import { DocumentLink } from '../documents/DocumentLink'
+import { fileKindOfName } from '../documents/documentFile'
 import { FileTypeTag } from '../documents/DocumentTags'
 import { everyDocument, useMeetingDocuments } from '../documents/useMeetingDocuments'
 import { AgendaConclusion } from './AgendaConclusion'
@@ -497,7 +498,7 @@ function AgendaRow({
                     <li key={doc.id}>
                       <DocumentLink meetingId={meetingId} documentId={doc.id} back="agenda">
                         {/* The item lists names only; the extension says which kind it is. */}
-                        <FileTypeTag pdf={/\.pdf$/i.test(doc.title)} size={20} />
+                        <FileTypeTag kind={fileKindOfName(doc.title) ?? 'docx'} size={20} />
                         <span>{doc.title}</span>
                       </DocumentLink>
                     </li>

@@ -32,7 +32,7 @@ export function NameDialog({
   intro: ReactNode
   label: string
   initial?: string
-  /** ".pdf" or ".docx" for a document. */
+  /** ".pdf", ".docx" or ".xlsx" for a document. */
   extension?: string
   maxLength: number
   submitLabel: string
@@ -237,9 +237,9 @@ export function LibraryUploadDialog({
   const [discarding, setDiscarding] = useState(false)
   const where = placeName(folders, folderId)
   const upload = useFileUpload({
-    toRequest: ({ file, pdf }) => ({
+    toRequest: ({ file, kind }) => ({
       name: file.name,
-      kind: pdf ? 'pdf' : 'docx',
+      kind,
       where,
       href: `${routes.documents}${folderId ? `?folder=${folderId}` : ''}`,
       target: 'library',

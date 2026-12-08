@@ -36,9 +36,9 @@ else Meeting no longer accepts documents - EX-3
     DocumentController-->DocumentsTab: MSG172 - Documents cannot be added after the Meeting has ended.
     DocumentsTab-->Actor: MSG172 - Documents cannot be added after the Meeting has ended.
 else Any file is invalid or over the size limit - EX-2
-    DocumentService-->DocumentController: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
-    DocumentController-->DocumentsTab: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
-    DocumentsTab-->Actor: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
+    DocumentService-->DocumentController: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+    DocumentController-->DocumentsTab: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+    DocumentsTab-->Actor: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
 else Every file is valid
     DocumentService->FileStorage: Store each file
     activate FileStorage

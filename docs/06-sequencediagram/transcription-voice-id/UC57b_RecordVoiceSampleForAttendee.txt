@@ -59,6 +59,8 @@ else Supported audio type
             CollectionController-->UsersPage: MSG312
             UsersPage-->Collector: MSG312 - Speech recognition service is currently unavailable. \nPlease try again later.
         else Voiceprint made
+            CollectionService->VoiceRepository: Lock consent and recheck current agreement and collected sample count in the save transaction
+            VoiceRepository-->CollectionService: Continue only with active consent and fewer than 5 samples; otherwise return EX-1 or EX-2
             CollectionService->Protector: Protect the voiceprint and the recording
             activate Protector
             Protector-->CollectionService: Protected voiceprint and recording

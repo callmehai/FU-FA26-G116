@@ -17,7 +17,10 @@
           "type": "Normal",
           "round1": "Passed",
           "date1": "2026-10-02",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "N/A",
@@ -32,7 +35,10 @@
           "type": "Boundary",
           "round1": "Passed",
           "date1": "2026-10-02",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "N/A",
@@ -47,7 +53,10 @@
           "type": "Boundary",
           "round1": "Passed",
           "date1": "2026-10-02",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "The thrown exception propagates (translated when it is a persistence error).",
@@ -62,7 +71,10 @@
           "type": "Abnormal",
           "round1": "Passed",
           "date1": "2026-10-02",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "exception": "N/A",
@@ -77,7 +89,10 @@
           "type": "Boundary",
           "round1": "Passed",
           "date1": "2026-10-02",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ],
       "file": "backend/TrustCabinet.Application/Access/AdministratorInvariantGuard.cs",

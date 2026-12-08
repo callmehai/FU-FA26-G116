@@ -78,6 +78,13 @@ public sealed class FakeMeetingDocumentRepository : IMeetingDocumentRepository
         bool includeDrafts, CancellationToken ct)
         => Task.FromResult(Read("attached-file", () => AttachedFile));
 
+    /// <summary>Who a download is stamped for; a fixed reader unless a test sets otherwise.</summary>
+    public DocumentReaderIdentity? ReaderIdentity { get; set; } = new("Nguyễn Văn A", "a@example.com");
+
+    public Task<DocumentReaderIdentity?> FindReaderIdentityAsync(Guid? userId, Guid? guestInvitationId,
+        CancellationToken ct)
+        => Task.FromResult(Read("reader-identity", () => ReaderIdentity));
+
     public Task<MeetingDocument?> FindForRemoveAsync(Guid meetingId, Guid meetingDocumentId, CancellationToken ct)
         => Task.FromResult(Read("find-for-remove", () => MeetingDocuments
             .SingleOrDefault(d => d.Id == meetingDocumentId && d.MeetingId == meetingId && d.RemovedAt == null)));
@@ -463,5 +470,31 @@ public sealed class FakeFileStorage : IFileStorage
     {
         Objects.Remove(key);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// Stamps by writing the line, a newline and the original bytes, so a test reads what the copy was stamped with; or,
+/// with <see cref="Refuse"/>, cannot stamp the file.
+/// </summary>
+public sealed class FakeDocumentWatermarker : IDocumentWatermarker
+{
+    public bool Refuse { get; set; }
+
+    /// <summary>Thrown as reading the original would, when the store fails midway.</summary>
+    public Exception? Throw { get; set; }
+
+    public List<(string ContentType, string Text)> Stamps { get; } = [];
+
+    public async Task<Stream?> StampAsync(Stream original, string contentType, string text, CancellationToken ct)
+    {
+        Stamps.Add((contentType, text));
+        if (Throw is not null) throw Throw;
+        if (Refuse) return null;
+        var copy = new MemoryStream();
+        copy.Write(System.Text.Encoding.UTF8.GetBytes(text + "\n"));
+        await original.CopyToAsync(copy, ct);
+        copy.Position = 0;
+        return copy;
     }
 }

@@ -6,7 +6,7 @@ Precondition: Recording rows seeded.
 
 ## RecordingService.DownloadAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Recordings/RecordingService.cs:133`
+Layer: Application · `backend/TrustCabinet.Application/Recordings/RecordingService.cs:141`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

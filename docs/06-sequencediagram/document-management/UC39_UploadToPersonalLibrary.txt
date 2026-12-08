@@ -34,9 +34,9 @@ alt Destination folder is no longer available - EX-2
     DocumentController-->LibraryScreen: MSG179 - The destination folder is not available.
     LibraryScreen-->Actor: MSG179 - The destination folder is not available.
 else Any file is invalid or over the size limit - EX-1
-    DocumentService-->DocumentController: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
-    DocumentController-->LibraryScreen: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
-    LibraryScreen-->Actor: MSG164 - Select valid PDF or DOCX files, each no larger than 10 MB.
+    DocumentService-->DocumentController: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+    DocumentController-->LibraryScreen: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+    LibraryScreen-->Actor: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
 else Every file is valid
     DocumentService->DocumentRepository: Get the total size of stored files
     activate DocumentRepository

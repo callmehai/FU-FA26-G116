@@ -6,7 +6,7 @@ Precondition: Meetings in a period; reader with report capability.
 
 ## ReportService.GetMeetingReportAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Reports/ReportService.cs:19`
+Layer: Application · `backend/TrustCabinet.Application/Reports/ReportService.cs:22`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

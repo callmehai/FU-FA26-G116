@@ -21,6 +21,35 @@ public sealed class DocumentFileRulesTests
     }
 
     [Fact]
+    public async Task Xlsx_is_recognised_by_its_bytes_but_not_its_macro_enabled_or_template_kin()
+    {
+        // SCRUM-285 (review council 03/12/2026): Excel workbooks join PDF and DOCX.
+        Assert.Equal(DocumentFileRules.XlsxContentType, await Detect(SampleFiles.Xlsx()));
+        Assert.Equal(DocumentFileRules.XlsxContentType, await Detect(SampleFiles.Xlsx(byExtension: true)));
+        Assert.Null(await Detect(SampleFiles.Xlsx("application/vnd.ms-excel.sheet.macroEnabled.main+xml")));
+        Assert.Null(await Detect(SampleFiles.Xlsx("application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml")));
+        Assert.Null(await Detect(SampleFiles.Xlsx("application/vnd.ms-excel.sheet.binary.macroEnabled.main")));
+    }
+
+    [Theory]
+    [InlineData("Số liệu.xlsx", true, true)]
+    [InlineData("SO-LIEU.XLSX", true, true)]     // the extension check ignores case
+    [InlineData("so-lieu.docx", true, false)]    // XLSX bytes named .docx
+    [InlineData("so-lieu.xls", true, false)]     // the old binary format is not taken
+    [InlineData("so-lieu.xlsm", true, false)]
+    [InlineData("du-thao.xlsx", false, false)]   // DOCX bytes named .xlsx
+    public async Task An_xlsx_name_must_agree_with_xlsx_bytes(string name, bool xlsxBytes, bool accepted)
+    {
+        var bytes = xlsxBytes ? SampleFiles.Xlsx() : SampleFiles.Docx();
+        var result = await Validate([new(name, bytes.Length, () => new MemoryStream(bytes))]);
+        Assert.Equal(accepted ? DocumentUploadFailure.None : DocumentUploadFailure.Invalid, result.Failure);
+        if (!accepted) return;
+        var file = Assert.Single(result.Files!);
+        Assert.Equal(DocumentFileRules.XlsxContentType, file.ContentType);
+        Assert.Null(file.PageCount);
+    }
+
+    [Fact]
     public async Task A_pdf_that_opens_with_a_line_break_is_still_a_pdf()
     {
         // Hải 20/11/2026: CVs from an online builder start "\n%PDF-1.7"; Acrobat, pdf.js and PdfPig open them.
