@@ -200,7 +200,8 @@ public sealed class FakeRecordingStorage(FakeUnitOfWork? unitOfWork = null) : IR
 
     public void SealWav(string storagePath) { }
 
-    public Stream OpenRead(string storagePath) => new MemoryStream(Files[storagePath], writable: false);
+    public Stream OpenRead(string storagePath) => Files.TryGetValue(storagePath, out var bytes)
+        ? new MemoryStream(bytes, writable: false) : throw new FileNotFoundException("No such file.", storagePath);
 
     public void Delete(string storagePath)
     {
@@ -254,10 +255,29 @@ public sealed class FakeSpeechEngine : ISpeechEngine
     /// <summary>Whether a held call ended by being cancelled.</summary>
     public bool Cancelled { get; private set; }
 
+    /// <summary>The run id each call was given, in order.</summary>
+    public List<Guid?> Runs { get; } = [];
+
+    /// <summary>What each progress question is answered, in turn; the last one repeats. Empty: the worker cannot say.</summary>
+    public Queue<SpeechProgress?> Progress { get; } = new();
+
+    /// <summary>The runs progress was asked about, in order.</summary>
+    public List<Guid> ProgressAsked { get; } = [];
+
+    private SpeechProgress? _lastProgress;
+
+    public Task<SpeechProgress?> ProgressAsync(Guid run, CancellationToken ct)
+    {
+        ProgressAsked.Add(run);
+        if (Progress.TryDequeue(out var next)) _lastProgress = next;
+        return Task.FromResult(_lastProgress);
+    }
+
     public async Task<SpeechTranscription> TranscribeAsync(Stream audio, string contentType, bool diarize, bool clip, CancellationToken ct,
-        string? context = null)
+        string? context = null, Guid? run = null)
     {
         Contexts.Add(context);
+        Runs.Add(run);
         if (Hold is { } hold)
         {
             hold.TrySetResult();
@@ -306,13 +326,15 @@ public sealed class FakeTranscriptRepository : ITranscriptRepository
         var next = Transcripts.Where(t => t.Status == TranscriptStatus.Pending).MinBy(t => t.CreatedAt);
         if (next is null) return Task.FromResult<Guid?>(null);
         next.Status = TranscriptStatus.Processing;
+        next.ProgressPercent = 0;
+        next.ProcessingStartedAt = now;
         return Task.FromResult<Guid?>(next.Id);
     }
 
     public Task<int> RequeueProcessingAsync(DateTimeOffset now, CancellationToken ct)
     {
         var running = Transcripts.Where(t => t.Status == TranscriptStatus.Processing).ToList();
-        running.ForEach(t => t.Status = TranscriptStatus.Pending);
+        running.ForEach(t => (t.Status, t.ProgressPercent, t.ProcessingStartedAt) = (TranscriptStatus.Pending, 0, null));
         return Task.FromResult(running.Count);
     }
 
@@ -323,6 +345,23 @@ public sealed class FakeTranscriptRepository : ITranscriptRepository
 
     public Task<bool> IsProcessingAsync(Guid transcriptId, CancellationToken ct)
         => Task.FromResult(Transcripts.Any(t => t.Id == transcriptId && t.Status == TranscriptStatus.Processing));
+
+    /// <summary>Thrown by the next progress writes: a store that cannot be reached.</summary>
+    public Exception? ProgressFails { get; set; }
+
+    /// <summary>Each progress write, as asked: (transcript, percent).</summary>
+    public List<(Guid TranscriptId, int Percent)> ProgressWrites { get; } = [];
+
+    public Task<int> SetProgressAsync(Guid transcriptId, int percent, CancellationToken ct)
+    {
+        if (ProgressFails is { } failure) return Task.FromException<int>(failure);
+        ProgressWrites.Add((transcriptId, percent));
+        var transcript = Transcripts.SingleOrDefault(t => t.Id == transcriptId && t.Status == TranscriptStatus.Processing
+            && t.ProgressPercent < percent);
+        if (transcript is null) return Task.FromResult(0);
+        transcript.ProgressPercent = percent;
+        return Task.FromResult(1);
+    }
 
     public Task<TranscriptCorrections> ReadCorrectionsAsync(Guid transcriptId, CancellationToken ct)
     {
@@ -386,5 +425,43 @@ public sealed class FakeAudioTranscoder : IAudioTranscoder
         return Task.FromResult(Available);
     }
 
-    public Task<Stream> OpenMp3Async(Stream source, CancellationToken ct) => Task.FromResult(source);
+    public int? LastKbps { get; private set; }
+
+    public Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null)
+    {
+        LastKbps = kbps;
+        return Task.FromResult(source);
+    }
+}
+
+/// <summary>The light copies (ADR-0094) as the services see them: in the state a test sets, every file checked kept.</summary>
+public sealed class FakePlaybackCopies : IPlaybackCopies
+{
+    public PlaybackCopyState State { get; set; } = PlaybackCopyState.NotNeeded;
+    public List<StoredRecordingFile> Checked { get; } = [];
+
+    public PlaybackCopyState Check(StoredRecordingFile file)
+    {
+        Checked.Add(file);
+        return State;
+    }
+
+    public Task<bool> MakeNextAsync(CancellationToken ct) => Task.FromResult(false);
+}
+
+/// <summary>Light copies (ADR-0094) in memory, by the path of the file each was made from.</summary>
+public sealed class FakePlaybackCopyStore : IPlaybackCopyStore
+{
+    public Dictionary<string, byte[]> Copies { get; } = [];
+
+    public Stream? OpenFresh(string storagePath) => Copies.TryGetValue(storagePath, out var bytes) ? new MemoryStream(bytes) : null;
+
+    public bool HasFresh(string storagePath) => Copies.ContainsKey(storagePath);
+
+    public async Task SaveAsync(string storagePath, Stream mp3, CancellationToken ct)
+    {
+        using var copy = new MemoryStream();
+        await mp3.CopyToAsync(copy, ct);
+        Copies[storagePath] = copy.ToArray();
+    }
 }

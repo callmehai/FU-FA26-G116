@@ -6,9 +6,11 @@ using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Documents;
 using TrustCabinet.Application.Participants;
 using TrustCabinet.Application.Tests.Fakes;
+using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Documents;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
+using TrustCabinet.Domain.Meetings;
 using TrustCabinet.Domain.Participants;
 using TrustCabinet.Application.Email;
 
@@ -585,6 +587,60 @@ public sealed class DocUnitRound1Tests
         Assert.Equal(DocumentReadFailure.FileMissing, outcome.Failure);
         Assert.Null(outcome.Content);
         Assert.Equal(1, log.Messages.Count(m => m.Contains("Failed to open stored object")));
+    }
+
+    [Fact(DisplayName = "MeetingDocumentService.OpenContentAsync/UTC006: guest download of an internal document is refused")]
+    [Trait("UTC", "MeetingDocumentService.OpenContentAsync/UTC006")]
+    [Trait("Trait", "UTC")]
+    public async Task OpenContent_GuestDownloadOfAnInternalDocumentIsRefused()
+    {
+        SeedManagerMeeting(MeetingStatus.Published, Sensitivity.Internal);
+        SeedAttachedFile();
+        var guest = new MeetingGuestSession(_meeting, Guid.CreateVersion7(), Guid.CreateVersion7());
+        _agenda.GuestSessionsAllowed.Add(guest.SessionId);
+
+        var outcome = await DocService().OpenContentAsync(_meeting, Guid.CreateVersion7(),
+            new ParticipantActor(Guest: guest), true);
+
+        Assert.Equal(DocumentReadFailure.GuestDownloadForbidden, outcome.Failure);
+        Assert.Null(outcome.Content);
+        Assert.Empty(_audit.Actions);
+        // Online reading stays open to the guest, and is not audited below Secret.
+        var view = await DocService().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(Guest: guest), false);
+        Assert.Equal(DocumentReadFailure.None, view.Failure);
+        Assert.Empty(_audit.Actions);
+    }
+
+    [Fact(DisplayName = "MeetingDocumentService.OpenContentAsync/UTC007: member download of an internal document is audited")]
+    [Trait("UTC", "MeetingDocumentService.OpenContentAsync/UTC007")]
+    [Trait("Trait", "UTC")]
+    public async Task OpenContent_MemberDownloadOfAnInternalDocumentIsAudited()
+    {
+        SeedManagerMeeting(MeetingStatus.Published, Sensitivity.Internal, withMember: true);
+        SeedAttachedFile();
+
+        var outcome = await DocService().OpenContentAsync(_meeting, Guid.CreateVersion7(),
+            new ParticipantActor(_member), true);
+
+        Assert.Equal(DocumentReadFailure.None, outcome.Failure);
+        Assert.Equal(("M1.pdf", "application/pdf", 7L), (outcome.Content!.FileName, outcome.Content.ContentType,
+            outcome.Content.ByteSize));
+        Assert.Equal([AuditActions.DocumentDownloaded], _audit.Actions);
+        Assert.Equivalent(new { meetingId = _meeting, fileName = "M1.pdf", sensitivity = "Internal" }, _audit.Details.Single());
+    }
+
+    [Fact(DisplayName = "MeetingDocumentService.OpenContentAsync: no audit row, no internal download")]
+    public async Task OpenContent_InternalDownloadWithoutAuditRowGivesNoFile()
+    {
+        SeedManagerMeeting(MeetingStatus.Published, Sensitivity.Internal, withMember: true);
+        SeedAttachedFile();
+        _audit.Fail = new PersistenceUnavailableException();
+
+        var outcome = await DocService().OpenContentAsync(_meeting, Guid.CreateVersion7(),
+            new ParticipantActor(_member), true);
+
+        Assert.Equal(DocumentReadFailure.ReadFailed, outcome.Failure);
+        Assert.Null(outcome.Content);
     }
 
     // ---- PersonalLibraryService.CreateFolderAsync ----

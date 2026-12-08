@@ -1,0 +1,98 @@
+{
+  "feature": "FE-15",
+  "module": "CAL",
+  "sheet": "CalendarSharing.Decline",
+  "description": "Answering a share request: accept and decline with state rules.",
+  "precondition": "A pending share request.",
+  "methods": [
+    {
+      "method": "CalendarSharingService.DeclineAsync",
+      "layer": "Application",
+      "file": "backend/TrustCabinet.Application/CalendarSharing/CalendarSharingService.cs",
+      "line": 229,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Pending share started by Binh (viewer): Level2, 2026-11-20 to 2026-12-20."
+          ],
+          "inputs": "actor: An; shareId.",
+          "return": "Success Declined (MSG437); share status Declined, ClosedAt now, ClosedById An, DecidedAt now.",
+          "exception": "N/A",
+          "log": "Notification CalendarShareDeclined queued for Binh; audit calendar_share.declined.",
+          "type": "Normal",
+          "note": "UC-80c · MSG437",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Pending share started by Binh (viewer): Level2, 2026-11-20 to 2026-12-20.",
+            "Binh (the sender) is deactivated."
+          ],
+          "inputs": "actor: An.",
+          "return": "Success Declined (MSG437); a share whose sender was deactivated can still be declined.",
+          "exception": "N/A",
+          "log": "Share closed; notification queued; audit calendar_share.declined.",
+          "type": "Boundary",
+          "note": "UC-80c · MSG437",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Effective share Level1, 2026-11-18 to 2026-12-18; Binh asked for Level2 until 2026-12-30 (pending change)."
+          ],
+          "inputs": "actor: An (owner).",
+          "return": "Success ChangeDeclined (MSG452); share stays Effective as before (Level1, end 2026-12-18); pending change cleared.",
+          "exception": "N/A",
+          "log": "Notification CalendarShareChangeDeclined queued for Binh; audit calendar_share.change_declined with the declined Level and end date.",
+          "type": "Normal",
+          "note": "UC-80c · MSG452",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC004",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Effective share whose pending change is stale (pending end 2026-11-17)."
+          ],
+          "inputs": "actor: An.",
+          "return": "Success ChangeDeclined (MSG452); a stale change can still be declined.",
+          "exception": "N/A",
+          "log": "Pending change cleared; notification queued for Binh; audit calendar_share.change_declined.",
+          "type": "Boundary",
+          "note": "UC-80c · UC-80a · MSG452",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Effective share, nothing pending."
+          ],
+          "inputs": "actor: An.",
+          "return": "Failure NotAllowed (MSG450).",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-80c · MSG450",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        }
+      ]
+    }
+  ]
+}

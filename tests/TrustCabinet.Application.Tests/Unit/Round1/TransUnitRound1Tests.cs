@@ -523,7 +523,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
 }
 
     private sealed record SumSvc(FakeMeetingSummaryRepository Summaries, FakeSummarySourceQuery Sources, FakeUnitOfWork Uow,
-        FakeMeetingRepository Meetings, FakeLanguageModelProvider Models, FakeLanguageModel Local, FakeMeetingTranscriptQuery Transcript,
+        FakeMeetingRepository Meetings, FakeLanguageModel Local, FakeMeetingTranscriptQuery Transcript,
         T1Logger<SummaryService> Log, SummaryService Service, Meeting Meeting, Guid Chair, Guid Secretary, Guid Member);
 
     private static SumSvc SummarySvc(MeetingStatus status = MeetingStatus.Ended)
@@ -533,12 +533,11 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         var sources = new FakeSummarySourceQuery();
         var uow = new FakeUnitOfWork();
         var local = new FakeLanguageModel("qwen-local");
-        var models = new FakeLanguageModelProvider(local);
         var transcript = new FakeMeetingTranscriptQuery();
         var log = new T1Logger<SummaryService>();
-        var service = new SummaryService(summaries, sources, uow, meetings, models, new MeetingTranscriptReader(transcript),
-            new FixedClock(Now), log, Options.Create(new LanguageModelOptions { ApiParallelism = 1 }));
-        return new(summaries, sources, uow, meetings, models, local, transcript, log, service, meeting, chair, secretary, member);
+        var service = new SummaryService(summaries, sources, uow, meetings, local, new MeetingTranscriptReader(transcript),
+            new FixedClock(Now), log, new FakeAuditLog());
+        return new(summaries, sources, uow, meetings, local, transcript, log, service, meeting, chair, secretary, member);
     }
 
     private static MeetingSummary ReadyDraft(SumSvc f, SummaryStatus status = SummaryStatus.Ready, bool reviewed = true)
@@ -699,7 +698,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         var f = SummarySvc();
         var row = ReadyDraft(f);
 
-        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary);
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary, confirmed: true);
 
         Assert.Equal(SummaryFailure.None, outcome.Failure);
         Assert.Equal(f.Secretary, row.ReviewedById);
@@ -714,7 +713,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
     {
         var f = SummarySvc();
 
-        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary);
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary, confirmed: true);
 
         Assert.Equal(SummaryFailure.NotDrafted, outcome.Failure);
     }
@@ -727,7 +726,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         var f = SummarySvc();
         ReadyDraft(f, SummaryStatus.Ready, reviewed: false);
 
-        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Member);
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Member, confirmed: true);
 
         Assert.Equal(SummaryFailure.Forbidden, outcome.Failure);
         Assert.Null(f.Summaries.Rows[0].ReviewedById);

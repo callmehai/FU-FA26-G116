@@ -86,7 +86,7 @@ Chi tiết UC/BR/MSG nào đổi đã có trong bản trích và `uc-map.html`, 
   Không liệt kê từng bước AF/EX, từng số UC con, tên endpoint hay tên quyền nội bộ.
 - **Tiếng Anh**, thống nhất với ngôn ngữ report. Không lẫn câu tiếng Việt trong dòng tiếng Anh.
 - Phạm vi ID (UC/BR/MSG) chỉ ghi dạng khoảng (`BR-448–454`), giữ số hiệu để tra cứu, không diễn giải từng số.
-- Không sửa dòng lịch sử cũ để "viết lại cho hay" — dòng đã ghi là chứng cứ thời điểm. Chỉ gộp/sửa khi cả bảng đang được refactor có chủ đích như đợt 15/11/2026 (64 → 56 dòng, Report 3).
+- Không sửa dòng lịch sử cũ để "viết lại cho hay" — dòng đã ghi là chứng cứ thời điểm. Chỉ gộp/sửa khi cả bảng đang được refactor có chủ đích như đợt 15/11/2026 (64 → 56 dòng, Report 3) đợt 26/11/2026 (76 → 10 dòng theo giai đoạn, Report 3, theo review của KhanhPG) và đợt 28/11/2026 (15 → 10 dòng, Report 1, mô tả ngắn như Report 4).
 
 ## Style UC Specification
 
@@ -98,6 +98,19 @@ Chi tiết UC/BR/MSG nào đổi đã có trong bản trích và `uc-map.html`, 
 - Alternative Flow có nội dung thì đặc tả các bước như mẫu; không có Alternative Flow thì ghi `N/A`.
   Exception Flow phải mô tả điều kiện phát sinh, kết quả dữ liệu/trạng thái, phản hồi hệ thống và
   cách kết thúc hoặc tiếp tục use case.
+- Chi tiết mẫu (chốt 24/11/2026, [note 61](../notes/ban-giao-ba-final-review/61-dong-bo-style-uc-spec-report3.md)):
+  - 8 nhãn theo thứ tự Primary Actors, Secondary Actors, Description, Preconditions, Postconditions,
+    Normal Flow, Alternative Flows, Exception Flows; nhãn in đậm.
+  - Mỗi ô nội dung là một đoạn, các dòng cách nhau bằng ngắt dòng; không italic.
+  - PRE/POST mở đầu `● PRE-n:` / `● POST-n:`. Normal Flow mở đầu bằng dòng tên luồng (chữ thường)
+    rồi các bước `1.`, `2.`…
+  - Mẫu là bảng UC-23a lúc viết quy tắc (commit `1e3db559`, 15/10/2026); UC-23a trong DOCX sau đó đã
+    bị đổi định dạng, không lấy làm mẫu.
+  - Tiêu đề `AF-n – Tên` / `EX-n – Tên` (gạch ngang dài, không dùng `:`, tên viết như câu) in đậm;
+    **các bước bên dưới chữ thường**.
+  - Bước cuối mỗi AF/EX là một trong hai câu: "The use case ends." hoặc "The flow resumes at Step N
+    of the Normal Flow." (hoặc "of AF-n"). Trích luồng chính bằng "Normal Flow", không "Main Flow".
+  - MSG lần đầu trong luồng ghi `MSGnn – "Nội dung."`, các lần sau ghi `MSGnn`.
 - Với report khác Report 3, giữ style sẵn có của report đó. Không áp style UC-23a hoặc Times New
   Roman sang tài liệu khác nếu chưa được yêu cầu.
 
@@ -125,7 +138,8 @@ dòng bắt đầu bằng `!` là **cảnh báo** (chỉ in ra, không làm lệ
    (UC-06) phải có UC con nếu có `UC-06a`…; UC không phải placeholder phải đủ 8 dòng chuẩn (Primary
    Actors, Secondary Actors, Description, Preconditions, Postconditions, Normal Flow, Alternative Flows,
    Exception Flows); `PRE-n`, `POST-n`, `AF-n`, `EX-n` và các bước Normal Flow đánh số `1..n` liên tục;
-   bảng Business Rules đúng một dòng cho mỗi `BR-n`, tăng dần, đủ 5 cột, có luật và có UC áp dụng; bảng
+   bảng Business Rules đúng một dòng cho mỗi `BR-nnn` (`BR-001`…, ADR-0079), tăng dần, đúng 2 cột `ID | Rule`
+   và có luật; bảng
    System Messages mỗi cặp (mã, ngữ cảnh) một dòng và **một mã chỉ một nội dung** (MSG01 là ngoại lệ có
    chủ đích: dùng chung cho `/login` và `/refresh` theo danh mục mã); mọi `BR-n`/`MSG-n`/`UC-n` mà một UC
    nhắc tới phải có dòng/heading tương ứng — câu ghi "Retired …" thì bỏ qua.
@@ -219,9 +233,8 @@ tương ứng, giữ nguyên file ID và URL.
 | 7 | `Report-7_Final Project Document.docx` | [Report 7 – Final Project Document](https://docs.google.com/document/d/1jXB0xKyxTkIQ7X_qodNX7H0MWYnGo8Fi/edit) |
 
 Report 5 còn có các workbook kiểm thử riêng; chúng không phải file đích của DOCX Report 5.0. Bản nguồn
-nằm ở `test-reports/`; `push_reports.py tests` đẩy cả bộ. Tên local và tên Drive lệch nhau ở hai chỗ:
-`Report5.3_System_Test.xlsx` đi vào 5.3 (FRs), `Report5.4_Acceptance_Test.xlsx` đi vào 5.5. Drive 5.4
-(NFRs) chưa có bản nguồn nên không bị ghi. Drive 5.1 vốn là `.xls`; khi đẩy, file được đổi sang `.xlsx`
+nằm ở `test-reports/`; `push_reports.py tests` đẩy cả bộ. Số báo cáo local khớp Drive (Acceptance là 5.5 từ
+24/11/2026, trước đó local đặt tên 5.4, trùng với 5.4 NFRs). Drive 5.1 vốn là `.xls`; khi đẩy, file được đổi sang `.xlsx`
 (ID/link giữ nguyên). Report 5.2.2 chưa có trên Drive nên được tạo mới trong thư mục Docs:
 
 | Report | Tên file trên Drive | Link Drive |
@@ -288,7 +301,7 @@ theo vai trò (Getting Started, Quản trị viên, Thư ký, Chủ toạ, Thàn
 Report 1–4, nhãn giao diện giữ tiếng Việt. 77 ảnh chụp màn hình (không tính logo của template) từ server `app` bằng tài khoản demo (khung 1280×720); dữ liệu
 mẫu tạo thêm trên server: hai cuộc họp "Họp giao ban công tác tháng 11/2026" và "Họp triển khai kế hoạch chuyển đổi số
 quý IV", thư mục "Tài liệu giao ban 2026" của `thuky@`. Đã làm mờ: cột IP và tên + email người thật trong mọi ảnh chụp
-trên nền nhật ký hệ thống, email Gmail cá nhân trong hộp thoại chia sẻ lịch, địa chỉ API và đuôi khoá ở Cấu hình AI. Ảnh tab
+trên nền nhật ký hệ thống, email Gmail cá nhân trong hộp thoại chia sẻ lịch. Ảnh tab
 Bản ghi: cuộc họp trực tiếp mẫu "Họp đánh giá kết quả kinh doanh 10 tháng năm 2026" (09:00 thứ Tư 25/11), tải lên một
 đoạn 47 giây ghép từ 4 câu giọng tổng hợp do script tạo dữ liệu demo sinh ra (tệp trên máy tác giả, không có trong repo; kịch bản bịa, không có giọng người thật) rồi
 để máy chuyển chữ gỡ băng. Phần biên bản và kết quả biểu quyết dùng cuộc họp `[E2E] Họp trực tuyến kiểm thử phòng họp 20/11` có
@@ -319,6 +332,23 @@ Chạy khô trước (`python scripts/fill_report4.py`), ghi bản thử (`--out
 xong mở Word Update Field mục lục, thêm dòng Change Log, dàn trang ngang/dọc và cắt ảnh cao. Script không đụng
 Markdown snapshot (Report 4 chưa có snapshot) và không đẩy Drive. `npx pyright scripts/fill_report4.py`
 phải 0 lỗi (VS Code báo đỏ thường do đoạn này).
+
+**Report 4 mục II — `scripts/fill_report4_diagrams.py`:** thay phần mục II của `fill_report4.py` (script đó còn
+dùng cho mục I: kiến trúc, ERD, bảng thực thể; phần mục II của nó đã lỗi thời từ khi đánh lại mã UC). Chạy khô
+`python scripts/fill_report4_diagrams.py` để xem diagram nào trong `docs/06-sequencediagram` và `docs/07-classdiagram`
+chưa có trong Report 4; `--write` (đóng Word trước) thêm class diagram `N.1` còn thiếu (sequence chuyển sang `N.2`,
+số mục và số Figure đi theo), thêm heading UC + ảnh + caption `Figure N.k: Sequence Diagram of UC-xx – Tên` cho UC còn thiếu,
+đánh lại số trong mục, và điền alt text bằng chính caption cho ảnh chưa có. Ảnh đã có không bị đụng trừ khi đưa
+`--refresh UC-01,FE-15` (hoặc `all`): khi đó thay byte ảnh, giữ bề rộng, chiều cao theo tỉ lệ mới. Tên UC trong ảnh lấy
+từ dòng `title` của file `.txt`, nên heading Report 4 phải trùng dòng đó (đã đồng bộ theo Report 3). Mục lục vẫn cập nhật bằng Word.
+
+**Report 4 và 5.0 (27/11/2026, comment của supervisor trên Drive):** comment nằm trong chính file `.docx` trên Drive
+(`word/comments.xml`), Drive API `comments.list` trả rỗng — tải bản Drive về thư mục tạm chỉ để đọc comment. Report 4:
+136 sequence diagram xuất lại ở 3x (`--scale=3`), thay vào report bằng `--refresh` (giữ bề rộng hiển thị), thêm link
+ảnh gốc Drive dưới ba hình mục IV; diagram đã đẩy Drive (`push_diagrams.py sequence --confirm`), report chưa đẩy. Mục lục
+còn thiếu "2.3 Capacity Design" (có từ trước) — cần Update Field trong Word. Report 5.0 (sửa thẳng DOCX vì
+`generate_test_reports.py` cần file mẫu không có trong repo): lịch test theo sprint Jira, version công cụ, code
+coverage đo bằng coverlet, hình mục 4–5 render lại từ workbook ở 300 dpi đúng tỉ lệ (trước bị ép dẹt).
 
 **Report 3 đồng bộ Markdown gần nhất:** 24/10/2026, gộp sáu dòng Change Log 24/10 của KhanhPG thành
 một. Lần đẩy 25/10 đưa trọn đợt 16/10 → 24/10 lên Drive trong một lần (9 ngày, 4 dòng Change Log).
@@ -364,3 +394,7 @@ migration, ERD hoặc class diagram đã được cập nhật.
 
 Nêu file và vùng đã sửa, các kiểm tra bảo toàn nội dung/ảnh đã chạy, kết quả đồng bộ Markdown/Drive
 (nếu được yêu cầu), và giới hạn kiểm tra hiển thị nếu không mở hoặc render DOCX thực tế.
+
+## Ảnh bằng chứng
+
+`evidence/` giữ ảnh chụp cho slide (không phải nguồn báo cáo); xem [evidence/README.md](evidence/README.md).

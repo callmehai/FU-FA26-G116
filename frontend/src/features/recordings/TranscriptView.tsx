@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { deleteRoomTake } from '../../api/recordings'
 import { editTranscriptSegment, getTranscript, getTranscriptText, retryTranscript } from '../../api/transcripts'
 import { Badge } from '../../components/Badge'
@@ -15,6 +15,7 @@ import { formatDuration } from './format'
 import { LineSpeakerPicker, SpeakerList } from './SpeakerList'
 import { speakerName, speakerSlotOf, voiceName, voicesOf } from './speakers'
 import { SpokenWords } from './SpokenWords'
+import { TranscribeProgress } from './TranscribeProgress'
 
 /**
  * SCRUM-31 — the machine transcript of one recording, under its player. Clicking a line jumps the
@@ -93,6 +94,39 @@ export function TranscriptView({
   const [saving, setSaving] = useState(false)
   // The takes (by index) the reader folded: a meeting of an hour reads as a long list otherwise (team test 21/11/2026).
   const [folded, setFolded] = useState<ReadonlySet<number>>(() => new Set())
+  // One voice's lines only (Quang Huy, 28/11/2026), as the per-mic record filters by speaker.
+  const [filter, setFilter] = useState<string | null>(null)
+  // The filtered voice's lines; null when the transcript shows everyone, or the voice was since named into another.
+  const filtered = useMemo(() => {
+    if (state.kind !== 'loaded' || !filter) return null
+    const { voices, one } = voicesOf(state.transcript.speakers)
+    if (!voices.has(filter)) return null
+    return state.transcript.segments.filter((segment) => one(segment.speakerLabel) === filter)
+  }, [state, filter])
+  // Filtered, the recording plays that voice only: whatever others said between its lines is skipped, and the player
+  // stops after its last line (Hải, 29/11/2026). Started past the last line, it plays the voice from its first.
+  // `jumping`: where the player was just sent, until it gets there (or two seconds pass), so the old position is not read
+  // as a new gap.
+  const wasPlaying = useRef(false)
+  const jumping = useRef<{ to: number; since: number } | null>(null)
+  useEffect(() => {
+    const started = playing && !wasPlaying.current
+    wasPlaying.current = playing
+    if (!playing || !filtered?.length) {
+      jumping.current = null
+      return
+    }
+    if (jumping.current) {
+      if (Math.abs(currentMs - jumping.current.to) > 500 && Date.now() - jumping.current.since < 2000) return
+      jumping.current = null
+    }
+    if (filtered.some((segment) => currentMs >= segment.startMs && currentMs < segment.endMs)) return
+    const next = filtered.find((segment) => segment.startMs > currentMs) ?? (started ? filtered[0] : undefined)
+    if (next) {
+      jumping.current = { to: next.startMs, since: Date.now() }
+      onSeek(next.startMs)
+    } else onPause?.()
+  }, [currentMs, playing, filtered, onSeek, onPause])
   const generation = useRef(0)
 
   const load = useCallback(async () => {
@@ -170,21 +204,17 @@ export function TranscriptView({
 
   const { transcript } = state
   const running = transcript.status === 'Pending' || transcript.status === 'Processing'
+  const progress = running && (
+    <TranscribeProgress
+      status={transcript.status === 'Pending' ? 'Pending' : 'Processing'}
+      percent={transcript.progressPercent}
+      startedAt={transcript.processingStartedAt}
+      durationMs={transcript.durationMs}
+      again={transcript.segments.length > 0}
+    />
+  )
   // A room recording that just had a take appended keeps showing what it said so far while the whole is redone.
-  if (running && transcript.segments.length === 0)
-    return (
-      <p className="transcript-status transcript-running" role="status">
-        <span className="transcript-spinner" aria-hidden="true" />
-        {transcript.status === 'Pending' ? 'Đang chờ chuyển thành chữ…' : 'Đang chuyển thành chữ…'}
-        {transcript.durationMs > 0 && (
-          <span className="field-hint">
-            {' '}
-            Bản ghi dài {formatDuration(transcript.durationMs)}, thường xong trong khoảng{' '}
-            {Math.max(1, Math.ceil(transcript.durationMs / 60000 / 4))} phút.
-          </span>
-        )}
-      </p>
-    )
+  if (running && transcript.segments.length === 0) return progress
   if (transcript.status === 'None' || transcript.status === 'Failed')
     return (
       <div className={`transcript-status alert ${transcript.status === 'Failed' ? 'alert-error' : 'alert-info'}`}>
@@ -218,14 +248,14 @@ export function TranscriptView({
   }
   const at = (ms: number) => timeLabel(takes, ms)
   const marked = takes && takes.length > 1 ? takes : null
+  const shownFilter = filtered ? filter : null
+  // Filtered, each line stands alone rather than joining the voice's next line across what others said (Hải, 29/11/2026).
+  const grouped = runs(filtered ?? transcript.segments, marked, (segment) =>
+    filtered ? segment.id : one(segment.speakerLabel),
+  )
   return (
     <div className="transcript">
-      {running && (
-        <p className="transcript-status transcript-running" role="status">
-          <span className="transcript-spinner" aria-hidden="true" />
-          Đang chuyển chữ lại cả bản ghi, có lượt ghi mới. Chữ dưới đây là bản trước.
-        </p>
-      )}
+      {progress}
       <div className="transcript-note">
         <Badge tone="outline">Máy nhận dạng</Badge>
         <span className="field-hint">Chữ do máy tạo, có thể sai — bấm vào một câu để nghe lại.</span>
@@ -290,12 +320,12 @@ export function TranscriptView({
       )}
       {/* As the per-mic record: the voices beside the lines on a wide card, above them when narrow. */}
       <div className={transcript.speakers.length > 0 ? 'transcript-body is-split' : 'transcript-body'}>
-        <SpeakerList transcript={transcript} onChanged={() => void load()} />
+        <SpeakerList transcript={transcript} onChanged={() => void load()} filter={shownFilter} onFilter={setFilter} />
         {transcript.segments.length === 0 ? (
           <p className="field-hint">Không nghe thấy lời nói nào trong bản ghi.</p>
         ) : (
           <ol className="tl-list transcript-list" aria-label="Lời thoại theo thời điểm nói">
-            {runs(transcript.segments, marked, (segment) => one(segment.speakerLabel)).map((run, i, all) => {
+            {grouped.map((run, i, all) => {
               const who = speakerOf(run[0])
               const tone = who.tone
               // Heard right now: the run's button pauses it.
@@ -306,24 +336,28 @@ export function TranscriptView({
               // A folded take keeps only its line.
               if (isFolded && !startsTake) return null
               return (
-                <li key={run[0].id} className={isFolded ? 'tl-group is-folded' : 'tl-group'}>
+                <Fragment key={run[0].id}>
+                  {/* Its own item, so it stays at the top of the list while its take scrolls by, and the next take's
+                      line slides over it (Khánh, 29/11/2026). */}
                   {marked && startsTake && (
-                    <TakeLine
-                      takes={marked}
-                      index={take}
-                      folded={isFolded}
-                      onToggle={() =>
-                        setFolded((was) => {
-                          const next = new Set(was)
-                          if (!next.delete(take)) next.add(take)
-                          return next
-                        })
-                      }
-                      onDelete={transcript.canEdit && !running ? () => setDropping(take + 1) : undefined}
-                    />
+                    <li className={isFolded ? 'tl-take-item is-folded' : 'tl-take-item'}>
+                      <TakeLine
+                        takes={marked}
+                        index={take}
+                        folded={isFolded}
+                        onToggle={() =>
+                          setFolded((was) => {
+                            const next = new Set(was)
+                            if (!next.delete(take)) next.add(take)
+                            return next
+                          })
+                        }
+                        onDelete={transcript.canEdit && !running ? () => setDropping(take + 1) : undefined}
+                      />
+                    </li>
                   )}
                   {!isFolded && (
-                    <>
+                    <li className="tl-group">
                       <div className="tl-row tl-row-head">
                         <span className="tl-time">{at(run[0].startMs)}</span>
                         <span className="tl-rail" aria-hidden="true">
@@ -375,7 +409,7 @@ export function TranscriptView({
                           setEditing(null)
                           if (saved) void load()
                         }}
-                        onSeek={onSeek}
+                        onPlay={(segment) => onSeek(segment.startMs)}
                         lineSpeaker={(segment) => (
                           <LineSpeakerPicker
                             transcript={transcript}
@@ -387,9 +421,9 @@ export function TranscriptView({
                           />
                         )}
                       />
-                    </>
+                    </li>
                   )}
-                </li>
+                </Fragment>
               )
             })}
           </ol>
@@ -473,7 +507,7 @@ function RunParagraph({
   editing,
   onEdit,
   onDone,
-  onSeek,
+  onPlay,
   lineSpeaker,
 }: {
   run: TranscriptSegment[]
@@ -487,7 +521,8 @@ function RunParagraph({
   editing: string | null
   onEdit: (segmentId: string) => void
   onDone: (saved: boolean) => void
-  onSeek: (ms: number) => void
+  /** Plays from one line. */
+  onPlay: (segment: TranscriptSegment) => void
   /** The person button that changes who said one line; the run's first line is changed from its name. */
   lineSpeaker: (segment: TranscriptSegment) => ReactNode
 }) {
@@ -522,12 +557,12 @@ function RunParagraph({
                   onClick={() => {
                     setPickedId(segment.id)
                     // Selecting words to copy them does not jump the audio.
-                    if (!window.getSelection()?.toString()) onSeek(segment.startMs)
+                    if (!window.getSelection()?.toString()) onPlay(segment)
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
-                      onSeek(segment.startMs)
+                      onPlay(segment)
                     }
                   }}
                 >

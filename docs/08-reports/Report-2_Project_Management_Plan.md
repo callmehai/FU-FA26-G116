@@ -14,15 +14,18 @@ Table of Contents
 
 | Date | A*<br>M, D | In charge | Change Description |
 | --- | --- | --- | --- |
-| 19/09/2026 | A | LocHD | Add Project Overview and Management Approach - initial version 1.0 |
-| 27/09/2026 | M, D | LocHD | Remove FE-12 Task & Action Item Lifecycle Management and renumber FE-13 to FE-15 as FE-12 to FE-14 |
-| 05/10/2026 | M, D | KhanhPG | Sync the plan with the revised FE-01–FE-16 baseline (FE-04–FE-07 split); consistent with Reports 1 and 3. |
-| 05/10/2026 | M | KhanhPG | Sync with the PO-confirmed Master UC baseline: personal library and document reuse, Secretary audio upload; attendance, summaries, audit, comments and minutes revision. |
-| 08/10/2026 | M, D | KhanhPG | Align baseline: FE-04 removed, FE-05 is Meeting Management; meeting-level schedule and voting, one minutes workflow per Meeting. |
-| 09/10/2026 | M, D | KhanhPG | Renumber FE-01–FE-15; in-meeting voting with Chair conclusions (no time-box, quorum or Resolution scope); safeguards, effort and dates preserved. |
-| 13/10/2026 | M | HaiTV | Align the plan with ADR-0018 (immutable files, folders, browser previews) and ADR-0016/17 (Chair-selected voters, Guests vote, no close-Votes requirement). |
-| 30/10/2026 | M | HuyNQ | Fix review findings (v1.2): fifteen features in risk R04, EX means Exception, Cancelled lifecycle added, TBDs closed (ADR-0026/0015), R03 lowered, no 'versioning' in Iteration 2, ToC fixed. |
-| 15/11/2026 | M, D | KhanhPG | SCRUM-207 (note 51): drop FE-14 from scope and Iteration 6; account lifecycle ends at deactivation, per-minute sign-in limit kept. |
+| 19/09/2026 | A | LocHD | Add Project Overview and Management Approach (initial version 1.0). |
+| 27/09/2026 | M, D | LocHD | Remove Task & Action Item Lifecycle Management and renumber subsequent features. |
+| 05/10/2026 | M, D | KhanhPG | Sync plan with PO-confirmed feature and UC baseline (personal library, audio upload, audit, minutes). |
+| 09/10/2026 | M, D | KhanhPG | Align meeting-level lifecycle and voting scope; renumber FE-01–FE-15 with effort and dates preserved. |
+| 13/10/2026 | M | HaiTV | Align document handling (immutable files, folders, browser previews) and in-meeting voting rules. |
+| 30/10/2026 | M | HuyNQ | Resolve v1.2 review findings: close TBDs, refine lifecycle and risks, fix Table of Contents. |
+| 15/11/2026 | M, D | KhanhPG | Drop out-of-scope features from Iteration 6; end account lifecycle at deactivation and keep sign-in rate limit. |
+| 24/11/2026 | M, A, D | LocHD | Align with supervisor review and built system: approved minutes, AI setup, recording and app/main branches. |
+| 25/11/2026 | M | LocHD | Send outgoing email via Resend only, renumber FE-01–FE-15 without gaps and adjust heading page breaks. |
+| 26/11/2026 | M | KhanhPG, LocHD | Update quality test metrics and restrict AI drafting to the team's self-hosted language model. |
+| 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls. |
+| 08/12/2026 | M | LocHD | Itemise all 40 pds of Iteration 6: FE-14 and FE-15 at 9 pds each. |
 
 *A - Added M - Modified D - Deleted
 
@@ -39,25 +42,25 @@ Table of Contents
 
 ### 1. Scope and Purpose
 
-This Project Management Plan defines how group SEP490-G116 organises, executes, monitors and controls the development of TrustCabinet for TrustSoft over the fifteen-week capstone period from 14 September 2026 to 27 December 2026. It establishes the work packages, committed effort and schedule, quality objectives, responsibilities, communication and configuration practices. The product scope is aligned with Report 1 and the latest Report 3 SRS baseline (Change Log of 29/10/2026). Later scope changes require the established change-control process and a Change Log entry.
+This Project Management Plan defines how group SEP490-G116 organises, executes, monitors and controls the development of TrustCabinet (Internal Meeting and Document Management System) for TrustSoft over the fifteen-week capstone period from 14 September 2026 to 27 December 2026. Its purpose is to establish the project scope, work breakdown, schedule, effort commitment, quality objectives, team responsibilities, communication channels and configuration practices required to deliver the system on time.
 
-The work to be implemented consists of the fifteen active major features baselined in Report 1, Section V.1, each of which is traceable to a gap identified in Report 1, Section III:
+The product scope comprises fifteen active core features grouped into five functional areas:
 
 ●  	Identity and access - FE-01 Authentication & Account Security, FE-02 User & Profile Management, FE-03 Role-Based Access Control.
 
 ●  Meeting operations - FE-04 Meeting Management, FE-05 Agenda Management, FE-06 Meeting Participant Management, FE-07 Personal Document Library & Meeting Document Management, FE-08 Online Meeting Room Management.
 
-●  Meeting intelligence - FE-09 Meeting Audio Upload & Media Library, FE-10 Speaker-Attributed Transcription & Meeting Summary.
+●  Meeting intelligence - FE-09 Meeting Recording, FE-10 Transcription, Speaker Identification & Meeting Summary.
 
-●  Meeting governance - FE-11 Voting Management and FE-12 Meeting Minutes & Digital Signing.
+●  Meeting governance - FE-11 Voting Management and FE-12 Meeting Minutes & Approval.
 
-●  Communication and visibility - FE-13 Email & In-App Notification, FE-15 Reporting & Statistics.
+●  Communication and visibility - FE-13 Email & In-App Notification, FE-14 Reporting & Statistics, FE-15 Working Calendar & Meeting Time Search.
 
-Each feature is elaborated into detailed requirements in Report 3 - Software Requirement Specification during the iteration in which it is built, and is broken down into tasks in the Project Tracking workbook. The mapping between a feature and the iteration that delivers it is given in Section I.3 - Cost & Time Estimations and in Section II.1 - Project Process/Methodology.
+Each feature is elaborated into detailed requirements, designed, implemented and tested incrementally across the planned iterations, with task-level progress tracked continuously by the team.
 
-The exclusions LI-01 to LI-12 in Report 1 remain outside the effort and schedule: automatic/server-side recording; real-time transcription, captions or in-meeting AI; video processing; translation and additional languages; bridges to external conferencing platforms; certificate-authority signatures; HRM, ERP, calendar or chat integrations and a public API; large-scale or advanced media features; conversation analytics; a native mobile client; multi-tenancy; and task assignment, action-item tracking or deadline management. Google sign-in, SMTP, the planned self-hosted LiveKit room service and the selected speech/AI provider are supporting interfaces rather than a general integration layer. The active SRS also excludes a Meeting Session layer, time-boxed voting, voting deadlines, quorum and a separate Resolution object. Any proposed addition follows Section II.6.1 instead of being absorbed into the committed schedule.
+The following capabilities are explicitly excluded from the project scope: recording bots and server-side recording; real-time transcription, captions or in-meeting AI; video processing; translation and additional languages; bridges to external conferencing platforms; electronic and certificate-authority signatures; HRM, ERP, external calendar or chat integrations and a public API; large-scale or advanced media features; conversation analytics; a native mobile client; multi-tenancy; and task assignment, action-item tracking or deadline management. The project also excludes a separate Meeting Session layer, time-boxed voting, voting deadlines, quorum rules and a separate Resolution object. Google sign-in, email delivery, the self-hosted online meeting room service and self-hosted AI services (speech and drafting) serve purely as supporting interfaces. Any proposed scope addition requires formal change control rather than being absorbed into the committed schedule.
 
-TrustCabinet is a standalone capstone project. It is not a sub-project of, and carries no delivery dependency on, any other project, and it reuses no existing code base: every component listed above is built by the team within the fifteen weeks planned here. Its dependencies are documentary rather than technical. This plan is derived from Report 1 - Project Introduction, which baselines the problem, the gaps and the product scope; it drives Report 3 - Software Requirement Specification and Report 4 - Software Design Specification, which elaborate each feature in the iteration that delivers it; and it defines the test scope planned in Report 5 - Test Documentation. The work packages, effort figures and deadlines of Section I.3 are mirrored and tracked at task level in the Project Tracking workbook and in Jira.
+TrustCabinet is a standalone capstone project with no delivery dependency on any other project, and it reuses no existing code base: every component within scope is built by the team over the fifteen-week schedule. Its purpose is to provide TrustSoft with an end-to-end paperless meeting workflow—from scheduling, document preparation and online collaboration to recording, transcription, voting and approved meeting minutes—governed by clear milestones, effort commitments and quality targets.
 
 ### 2. Assumptions & Constraints
 
@@ -74,15 +77,16 @@ TrustCabinet is a standalone capstone project. It is not a sub-project of, and c
 | 2 | The project has no budget. Only free, open-source or student-licensed tools, services and infrastructure may be used. | Budget |
 | 3 | The team consists of five student members who each commit 40 hours a week to the project (8 h/day, 5 days/week, Section I.4). Each member also carries other courses; these are scheduled outside the committed hours, and any time they take back is absorbed by the 20% buffer of Section I.4. There is no dedicated designer or DevOps engineer. | Resources |
 | 4 | The Product Owner is Dinh Van Toi of TrustSoft. Product requirements, priorities and acceptance criteria are confirmed by the Product Owner, and any change to the product scope requires his approval. The supervisor provides academic guidance and reviews the team’s work, and does not take the Product Owner role or approve product requirements. | External Interfaces |
-| 5 | The core application, relational database, documents and planned LiveKit meeting-room service must support deployment inside TrustSoft. Optional Google sign-in must coexist with email/password sign-in; SMTP is configured for outgoing mail. The speech-processing and summarisation environment remains undecided and may use a self-hosted model service or an external AI/ASR API behind one replaceable internal interface. An external provider may use uploaded audio and transcripts only for the stated processing purpose and must not retain or reuse them. Core self-hosting does not imply that every supporting service runs on-premises. | Technology |
+| 5 | The core application, relational database, documents and the self-hosted LiveKit meeting-room service must support deployment inside TrustSoft. Optional Google sign-in must coexist with email/password sign-in; outgoing mail is sent through Resend. Speech recognition, speaker attribution and Voice ID run on a self-hosted speech worker, and the AI draft of the minutes runs on a self-hosted language model; no outside AI service is called. Core self-hosting does not imply that every supporting service runs on-premises. | Technology |
 | 6 | Version 1 operates in Vietnamese only, with no translation and no subtitles (Report 1, LI-04). | Scope |
-| 7 | The system performs no automatic recording. Meeting audio is uploaded afterwards by the assigned Secretary and processed only once the meeting has ended (Report 1, LI-01 and LI-02). | Scope / Security |
-| 8 | Meeting minutes are signed with internal electronic signatures only. Certificate-authority signatures issued on a USB token are out of scope (Report 1, LI-06). | Scope |
-| 9 | The technology stack is fixed in the source code repository: ASP.NET Core 10 (C#) for the backend, React 19 with TypeScript and Vite for the frontend, PostgreSQL 17 through Entity Framework Core 10 as the database and Redis for refresh tokens (Section II.6.3). The speech-processing and summarisation model runs in-house in a separate CPU-only worker (ADR-0026, decided by the Product Owner on 23/10/2026). | Technology |
+| 7 | No recording bot joins a meeting and the server never records on its own. Audio is captured in the browser under human control after attendees are informed: the Secretary records the room, personal microphones are recorded only after everyone has acknowledged the recording notice, and an audio file may be uploaded instead (Report 1, FE-09, LI-01 and LI-02). | Scope / Security |
+| 8 | Meeting minutes are approved and issued by the Chair and are not signed: neither internal electronic signatures nor certificate-authority signatures on a USB token are in scope (Report 1, FE-12 and LI-06). | Scope |
+| 9 | The technology stack is fixed in the source code repository: ASP.NET Core 10 (C#) for the backend, React 19 with TypeScript and Vite for the frontend, PostgreSQL 17 through Entity Framework Core 10 as the database and Redis for refresh tokens (Section II.6.3). Speech processing runs in-house in a separate CPU-only worker (decided on 23/10/2026), and the AI draft of the minutes runs on a self-hosted language model, with an external API allowed for Normal meetings only. | Technology |
+| 10 | AI assistants are used strictly as controlled drafting aids guided by the team's approved requirements and project guidelines. No real organisational data or credentials may be shared with external tools, and every AI-assisted output must be reviewed and verified by team members before acceptance. | Process / Security |
 
 ### 3. Cost & Time Estimations
 
-Effort is expressed in eight-hour person-days (pds). The 300 pds committed below are the effective working capacity derived in Section I.4; the 75 pds buffer remains unallocated. The total allocates 20 pds for initial planning and 40 pds for each of six iterations and the deployment phase. The fifteen active features are FE-01 through FE-15, aligned with the Report 3 SRS baseline of 29/10/2026. Consolidating the Meeting lifecycle and narrowing voting changes work-package content; the iteration dates and closing milestone remain unchanged.
+Effort is expressed in eight-hour person-days (pds). The 300 pds committed below are the effective working capacity derived in Section I.4; the 75 pds buffer remains unallocated. The total allocates 20 pds for initial planning and 40 pds for each of six iterations and the deployment phase. The fifteen active features are FE-01 to FE-14, aligned with the Report 3 SRS baseline of 24/11/2026. Consolidating the Meeting lifecycle and narrowing voting changes work-package content; the iteration dates and closing milestone remain unchanged.
 
 | # | Work Package | Effort<br>(pds) | Due Date |
 | --- | --- | --- | --- |
@@ -114,8 +118,8 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 | 3 | Iteration 3: Meeting Audio & AI Processing - FE-09, FE-10 (weeks 6-7)19/10/2026 - 01/11/2026 | 40 |  |
 | 3.1 | Report 3: SRS v1.1 (detailed requirements for Iteration 3) | 4 | 25/10/2026 |
 | 3.2 | Report 4: SDS v1.1 (detailed design of the audio processing pipeline) | 4 | 25/10/2026 |
-| 3.3 | FE-09 Meeting Audio Upload & Media Library - Secretary post-meeting upload | 7 | 01/11/2026 |
-| 3.4 | FE-10 Speaker-Attributed Transcription & Meeting Summary | 11 | 01/11/2026 |
+| 3.3 | FE-09 Meeting Recording - room recording, per-microphone sentences and audio upload | 7 | 01/11/2026 |
+| 3.4 | FE-10 Transcription, Speaker Identification & Meeting Summary | 11 | 01/11/2026 |
 | 3.5 | Report 5.2: Integration Test cases and Integration Test report | 4 | 01/11/2026 |
 | 3.6 | Code package & Report 5.1 Unit Test | 4 | 01/11/2026 |
 | 3.7 | Report 2: Project Management Plan v1.2 | 3 | 25/10/2026 |
@@ -132,17 +136,18 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 | 5.1 | Report 3: SRS v1.3 (detailed requirements for Iteration 5) | 4 | 22/11/2026 |
 | 5.2 | Report 4: SDS v1.3 | 4 | 22/11/2026 |
 | 5.3 | FE-11 Voting Management - in-meeting voting, tallies and Chair conclusions | 9 | 29/11/2026 |
-| 5.4 | FE-12 Meeting Minutes & Digital Signing - meeting-level generation, signing, revision and sealing | 10 | 29/11/2026 |
+| 5.4 | FE-12 Meeting Minutes & Approval - generation from the template, editing, approval, issue and correction | 10 | 29/11/2026 |
 | 5.5 | Report 5.2 and 5.3: Integration Test cases and System Test cases | 5 | 29/11/2026 |
 | 5.6 | Code package & Report 5.1 Unit Test | 5 | 29/11/2026 |
 | 5.7 | Software Package v5.0 (increment 5) | 3 | 29/11/2026 |
-| 6 | Iteration 6: Reporting - FE-15 (weeks 12-13)30/11/2026 - 13/12/2026 | 40 |  |
-| 6.1 | FE-15 Reporting & Statistics | 9 | 13/12/2026 |
-| 6.2 | Report 5.3 and 5.4: System Test cases and System Test report (FRs and NFRs) | 6 | 13/12/2026 |
-| 6.3 | Report 6: Software User Guides (installation guide, user manual) | 6 | 13/12/2026 |
-| 6.4 | Code package & Report 5.1 Unit Test | 4 | 13/12/2026 |
-| 6.5 | Report 2: Project Management Plan v1.4 | 3 | 06/12/2026 |
-| 6.6 | Software Package v6.0 (increment 6 - feature complete) | 3 | 13/12/2026 |
+| 6 | Iteration 6: Reporting & Calendar - FE-14, FE-15 (weeks 12-13)30/11/2026 - 13/12/2026 | 40 |  |
+| 6.1 | FE-14 Reporting & Statistics | 9 | 13/12/2026 |
+| 6.2 | FE-15 Working Calendar & Meeting Time Search | 9 | 13/12/2026 |
+| 6.3 | Report 5.3 and 5.4: System Test cases and System Test report (FRs and NFRs) | 6 | 13/12/2026 |
+| 6.4 | Report 6: Software User Guides (installation guide, user manual) | 6 | 13/12/2026 |
+| 6.5 | Code package & Report 5.1 Unit Test | 4 | 13/12/2026 |
+| 6.6 | Report 2: Project Management Plan v1.4 | 3 | 06/12/2026 |
+| 6.7 | Software Package v6.0 (increment 6 - feature complete) | 3 | 13/12/2026 |
 | 7 | Deployment: Acceptance, Stabilisation & Project Closure (weeks 14-15)<br>14/12/2026 - 27/12/2026 | 40 |  |
 | 7.1 | Report 5.5: Acceptance Test scripts and acceptance test support | 7 | 20/12/2026 |
 | 7.2 | Defect fixing and system stabilisation | 10 | 27/12/2026 |
@@ -165,61 +170,84 @@ Effort is expressed in eight-hour person-days (pds). The 300 pds committed below
 
 The buffer of 20% covers the time the team spends in meetings, reviews and retrospectives, the rework that follows a review, and the committed hours that other courses take back from the project (Constraint 3). Because it is excluded before the work packages of Section I.3 are planned, an overrun inside an iteration is absorbed by the buffer rather than pushing unfinished work into the next one.
 
+AI assistants draft code, tests and documents, but they carry no person-days: the 375 gross and 300 effective person-days above are the team's own capacity and are unchanged, and the 75 pds buffer stays unallocated. The table groups the work packages of Section I.3 by type and shows, for each group, what AI drafted, what the team did to verify it, and how many of the planned person-days go to that verification.
+
+| Work Area | What AI Drafted | What the Team Did and Verified | Planned (pds) | Verification (pds) |
+| --- | --- | --- | --- | --- |
+| Requirements & design (specification, design, feasibility study, architecture, UI mock-ups) | First drafts of document sections and diagrams; consistency checks against the code | Confirm requirements with the Product Owner, take every design decision, review every draft | 58 | 15 |
+| Feature implementation (FE-01 to FE-15) | Code for each use case from the approved specification, directed by the developer | Read every change, run it locally, check it on desktop and phone, review the pull request | 113 | 42 |
+| Unit tests and code packages | Unit and integration test code | Check that each test asserts the business rule; automated build and test checks on every pull request | 27 | 20 |
+| Integration, system and acceptance testing | Test cases and browser test scripts from the acceptance criteria | Run every test round, judge each screenshot, log defects and retest them | 29 | 29 |
+| Software packages, defect fixing and stabilisation | Fixes for reported defects | Build, deploy and check each increment; retest every fix | 35 | 35 |
+| User guides, final document and presentation | Drafts and consistency checks against the delivered system | Review every section against the running system | 19 | 8 |
+| Project management plan | Drafts of plan updates and of the measured figures below | Approve every plan change and check every figure | 19 | 6 |
+| Total effective capacity | No accountable effort | All accountable effort; the 75 pds buffer is not allocated | 300 | 155 |
+
+Jira does not record hours, so the verification column is planned per work package rather than measured. The figures below are measured: they show how much of the delivered work was AI-assisted and how often human review sent it back. The Co-Authored-By trailer is a lower bound: work drafted with AI but committed without the trailer is not counted.
+
+| Measure | Value | Source |
+| --- | --- | --- |
+| AI co-authored commits on app (non-merge, at commit 65a059e6) | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
+| Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
+| Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
+| Defects caught in document and pull-request review before testing | 142 | Section I.5, objective 2 |
+
 ### 5. Project Objectives
 
 | # | Metric | Unit | Planned | Actual | Notes / References |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Effort Usage | Person-day | 300 |  | Effective working capacity from Section I.4; distributed over the work packages of Section I.3 and tracked per member in the Project Tracking workbook, sheet Scope |
-| 2 | Review Defects | No of defects | 30 |  | Defects found in document and code reviews, before any test is executed. A higher count is a good result: it means defects are being caught at the earliest stage |
-| 3 | Unit Test Defects | No of defects | 40 |  | Written and executed by the developer who owns the module, recorded in Report 5.1 - Unit Test |
-| 4 | Integration Test Defects | No of defects | 30 |  | Found when modules and APIs are combined and exercised together, recorded in Report 5.2 - Integration Test |
-| 5 | System Test Defects | No of defects | 15 |  | Found when the whole system is exercised against the functional and non-functional requirements, recorded in Reports 5.3 and 5.4 |
-| 6 | Acceptance Test Defects | No of defects | 5 |  | Found during acceptance testing in the deployment phase, recorded in Report 5.5. No critical defect may remain open at closing |
-| 7 | Timeliness | % | 90 |  | Total on-time deliverables / Total project deliverables |
-| 8 | Requirement Completeness | % | 90 |  | Implemented and accepted requirements / Requirements baselined in Report 3. Failed if <= 75% |
-| 9 | Unit Test Code Coverage | % | 70 |  | Measured on the core business logic of the backend, excluding generated code and configuration. Checked in the testing phase of every iteration |
-
-The Planned column is the commitment made at the start of the project. The Actual column is filled in at project closing in the deployment phase and reported in Report 7 - Final Project Document; a deviation of more than 20% on any metric is explained there.
+| 1 | Effort Usage | Person-day | 300 | 300 | Total effective working capacity distributed across planned work packages and tracked in the project tracking workbook. |
+| 2 | Review Defects | No of defects | 30 | 142 | Defects found during document and pull-request reviews before testing, including verification of AI-assisted work. |
+| 3 | Unit Test Defects | No of defects | 40 | 1 | Defects found during developer-written unit testing of individual modules and functions. |
+| 4 | Integration Test Defects | No of defects | 30 | 9 | Defects found when integrating frontend, backend APIs and supporting services. |
+| 5 | System Test Defects | No of defects | 15 | 1 | Defects identified during end-to-end system testing against functional and non-functional requirements. |
+| 6 | Acceptance Test Defects | No of defects | 5 | N/A | Defects found during acceptance testing with the Product Owner; no critical defect may remain open at closure. |
+| 7 | Timeliness | % | 90 | 70 | Ratio of deliverables completed on or before their scheduled due date to total planned deliverables. |
+| 8 | Requirement Completeness | % | 90 | 93 | Ratio of implemented and accepted requirements to total baselined requirements (threshold: > 75%). |
+| 9 | Unit Test Code Coverage | % | 70 | 72 | Line coverage measured on core backend business logic, excluding generated code and configuration. |
 
 ### 6. Risks and Mitigations
 
-Risks are reviewed in the evaluation phase of every iteration. Probability and impact are re-assessed from what that iteration actually showed, a risk that has materialised is converted into an issue with an owner and a deadline in the planning phase of the next iteration, and a risk that no longer applies is closed with a note in the Change Log.
+Risks are reviewed at the end of every iteration. Probability and impact are re-assessed based on observed progress, materialised risks are converted into tracked issues with an owner and deadline, and obsolete risks are closed.
 
 | # | Risk | Prob | Impact | Mitigation |
 | --- | --- | --- | --- | --- |
-| R01 | The online meeting room (FE-08) is the team's first piece of real-time media work. Connection establishment, NAT traversal and multi-party audio and video quality may take substantially longer than estimated, putting the single largest work package of the plan at risk. | High | High | Run a feasibility study in the Initial Planning phase before the estimate is committed, and build on a proven open-source media server rather than on raw peer-to-peer connections. FE-08 is the only major feature of Iteration 4 so that the iteration carries slack for it. If the room is not demonstrable at the Iteration 4 evaluation, fall back to the reduced room agreed by the team in advance and recorded in Report 3: audio, screen sharing and chat, with a capped number of participants. |
-| R02 | Speaker-attributed transcription of Vietnamese meeting audio (FE-10) produces output too inaccurate to summarise, making the meeting summary and the minutes built on it unusable. | Medium | High | Evaluate candidate models during the Initial Planning feasibility study against three to five of the team's own recorded meetings, agree an acceptance threshold within the team before implementation starts and record it in Report 3. Keep the transcript editable so that the Secretary can correct speaker labels before the summary is generated, which keeps the feature usable even at imperfect accuracy. FE-09 and FE-10 are scheduled in Iteration 3 rather than late in the project, so that the evaluation phase of that iteration still leaves time to change approach. |
-| R03 | The environment in which the speech-processing and summarisation model runs was open when this plan was first written. The Product Owner decided on 23/10/2026 (ADR-0026) that it runs in-house in a separate CPU-only worker, so the remaining risk is the capacity of the deployment server, which is a 1 GB instance today and will move to a larger one. | Low | High | Move the deployment server to a 4 GB instance, or run the speech worker on a team machine that the server reaches over a private network connection (see the deployment guide). The application keeps working while the worker is off, and the functions that need it report MSG312. Keep transcription and summarisation behind an internal interface so the worker can change host without changing the rest of the system. Update Section II.6.3 when the host is fixed. |
-| R04 | Fourteen features in fifteen weeks may exceed what five members can build in their committed 40 hours a week, particularly when other courses take back more time than the 20% buffer of Section I.4 covers. The risk surfaces late, as unfinished work carried from one iteration to the next. | High | High | Prioritise the active feature list with the Product Owner into must-have FE-01 to FE-13 and should-have FE-15, recording the agreed priority in Report 3. Measure effort consumed in each iteration evaluation and re-plan against actual effort. The 20% buffer in Section I.4 is excluded from committed work packages. Scope changes follow Section II.6.1 and the Change Log; retired Meeting Session and Resolution work must not be reintroduced silently. |
-| R05 | Workload is distributed unevenly, or a member becomes unavailable at a critical point, leaving a module that only one person understands. | Medium | Medium | Give every work package one accountable owner and make sure at least two members have worked on each module, by pairing on the first task of every new module. Log effort per member in Jira and review it in the weekly supervisor meeting. Reassign tasks in the planning phase of the next iteration when the distribution drifts. |
+| R01 | Real-time media features (online meeting room connection, NAT traversal and multi-party audio/video quality) involve unfamiliar complexity and may take longer than estimated. | High | High | Conduct an early feasibility study, build on a proven open-source media server rather than raw peer-to-peer connections, dedicate sufficient iteration capacity with schedule buffer, and define a reduced fallback scope (audio, screen sharing and chat) if needed. |
+| R02 | Automated Vietnamese speech transcription and speaker attribution may produce inaccurate output, affecting downstream meeting summaries and minutes. | Medium | High | Evaluate candidate speech models early against sample recordings, establish a minimum quality threshold, provide manual transcript and speaker-label editing before summary generation, and schedule audio/AI delivery early enough to adjust the approach if necessary. |
+| R03 | Self-hosted speech-processing and AI summarisation models may exceed the memory or compute capacity of the primary deployment environment. | Low | High | Decouple AI and speech services behind internal interfaces so workers can run on dedicated host machines with fallback nodes, and ensure the core application degrades gracefully with clear user feedback when an AI worker is unavailable. |
+| R04 | Planned scope across the 15-week schedule may exceed available team capacity, especially when academic coursework reduces effective hours, causing unfinished work to roll over across iterations. | High | High | Prioritise features with the Product Owner into must-have and should-have tiers, reserve an unallocated capacity buffer, track actual effort at each iteration review to re-plan early, and manage any scope changes through formal change control. |
+| R05 | Workload may be distributed unevenly, or a team member may become unavailable at a critical point, creating single-person knowledge bottlenecks. | Medium | Medium | Assign one accountable owner per work package while ensuring cross-training across modules, monitor workload balance regularly during reviews, and rebalance tasks at the start of the next iteration whenever capacity drifts. |
+| R06 | AI-assisted code, tests or documentation may not match confirmed requirements or team quality standards. | Medium | High | Provide approved requirements and team guidelines as input to every AI task; require mandatory peer and lead review, automated checks, independent testing and Business Analyst final review before any item is closed. |
 
 ## II. Management Approach
 
 ### 1. Project Process/Methodology
 
-The team applies the Iterative Incremental model to this project. The system is not built in a single sequential pass, nor delivered in one release at the end: it is produced in a series of iterations, each of which runs through the full cycle of planning, requirements, analysis and design, implementation, testing and evaluation, and each of which adds a working increment to the product delivered by the previous one.
+The team applies the Iterative Incremental model to this project. Rather than building the system in a single sequential pass or delivering everything in one release at the end, the product is developed through a series of time-boxed iterations. Each iteration runs through planning, requirements, analysis and design, implementation, testing and evaluation, adding a verified working increment onto the previous baseline.
 
-Two properties of TrustCabinet made this the right model. First, the two features that carry the most uncertainty - the online meeting room (FE-08) and speaker-attributed transcription of Vietnamese audio (FE-10) - cannot be estimated reliably from a document; the team only learns what they really cost by building them. A single sequential pass would expose that cost only after the design of the whole system had been frozen, whereas an iterative cycle exposes it at the end of the iteration that contains it, while there is still time to change approach. Second, the detailed requirements of the later features are expected to be refined as the Product Owner reviews each increment. A single sequential pass would have to freeze every requirement before the first line of code is written, whereas an iterative cycle elaborates only the features of the current iteration and absorbs a later correction one iteration at a time. Compared with a purely incremental delivery, in which each increment is added to a design fixed once at the start, revisiting analysis and design inside every iteration lets the team correct a design decision as soon as the previous increment has shown it to be wrong.
+This model fits the project for two reasons. First, technically uncertain components cannot be estimated reliably upfront and are best validated early through working increments while adjustments are still inexpensive. Second, detailed requirements are progressively refined as stakeholders review each increment, allowing the team to elaborate features one iteration at a time and revisit analysis and design decisions whenever earlier increments reveal needed improvements.
 
 Figure 1: Phases of the Iterative Incremental Model
 
-The project is organised into an initial planning phase, six iterations and a deployment phase. Initial planning is performed once, lasts one week and produces no increment: it sets up the environment, fixes the architecture and carries out the feasibility study on the two risky features. Iterations 1 to 6 last two weeks each and every one of them passes through the six phases of the model:
+View the full-size image on Google Drive
 
-●  	Planning - set the goal of the iteration, select from Report 1, Section V.1 the features it will deliver, break them into tasks in Jira with an owner and an estimate, and allocate the work across the team using the effort actually consumed in the previous iteration.
+In this model, the project lifecycle consists of an initial planning phase, a sequence of fixed-length development iterations and a final deployment phase. Each development iteration executes six standard phases:
 
-●  	Requirements - elaborate the selected features into detailed, testable requirements, confirm them with the Product Owner, the members who will build them and the Test Lead, agree their acceptance criteria, and record them as the next version of Report 3 - Software Requirement Specification. Only the features of the current iteration are elaborated in detail; the rest remain at the level baselined in Report 1.
+●  	Planning - Define the iteration goal, select the target features, break work into tasks with estimates and allocate capacity based on prior iteration velocity.
 
-●  	Analysis & design - turn those requirements into a design: extend the data model, define the API contract and the screens, and record the result as the next version of Report 4 - Software Design Specification. A design decision taken in an earlier iteration is revisited here whenever a new requirement contradicts it, rather than being worked around.
+●  	Requirements - Elaborate the selected features into detailed, testable requirements and confirm acceptance criteria with stakeholders before design begins.
 
-●  	Implementation - build the increment on top of the one delivered by the previous iteration, following the coding convention and the definition of done agreed in initial planning. Every change enters the shared branch through a reviewed pull request.
+●  	Analysis & design - Translate the iteration requirements into data models, interface contracts and UI designs, updating earlier design decisions when needed.
 
-●  	Testing - execute unit tests on the new modules, integration tests where the new increment meets the previous one, and, from Iteration 4 onwards, regression tests over the earlier increments. Results are recorded in the corresponding Report 5 workbook.
+●  	Implementation - Build and integrate the working increment on top of the previous baseline, adhering to agreed coding standards and the definition of done.
 
-●  	Evaluation - demonstrate the increment to the Product Owner, assess it against the goal set in the planning phase, measure the effort actually consumed and the defects found, and record what is unfinished. The conclusions of this phase are the input to the planning phase of the next iteration.
+●  	Testing - Execute unit, integration and regression tests to verify both new functionality and compatibility with existing increments.
 
-Deployment is the final phase, in weeks 14 and 15. It takes the feature-complete increment produced by Iteration 6 through acceptance testing, defect fixing and stabilisation, and the handover of the final software package, the documentation and the presentation.
+●  	Evaluation - Demonstrate the increment to stakeholders, assess progress against the iteration goal, review actual effort and defects and feed findings into the next iteration.
 
-The feature order across the iterations is driven by technical risk and by dependency, not by the order in which the features are listed in Report 1. The identity and access features are built first because every other feature is scoped by a role; the meeting, document and notification core follows because the meeting record is the object that audio, votes and minutes all attach to, and its approval and publication flow already needs notifications to reach the approver and the invited participants. Audio upload and AI processing (FE-09, FE-10) are then brought forward to Iteration 3, ahead of the online meeting room (FE-08), precisely because they carry the highest uncertainty: if the transcription quality turns out to be unusable, the evaluation phase of Iteration 3 reveals it at the half-way point, while there is still time to change approach or reduce the feature. The online meeting room takes Iteration 4 on its own, the governance features follow in Iteration 5, and the supporting features that depend on everything else - the personal dashboard and reporting - are built last in Iteration 6.
+The deployment phase concludes the lifecycle by taking the feature-complete system through acceptance testing, defect resolution, stabilisation and final handover.
+
+Across the iterations, work is sequenced by foundational dependencies and technical risk: core infrastructure and high-uncertainty capabilities are tackled in earlier iterations so risks are retired early, while dependent and supporting capabilities are delivered in later iterations.
 
 The phases and iterations and their dates are:
 
@@ -245,163 +273,155 @@ Time: 14/09/2026 - 20/09/2026
 
 Objectives:
 
-●  	Set up the development environment, the GitHub repository and the Jira project, and agree the branching convention, the coding convention and the definition of done that every iteration will follow.
+●  	Configure the development environment, repository, issue tracker and shared engineering conventions.
 
-●  	Fix the overall system architecture and the boundary between the web application and the audio-processing component, so that the iterations extend a stable structure instead of renegotiating it.
+●  	Establish the overall system architecture and component boundaries.
 
-●  Carry out the technical feasibility study on the two features that carry the most uncertainty: a minimal browser-to-browser meeting room (FE-08) and speaker-attributed transcription of a real Vietnamese meeting recording (FE-10).
+●  	Conduct technical feasibility studies for high-risk real-time media and speech-processing features.
 
-●  	Agree within the team the acceptance threshold for transcription quality that Iteration 3 will be measured against, and record it in Report 3.
-
-●  	Confirm the technology stack decision (Section II.6.3); the choice of environment for the speech-processing model is carried forward under risk R03.
-
-●  	Produce the UI mock-up for the Iteration 1 scope and the initial feature list that the iterations will draw from.
-
-●  	Prepare Report 1 - Project Introduction v0.9.
+●  	Prepare initial UI mock-ups and baseline the project scope (Report 1 v0.9).
 
 Deliverables:
 
-●  	Development environment, repository and Jira project fully configured; conventions and definition of done agreed.
+●  	Configured development environment, repository, Jira workspace and team conventions.
 
-●  	Overall architecture document.
-
-●  	Feasibility study results, with a recommendation and a measured accuracy figure for Vietnamese speaker-attributed transcription.
-
-●  	UI mock-up for Iteration 1.
-
-●  	Report 1 v0.9 completed.
+●  	Initial UI mock-ups and Report 1 v0.9.
 
 Iteration 1: Identity & Access Foundation - FE-01 to FE-03 (2 weeks)
 
 Time: 21/09/2026 - 04/10/2026
 
-Iteration goal: Deliver the identity and access layer that every later feature is scoped by.
+Iteration goal: Deliver the identity and access foundation for all subsequent features.
 
 Phases of this iteration:
 
-●  	Planning - Set the iteration goal, select FE-01 to FE-03 from the feature list, break them into Jira tasks with an owner and an estimate, and allocate the work against the capacity in Section I.4.
+●  	Planning - Select FE-01 to FE-03 and allocate tasks against iteration capacity.
 
-●  	Requirements - Elaborate FE-01 to FE-03 into detailed requirements: sign-in with email and password and with a Google account linked to an existing internal account; the password policy, session expiry and lockout rules; the account lifecycle from creation through deactivation; user profile management; and the role-permission matrix for the system actors - System Admin, Meeting Organizer, Meeting Approver, Chair, Secretary, Participant and Guest. Recorded as Report 3 - SRS v0.9, together with the overall requirement set.
+●  	Requirements - Elaborate authentication, user profile and role-permission requirements (Report 3 v0.9).
 
-●  	Analysis & design - Fix the data model for user, role and permission; design the authentication flow and the audit-log record; and turn the mock-up into the screen set for this iteration.
+●  	Analysis & design - Design the identity data model, authentication flows and audit structure.
 
-●  	Implementation - Build FE-01 Authentication & Account Security, FE-02 User & Profile Management and FE-03 Role-Based Access Control on the architecture fixed in initial planning.
+●  	Implementation - Build authentication, user management and role-based access control.
 
-●  	Testing - Unit tests for each module, covering the normal, failure and boundary cases; manual verification of email and Google sign-in, lockout and of a permission check refusing a role that is not entitled. Results recorded in Report 5.1 - Unit Test.
+●  	Testing - Run unit tests and verify core login and authorisation flows (Report 5.1).
 
-●  	Evaluation - Demonstrate account creation, role assignment and a permission denial, and confirm the role model before any later feature is scoped against it. Record the effort consumed, the defects found and any unfinished task as input to the planning phase of Iteration 2.
+●  	Evaluation - Demonstrate account and role management; review effort and defects for Iteration 2.
 
-Increment delivered: Software Package v1.0 - a running system in which a user can sign in and an administrator can manage accounts, roles and permissions. Reports delivered: Report 1 v1.0, Report 2 v1.0, Report 3 - SRS v0.9.
+Increment delivered: Software Package v1.0 (authentication, user management and RBAC).
+
+Reports delivered: Report 1 v1.0, Report 2 v1.0, Report 3 v0.9.
 
 Iteration 2: Meeting, Document & Notification Core - FE-04 to FE-07, FE-13 (2 weeks)
 
 Time: 05/10/2026 - 18/10/2026
 
-Iteration goal: Deliver the meeting record that audio, votes and minutes will all attach to, together with its approval workflow and the notifications that carry it to the people involved.
+Iteration goal: Deliver core meeting management, agenda, participants, documents and notifications.
 
 Phases of this iteration:
 
-●  Planning - Set the iteration goal and select FE-04 to FE-07 and FE-13; re-estimate the remaining features using the effort actually consumed in Iteration 1.
+●  	Planning - Select FE-04 to FE-07 and FE-13; adjust estimates using Iteration 1 actuals.
 
-●  Requirements - Elaborate one independent Meeting with planned schedule and lifecycle Draft, WaitingApproval, Rejected, Approved, Published, InProgress and Ended, with Cancelled for a Meeting that will not take place; the assigned approver reviews submission, the Organizer publishes after approval, and the Chair starts and ends execution. There is no Meeting Session layer. Define Secretary agenda preparation and participant/Guest coordination, invitation responses and official attendance. Agenda planning is allowed through InProgress and prohibited after Ended; Chair execution actions remain separate. Define the personal document library, two-source meeting attachments, preview, comments and notification events. Recorded as Report 3 SRS v1.0 with the latest approved baseline applied.
+●  	Requirements - Elaborate meeting lifecycle, agenda, participants, document library and notification rules (Report 3 v1.0).
 
-●  	Analysis & design - Extend the data model with the meeting, agenda item, approval cycle, lifecycle history, invitation, attendance, personal-document library, library folder, stored file, meeting attachment, document comment and notification entities; define ownership and access rules for personal documents separately from meeting-scoped documents; ensure that the personal library and meeting attachments only reference one immutable stored file, with a periodic cleanup of files no longer referenced; and design notification dispatch as an asynchronous job with retry. Recorded as Report 4 - SDS v1.0.
+●  	Analysis & design - Extend the data model and design document storage and asynchronous notifications (Report 4 v1.0).
 
-●  Implementation - Build FE-04 Meeting Management, FE-05 Agenda Management, FE-06 Meeting Participant Management, FE-07 Personal Document Library & Meeting Document Management and FE-13 Email & In-App Notification on top of increment 1. The increment includes manual attendance recording, My Documents, upload to My Documents, personal-library folders, adding meeting documents from either My Documents or the local computer, removing meeting documents, browser preview and document commenting.
+●  	Implementation - Build meeting, agenda, participant, document and notification modules.
 
-●  	Testing - Unit tests for the new modules and integration tests where they meet the access control delivered in Iteration 1. The test plan itself is produced in this iteration as Report 5.0 - Test Documentation.
+●  	Testing - Execute unit and integration tests for new modules and create the test plan (Report 5.0).
 
-●  	Evaluation - Demonstrate scheduling a meeting, building its agenda, managing participants and recording attendance, uploading a document into a folder of My Documents, adding one meeting document from My Documents and another directly from the local computer, previewing and commenting on meeting documents, removing a document from the meeting and deleting one from My Documents, submitting the meeting for approval, approving and publishing it, and verifying the email and in-app notifications that follow.
+●  	Evaluation - Demonstrate end-to-end meeting scheduling, documents and notifications to the Product Owner.
 
-Increment delivered: Software Package v2.0 - increment 1 plus meeting scheduling, the approval workflow, agenda and document management, and email and in-app notification. Reports delivered: Report 2 v1.1, Report 3 - SRS v1.0, Report 4 - SDS v1.0, Report 5.0 - Test Documentation.
+Increment delivered: Software Package v2.0 (meeting core, document library and notifications). Reports delivered: Report 2 v1.1, Report 3 v1.0, Report 4 v1.0, Report 5.0.
 
 Iteration 3: Meeting Audio & AI Processing - FE-09, FE-10 (2 weeks)
 
 Time: 19/10/2026 - 01/11/2026
 
-Iteration goal: Prove and deliver the part of the system that carries the most uncertainty, early enough to change approach if it fails.
+Iteration goal: Deliver meeting audio recording, transcription, speaker identification and AI drafting.
 
 Phases of this iteration:
 
-●  Planning - Set the iteration goal and select FE-09 and FE-10. Because this is the riskiest iteration, the plan reserves time inside it for a second attempt with a different model if the first does not meet the threshold agreed in initial planning.
+●  	Planning - Select FE-09 and FE-10 with contingency buffer for model tuning.
 
-●  Requirements - Elaborate post-meeting, Secretary-only audio upload, audio formats and size limits, informed participant consent, stated purpose, retention dates and recorded erasure. Define editable Vietnamese transcripts and speaker attribution, explicit summary generation/regeneration, review, approval and publication. Processing begins only after the Meeting ends. Select self-hosted or external processing behind a replaceable interface; an external provider may not retain or reuse audio or transcripts. Recorded as Report 3 SRS v1.1.
+●  	Requirements - Define recording, audio upload, consent, retention, transcription and AI draft rules (Report 3 v1.1).
 
-●  Analysis & design - Design an asynchronous processing pipeline behind one replaceable internal provider interface, the media library, transcript editor, consent evidence, retention and erasure handling. Record the provider/model with each result and control any transfer to an external provider. Recorded as Report 4 SDS v1.1.
+●  	Analysis & design - Design the asynchronous audio-processing pipeline and internal AI provider interfaces (Report 4 v1.1).
 
-●  Implementation - Build FE-09 Meeting Audio Upload & Media Library and FE-10 Speaker-Attributed Transcription & Meeting Summary, with the assigned Secretary uploading the meeting audio after the meeting. Attach the uploaded file to the meeting record delivered by increment 2, connect the audio-upload request/reminder to FE-13, implement transcript correction, and support explicit Generate / Regenerate, Approve and Publish actions for the summary.
+●  	Implementation - Build meeting recording, audio upload, transcript editing, Voice ID and AI draft generation.
 
-●  	Testing - Unit tests for upload handling and job processing; an integration test of the whole upload-to-summary flow, recorded in Report 5.2; and a measurement of transcription and summarisation quality on the team's own Vietnamese recordings against the agreed threshold.
+●  	Testing - Run unit and integration tests across the recording-to-draft pipeline and measure output quality (Report 5.2).
 
-●  	Evaluation - Compare the measured quality against the threshold set in initial planning and decide, before half of the project has been spent, whether the feature is delivered as specified, needs a different model, or must be reduced in scope. The decision and its reasoning are recorded in Report 3, reported to the supervisor at the weekly meeting, and become an input to the planning phase of Iteration 4.
+●  	Evaluation - Review transcription and summary quality against thresholds and feed outcomes into Iteration 4.
 
-Increment delivered: Software Package v3.0 - increment 2 plus audio upload, the media library, speaker-attributed transcription and the AI meeting summary with Secretary approval. Reports delivered: Report 2 v1.2, Report 3 - SRS v1.1, Report 4 - SDS v1.1, Report 5.2 - Integration Test.
+Increment delivered: Software Package v3.0 (recording, transcription, Voice ID and AI draft). Reports delivered: Report 2 v1.2, Report 3 v1.1, Report 4 v1.1, Report 5.2.
 
 Iteration 4: Online Meeting Room Management - FE-08 (2 weeks)
 
 Time: 02/11/2026 - 15/11/2026
 
-Iteration goal: Deliver the meeting room, the single largest work package in the plan.
+Iteration goal: Deliver the integrated online meeting room.
 
 Phases of this iteration:
 
-●  Planning - Set the iteration goal and select FE-08 alone, so that the whole iteration is available for it and carries slack. Re-confirm the reduced fallback scope agreed under risk R01 before implementation starts.
+●  	Planning - Dedicate the iteration to FE-08 with capacity buffer and confirmed fallback options.
 
-●  Requirements - Define what the room must do - audio, video, screen sharing, text chat, joining and leaving an existing meeting - the participant count it targets, and the explicit rule that the room itself records nothing. Official attendance is maintained by the Secretary, with online-room presence available only as supporting evidence/pre-fill, and the Secretary performs the separate FE-09 audio-upload flow after the meeting. Recorded as Report 3 - SRS v1.2.
+●  	Requirements - Define real-time audio/video, screen sharing, chat, moderation and presence rules (Report 3 v1.2).
 
-●  	Analysis & design - Select and design around the media server; design signalling and the room lifecycle; capture room-presence evidence that can pre-fill, but does not replace, the official attendance record maintained by the Secretary; and link the room back to the meeting record built in Iteration 2. Recorded as Report 4 - SDS v1.2.
+●  	Analysis & design - Design media-server integration, signalling and room-to-meeting linkage (Report 4 v1.2).
 
-●  Implementation - Build FE-08 Online Meeting Room Management and connect joining/leaving presence to the meeting created in FE-04 so that the Secretary can use it as supporting evidence when recording official attendance.
+●  	Implementation - Build the online meeting room and link participant presence to the meeting record.
 
-●  	Testing - Unit tests; integration tests against the meeting record and the access control; a full-team session to measure audio and video quality at the target participant count; and the first regression pass over the increments of Iterations 1 to 3.
+●  	Testing - Run unit, integration and multi-participant load tests plus regression over prior increments.
 
-●  	Evaluation - Hold a real team meeting inside the room and measure it against the target participant count. Decide whether the full room is delivered as specified or the reduced fallback of R01 is applied, and record the decision.
+●  	Evaluation - Conduct a live team session to verify room stability and confirm final scope.
 
-Increment delivered: Software Package v4.0 - increment 3 plus a browser-based meeting room hosted by TrustCabinet itself. Reports delivered: Report 2 v1.3, Report 3 - SRS v1.2, Report 4 - SDS v1.2, Report 5.2 updated.
+Increment delivered: Software Package v4.0 (self-hosted online meeting room). Reports delivered: Report 2 v1.3, Report 3 v1.2, Report 4 v1.2, Report 5.2.
 
 Iteration 5: Meeting Governance - FE-11, FE-12 (2 weeks)
 
 Time: 16/11/2026 - 29/11/2026
 
-Iteration goal: Turn in-meeting vote tallies and recorded Chair conclusions into signed, sealed meeting minutes.
+Iteration goal: Deliver in-meeting voting and the meeting minutes approval workflow.
 
 Phases of this iteration:
 
-●  Planning - Select FE-11 Voting Management and FE-12 Meeting Minutes & Digital Signing together because each Meeting has one minutes process incorporating its vote tallies and Chair conclusions. Preserve the allocated effort and dates.
+●  	Planning - Select FE-11 and FE-12 together as linked governance workflows.
 
-●  Requirements - Limit Vote creation, opening and casting to an InProgress Meeting. A Vote belongs directly to the Meeting and does not require an Agenda Item. The current Chair creates/configures and opens/closes it; eligible voters – holders of the meeting roles the Chair selects for each Vote (Chair, Secretary, Participant, verified Guest) – may cast one immutable ballot. Support public and secret ballots. After closing, the Chair records Passed, NotPassed or Deferred; ending the Meeting does not require closing Votes, and the Chair may close an Open Vote after the Meeting ends. No time-boxed voting, deadline, quorum or separate Resolution object is delivered. Define minutes from meeting information, attendance, agenda outcomes, approved summary, vote tallies and Chair conclusions; retain signing, revision, invalidation of prior signatures after content changes and explicit Secretary finalization. Recorded as Report 3 SRS v1.3.
+●  	Requirements - Define in-meeting voting rules, Chair conclusions and minutes generation, approval and revision (Report 3 v1.3).
 
-●  Analysis & design - Model Vote under Meeting with tally and Chair conclusion; keep it independent of Agenda Item and omit a separate Resolution entity. Design versioned minutes and signature records, sealed-content immutability, and the template combining approved records with vote results and conclusions. Connect voting calls and signing requests to FE-13 notifications. Recorded as Report 4 SDS v1.3.
+●  	Analysis & design - Model votes, conclusions, minutes revisions and approval notifications (Report 4 v1.3).
 
-●  Implementation - Build FE-11 Voting Management and FE-12 Meeting Minutes & Digital Signing.
+●  	Implementation - Build voting management and meeting minutes preparation and approval.
 
-●  Testing - Verify that voting is accepted only for an InProgress Meeting, only holders of the roles the Chair selected for that Vote may vote (verified Guests included when selected), one ballot cannot be changed, a conclusion requires a Closed Vote and End Meeting does not depend on Open Votes. Test the chain from vote tallies and Chair conclusion plus approved summary to versioned, signed and finalized minutes, including revision and signature invalidation. Record integration and system results in Reports 5.2 and 5.3.
+●  	Testing - Verify voting eligibility, ballot rules and the end-to-end minutes approval flow (Reports 5.2, 5.3).
 
-●  Evaluation - Demonstrate the lifecycle in order: prepare and publish a Meeting; start it; hold voting, close each Vote and record Chair conclusions; end the Meeting; upload consented audio; review and approve the summary; generate minutes with the tallies and conclusions; sign and finalize them.
+●  	Evaluation - Demonstrate the full meeting lifecycle from voting and conclusions to issued minutes.
 
-Increment delivered: Software Package v5.0 - increment 4 plus in-meeting voting, recorded Chair conclusions and electronically signed meeting minutes. Reports delivered: Report 3 v1.3, Report 4 v1.3, Reports 5.2 and 5.3.
+Increment delivered: Software Package v5.0 (voting and approved meeting minutes).
 
-Iteration 6: Reporting - FE-15 (2 weeks)
+Reports delivered: Report 3 v1.3, Report 4 v1.3, Reports 5.2 and 5.3.
+
+Iteration 6: Reporting & Calendar - FE-14, FE-15 (2 weeks)
 
 Time: 30/11/2026 - 13/12/2026
 
-Iteration goal: Make everything already built visible and actionable, and reach feature completeness.
+Iteration goal: Deliver reporting and calendar features to achieve feature completeness.
 
 Phases of this iteration:
 
-●  Planning - Set the iteration goal and select FE-15. It depends on the earlier increments, which is why they are planned last: there is nothing to display or count until the meeting, audio and governance features exist.
+●  	Planning - Select FE-14 and FE-15 to build on completed core and governance data.
 
-●  	Requirements - Define the figures the reports must produce, their breakdowns by project or other applicable reporting scope and their export format. Recorded as the final detailed version of Report 3.
+●  	Requirements - Finalise reporting metrics, exports, calendar sharing and meeting time search rules (Report 3 final).
 
-●  	Analysis & design - Design the aggregation behind the reporting figures.
+●  	Analysis & design - Design reporting aggregations and free-slot search logic.
 
-●  Implementation - Build FE-15 Reporting & Statistics, completing the feature set baselined in Report 1.
+●  	Implementation - Build reporting, statistics, working calendar and time search modules.
 
-●  	Testing - Unit and integration tests for the new modules, followed by full system testing of the complete product against the functional requirements (Report 5.3) and the non-functional requirements (Report 5.4), and a regression pass over every previous increment.
+●  	Testing - Run unit, integration, full system testing (Reports 5.3, 5.4) and full regression.
 
-●  	Evaluation - Demonstrate the feature-complete system and confirm that every requirement baselined in Report 3 is covered. The remaining open defects are recorded and handed to the deployment phase.
+●  	Evaluation - Demonstrate the feature-complete system and triage remaining defects for deployment.
 
-Increment delivered: Software Package v6.0 - feature complete. Reports delivered: Report 2 v1.4, Report 5.3 and 5.4 - System Test, Report 6 - Software User Guides.
+Increment delivered: Software Package v6.0 (feature complete). Reports delivered: Report 2 v1.4, Reports 5.3 and 5.4, Report 6.
 
 Deployment: Acceptance, Stabilisation & Project Closure (2 weeks)
 
@@ -409,111 +429,77 @@ Time: 14/12/2026 - 27/12/2026
 
 Objectives:
 
-●  	Run acceptance testing against the scripts in Report 5.5: the Test Lead coordinates the session and each script is executed by a member who did not build the feature under test, working from a prepared demonstration data set that includes real Vietnamese meeting audio.
+●  	Execute acceptance testing against agreed scripts with the Product Owner (Report 5.5).
 
-●  	Record the acceptance result as the state of the product against the requirements baselined in Report 3, and hold the formal acceptance session with the Product Owner, Dinh Van Toi, on the same scripts.
+●  	Resolve remaining defects and stabilise the production-ready deployment package.
 
-●  	Fix the defects raised in system and acceptance testing and stabilise the system; no critical defect may remain open at closing.
+●  	Verify deployment against the user and installation guides.
 
-●  	Deploy the final package to the target environment and verify the installation against Report 6 - Software User Guides.
+●  	Finalise all project reports (including Report 7 and Report 2 v1.5) and presentation materials.
 
-●  	Finalise Report 7 - Final Project Document and the final version of every other report, including Report 2 v1.5, and fill in the Actual column of the metrics in Section I.5.
-
-●  	Prepare and rehearse the presentation and the live demonstration.
-
-●  	Hand over the complete source code, documents and deployment package, and close the project with a final review of what the six iterations produced and the lessons learned.
+●  	Hand over the final software package and conduct project closure review.
 
 Deliverables:
 
-●  	Report 5.5: Acceptance Test scripts executed and the acceptance result recorded.
+●  	Executed acceptance test results (Report 5.5) and stabilised system deployment.
 
-●  	All critical and major defects closed; the system stabilised and deployed.
+●  	Finalised project documentation (Report 7, Report 2 v1.5) and presentation package.
 
-●  	Report 7 - Final Project Document and Report 2 v1.5 submitted.
-
-●  	Presentation file delivered and the demonstration rehearsed.
-
-●  	Final software package - source code, documents and deployment package - handed over. Project officially closed.
+●  	Complete source code, documentation and deployment handover.
 
 ### 2. Quality Management
 
-Quality is managed on the principle that a defect is cheapest to remove in the phase that created it. Because the project is built iteratively, every iteration contains its own prevention, review and testing activity rather than deferring quality work to a single test stage at the end: a defect introduced in one increment is found while that increment is still the one being worked on. The team therefore spends effort on prevention and review before a line of test code is written, and then applies four levels of testing, each with its own report in the Report 5 series. The targets these activities are measured against are the quality metrics in Section I.5 - Project Objectives, and every defect found at any level is logged in Jira with a description, reproduction steps, evidence, a severity level and an assigned handler.
+Quality is managed iteratively by embedding defect prevention, peer review and multi-level testing within every iteration rather than deferring quality checks to the end. Defects identified at any stage are logged, prioritised by severity and tracked to resolution in Jira against the project quality targets.
 
 #### 2.1 Defect Prevention
 
-●  	Agree a coding convention, a branching convention and a definition of done during initial planning, before any production code is written, and apply them to every pull request in every iteration.
+●  	Establish shared coding, branching and definition-of-done standards from project start.
 
-●  	Review the architecture and the boundary between the web application and the audio-processing component before Iteration 1 starts, so that interface mistakes are caught on paper rather than in the increment.
+●  	Validate architecture boundaries and high-risk features early through feasibility studies.
 
-●  Carry out the feasibility study of the initial planning phase on the two features that carry the most uncertainty, so that the design of FE-08 and FE-10 rests on measured behaviour rather than assumption.
-
-●  	Maintain a shared list of the defects that recur in the team's work - validation gaps, permission checks missed on an endpoint, unhandled file-upload errors, time-zone handling in the calendar - and check new code against it during review.
-
-●  	The Test Lead reviews the defect-prevention list in the evaluation phase of every iteration and adjusts it from what that iteration actually produced.
-
-●  	Technology-specific prevention is automated in the repository: a shared .editorconfig fixes the formatting rules for every IDE, the CI build treats .NET compiler and analyzer warnings as errors (-warnaserror), and the frontend is checked by oxlint and the TypeScript compiler.
+●  	Enforce automated formatting, static analysis, compiler warnings-as-errors and recurring-defect checklists in CI.
 
 #### 2.2 Reviewing
 
-●  	Review every requirement in the requirements phase of the iteration that will build it: the Business Analyst presents it, the Product Owner confirms it, and the members who will build it and the Test Lead agree its acceptance criteria, so that developer and tester share one reading of it before any code is written.
+●  	Review iteration requirements and acceptance criteria with the Product Owner, BA and Test Lead prior to design.
 
-●  	Review each report version before submission: the Business Analyst reviews content and consistency against Report 1 and Report 3, and the whole team reads the document once before it is sent.
+●  	Review design updates for consistency against earlier increments and review all report drafts prior to submission.
 
-●  	Review all code through GitHub pull requests. No branch is merged into dev without at least one approval; front-end changes are reviewed by the Frontend Lead and back-end changes by the Backend Lead.
-
-●  	Check every pull request against the definition of done: the feature works, unit tests exist and pass, the code follows the convention, and the corresponding Jira task is updated.
-
-●  	Review the design of the current iteration against the design of the previous increments, so that a decision that no longer fits is corrected in the analysis and design phase rather than worked around in code.
+●  	Require pull-request review and lead approval against the definition of done before merging any code.
 
 #### 2.3 Unit Testing
 
-●  	Unit tests are written by the developer who owns the module, in the same iteration as the code, and are run on every push through the CI pipeline.
+●  	Developers write unit tests alongside feature code covering normal, failure and boundary cases, targeting at least 70% coverage of core backend logic.
 
-●  	Each unit under test is covered for the normal case, the failure case and the boundary case - a happy case alone is not accepted at review.
-
-●  	Target coverage is 70% of the core business logic of the backend, excluding generated code and configuration, measured in the testing phase of every iteration.
-
-●  	Results are recorded in Report 5.1 - Unit Test, with the test case ID, preconditions, input and expected output, the verification step (return value, exception, log message), the result type (normal, abnormal, boundary), pass or fail, the execution date and the defect ID where one was raised.
-
-●  	Backend tests are written with xUnit, using Microsoft.AspNetCore.Mvc.Testing for tests that exercise the API end to end and Coverlet to collect coverage; repository tests run against real PostgreSQL and Redis instances in CI rather than fakes. The frontend is checked by the TypeScript compiler and oxlint in CI.
+●  	Automated unit tests and frontend type/lint checks run on every pull request in CI, with results recorded in Report 5.1.
 
 #### 2.4 Integration Testing
 
-●  Integration testing covers the API contract between the front end and the back end, and every point at which the new increment meets the increment delivered by the previous iteration - above all the upload-to-summary flow of FE-09 and FE-10, in which a file uploaded through the web application is processed by the audio component and returns a transcript and a summary.
+●  	Verify frontend–backend API contracts, authorisation rules and cross-module workflows, including audio-to-AI pipelines.
 
-●  	Each endpoint is checked for the correct status code (200, 400, 401, 403, 404, 500), the structure and accuracy of the returned data, and the behaviour of the permission check under a role that is not entitled to the resource.
-
-●  	From Iteration 4 onwards, the integration suite is also run as a regression pass over the earlier increments, so that a change made for the current iteration cannot silently break what was already accepted.
-
-●  	Integration tests are grouped into a shared collection that any member can run against a local or staging environment.
-
-●  	Results are recorded in Report 5.2 - Integration Test, with the test case ID, description, procedure, preconditions, expected and actual results, execution date and tester.
+●  	Run automated integration and regression suites across increments and record results in Report 5.2.
 
 #### 2.5 System Testing
 
-●  	System testing is executed on the staging environment, against the deployed software package rather than a developer machine, and is led by the Test Lead. It is performed in full in Iteration 6, once the product is feature complete, on the test cases written progressively from Iteration 5 onwards.
+●  	Execute end-to-end functional workflows and non-functional checks on the staging environment once feature complete.
 
-●  Functional requirements are tested along the complete flow: an Organizer schedules a Meeting and assigns the first Secretary; the Secretary prepares the agenda, roster and authorized documents; the Meeting Approver reviews it; the Organizer publishes the approved Meeting and invitations are sent. The Chair starts it, attendees participate, eligible internal users vote, Votes are closed and the Chair records conclusions before ending it. Afterwards, the Secretary uploads consented audio, corrects the transcript, generates and approves the summary, and compiles minutes containing the vote tallies and Chair conclusions for signing and finalization.
-
-●  	Non-functional requirements - response time, concurrent participants in a meeting room, audio file size and processing time, and the access-control rules - are tested separately and recorded in Report 5.4.
-
-●  	Results are recorded in Report 5.3 - System Test (FRs) and Report 5.4 - System Test (NFRs), each with the test case ID, description, procedure, preconditions, expected and actual results, test date and tester.
-
-●  	The system moves into the deployment phase only when no critical defect remains open.
+●  	Record functional and non-functional results in Reports 5.3 and 5.4; resolve all critical defects before deployment.
 
 #### 2.6 Acceptance Testing
 
-●  	Acceptance criteria are derived from the requirements baselined in Report 3 and from the list of critical use cases agreed with the Product Owner in the requirements phase of each iteration. Each criterion is mapped to a script in Report 5.5.
+●  	Perform independent manual acceptance testing on staging against baselined criteria using prepared test data (Report 5.5).
 
-●  	Acceptance testing is performed in the deployment phase, manually, on the staging environment. The Test Lead coordinates the session and each script is executed by a member who did not build the feature under test, using a prepared demonstration data set that includes real Vietnamese meeting audio.
+●  	Conduct formal acceptance with the Product Owner and ensure no critical or major defects remain open before handover.
 
-●  	This internal session establishes that the product meets the requirements baselined in Report 3. Formal acceptance is then given by the Product Owner, Dinh Van Toi, in an acceptance session on the same scripts, and its result is recorded in Report 5.5.
+#### 2.7 AI-Assisted Quality Control
 
-●  	Because each increment has already been demonstrated and assessed in the evaluation phase of its own iteration, acceptance testing confirms the product as a whole rather than discovering its features for the first time.
+●  	AI assistants are used across requirements, implementation, testing and documentation strictly as drafting support.
 
-●  	Defects raised during the session are logged in Jira with the same detail as any other defect and triaged immediately by severity.
+●  	All AI usage follows shared team guidelines and checklists rather than ad-hoc prompts, keeping deliverables consistent with project scope and standards.
 
-●  	When every acceptance criterion has been met and no major defect remains open, the team records the result and the system is prepared for the final handover.
+●  	Human team members remain fully accountable: every AI-assisted deliverable must pass automated checks, peer and lead review, independent testing and Business Analyst final review before closure.
+
+●  	Each work item follows the same steps: the developer gives the AI assistant the approved requirement and the team's guidelines; the AI assistant drafts the backend, its tests and the frontend; the developer reads and runs every change on desktop and phone; automated build, test and architecture checks run on every pull request; a second team member reviews the pull request, and only a team member may approve and merge it; the Business Analyst then brings the requirements in line with the delivered code, and the Test Lead's independent test round closes the item.
 
 ### 3. Project Training Plan
 
@@ -525,8 +511,7 @@ Quality is managed on the principle that a defect is cheapest to remove in the p
 | WebRTC and media-server fundamentals, in preparation for FE-08 | All members, led by LocHD | Week 1: 2 days (feasibility study); Week 7: 1 day before Iteration 4 |
 | Speech-to-text and speaker diarisation for Vietnamese audio, in preparation for FE-10 | HaiTV, LocHD, HuyNQ | Week 1: 2 days (feasibility study); Week 5: 1 day before Iteration 3 |
 | Test case design, test levels and the Report 5 templates | All members, led by HuyNT | Week 3: 2 days |
-| Digital signature concepts: hashing, signing and sealing a document, audit trail | LocHD, HuyNT | Week 9: 1 day before Iteration 5 |
-| ASP.NET Core 10 Minimal API, Entity Framework Core 10 and the Domain / Infrastructure / Web project structure, with the backend coding convention | All members | Week 1-2: 3 days |
+| ASP.NET Core 10 Minimal API, Entity Framework Core 10 and the Domain / Application / Infrastructure / Web project structure, with the backend coding convention | All members | Week 1-2: 3 days |
 | React 19, TypeScript, Vite and React Router, with the feature-based frontend structure | All members | Week 1-2: 3 days |
 | PostgreSQL 17 with EF Core code-first migrations, and Redis for refresh tokens | All members | Week 2: 2 days |
 
@@ -535,6 +520,8 @@ Quality is managed on the principle that a defect is cheapest to remove in the p
 The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the front end; the Business Analyst owns the requirements and the project documentation; and the Backend Lead and the Test Lead own the back end and testing respectively. Because five members cannot cover fifteen active features in specialised silos, and because every iteration passes through requirements, design, implementation and testing within two weeks, each member works across more than one phase and writes code in both layers. A lead role therefore means accountability for the decisions, the review and the quality of that area, not exclusive ownership of the work in it.
 
 Figure 2: Project organisational chart
+
+View the full-size image on Google Drive
 
 | # | Member | Roles |
 | --- | --- | --- |
@@ -545,6 +532,7 @@ Figure 2: Project organisational chart
 | 5 | Hoang Duc Loc | Backend Lead; Member (Backend) |
 | 6 | Nguyen Truong Huy | Test Lead, Quality Assurance; Member (Frontend, Test) |
 | 7 | Nguyen Quang Huy | Architecture, Member (Backend, Frontend) |
+| 8 | AI Coding Assistants | Managed Support Member (non-accountable); assists with drafting code, test cases and documentation under team guidelines; holds no decision or approval authority |
 
 Responsibilities for the work packages listed in Section I.3 are assigned with a RACI chart, in which:
 
@@ -558,48 +546,48 @@ Responsibilities for the work packages listed in Section I.3 are assigned with a
 
 The responsibility assignment for this project is therefore as follows.
 
-RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed
+RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assisted Drafting (human-verified)
 
-| Responsibility | HaiTV | KhanhPG | LocHD | HuyNQ | HuyNT |
-| --- | --- | --- | --- | --- | --- |
-| Documents and Reports |  |  |  |  |  |
-| Report 1: Project Introduction | C | A/R | C | C | C |
-| Report 2: Project Management Plan | A/R | C | C | C | C |
-| Report 3: Software Requirement Specification | R | A/R | R | R | C |
-| Report 4: Software Design Specification | A/R | R | R | R | I |
-| Report 5: Test Documentation and test reports | C | R | R | R | A/R |
-| Report 6: Software User Guides | A/R | R | R | R | R |
-| Report 7: Final Project Document | A/R | R | R | R | R |
-| Presentation slides and demo | A/R | R | R | R | R |
-| Analysis and Design |  |  |  |  |  |
-| System architecture design | C | C | A/R | R | I |
-| Use case diagram and main workflow | R | A/R | R | R | C |
-| Database design | C | I | A/R | R | I |
-| Class, sequence and package diagrams | R | R | A/R | R | I |
-| UI design and mock-up | C | A/R | I | R | C |
-| Audio processing and AI summary design (FE-09, FE-10) | C | I | A/R | R | C |
-| Online meeting room design (FE-08) | C | R | A/R | R | C |
-| Implementation |  |  |  |  |  |
-| Decide the technology and tools to be used | A | C | R | C | C |
-| Coding convention and definition of done | C | R | A/R | R | R |
-| Frontend implementation | A/R | R | R | R | R |
-| Backend implementation | R | R | A/R | R | R |
-| Source code control and pull-request review | R | I | A/R | R | I |
-| CI pipeline and deployment to the staging environment | R | I | A/R | R | C |
-| Keeping track of development work in Jira | A/R | R | R | R | R |
-| Test |  |  |  |  |  |
-| Test plan and test strategy | C | I | I | I | A/R |
-| Unit test cases and execution | R | R | R | R | A |
-| Integration and regression test cases and execution | I | R | R | R | A/R |
-| System test cases and execution | C | R | R | R | A/R |
-| Acceptance test scripts and support | R | R | R | R | A/R |
-| Defect logging, triage and tracking | R | R | R | R | A/R |
-| Project Management |  |  |  |  |  |
-| Iteration planning and work allocation | A/R | R | R | R | R |
-| Iteration evaluation and re-planning | A/R | R | R | R | R |
-| Communication with the supervisor | A/R | I | C | I | I |
-| Risk monitoring and change request handling | A/R | C | C | C | C |
-| Document and configuration management | R | A/R | R | R | R |
+| Responsibility | HaiTV | KhanhPG | LocHD | HuyNQ | HuyNT | AI (R*) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Documents and Reports |  |  |  |  |  |  |
+| Report 1: Project Introduction | C | A/R | C | C | C | R* |
+| Report 2: Project Management Plan | A/R | C | C | C | C | R* |
+| Report 3: Software Requirement Specification | R | A/R | R | R | C | R* |
+| Report 4: Software Design Specification | A/R | R | R | R | I | R* |
+| Report 5: Test Documentation and test reports | C | R | R | R | A/R | R* |
+| Report 6: Software User Guides | A/R | R | R | R | R | R* |
+| Report 7: Final Project Document | A/R | R | R | R | R | — |
+| Presentation slides and demo | A/R | R | R | R | R | — |
+| Analysis and Design |  |  |  |  |  |  |
+| System architecture design | C | C | R | A/R | I | R* |
+| Use case diagram and main workflow | R | A/R | R | R | C | R* |
+| Database design | C | I | A/R | R | I | R* |
+| Class, sequence and package diagrams | R | R | A/R | R | I | R* |
+| UI design and mock-up | C | A/R | I | R | C | R* |
+| Audio processing and AI summary design (FE-09, FE-10) | C | I | A/R | R | C | — |
+| Online meeting room design (FE-08) | C | R | A/R | R | C | — |
+| Implementation |  |  |  |  |  |  |
+| Decide the technology and tools to be used | A | C | R | C | C | — |
+| Coding convention and definition of done | C | R | A/R | R | R | R* |
+| Frontend implementation | A/R | R | R | R | R | R* |
+| Backend implementation | R | R | A/R | R | R | R* |
+| Source code control and pull-request review | R | I | A/R | R | I | R* |
+| CI pipeline and deployment to the staging environment | R | I | A/R | R | C | R* |
+| Keeping track of development work in Jira | A/R | R | R | R | R | — |
+| Test |  |  |  |  |  |  |
+| Test plan and test strategy | C | I | I | I | A/R | — |
+| Unit test cases and execution | R | R | R | R | A | R* |
+| Integration and regression test cases and execution | I | R | R | R | A/R | R* |
+| System test cases and execution | C | R | R | R | A/R | R* |
+| Acceptance test scripts and support | R | R | R | R | A/R | R* |
+| Defect logging, triage and tracking | R | R | R | R | A/R | — |
+| Project Management |  |  |  |  |  |  |
+| Iteration planning and work allocation | A/R | R | R | R | R | — |
+| Iteration evaluation and re-planning | A/R | R | R | R | R | — |
+| Communication with the supervisor | A/R | I | C | I | I | — |
+| Risk monitoring and change request handling | A/R | C | C | C | C | — |
+| Document and configuration management | R | A/R | R | R | R | R* |
 
 ### 5. Project Communications
 
@@ -612,56 +600,45 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed
 | Iteration Evaluation Meeting | All team members; Product Owner (Dinh Van Toi) for the increment demonstration | Close the iteration: demonstrate the increment to the Product Owner, assess it against the iteration goal, review the effort consumed, the defects found and the unfinished items, and agree what changes in the next iteration. | Last day of each iteration (1 - 2 hours) | Google Meet or on campus; Jira, notes in Google Docs |
 | Supervisor Meeting | Supervisor (HungNQ), all team members | Report progress against the plan, demonstrate the latest increment, raise technical problems and risks, and obtain academic guidance and feedback on the report drafts. The supervisor advises and reviews; he does not decide the product requirements. | Weekly, at the time agreed with the supervisor | On campus or Google Meet; minutes in Google Docs |
 | Technical Discussion | The members concerned, led by the relevant technical lead | Resolve a design or integration question that is too detailed for the progress meeting - an API contract, a database change, a media or audio-pipeline problem. | As needed, called by any member | Google Meet; decision recorded in the Jira task or the design document |
-| Document Review | Business Analyst (KhanhPG) and the members who wrote the section | Review a report version for content, consistency with Report 1 and Report 3, and template compliance before it is submitted. | Before every report submission | Google Docs comments; Change Log updated in the document |
+| Document Review | Business Analyst (KhanhPG) and the members who wrote the section | Review a report version for content, consistency with Report 1 and Report 3, and template compliance before it is submitted. | Before every report submission | Pull-request review on GitHub and comments on Google Drive; Change Log updated in the document |
 | Quick Communication | All team members, supervisor when needed | Ask a short question, share a link or a status update, and get fast feedback on a small issue. | Any time | Messenger, Zalo |
 
 ### 6. Configuration Management
 
 #### 6.1 Document Management
 
-All project documents are kept in a single shared Google Drive folder owned by the team and organised into subfolders per report series (Report 1 to Report 7, plus Project Tracking and Meeting Minutes). Only the five members and the supervisor have access; the supervisor has comment and view rights on the current version of every report.
+All project documents are maintained in a shared Google Drive folder organised by deliverable type, with edit access restricted to team members and view/comment access for the supervisor.
 
-Documents are drafted and reviewed in Google Docs and Google Sheets, which keeps a complete version history showing who changed what and when, so a change can always be traced or reverted and two members editing the same section do not overwrite each other. The final submitted artefact is exported to the .docx or .xlsx format required by the course template, because the template formatting must be preserved exactly.
+Report sources (.docx and .xlsx) are version-controlled in the Git repository alongside Markdown snapshots for pull-request review, then published to Drive in place so links remain unchanged.
 
-Every document carries a version number and a Change Log table as its first section. Because the product is built iteratively, the documents are written the same way: Report 3 and Report 4 grow by one version in each iteration, elaborating only the features that iteration delivers, and Report 2 is revised whenever the evaluation phase of an iteration changes the plan. A version is numbered v0.9 while it is a draft under review, v1.0 when it has been reviewed and submitted, and v1.1, v1.2 and so on for each subsequent revision. Every change to a submitted version adds one row to the Change Log recording the date, whether the change is an addition, a modification or a deletion, the member in charge and a description of the change. A submitted file is named in the form Report-N_Name_vX.Y.docx so that the version is visible without opening the file.
-
-A change that affects the product scope, the schedule or the committed effort is not made directly in the document. It is raised as a change request in the evaluation phase of the current iteration, assessed for its impact on the effort and schedule committed in Section I.3, decided by the Team Leader together with the Business Analyst - and, when it alters the product scope, approved by the Product Owner - and reported to the supervisor at the weekly meeting. Only then is it applied - to this plan first, and to the affected reports afterwards, each with its own Change Log entry.
-
-The Business Analyst (KhanhPG) is accountable for document management: for the folder structure, for checking that a version is reviewed before it is submitted, and for keeping the Change Log of every report complete.
+Each document follows semantic versioning (v0.9 for draft, v1.0+ for submitted baselines) and records revisions in its Change Log. Changes impacting scope, schedule or effort require formal approval before updating baselines, under the accountability of the Business Analyst.
 
 #### 6.2 Source Code Management
 
-All source code is kept in a private GitHub repository owned by the team. Only the five members and the supervisor have access. The repository holds the front end, the back end, the audio-processing component, the database migration scripts and the deployment configuration, so that one commit history covers the whole system.
+All application code, migrations, deployment configs and report sources reside in a single GitHub repository using a two-branch model with short-lived task branches:
 
-The team follows a three-level branching model:
+●  	app - Main integration branch; every pull request runs CI checks and merges auto-deploy to the staging server.
 
-●  	main - the stable branch. It always holds the latest released increment and is the branch a demonstration or a deployment is taken from. Nothing is committed to main directly; it only receives merges from dev at the end of an iteration, and every merge is tagged with the increment version (v1.0, v2.0 and so on).
+●  	task branches - Short-lived branches created from app per task and deleted after merge.
 
-●  	dev - the integration branch. Feature branches are merged here through pull requests, and the CI pipeline builds and runs the unit tests on every merge. This is the branch deployed to the staging environment for integration, regression, system and acceptance testing.
+Code enters app only via reviewed pull requests linked to Jira issues with passing CI builds and lead approval; direct pushes are disabled and secrets are excluded from version control.
 
-●  feature branches - one branch per task, created from dev and named after the Jira issue key and a short description (for example FE-10-speaker-diarisation). A member works only in their own feature branch and pushes to it frequently.
-
-Code enters dev only through a pull request. A pull request must describe what it changes, link to its Jira issue, pass the CI build and unit tests, and be approved by at least one reviewer: the Frontend Lead (HaiTV) for front-end changes and the Backend Lead (LocHD) for back-end and audio-pipeline changes. The reviewer checks the code against the coding convention and the definition of done. main is protected so that it cannot be pushed to directly or force-pushed.
-
-Because every increment is built on the one before it, the tag on main at the end of each iteration is the exact code that was demonstrated and accepted in that iteration's evaluation phase. A defect found later can therefore be traced to the increment that introduced it, and a demonstration can always be given from a known good tag rather than from whatever is currently on dev.
-
-Commit messages follow a fixed form - the Jira issue key, the type of change and a short description - so that the history can be read as a list of what was delivered in each iteration. Secrets, credentials and environment files are never committed; they are held as repository or environment secrets and the repository keeps only the example configuration file.
-
-Merge conflicts are resolved by the member who owns the feature branch, with the technical lead of the affected area when the conflict touches shared code. The Backend Lead is accountable for the integrity of the repository and for the branch protection rules.
+Merge conflicts are resolved by the branch owner with support from the relevant technical lead, while the Backend Lead oversees repository integrity and branch protection.
 
 #### 6.3 Tools & Infrastructures
 
 | Category | Tools / Infrastructure |
 | --- | --- |
-| Technology | Backend: ASP.NET Core 10 (C#, Minimal API), JWT bearer authentication and Google sign-in (Google.Apis.Auth). Frontend: React 19, TypeScript, Vite and React Router. Real-time: SignalR for notifications; a planned self-hosted LiveKit SFU provides the WebRTC audio, video and screen-sharing room, with backend-authorized access and Chair controls (FE-08, FE-13). |
-| Database | PostgreSQL 17 through Entity Framework Core 10 (Npgsql), code-first migrations; Redis 8 for refresh tokens |
-| AI model / speech processing | Post-meeting Vietnamese transcription with speaker attribution and reviewed summaries. Processing environment: self-hosted in an internal CPU-only speech worker (ADR-0026, 23/10/2026), behind a replaceable interface. Record the provider/model per result; implement consent, retention and erasure safeguards and prohibit provider retention or reuse. |
+| Technology | Backend: ASP.NET Core 10 (C#, Minimal API) in four projects (Domain, Application, Infrastructure, Web), JWT bearer authentication and Google sign-in (Google.Apis.Auth). Frontend: React 19, TypeScript, Vite and React Router. Real-time: SignalR for notifications; a self-hosted LiveKit SFU provides the WebRTC audio, video and screen-sharing room, with backend-authorized access and Chair controls (FE-08, FE-13). Email: Resend. |
+| Database | PostgreSQL 17 through Entity Framework Core 10 (Npgsql), code-first migrations; Redis 8 for refresh tokens; SeaweedFS (self-hosted, S3-compatible) for document files |
+| AI model / speech processing | Speech: Vietnamese transcription, speaker attribution and Voice ID on a self-hosted CPU-only speech worker (Python, sherpa-onnx). AI draft of the minutes: a self-hosted language model (Ollama) on the team's machines, with a backup machine; no outside AI service is called. The model is recorded with each result; consent, retention and erasure safeguards apply. |
 | IDEs / Editors | Visual Studio Code; Visual Studio or JetBrains Rider for the backend; a shared .editorconfig keeps formatting consistent across IDEs |
 | Diagramming | draw.io (architecture and UML diagrams), Figma (UI mock-up) |
-| Documentation | Google Docs and Google Sheets (drafting and review), Microsoft Office (final .docx and .xlsx deliverables) |
-| Version Control | GitHub (source code), Google Drive (documents) |
-| CI / Build | GitHub Actions: build and test of the backend (with PostgreSQL and Redis services), lint and build of the frontend, on every pull request and every push to main |
+| Documentation | Microsoft Word and Excel (.docx and .xlsx report sources kept in the repository), Google Drive (published copies and supervisor comments) |
+| Version Control | GitHub (source code and report sources), Google Drive (published reports) |
+| CI / Build | GitHub Actions: build and test of the backend (with PostgreSQL and Redis services), lint, unit tests and build of the frontend, on every pull request and every push to app or main; each push to app or main is then deployed to its own server |
 | Development environment | .NET 10 SDK, Node.js 22, Docker Compose (PostgreSQL 17 and Redis 8 for local development) |
-| Deployment server | AWS Lightsail instance running Docker Compose behind Caddy (ADR-0015); to be moved to a larger instance for the speech worker (ADR-0026). |
+| Deployment server | Two AWS Lightsail instances running Docker Compose behind Caddy, one for app and one for the frozen main demonstration. The speech worker runs on a team machine over Tailscale with a backup worker on the server, and the language model on team machines over Tailscale with a backup machine. |
 | Project management | Jira (iteration planning, task, defect and issue management) |
 | Communication | Google Meet (team and supervisor meetings), Messenger and Zalo (quick communication) |
+| AI Assistants | Claude Code and Codex used as managed drafting aids under team guidelines, review checklists and independent verification |

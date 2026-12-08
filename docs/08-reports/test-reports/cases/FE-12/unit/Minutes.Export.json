@@ -22,9 +22,9 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Normal",
-          "note": "UC-58 · BR-412",
+          "note": "UC-69 · BR-139",
           "round1": "Passed",
-          "date1": "2026-11-23",
+          "date1": "2026-11-24",
           "tester1": "Phạm Gia Khánh"
         },
         {
@@ -38,9 +38,9 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-58 · BR-412",
+          "note": "UC-69 · BR-139",
           "round1": "Passed",
-          "date1": "2026-11-23",
+          "date1": "2026-11-24",
           "tester1": "Phạm Gia Khánh"
         },
         {
@@ -54,9 +54,9 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-58 · BR-188 · MSG405",
+          "note": "UC-69 · BR-081 · MSG405",
           "round1": "Passed",
-          "date1": "2026-11-23",
+          "date1": "2026-11-24",
           "tester1": "Phạm Gia Khánh"
         },
         {
@@ -70,10 +70,26 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Boundary",
-          "note": "UC-58",
+          "note": "UC-69",
           "round1": "Passed",
-          "date1": "2026-11-23",
+          "date1": "2026-11-24",
           "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Issued revision of an Internal meeting.",
+            "Actor is a Member who reads the meeting."
+          ],
+          "inputs": "minutesId: the Issued revision; actor: the Member; format: Pdf.",
+          "return": "PDF file built from the minutes content; audit row \"minutes.downloaded\" recorded before delivering the file.",
+          "exception": "N/A",
+          "log": "Audit row minutes.downloaded recorded.",
+          "type": "Normal",
+          "note": "UC-69 · BR-010 · BR-139",
+          "round1": "Passed",
+          "date1": "2026-11-29",
+          "tester1": "Hoàng Đức Lộc"
         }
       ]
     }

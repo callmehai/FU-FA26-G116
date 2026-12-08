@@ -23,7 +23,9 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   bịa phần còn lại. Biên bản theo mẫu không cần câu nói: mẫu điền từ hồ sơ cuộc họp và Thư ký viết tiếp. Bản nháp đã
   tạo trước đó vẫn sửa được như cũ.
 - Server kiểm tra lại quyền ở mọi request.
-- Biên bản của cuộc họp Mật không ai tải được, kể cả Chủ toạ, Thư ký (`MSG405`).
+- Biên bản của cuộc họp Mật không ai tải được, kể cả Chủ toạ, Thư ký (`MSG405`). Tải biên bản (Word hay PDF) của cuộc
+  họp Nội bộ ghi một dòng nhật ký `minutes.downloaded` trước khi trả tệp; không ghi được thì không trả tệp (`MSG403`).
+  Cuộc họp Thường không ghi ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282).
 - Khách không bao giờ thấy biên bản (PO 07/11/2026): Khách không phải người tham dự mà chính sách đọc cuộc họp tính.
 
 ## Dự thảo — `/api/meetings/{id}/summary`
@@ -33,7 +35,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 | `GET` | `/api/meetings/{id}/summary` | `200` `SummaryState` |
 | `POST` | `/api/meetings/{id}/summary` | `202` `MSG384` + `SummaryState`. Đưa vào hàng chờ; dự thảo cũ vẫn đọc được tới khi bản mới xong |
 | `PUT` | `/api/meetings/{id}/summary` | `200` `MSG388`. Body `{ objectives, discussion, conclusions }`. Bỏ trạng thái đã duyệt. Server bỏ dòng trống trong mỗi mục trước khi lưu (AI viết dự thảo cũng không để dòng trống) |
-| `POST` | `/api/meetings/{id}/summary/review` | `200` `MSG391`. Từ đây người dự họp khác xem được |
+| `POST` | `/api/meetings/{id}/summary/review` | `200` `MSG391`. Body `{ confirmed: true }` — người duyệt đã tích "đã đọc và xác nhận nội dung dự thảo"; thiếu hoặc `false` → `400` `MSG486` (Lộc 30/11/2026). Từ đây người dự họp khác xem được. Ghi audit `summary.reviewed` cùng giao dịch với dấu đã duyệt |
 
 ```jsonc
 // SummaryState
@@ -69,6 +71,12 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   AI đang viết vì vậy muộn hơn `generatedAt`, và dự thảo mới ra vẫn báo là chưa có chỗ sửa đó.
 - **`sources`:** khoảng giờ lời thoại của từng phần mục II, để Thư ký đối chiếu với tab Bản ghi.
 - **Kết quả biểu quyết** trong `conclusions` được chép từ dữ liệu phiên biểu quyết, không qua AI.
+- **Hạn của nhiệm vụ** (dòng `- <nhiệm vụ> — <người phụ trách> — <hạn>`) chỉ giữ khi mọi mốc thời gian trong hạn (thứ,
+  ngày, giờ, "mai", "tuần", "tháng") có trong lời thoại, chương trình hoặc kết luận của chủ trì (`DeadlineGrounding`).
+  Ngày 24/11/2026, dự thảo cuộc họp "Test thu hộ 20/11" ghi "trước thứ Tư" cho cả 5 nhiệm vụ dù không ai nói tới thứ Tư:
+  model chép câu ví dụ trong prompt. Bỏ ví dụ đó thì model lại ghi "Quý I năm 2027", chép ví dụ cách viết số trong quy
+  tắc chung, nên quý, năm và mọi con số trong hạn cũng phải có trong hồ sơ (năm của một ngày đầy đủ thì không cần).
+  Hạn không có trong hồ sơ bị bỏ, nhiệm vụ và người phụ trách vẫn giữ.
 - **Lỗi:**
   - `403` `MSG385` khi không phải Chủ toạ hay Thư ký.
   - `409` `MSG386` khi cuộc họp chưa kết thúc (kể cả đang diễn ra) hoặc đã huỷ, `409` `MSG481` khi chưa có câu nói nào, `409` `MSG387` khi AI đang viết (cả khi tạo lại,
@@ -81,7 +89,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 
 | Method | Đường dẫn | Kết quả |
 |---|---|---|
-| `GET` | `/api/meetings/{id}/minutes` | `200` `{ minutes, canManage, draftChangedAt, history, canSubmit, canApprove }` |
+| `GET` | `/api/meetings/{id}/minutes` | `200` `{ minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue }` |
 | `POST` | `/api/meetings/{id}/minutes` | `201` `MSG395`. Body `{ rebuild: false }`; đã có bản nháp thì `409` `MSG399`, gửi `rebuild: true` để thay. Bản mới nhất là bản đính chính thì `rebuild: true` trả `409` `MSG456`. Cuộc họp chưa kết thúc: `409` `MSG398` |
 | `GET` | `/api/minutes/{minutesId}` | `200` cùng dạng `GET …/minutes`, `minutes` là đúng bản `minutesId`: để mở một bản trong `history` |
 | `PUT` | `/api/minutes/{minutesId}` | `200` `MSG396`. Body `{ content, updatedAt }`; `content` là HTML, server lọc rồi lưu và trả lại bản đã lọc |
@@ -98,6 +106,9 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   `GET /api/minutes/{id}` của một bản họ không được thấy trả `404`, không có mã.
 - **`canSubmit`, `canApprove`:** người gọi đang là Thư ký (gửi duyệt) hay Chủ toạ (duyệt, trả lại) của cuộc họp, để màn
   hình hiện đúng nút. Người kiêm cả hai nhận cả hai `true`. Trạng thái biên bản và cuộc họp vẫn do server kiểm khi bấm.
+- **`canIssue`:** người gọi là Chủ toạ và là người tạo, tạo lại, lưu hoặc mở bản đính chính này sau cùng, biên bản còn
+  `Draft` hoặc `Rejected` và cuộc họp đã kết thúc: màn hình hiện nút "Duyệt và ban hành" thay cho "Gửi duyệt"
+  ([ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md)).
 - **`updatedAt`:** chính là giá trị server trả về lần đọc trước. Nếu đã có người lưu sau lần đó, server trả `409`
   `MSG401`, không ghi đè.
 - **Mục I–III:** lấy từ dự thảo hiện có, kể cả khi chưa duyệt. Biên bản nháp cũng chỉ Chủ toạ và Thư ký xem, nên không
@@ -173,11 +184,11 @@ Cuộc họp giữ `Ended` suốt luồng này. Không ký số: PO bỏ hẳn n
 | Method | Đường dẫn | Ai | Kết quả |
 |---|---|---|---|
 | `POST` | `/api/minutes/{minutesId}/submit` | Thư ký hiện tại | `200` `MSG424`. Body `{ updatedAt }`. `Draft` hoặc `Rejected` → `WaitingApproval`; Chủ toạ nhận thông báo `MinutesWaitingApproval` |
-| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt }`. `WaitingApproval` → `Issued`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
+| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt, confirmed: true }` — Chủ toạ đã tích "đã đọc và đồng ý ban hành"; thiếu hoặc `false` → `400` `MSG486`, kiểm tra sau bản cũ (`updatedAt`) (Lộc 30/11/2026). `WaitingApproval` → `Issued`; `Draft` hoặc `Rejected` mà Chủ toạ là người viết sau cùng cũng → `Issued`, không qua gửi duyệt ([ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md)), còn lại → `409` `MSG429`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
 | `POST` | `/api/minutes/{minutesId}/reject` | Chủ toạ hiện tại | `200` `MSG430`. Body `{ reason, updatedAt }`. `WaitingApproval` → `Rejected`; Thư ký nhận thông báo `MinutesReturned` |
 | `POST` | `/api/minutes/{minutesId}/corrections` | Chủ toạ, Thư ký hiện tại | `201` `MSG432`. `minutesId` là bản `Issued` được chọn. Tạo bản `Draft` mới: nội dung của bản đó, `revisionNumber + 1`, `supersedesId` trỏ về bản đó. Không ai nhận thông báo tới khi bản mới ban hành |
 
-Cả bốn trả cùng dạng với `POST …/minutes`: `{ code, message, minutes, canManage, draftChangedAt, history, canSubmit, canApprove }`.
+Cả bốn trả cùng dạng với `POST …/minutes`: `{ code, message, minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue }`.
 
 - **Thứ tự kiểm tra** theo sequence diagram: không đọc được cuộc họp, hoặc không phải Chủ toạ hay Thư ký → `404` không
   mã; người giữ vai còn lại → `403` (`MSG425` khi Chủ toạ gửi duyệt, `MSG428` khi Thư ký duyệt hay trả lại); rồi tới
@@ -215,13 +226,11 @@ nội dung. Chi tiết: [25](25-tu-cap-nhat-khi-nguoi-khac-thay-doi.md).
 | `Ai:ApiKey` | | Tuỳ chọn, gửi kèm dạng `Bearer` |
 | `Ai:TimeoutMinutes` | `15` | Thời gian chờ tối đa cho một lần gọi |
 | `Ai:MaxTokens` | `2048` | Độ dài tối đa của mỗi câu trả lời |
-| `Ai:ApiMaxTokens` | `8192` | Như trên khi viết qua API (ADR-0056): model suy luận như DeepSeek V4.1 tính cả phần suy luận vào đây |
-| `Ai:ApiReasoningEffort` | `none` | Gửi kèm `reasoning_effort` khi viết qua API. `none` tắt phần suy luận của DeepSeek V4.1: đo trên 8 cuộc họp mẫu, nhanh hơn 3–4 lần, chất lượng như cũ, và không còn hết token trước khi trả lời. Để trống thì không gửi (API nào từ chối trường này) |
-| `Ai:ApiParallelism` | `3` | Qua API mỗi mục chương trình đọc cả lời thoại trong một lần (không cắt đoạn 9.000 ký tự như máy local) và viết song song: đây là số mục viết cùng lúc; API trả `429` thì thử lại sau 2 rồi 5 giây (hoặc theo `Retry-After`) |
-| `Ai:EncryptionKey` | | Tuỳ chọn, 32 byte base64: khoá mã hoá key API do quản trị nhập ([ADR-0056](../05-decisions/0056-ai-du-thao-qua-api-cho-hop-thuong.md)). Để trống thì suy ra từ khoá ký token |
+| `Ai:BackupBaseUrl` | | Tuỳ chọn: máy thứ hai chạy cùng model, dùng khi máy chính không nhận kết nối ([ADR-0063](../05-decisions/0063-may-ai-du-phong.md)) |
+| `Ai:ConnectTimeoutSeconds` | `10` | Chờ máy nhận kết nối bao lâu trước khi chuyển sang máy dự phòng |
 
-Trên server test, đặt bằng biến môi trường `Ai__BaseUrl`, `Ai__Model`. Các khoá trên là **máy local**; quản trị có thể cho
-cuộc họp Thường dùng một API thay thế trên màn Máy AI ([18-may-ai.md](18-may-ai.md)), cuộc họp Nội bộ và Mật luôn
-dùng máy local.
+Trên server test, đặt bằng biến môi trường `Ai__BaseUrl`, `Ai__BackupBaseUrl`, `Ai__Model`. Mọi cuộc họp, mọi mức mật,
+đều dùng máy AI của nhóm; không có màn hình nào đổi máy viết dự thảo
+([ADR-0088](../05-decisions/0088-bo-cau-hinh-ai-chi-dung-may-ai-cua-nhom.md), [18-may-ai.md](18-may-ai.md)).
 
 Bộ đo chất lượng trên 8 cuộc họp mẫu: [`tests/ai/`](../../tests/ai/README.md).

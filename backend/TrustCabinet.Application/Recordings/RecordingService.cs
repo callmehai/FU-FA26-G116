@@ -17,8 +17,8 @@ namespace TrustCabinet.Application.Recordings;
 /// </summary>
 public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepository recordings, IUnitOfWork unitOfWork,
     IRecordingStorage storage, IRecordingPlaybackSigner signer, IAuditService audit, ISpeechChangePublisher publisher,
-    ICombinedRecordingService combined, IAudioTranscoder transcoder, TimeProvider clock, IOptions<RecordingOptions> options,
-    ILogger<RecordingService> logger)
+    ICombinedRecordingService combined, IAudioTranscoder transcoder, IPlaybackCopies playbackCopies, TimeProvider clock,
+    IOptions<RecordingOptions> options, ILogger<RecordingService> logger)
     : IRecordingService
 {
     public async Task<RecordingOutcome> ListAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
@@ -32,7 +32,8 @@ public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepo
             var items = await ReadAsync(token => recordings.ListAsync(meetingId, token), ct);
             return new(Data: new RecordingList(meetingId,
                 secretary && RecordingRules.UploadAllowed(meeting.Status) && RecordingRules.TakesUploads(meeting.Mode),
-                items.Select(r => View(r, secretary, export)).ToArray(), RecordingRules.CanRecord(meeting, actorId)));
+                items.Select(r => View(r, secretary, export)).ToArray(), RecordingRules.CanRecord(meeting, actorId),
+                options.Value.MaxUploadBytes));
         }
         catch (PersistenceException ex)
         {
@@ -121,7 +122,14 @@ public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepo
             var (meeting, failure) = await ReadAsync(token => ReadableMeetingAsync(recording.MeetingId, actorId, token), ct);
             if (meeting is null) return new(failure);
             if (recording.Status != RecordingStatus.Available) return new(RecordingFailure.NotFound);
-            return new(Data: signer.Sign(recordingId, clock.GetUtcNow()));
+            var playback = signer.Sign(recordingId, clock.GetUtcNow());
+            // ADR-0094: a WAV plays from its light copy once it is made; until then from the file, and the player asks again.
+            return playbackCopies.Check(new(recording.StoragePath, recording.ContentType, recording.FileName)) switch
+            {
+                PlaybackCopyState.Ready => new(Data: playback with { Url = playback.Url + "&copy=1" }),
+                PlaybackCopyState.Preparing => new(Data: playback with { Preparing = true }),
+                _ => new(Data: playback),
+            };
         }
         catch (PersistenceException ex)
         {
@@ -279,5 +287,6 @@ public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepo
         r.ByteSize, r.DurationMs, r.Source.ToString(), r.Status.ToString(), r.CreatedAt, r.CreatedBy.FullName,
         r.ConsentObtainedAt, r.ConsentPurpose, r.RetainUntil, r.DeletedAt, secretary && r.Status == RecordingStatus.Available,
         r.Transcript?.Status.ToString() ?? "None", export && r.Status == RecordingStatus.Available, r.CreatedById, r.Takes,
-        secretary && r.Status == RecordingStatus.Pending);
+        secretary && r.Status == RecordingStatus.Pending, r.Transcript?.ProgressPercent ?? 0, r.Transcript?.ProcessingStartedAt,
+        r.Transcript?.CompletedAt);
 }

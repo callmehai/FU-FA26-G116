@@ -1040,6 +1040,11 @@ a.menu-item { text-decoration: none; }
    Full width beside the sidebar; the page's own header opens it. Page-level forms keep their
    own reading column (.form-page). */
 .content {
+  /* The containing block of every absolute box in a page that has no positioned ancestor of its own (.visually-hidden
+     labels, mostly), so it scrolls and clips with the page. Placed against the document instead, one far down a long
+     tab made the whole document scroll: a second scrollbar, the sidebar's top cut off and a blank strip under the
+     shell (Lộc 25/11, Bản ghi while a recording was being retranscribed). */
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -2204,13 +2209,13 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
 
 /* ---------- Toasts (components/ToastProvider.tsx) ---------- */
 /* The bottom-right corner is shared: the upload tray sits on --corner-bottom (lifted over the call room's
-   controls), the toasts above it (--upload-tray-h, set by UploadTray). The Secretary's recorder card is moved by
-   hand and pushed by neither, but while it sits low in the toasts' column they start above it (--mic-dock-lift, set
-   by RecorderCard), so a notification never hides the card's status and switch. */
+   controls and the phone's tab bar), the toasts above it (--upload-tray-h, set by UploadTray). The Secretary's
+   recorder card moves nothing: it is dragged by hand, and toasts that followed it jumped around the screen (BA
+   23/11), so they keep their corner and are drawn over the card — a popover, in the top layer — for their few seconds. */
 .toast-stack {
   position: fixed;
   right: 16px;
-  bottom: max(calc(var(--corner-bottom, 16px) + var(--upload-tray-h, 0px)), var(--mic-dock-lift, 0px));
+  bottom: calc(var(--corner-bottom, 16px) + var(--upload-tray-h, 0px));
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -2238,6 +2243,8 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
    count: inside the app shell it starts right of the 72px rail instead. */
 @media (max-width: 720px) {
   body:has(.shell) .toast-stack { left: calc(var(--sidebar-width-collapsed) + 16px); width: auto; }
+  /* The phone shell has no rail (ADR-0070): the bell is in the top bar, so the stack takes the screen's width. */
+  body:has(.shell-phone) .toast-stack { left: 16px; }
 }
 .toast-success .toast-dot { background: var(--chip-emerald-fg); }
 .toast-error { color: var(--danger); }
@@ -3380,11 +3387,13 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
 .agenda-sheet .vote-item:has(.agenda-title:hover) .vote-turnout { background: var(--surface-alt); }
 .agenda-sheet .vote-item:has(.vote-turnout) .agenda-head { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .agenda-sheet .vote-item:last-child:not(.agenda-item-open) .vote-turnout { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+/* The track is --control-line, as the player's seek bar: --surface-alt vanished into the grey head of an open vote,
+   so a vote no one had voted on yet showed no bar at all (BA 23/11). */
 .vote-bar {
   display: block; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden;
-  background: var(--surface-alt); color: var(--brand); appearance: none;
+  background: var(--control-line); color: var(--brand); appearance: none;
 }
-.vote-bar::-webkit-progress-bar { background: var(--surface-alt); }
+.vote-bar::-webkit-progress-bar { background: var(--control-line); }
 .vote-bar::-webkit-progress-value { background: var(--brand); }
 .vote-bar::-moz-progress-bar { background: var(--brand); }
 .vote-body { display: flex; flex-direction: column; gap: 12px; padding: 0 var(--agenda-pad) 12px var(--agenda-indent); }
@@ -3797,6 +3806,8 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
 .prejoin-message { flex: 1; display: grid; align-content: center; justify-items: center; gap: 0; padding: 24px 16px 64px; text-align: center; }
 .prejoin-message h1 { max-width: 640px; margin: 0; font-size: 28px; font-weight: 400; line-height: 36px; }
 .prejoin-message-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+/* ADR-0085 — out of the call with the room mic still on: one line in the page, with its switch, not a floating card. */
+.room-mic-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 16px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 20px; }
 
 /* Too narrow for two columns: the picture on top, the column under it, as Meet stacks them. */
 @media (max-width: 999px) {
@@ -4549,7 +4560,6 @@ body:has(.room) :is(.toast-stack, .upload-tray) { transition: bottom 0.3s var(--
 .recording-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: fit-content; color: var(--muted-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
 .recording-actions { gap: 6px; }
 /* ADR-0041: the room mic's take being recorded — seen by everyone, heard by nobody yet. */
-.recording-live .recording-icon { color: var(--live); }
 .recording-deleted .recording-name { color: var(--muted-ink); font-weight: 500; text-decoration: line-through; }
 .recording-player { grid-column: 2 / -1; width: 100%; margin: 4px 0 0; }
 audio.recording-player { height: 40px; }
@@ -4594,6 +4604,18 @@ audio.recording-player { height: 40px; }
 .transcript-spinner { width: 14px; height: 14px; flex: none; border: 2px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .transcript-spinner { animation: none; } }
+/* A transcript being made: a thin bar on the player's track colour, then one line of per cent, clock and time left. */
+.transcribe-progress { display: flex; flex-direction: column; gap: 6px; }
+.transcribe-bar {
+  display: block; width: 100%; height: 4px; border: 0; border-radius: 2px; overflow: hidden;
+  background: var(--control-line); color: var(--brand); appearance: none;
+}
+.transcribe-bar::-webkit-progress-bar { background: var(--control-line); }
+.transcribe-bar::-webkit-progress-value { background: var(--brand); transition: width .4s ease-out; }
+.transcribe-bar::-moz-progress-bar { background: var(--brand); }
+/* The clock ticks every second: figures of one width keep the line from shaking. */
+.transcribe-clock { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.transcribe-clock, .transcribe-left { color: var(--muted-ink); }
 .transcript { container-type: inline-size; display: flex; flex-direction: column; gap: 8px; }
 .transcript-list { max-height: 480px; border: 1px solid var(--line-soft); border-radius: var(--radius-lg); background: var(--surface); }
 .transcript-editor { display: flex; flex: 1; min-width: 0; max-width: 75ch; flex-direction: column; gap: 6px; }
@@ -4620,6 +4642,7 @@ audio.recording-player { height: 40px; }
 .voice-sample-text > * { white-space: nowrap; }
 .voice-sample-name { color: var(--ink); font-weight: 500; }
 .voice-actions { justify-content: space-between; }
+.mic-select { max-width: 360px; margin-bottom: 14px; }
 .voice-passage { margin: 8px 0 0; padding: 14px 16px; border-radius: var(--radius); background: var(--brand-wash); color: var(--ink); font-size: 16px; line-height: 1.7; }
 .voice-review { display: grid; gap: 8px; margin: 12px 0 0; }
 .voice-review .field-hint { margin: 0; }
@@ -4733,7 +4756,10 @@ audio.recording-player { height: 40px; }
 .tl-body { border-top: 1px solid var(--line); }
 @container (min-width: 880px) {
   .tl-body-split { display: grid; grid-template-columns: minmax(0, 1fr) 260px; }
-  .tl-body-split .tl-speakers { order: 2; align-self: start; max-height: max(490px, 70dvh); overflow-y: auto; border-bottom: 0; border-left: 1px solid var(--line); }
+  .tl-body-split .tl-speakers { order: 2; align-self: start; max-height: max(490px, 70dvh); overflow-y: auto; border-bottom: 0; }
+  /* The divider is the lines' edge, not the speakers': it runs the whole height of the record, not only as far as the
+     few speakers go (Hải, 30/11/2026). */
+  .tl-body-split .tl-list { border-right: 1px solid var(--line); }
 }
 /* The speakers to filter by stay at the top of the page while the record scrolls under them (Hải, 19/11/2026). */
 .tl-speakers { position: sticky; top: -20px; z-index: 2; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); background: var(--surface); }
@@ -4770,7 +4796,10 @@ audio.recording-player { height: 40px; }
 /* The take's number and clock fold or open its lines. */
 .tl-take-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: -6px 0 -6px -6px; padding: 0 8px 0 4px; border: 0; border-radius: var(--radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .tl-take-toggle:hover { background: var(--brand-wash); color: var(--brand); }
-.tl-group.is-folded .tl-take { padding-bottom: 6px; }
+/* A take's line stays at the top of the list while its lines scroll by; the next one slides over it (Khánh, 29/11/2026).
+   It sticks over the list's 6px top padding too, so no sliver of the lines under it shows above it. */
+.tl-take-item { position: sticky; top: -6px; z-index: 1; background: var(--surface); }
+.tl-take-item.is-folded .tl-take { padding-bottom: 6px; }
 @media (pointer: coarse) { .tl-take-toggle { min-height: 40px; margin-block: -10px; } }
 .tl-group:last-child .tl-row-head:last-child .tl-rail::before { display: none; }
 .tl-dot { position: relative; width: 10px; height: 10px; margin-top: 11px; border-radius: 50%; background: var(--control-line); }
@@ -4793,9 +4822,6 @@ audio.recording-player { height: 40px; }
 .tl-play svg { fill: currentColor; }
 .tl-play:hover { text-decoration: underline; text-underline-offset: 2px; }
 .tl-play.is-on { font-weight: 600; }
-.tl-leak { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 26px; padding: 0 10px 0 8px; border-radius: 13px; background: var(--chip-amber-bg); color: var(--chip-amber-fg); font-size: 12.5px; }
-.tl-leak span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tl-leak-words { padding: 0 2px; border-radius: 3px; background: var(--chip-amber-bg); color: var(--chip-amber-fg); }
 .tl-struck-label { margin-left: auto; color: var(--muted-ink); font-size: 12.5px; }
 .tl-content { position: relative; display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 2px 0 8px; }
 .tl-text { flex: 1; min-width: 0; max-width: 75ch; margin: 0; color: var(--ink); font-size: 14.5px; line-height: 1.625; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
@@ -4830,9 +4856,13 @@ audio.recording-player { height: 40px; }
 /* The person button among a line's tools (Select with an icon trigger): the same 28px tool, no field look. */
 .tl-tools .select { flex: none; }
 .select-trigger.select-icon {
-  display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0;
-  border-radius: var(--radius); background: transparent; color: var(--muted-ink); box-shadow: none;
+  display: grid; place-items: center; justify-content: center; align-items: center; width: 28px; height: 28px;
+  min-height: 0; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted-ink);
+  box-shadow: none;
 }
+/* The icon centred whatever the browser makes of the button's box (Khánh 01/12/2026, Windows: the room mic's chevron
+   sat against the button's left edge, where the field trigger's flex row puts its first child). */
+.select-trigger.select-icon > .icon { display: block; margin: auto; }
 .select-trigger.select-icon:hover, .select-trigger.select-icon[aria-expanded="true"] { background: var(--brand-wash); color: var(--brand); }
 /* Borderless, so no border to colour: keyboard focus falls back to the buttons' outline. */
 .select-trigger.select-icon:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -4885,6 +4915,10 @@ audio.recording-player { height: 40px; }
 .mic-status-text { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .mic-clock { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .mic-controls { display: flex; align-items: center; gap: 12px; }
+/* The mic picker beside the switch: a 34px button, 40px for a finger. */
+.mic-controls .select { flex: none; }
+.mic-controls .select-trigger.select-icon { width: 34px; height: 34px; }
+@media (hover: none) { .mic-controls .select-trigger.select-icon { width: 40px; height: 40px; } }
 .mic-toggle { display: grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--brand); color: var(--surface); cursor: pointer; }
 .mic-toggle:hover { background: var(--brand-ink); }
 .mic-toggle.is-on { background: var(--live); }
@@ -4904,8 +4938,6 @@ audio.recording-player { height: 40px; }
 .mic-notice-error { border-color: var(--edge-red); background: var(--chip-red-bg); color: var(--chip-red-fg); }
 /* The page scrolls past the card, so the last row of a list is never left under it. */
 body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px) + 16px); }
-/* Dragging the card into or out of the toasts' column moves them; they glide rather than jump. */
-body:has(.mic-dock) .toast-stack { transition: bottom 0.2s var(--ease-emphasized); }
 /* A phone keeps the sidebar's rail on the left: the card stays clear of it. */
 @media (max-width: 560px) {
   .mic-card { width: min(320px, calc(100vw - var(--sidebar-width-collapsed) - 24px)); }
@@ -4971,6 +5003,8 @@ body:has(.mic-dock) .toast-stack { transition: bottom 0.2s var(--ease-emphasized
 .room-recording-short { display: none; }
 /* The hybrid Secretary's room mic (ADR-0072): says so, does nothing when pressed; the mic button is the switch. */
 .room-recording.is-static { cursor: default; }
+/* The tap could not open the mic: an outlined pill, so it does not read as "recording". */
+.room-recording.is-error { background: var(--surface); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
 .room-recording-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--surface); color: var(--danger); font-size: 11px; line-height: 16px; text-align: center; }
 @media (max-width: 560px) {
   .room-recording-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -5730,31 +5764,6 @@ a.library-crumb:hover { color: var(--brand); text-decoration: underline; text-un
   .minutes-editor-frame .tiptap { padding: 12px; min-height: 360px; }
 }
 
-/* ADR-0056 — Cấu hình AI: where the drafts of ordinary meetings are written. One card under the page header. */
-.ai-settings { display: flex; flex-direction: column; gap: 18px; max-width: 760px; }
-.ai-settings-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.ai-settings-mode .segmented { width: 260px; }
-.ai-settings-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.ai-settings-local { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted-ink); }
-.ai-settings-local strong { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
-.ai-settings-api { min-width: 0; margin: 0; padding: 0; border: 0; }
-.ai-settings-api legend { margin-bottom: 12px; padding: 0; }
-.ai-settings-key { display: flex; gap: 8px; }
-.ai-settings-key input { flex: 1; min-width: 0; }
-.ai-settings-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.ai-settings-foot .form-actions { margin-left: auto; }
-/* What is in use reads as one unit: "deepseek-v4.1-flash" never splits at its hyphen. */
-.ai-settings-foot .field-hint strong { white-space: nowrap; }
-.ai-settings .alert { display: flex; align-items: center; gap: 8px; }
-.alert-success { background: var(--chip-emerald-bg); color: var(--chip-emerald-fg); }
-/* The form differs from what the server uses: said where the Lưu button is, until it is pressed. */
-.ai-settings-dirty { display: inline-flex; align-items: center; gap: 6px; color: var(--warning-ink); font-size: 13px; font-weight: 600; }
-.ai-settings-dirty svg { flex: none; }
-@media (max-width: 720px) {
-  .ai-settings .form-grid { grid-template-columns: 1fr; }
-  .ai-settings-mode .segmented { width: 100%; }
-}
-
 /* ── Ghi chú của Thư ký (SCRUM-30) — one panel for the meeting tab and the call room (ADR-0011) ── */
 .notes-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .notes-room { overflow-y: auto; }
@@ -6031,9 +6040,6 @@ a.library-crumb:hover { color: var(--brand); text-decoration: underline; text-un
 .find-scroll-target { scroll-margin-top: 16px; }
 .find-locked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt); }
 .find-locked-note { margin-left: auto; color: var(--muted-ink); font-size: 13px; }
-.find-role { flex: none; min-width: 84px; color: var(--muted-ink); font-size: 13px; text-align: right; }
-.find-role-chair { color: var(--brand); font-weight: 600; }
-.find-move { display: inline-flex; flex: none; width: 72px; gap: 2px; }
 
 @media (max-width: 960px) {
   .find-layout { grid-template-columns: minmax(0, 1fr); }

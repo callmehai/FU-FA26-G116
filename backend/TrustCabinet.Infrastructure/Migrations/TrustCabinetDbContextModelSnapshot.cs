@@ -130,62 +130,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("TrustCabinet.Domain.Entities.AiProviderSetting", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<string>("ApiBaseUrl")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("api_base_url");
-
-                    b.Property<byte[]>("ApiKeyCiphertext")
-                        .HasColumnType("bytea")
-                        .HasColumnName("api_key_ciphertext");
-
-                    b.Property<string>("ApiKeyHint")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)")
-                        .HasColumnName("api_key_hint");
-
-                    b.Property<string>("ApiModel")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("api_model");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Mode")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
-                        .HasColumnName("mode");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<Guid?>("UpdatedById")
-                        .HasColumnType("uuid")
-                        .HasColumnName("updated_by_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_ai_provider_settings");
-
-                    b.HasIndex("UpdatedById")
-                        .HasDatabaseName("ix_ai_provider_settings_updated_by_id");
-
-                    b.ToTable("ai_provider_settings", (string)null);
-                });
-
             modelBuilder.Entity("TrustCabinet.Domain.Entities.AuditLogEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1402,6 +1346,10 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("issued_at");
 
+                    b.Property<Guid?>("LastEditedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("last_edited_by_id");
+
                     b.Property<Guid>("MeetingId")
                         .HasColumnType("uuid")
                         .HasColumnName("meeting_id");
@@ -1454,6 +1402,9 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_meeting_minutes_created_by_id");
+
+                    b.HasIndex("LastEditedById")
+                        .HasDatabaseName("ix_meeting_minutes_last_edited_by_id");
 
                     b.HasIndex("ReturnedById")
                         .HasDatabaseName("ix_meeting_minutes_returned_by_id");
@@ -1563,10 +1514,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid?>("DelegatedToUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("delegated_to_user_id");
-
                     b.Property<string>("InitialInvitationDeliveryKey")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
@@ -1613,9 +1560,6 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.HasIndex("AttendanceRecordedById")
                         .HasDatabaseName("ix_meeting_participants_attendance_recorded_by_id");
-
-                    b.HasIndex("DelegatedToUserId")
-                        .HasDatabaseName("ix_meeting_participants_delegated_to_user_id");
 
                     b.HasIndex("MeetingId")
                         .IsUnique()
@@ -2390,6 +2334,10 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("language");
 
+                    b.Property<DateTimeOffset?>("ProcessingStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processing_started_at");
+
                     b.Property<int>("ProgressPercent")
                         .HasColumnType("integer")
                         .HasColumnName("progress_percent");
@@ -3138,17 +3086,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Navigation("PresenterGuestInvitation");
                 });
 
-            modelBuilder.Entity("TrustCabinet.Domain.Entities.AiProviderSetting", b =>
-                {
-                    b.HasOne("TrustCabinet.Domain.Entities.User", "UpdatedBy")
-                        .WithMany()
-                        .HasForeignKey("UpdatedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_ai_provider_settings_users_updated_by_id");
-
-                    b.Navigation("UpdatedBy");
-                });
-
             modelBuilder.Entity("TrustCabinet.Domain.Entities.AuditLogEntry", b =>
                 {
                     b.HasOne("TrustCabinet.Domain.Entities.User", "Actor")
@@ -3567,6 +3504,12 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_meeting_minutes_users_created_by_id");
 
+                    b.HasOne("TrustCabinet.Domain.Entities.User", "LastEditedBy")
+                        .WithMany()
+                        .HasForeignKey("LastEditedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_meeting_minutes_users_last_edited_by_id");
+
                     b.HasOne("TrustCabinet.Domain.Entities.Meeting", "Meeting")
                         .WithMany("Minutes")
                         .HasForeignKey("MeetingId")
@@ -3595,6 +3538,8 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Navigation("ApprovedBy");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("LastEditedBy");
 
                     b.Navigation("Meeting");
 
@@ -3642,12 +3587,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_meeting_participants_users_attendance_recorded_by_id");
 
-                    b.HasOne("TrustCabinet.Domain.Entities.User", "DelegatedToUser")
-                        .WithMany()
-                        .HasForeignKey("DelegatedToUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_meeting_participants_users_delegated_to_user_id");
-
                     b.HasOne("TrustCabinet.Domain.Entities.Meeting", "Meeting")
                         .WithMany("Participants")
                         .HasForeignKey("MeetingId")
@@ -3669,8 +3608,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasConstraintName("fk_meeting_participants_users_user_id");
 
                     b.Navigation("AttendanceRecordedBy");
-
-                    b.Navigation("DelegatedToUser");
 
                     b.Navigation("Meeting");
 

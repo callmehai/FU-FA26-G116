@@ -41,8 +41,8 @@ interface Group {
   clips: SpeechClip[]
 }
 
-/** A sentence that is out of the record or probably someone else's stands alone, as in eCab. */
-const standsAlone = (clip: SpeechClip) => clip.excluded || !!clip.leak
+/** A sentence that is out of the record stands alone, as in eCab. */
+const standsAlone = (clip: SpeechClip) => clip.excluded
 
 function groupClips(clips: SpeechClip[]) {
   const groups: Group[] = []
@@ -74,7 +74,6 @@ export function SpeechTimeline({
   startedAt: string | null
 }) {
   const { clips, list } = speech
-  const player = useClipPlayer(clips)
   const [filter, setFilter] = useState<string | null>(null)
   const [removing, setRemoving] = useState<SpeechClip | null>(null)
   const [mineOpen, setMineOpen] = useState(false)
@@ -82,23 +81,32 @@ export function SpeechTimeline({
   const box = useRef<HTMLOListElement>(null)
   const stuck = useRef(true)
 
-  // Speakers in the order they were first heard; their colour follows that order. Each counts the paragraphs its
-  // filter shows (BUGS 21/11: "Xem 26 lượt" counted sentences, and the filtered list showed fewer, merged ones), less
-  // those taken out of the record.
+  // Speakers in the order they were first heard; their colour follows that order. Each counts the sentences its filter
+  // shows, one item each (BUGS 21/11: "Xem 26 câu" must match the filtered list), less those taken out of the record.
   const speakers = useMemo(() => {
     const seen = new Map<string, { id: string; name: string; count: number; slot: number }>()
     for (const clip of clips)
       if (!seen.has(clip.speakerId))
         seen.set(clip.speakerId, { id: clip.speakerId, name: clip.speakerName, count: 0, slot: seen.size })
     for (const speaker of seen.values())
-      speaker.count = groupClips(clips.filter((c) => c.speakerId === speaker.id)).filter((g) => !g.clips[0].excluded).length
+      speaker.count = clips.filter((c) => c.speakerId === speaker.id && !c.excluded).length
     return [...seen.values()]
   }, [clips])
   const slotOf = useMemo(() => new Map(speakers.map((s) => [s.id, s.slot])), [speakers])
   const shownFilter = filter && slotOf.has(filter) ? filter : null
-  const groups = useMemo(
-    () => groupClips(shownFilter ? clips.filter((c) => c.speakerId === shownFilter) : clips),
+  // Filtered to one speaker (Hải, 29/11/2026): each of their sentences stands alone, never joined to their next one
+  // across what others said, and the player's track is theirs only, so it plays one of their sentences after another.
+  const heard = useMemo(
+    () => (shownFilter ? clips.filter((c) => c.speakerId === shownFilter) : clips),
     [clips, shownFilter],
+  )
+  const player = useClipPlayer(heard)
+  const groups = useMemo(
+    () =>
+      shownFilter
+        ? heard.map((clip): Group => ({ key: clip.id, speakerId: clip.speakerId, clips: [clip] }))
+        : groupClips(heard),
+    [heard, shownFilter],
   )
 
   // Like a chat: a new line scrolls into view while the reader is at the bottom, and leaves them alone when not.
@@ -187,13 +195,13 @@ export function SpeechTimeline({
                         type="button"
                         className={on ? 'tl-filter is-on' : 'tl-filter'}
                         aria-pressed={on}
-                        aria-label={on ? undefined : `Xem ${s.count} lượt của ${s.name}`}
+                        aria-label={on ? undefined : `Xem ${s.count} câu của ${s.name}`}
                         onClick={() => setFilter(on ? null : s.id)}
                         data-tooltip={`Chỉ xem lời trên micro của ${s.name}`}
                       >
                         {/* Short, as the time ends a room record's row: the funnel says it filters, the name is beside it. */}
                         <Icon name={on ? 'filterOff' : 'filter'} size={14} />
-                        {on ? 'Bỏ lọc' : `${s.count} lượt`}
+                        {on ? 'Bỏ lọc' : `${s.count} câu`}
                       </button>
                     </li>
                   )
@@ -218,7 +226,6 @@ export function SpeechTimeline({
                 player={player}
                 canEdit={!!list?.canEdit}
                 canExclude={!!list?.canExclude}
-                alone={!!shownFilter}
                 onRemove={setRemoving}
                 onChanged={speech.reload}
               />
@@ -283,12 +290,6 @@ function SaveText({ meetingId }: { meetingId: string }) {
   )
 }
 
-const leakHint = (clip: SpeechClip) =>
-  clip.leak &&
-  (clip.leak.whole
-    ? `Micro của ${clip.leak.speakerName} thu cùng câu này to hơn`
-    : `Phần tô màu có thể là lời của ${clip.leak.speakerName}: micro của họ thu to hơn`)
-
 /**
  * One speaker's run of sentences, read as one paragraph under one name and time (Hải, 19/11/2026): the sentences flow
  * on, each still its own — a click hears it, its time shows on hover or focus — and the tools at the paragraph's end
@@ -300,7 +301,6 @@ function Paragraph({
   player,
   canEdit,
   canExclude,
-  alone,
   onRemove,
   onChanged,
 }: {
@@ -309,8 +309,6 @@ function Paragraph({
   player: ClipPlayer
   canEdit: boolean
   canExclude: boolean
-  /** The record is filtered to one speaker: a sentence played stops at its end (Hải, Khánh 19/11/2026). */
-  alone: boolean
   onRemove: (clip: SpeechClip) => void
   onChanged: () => void
 }) {
@@ -320,7 +318,6 @@ function Paragraph({
   // The paragraph's own length, as a voice message shows it: when it was said is the clock beside the name.
   const length = group.clips.reduce((total, clip) => total + (clip.hasAudio ? clip.durationMs : 0), 0)
   const hearing = group.clips.some((c) => c.id === player.currentId)
-  const leak = first.leak
   const gone = first.excluded && !canExclude
   const [pickedId, setPickedId] = useState<string | null>(null)
   const picked = group.clips.find((c) => c.id === pickedId) ?? first
@@ -380,19 +377,13 @@ function Paragraph({
             <button
               type="button"
               className={hearing && player.playing ? 'tl-play is-on' : 'tl-play'}
-              onClick={() => (hearing && player.playing ? player.toggle() : player.playFrom(first, { alone, then: alone ? group.clips.slice(1) : undefined }))}
+              onClick={() => (hearing && player.playing ? player.toggle() : player.playFrom(first))}
               aria-label={hearing && player.playing ? 'Tạm dừng' : `Nghe lại từ ${wall(first.startedAt)}`}
-              data-tooltip={hearing && player.playing ? 'Tạm dừng' : alone ? (group.clips.length > 1 ? 'Nghe cả đoạn' : 'Nghe câu này') : 'Nghe lại'}
+              data-tooltip={hearing && player.playing ? 'Tạm dừng' : 'Nghe lại'}
             >
               <Icon name={hearing && player.playing ? 'pause' : 'play'} size={12} />
               {length > 0 && formatClock(length)}
             </button>
-          )}
-          {leak && !first.excluded && (
-            <span className="tl-leak" tabIndex={0} data-tooltip={leakHint(first) ?? undefined}>
-              <Icon name={leak.whole ? 'leakWhole' : 'leakPart'} size={14} />
-              <span>{leak.whole ? `Có thể là ${leak.speakerName}` : `Có đoạn của ${leak.speakerName}`}</span>
-            </span>
           )}
           {first.excluded && canExclude && (
             <span
@@ -462,7 +453,7 @@ function Paragraph({
                       player={player}
                       picked={several && clip.id === picked.id}
                       onPick={() => setPickedId(clip.id)}
-                      onPlay={() => player.playFrom(clip, { alone })}
+                      onPlay={() => player.playFrom(clip)}
                     />
                   </Fragment>
                 ),
@@ -505,7 +496,7 @@ function Paragraph({
                     aria-label={`Bỏ khỏi biên bản${which}`}
                     data-tooltip={`Bỏ khỏi biên bản${which}`}
                     disabled={busy}
-                    onClick={() => void exclude(picked, picked.leak ? 'Leak' : 'Other')}
+                    onClick={() => void exclude(picked, 'Other')}
                   >
                     <Icon name="eyeOff" size={16} />
                   </button>
@@ -548,8 +539,6 @@ function Sentence({
   onPlay: () => void
 }) {
   const active = clip.id === player.currentId
-  const leak = clip.leak
-  const leakWords = leak && !leak.whole ? leak.words : null
   const time = wall(clip.startedAt)
   const playable = clip.hasAudio
   return (
@@ -579,8 +568,6 @@ function Sentence({
           starts={clip.wordStartsMs}
           confidence={clip.wordConfidence}
           nowMs={active && player.playing ? player.offsetMs : null}
-          marked={leakWords ? (word) => leakWords.some(([from, to]) => word >= from && word < to) : undefined}
-          markClass="tl-leak-words"
         />
       </span>
       {clip.editedAt && (

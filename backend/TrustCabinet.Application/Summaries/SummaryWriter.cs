@@ -20,8 +20,7 @@ public sealed record MeetingFacts(string Title, IReadOnlyList<AgendaFacts> Agend
 /// those parts and the conclusions the Chair recorded. The vote results never go through the model: they are copied
 /// from the data, as eCab's <c>grounded</c> re-inserts them, because the tally is legally operative.
 /// </summary>
-public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars = SummaryWriter.LocalChunkChars,
-    string? extraRule = null)
+public sealed partial class SummaryWriter(ILanguageModel model)
 {
     public const string ObjectivesHeading = "I. Mục tiêu và phạm vi cuộc họp";
     public const string DiscussionHeading = "II. Nội dung thảo luận và đánh giá";
@@ -36,21 +35,34 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
     internal const int LocalChunkChars = 9000;
     private static readonly TimeZoneInfo Hanoi = FindHanoi();
 
-    /// <summary>The rules below, plus the hosted harness's own rule when there is one; the in-house path sends the rules alone.</summary>
-    private string SystemPrompt => extraRule is null ? Rules : Rules + "\n" + extraRule.Trim();
-
     // eCab's _IDENTITY_RULE, _DIGITS and _FORMAT_RULES, each written down after a wrong draft on real data.
     private const string Rules = """
         Bạn là thư ký cuộc họp của một cơ quan nhà nước Việt Nam, soạn bằng tiếng Việt dự thảo nội dung biên bản theo văn phong hành chính (Nghị định 30).
         Quy tắc bắt buộc:
         - Chỉ dùng thông tin có trong hồ sơ được cung cấp. Không suy đoán, không thêm số liệu, tên người, sự việc hay kết luận không có trong hồ sơ.
         - Thành phần tham dự KHÔNG do bạn viết; không liệt kê người tham dự.
-        - Nhãn "Người nói 1", "Người nói 2" là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai.
         - SỐ VIẾT BẰNG CHỮ SỐ: lời thoại là lời nói nên đọc số thành chữ; khi viết phải đổi sang chữ số như văn bản hành chính, ví dụ "ba trăm tám mươi triệu đồng" viết "380 triệu đồng", "mười hai máy tính bảng" viết "12 máy tính bảng", "quý một năm hai không hai bảy" viết "quý I năm 2027".
         - Lời thoại do máy nhận dạng giọng nói chép lại, viết thường và có thể sai chính tả: viết hoa đúng tên riêng ("sở nội vụ" viết "Sở Nội vụ"), bỏ từ đệm, đổi từ tiếng Anh sang tiếng Việt hành chính ("deadline" viết "thời hạn", "server" viết "máy chủ"); hiểu theo ngữ cảnh nhưng không bịa thêm.
         - Trả lời bằng văn bản thuần, viết hoa đúng chính tả tiếng Việt: không Markdown (không #, không **, không bảng), không JSON, không thêm lời dẫn hay giải thích. Cấm emoji và ký hiệu.
         - Hồ sơ dù rất ít cũng tóm tắt những gì có: không từ chối, không hỏi lại, không xin thêm dữ liệu.
         """;
+
+    /// <summary>
+    /// The rules for one meeting. The voices left unnamed are listed by the labels this transcript has, and only when it
+    /// has some: written as an example ("Người nói 1", "Người nói 2"), the 7B model put both into drafts of meetings where
+    /// every voice was named (Lộc, 29/11/2026).
+    /// </summary>
+    internal static string RulesFor(IReadOnlyList<TranscriptLine> lines)
+    {
+        var unnamed = lines.Select(l => l.Speaker).Where(s => UnnamedVoice().IsMatch(s)).Distinct()
+            .OrderBy(s => s.Length).ThenBy(s => s, StringComparer.Ordinal).ToList();
+        if (unnamed.Count == 0) return Rules;
+        var labels = string.Join(", ", unnamed.Select(s => $"\"{s}\""));
+        return Rules + $"\n- {labels} là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai. Không dùng nhãn nào khác cho người nói.";
+    }
+
+    [GeneratedRegex(@"\ANgười nói( \d+)?\z")]
+    private static partial Regex UnnamedVoice();
 
     public async Task<SummaryDraft> WriteAsync(MeetingFacts facts, CancellationToken ct)
     {
@@ -60,7 +72,7 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
         for (var i = 0; i < parts.Count; i++)
         {
             var part = parts[i];
-            var text = part.Lines.Count == 0 ? NoDiscussion : await SummarisePartAsync(facts, part, ct);
+            var text = part.Lines.Count == 0 ? NoDiscussion : Paragraph(await SummarisePartAsync(facts, part, ct), NoAgenda(facts));
             if (part.Presenter is not null && part.Lines.Count == 0) text = $"{part.Presenter} trình bày nội dung. {NoDiscussion}";
             written.Add((part.Title, text));
             if (i > 0) discussion.Append('\n');
@@ -168,11 +180,12 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
                     ? "Viết phần tóm tắt nội dung này: "
                     : $"Viết phần tóm tắt nội dung này, câu đầu nêu {part.Presenter} trình bày (người trình bày lấy từ dòng NGƯỜI TRÌNH BÀY, KHÔNG lấy người nói trong bản ghi); ")
                 + "rồi tóm tắt DIỄN BIẾN thảo luận lấy từ bản ghi: ý kiến nêu ra, số liệu, ý kiến khác nhau, ghi đúng tên hoặc nhãn người nói. "
-                + "KHÔNG chép lại kết luận ở phần này. Tối đa 250 chữ. Mỗi đoạn văn viết liền trên một dòng, không để dòng trống; liệt kê ngắn thì mỗi ý một dòng bắt đầu bằng \"- \". ")
+                + OffTopicRule
+                + "KHÔNG chép lại kết luận ở phần này. Tối đa 250 chữ. " + ParagraphRule(noAgenda) + " ")
                 .AppendLine(noAgenda ? IssueRule
                     : chunk.Sum(l => l.Text.Length) < FewWords ? $"Nếu bản ghi không nói gì về nội dung này, chỉ trả lời đúng câu: {NoDiscussion}"
                     : "");
-            var answer = Clean(await model.CompleteAsync(SystemPrompt, prompt.ToString(), ct));
+            var answer = Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct));
             // The model also tacks the "nothing said" sentence onto a real summary; only a bare answer means nothing was said.
             var rest = answer.Replace(NoDiscussion, "").Trim();
             pieces.Add(rest.Length > 40 ? rest : answer);
@@ -185,9 +198,10 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
             .AppendLine($"NỘI DUNG: {part.Title}")
             .AppendLine().AppendLine("CÁC ĐOẠN TÓM TẮT THEO THỨ TỰ THỜI GIAN:");
         foreach (var piece in useful) merge.AppendLine(piece).AppendLine();
-        merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp.");
+        merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp. "
+            + ParagraphRule(noAgenda));
         if (noAgenda) merge.AppendLine(IssueRule + " Vấn đề trùng nhau giữa các đoạn thì gộp làm một.");
-        return Clean(await model.CompleteAsync(SystemPrompt, merge.ToString(), ct));
+        return Clean(await model.CompleteAsync(RulesFor(facts.Lines), merge.ToString(), ct));
     }
 
     private async Task<(string Objectives, string Conclusions, string Tasks)> OverviewAsync(MeetingFacts facts,
@@ -204,17 +218,48 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
         if (facts.Agenda.Count == 0) prompt.AppendLine("Không có.");
         prompt.AppendLine().AppendLine("TÓM TẮT THẢO LUẬN TỪNG NỘI DUNG:");
         foreach (var (title, text) in parts) prompt.AppendLine($"- {title}: {text}");
+        var handOut = TaskGrounding.HandOutLines(facts);
+        if (handOut.Count > 0)
+        {
+            prompt.AppendLine().AppendLine("CÂU GIAO VIỆC TRONG BẢN GHI (người nói: lời nói):");
+            foreach (var line in handOut) prompt.AppendLine($"- {line}");
+        }
         prompt.AppendLine()
             .AppendLine("Viết đúng ba phần, mỗi phần mở đầu bằng nhãn của nó trên một dòng riêng, không thêm ký hiệu:")
             .AppendLine("MỤC TIÊU:")
             .AppendLine("Một đến hai đoạn ngắn (khoảng 100 chữ) nêu mục tiêu và phạm vi cuộc họp, suy ra từ tên cuộc họp và chương trình.")
             .AppendLine("KẾT LUẬN:")
-            .AppendLine("Kết luận của chủ trì, mỗi nội dung một dòng \"- <tên nội dung>: <kết luận>\": theo dòng \"Kết luận của chủ trì\" của nội dung đó; nội dung không có dòng kết luận thì lấy từ lời kết luận, lời giao việc của chủ trì trong phần tóm tắt; không có thì bỏ nội dung đó. Không có kết luận nào thì ghi: Không có.")
+            .AppendLine("Kết luận của chủ trì, mỗi nội dung một dòng \"- <tên nội dung>: <kết luận>\": theo dòng \"Kết luận của chủ trì\" của nội dung đó; nội dung không có dòng kết luận thì chỉ lấy khi phần tóm tắt ghi rõ chủ trì hoặc cuộc họp đã chốt, thống nhất, quyết định một điều. "
+                + "Nội dung được trình bày, ý kiến, đề xuất, câu hỏi KHÔNG phải là kết luận. Nội dung không có kết luận thì bỏ hẳn, không viết dòng \"Không có\" cho nó. Không có kết luận nào thì chỉ ghi: Không có.")
             .AppendLine("NHIỆM VỤ:")
-            .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Hạn chép ĐÚNG như hồ sơ nói, kể cả hạn tương đối (\"trước thứ Tư\"), không tự tính ra ngày khác; không nói hạn thì bỏ phần hạn. Không có nhiệm vụ nào thì ghi: Không có.")
+            .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Lấy nhiệm vụ từ mục CÂU GIAO VIỆC TRONG BẢN GHI: mỗi câu giao cho một người cụ thể một việc cụ thể là một dòng, người phụ trách là người được gọi tên hoặc người tự nhận làm, KHÔNG phải người nói câu giao việc; câu chỉ hỏi, kể lại hoặc đùa thì bỏ. Phần <nhiệm vụ> viết lại ngắn gọn (động từ và việc), KHÔNG chép nguyên câu, không ghi tên người và hạn trong phần này. Không có mục đó thì chỉ ghi việc mà phần tóm tắt nói rõ có người được giao hoặc tự nhận làm; ý kiến, đề xuất, nội dung trình bày, tính năng được mô tả KHÔNG phải là nhiệm vụ. Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
             .AppendLine("KHÔNG viết kết quả biểu quyết: hệ thống tự chép từ dữ liệu.");
-        return ParseOverview(Clean(await model.CompleteAsync(SystemPrompt, prompt.ToString(), ct)));
+        var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct)));
+        // The model still sets deadlines nobody said (Hải, 24/11/2026): a deadline the record does not name is dropped.
+        return (objectives, TaskGrounding.Conclusions(WithoutEmptyConclusions(conclusions), facts),
+            TaskGrounding.Apply(DeadlineGrounding.Apply(tasks, facts), facts));
     }
+
+    /// <summary>
+    /// Talk the 7B model must leave out of a summary. On twelve real meetings (30/11/2026) it turned a chat about solving
+    /// a Rubik's cube into "handling the edges of the meeting flow" and misheard words into new topics.
+    /// </summary>
+    private const string OffTopicRule = "BỎ QUA chuyện ngoài lề không thuộc công việc của cuộc họp (chuyện riêng, ăn uống, sinh nhật, thời tiết, trò chơi, đùa, thử micro \"a lô\", hỏi nghe rõ không) "
+        + "và câu máy nhận dạng sai không hiểu được nghĩa: không tóm tắt, không suy ra chủ đề mới từ chúng. Chỉ ghi một ý cho một người khi dòng lời thoại của ý đó ghi đúng người ấy. ";
+
+    /// <summary>
+    /// A conclusion line per discussed item that only says there is none ("- Báo cáo: Không có.") is dropped; with no line
+    /// left the section reads "Không có.". On the 22/11 meeting the model wrote twenty such lines (30/11/2026).
+    /// </summary>
+    internal static string WithoutEmptyConclusions(string conclusions)
+    {
+        var kept = conclusions.Split('\n').Where(l => !EmptyConclusion().IsMatch(l.Trim())).ToList();
+        var text = string.Join('\n', kept).Trim();
+        return text.Length == 0 ? Nothing : text;
+    }
+
+    [GeneratedRegex(@"^[-•]\s*[^:]{1,200}:\s*(Không có|Chưa có|Chưa ghi nhận)[^.]{0,40}\.?$", RegexOptions.IgnoreCase)]
+    private static partial Regex EmptyConclusion();
 
     /// <summary>
     /// Cuts the answer at its three labels; an answer without them is kept whole as the objectives. A label counts only
@@ -227,7 +272,9 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
                 ? (m.Index, m.Index + m.Length) : (-1, -1);
         var goal = Find(answer, "MỤC TIÊU");
         var end = Find(answer, "KẾT LUẬN");
-        var work = Find(answer, "NHIỆM VỤ");
+        // The 7B model sometimes drops a letter of the label ("NHIỆ vụ:", 30/11/2026); unmatched, the whole task list and
+        // its broken heading ended up under the conclusions.
+        var work = Find(answer, @"NHI[ỆÊE]M?\s*V[ỤU]");
         if (end.At < 0) return (answer.Trim(), Nothing, Nothing);
         var objectives = goal.At >= 0 && goal.At < end.At ? answer[goal.After..end.At] : answer[..end.At];
         var conclusions = work.At > end.At ? answer[end.After..work.At] : answer[end.After..];
@@ -235,6 +282,80 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
         static string OrNothing(string s) => s.Trim() is { Length: > 0 } t ? t : Nothing;
         return (OrNothing(objectives), OrNothing(conclusions), OrNothing(tasks));
     }
+
+    /// <summary>
+    /// How a part is laid out: a paragraph under its heading, as the minutes read. Allowed to list, the 7B model wrote
+    /// one meeting's item as "Tóm tắt nội dung:" and eighteen dashes (Lộc, 03/12/2026).
+    /// </summary>
+    private static string ParagraphRule(bool noAgenda) => noAgenda
+        ? "Nội dung mỗi vấn đề viết thành một đoạn văn liền trên một dòng, các ý nối nhau thành câu văn: không gạch đầu dòng, không dòng tiêu đề kiểu \"Tóm tắt nội dung:\"."
+        : "Viết thành MỘT đoạn văn liền trên một dòng, các ý nối nhau thành câu văn: không gạch đầu dòng, không đánh số, không dòng tiêu đề kiểu \"Tóm tắt nội dung:\".";
+
+    /// <summary>
+    /// The model's answer for one part laid out as one paragraph, whatever it wrote: a lead-in line ("Tóm tắt nội
+    /// dung:") goes, the points it listed become sentences of the paragraph, and the items of a list it opened with a
+    /// colon ("gồm:") are joined by commas. Without an agenda the issue headings ("1. Kế hoạch quý tới") stay, each over
+    /// its own paragraph.
+    /// </summary>
+    internal static string Paragraph(string text, bool keepIssues)
+    {
+        var paragraphs = new List<string>();
+        var sentences = new List<string>();
+        string? listHead = null;
+        var items = new List<string>();
+        void EndList()
+        {
+            if (listHead is null) return;
+            sentences.Add(items.Count == 0 ? listHead : $"{listHead} {string.Join(", ", items)}.");
+            listHead = null;
+            items.Clear();
+        }
+        void EndParagraph()
+        {
+            EndList();
+            if (sentences.Count > 0) paragraphs.Add(string.Join(' ', sentences));
+            sentences.Clear();
+        }
+        foreach (var raw in text.Replace("\r", "", StringComparison.Ordinal).Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0)
+            {
+                // A blank line ends a list: what follows is a point of its own.
+                EndList();
+                continue;
+            }
+            if (keepIssues && IssueLine().IsMatch(line))
+            {
+                EndParagraph();
+                paragraphs.Add(line);
+                continue;
+            }
+            if (LeadIn().IsMatch(line)) continue;
+            var marker = ListMarker().Match(line);
+            var body = line[marker.Length..].Trim();
+            if (body.Length == 0) continue;
+            if (listHead is not null && marker.Success)
+            {
+                items.Add(body.TrimEnd('.', ';', ','));
+                continue;
+            }
+            EndList();
+            if (body.EndsWith(':')) listHead = body;
+            else sentences.Add(".!?…".Contains(body[^1]) ? body : body.TrimEnd(';', ',') + ".");
+        }
+        EndParagraph();
+        return string.Join('\n', paragraphs);
+    }
+
+    [GeneratedRegex(@"^\d{1,2}\.[ \t]+\S")]
+    private static partial Regex IssueLine();
+
+    [GeneratedRegex(@"^((tóm tắt|diễn biến|nội dung thảo luận|các ý kiến|ý kiến thảo luận)[^.!?:]{0,40}:|tóm tắt( nội dung)?)$", RegexOptions.IgnoreCase)]
+    private static partial Regex LeadIn();
+
+    [GeneratedRegex(@"^([-+*•–][ \t]+|\d{1,2}[.)][ \t]+|[a-zđ]\)[ \t]+)")]
+    private static partial Regex ListMarker();
 
     /// <summary>
     /// A section as the Secretary reads and edits it: no blank lines, which the model puts between paragraphs and the
@@ -261,7 +382,7 @@ public sealed partial class SummaryWriter(ILanguageModel model, int chunkChars =
         foreach (var line in lines)
         {
             var length = line.Text.Length + line.Speaker.Length + 12;
-            if (size + length > chunkChars && chunks[^1].Count > 0)
+            if (size + length > LocalChunkChars && chunks[^1].Count > 0)
             {
                 chunks.Add([]);
                 size = 0;

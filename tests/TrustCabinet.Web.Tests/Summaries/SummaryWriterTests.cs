@@ -25,6 +25,22 @@ public sealed class SummaryWriterTests
     }
 
     [Fact]
+    public void A_tasks_label_with_a_dropped_letter_still_cuts_the_overview()
+        => Assert.Equal(("Mục tiêu.", "- Báo cáo: Thống nhất.", "- Sửa tài liệu — Khánh"),
+            SummaryWriter.ParseOverview("MỤC TIÊU:\nMục tiêu.\nKẾT LUẬN:\n- Báo cáo: Thống nhất.\nNHIỆ vụ:\n- Sửa tài liệu — Khánh"));
+
+    [Fact]
+    public void Conclusion_lines_that_only_say_there_is_none_are_dropped()
+    {
+        Assert.Equal("- Báo cáo: Thống nhất nộp ngày 3/12.", SummaryWriter.WithoutEmptyConclusions(
+            "- Báo cáo: Thống nhất nộp ngày 3/12.\n- Demo luồng họp: Không có.\n- Hỏi đáp: không có kết luận."));
+        Assert.Equal("Không có.", SummaryWriter.WithoutEmptyConclusions("- Mục một: Không có.\n- Mục hai: Chưa có kết luận."));
+        // A real decision that starts with "Không" stays.
+        Assert.Equal("- Biểu quyết họp tiếp: Không thông qua.", SummaryWriter.WithoutEmptyConclusions("- Biểu quyết họp tiếp: Không thông qua."));
+        Assert.Equal("Không có.", SummaryWriter.WithoutEmptyConclusions("Không có."));
+    }
+
+    [Fact]
     public void An_overview_without_labels_is_kept_whole_as_the_objectives()
         => Assert.Equal(("Một đoạn văn không nhãn.", "Không có.", "Không có."),
             SummaryWriter.ParseOverview("  Một đoạn văn không nhãn.  "));
@@ -41,6 +57,20 @@ public sealed class SummaryWriterTests
     public void Tidy_drops_the_blank_lines_a_section_would_show_as_gaps()
         => Assert.Equal("1. Mục một\nĐoạn một.\n- Ý một\n- Ý hai",
             SummaryWriter.Tidy("\n1. Mục một\r\nĐoạn một.  \n\n- Ý một\n \t\n- Ý hai\n\n\n"));
+
+    [Fact]
+    public void Unnamed_voices_are_named_in_the_rules_only_as_this_transcript_has_them()
+    {
+        // Lộc 29/11/2026: the rule's example "Người nói 1", "Người nói 2" came back in a draft where every voice was named.
+        static TranscriptLine Line(string speaker) => new("r", Start, speaker, "Ý kiến.");
+        var named = SummaryWriter.RulesFor([Line("Hoàng Đức Lộc"), Line("Trần Việt Hải")]);
+        Assert.DoesNotContain("Người nói", named);
+
+        var some = SummaryWriter.RulesFor([Line("Hoàng Đức Lộc"), Line("Người nói 3"), Line("Người nói 3"), Line("Người nói")]);
+        Assert.Contains("\"Người nói\", \"Người nói 3\" là giọng chưa biết tên", some);
+        Assert.DoesNotContain("Người nói 1", some);
+        Assert.DoesNotContain("Người nói 2", some);
+    }
 
     private sealed class ScriptedModel(Func<string, string> answer) : ILanguageModel
     {
@@ -68,7 +98,7 @@ public sealed class SummaryWriterTests
         var draft = await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
 
         Assert.Equal(2, model.Prompts.Count); // one part, one overview
-        Assert.Equal($"1. Mục có thảo luận\nTóm tắt\nĐoạn.\n2. Mục im lặng\nLê Văn A trình bày nội dung. {SummaryWriter.NoDiscussion}",
+        Assert.Equal($"1. Mục có thảo luận\nĐoạn.\n2. Mục im lặng\nLê Văn A trình bày nội dung. {SummaryWriter.NoDiscussion}",
             draft.Discussion);
         Assert.Equal("M.", draft.Objectives);
         Assert.Equal(string.Join('\n', SummaryWriter.ChairHeading, "K.", SummaryWriter.BallotsHeading,
@@ -104,7 +134,7 @@ public sealed class SummaryWriterTests
         var draft = await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
 
         // No generic "1. Nội dung thảo luận" over the issues; their trailing colons go and they start with a capital.
-        Assert.Equal("1. Kế hoạch quý tới\n- Đề nghị tăng ngân sách 10%.\n2. Lịch trực Tết\nChốt trước ngày 20/1.", draft.Discussion);
+        Assert.Equal("1. Kế hoạch quý tới\nĐề nghị tăng ngân sách 10%.\n2. Lịch trực Tết\nChốt trước ngày 20/1.", draft.Discussion);
     }
 
     [Fact]
@@ -119,7 +149,7 @@ public sealed class SummaryWriterTests
         var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [item], [], [], talk), CancellationToken.None);
 
         Assert.DoesNotContain(SummaryWriter.NoDiscussion, model.Prompts[0]);
-        Assert.Equal("1. Kế hoạch năm 2027\nTrần Văn B trình bày dự thảo kế hoạch năm 2027 gồm ba trọng tâm.\n- Kinh phí 4,8 tỷ đồng.",
+        Assert.Equal("1. Kế hoạch năm 2027\nTrần Văn B trình bày dự thảo kế hoạch năm 2027 gồm ba trọng tâm. Kinh phí 4,8 tỷ đồng.",
             draft.Discussion);
     }
 
@@ -135,63 +165,29 @@ public sealed class SummaryWriterTests
         Assert.Equal($"1. Mục ngắn\n{SummaryWriter.NoDiscussion}", draft.Discussion);
     }
 
-    /// <summary>Answers after a short wait and records how many calls were in flight at once.</summary>
-    private sealed class SlowModel(Func<string, string> answer) : ILanguageModel
-    {
-        private int running;
-        internal int MostAtOnce;
-        internal readonly System.Collections.Concurrent.ConcurrentQueue<string> Prompts = new();
-        public bool IsConfigured => true;
-        public string Model => "slow";
-        public async Task<string> CompleteAsync(string system, string user, CancellationToken ct)
-        {
-            Prompts.Enqueue(user);
-            var now = Interlocked.Increment(ref running);
-            InterlockedMax(ref MostAtOnce, now);
-            await Task.Delay(50, ct);
-            Interlocked.Decrement(ref running);
-            return answer(user);
-        }
-
-        private static void InterlockedMax(ref int target, int value)
-        {
-            int seen;
-            while ((seen = Volatile.Read(ref target)) < value && Interlocked.CompareExchange(ref target, value, seen) != seen) { }
-        }
-    }
-
-    private static AgendaFacts Item(int i, string? presenter = null)
-        => new(Guid.NewGuid(), $"Mục {i}", presenter, null, Start.AddMinutes(10 * i), Start.AddMinutes(10 * i + 10));
-
-    private static TranscriptLine Said(int item, int n, string text = "Nội dung thảo luận.")
-        => new($"c:{item}-{n}", Start.AddMinutes(10 * item + 1).AddSeconds(n), "Người nói 1", text);
-
     [Fact]
-    public async Task Through_an_api_the_items_are_written_side_by_side_in_agenda_order()
+    public void A_listed_part_is_laid_out_as_one_paragraph()
     {
-        var model = new SlowModel(p => p.Contains("MỤC TIÊU:") ? "MỤC TIÊU:\nM.\nKẾT LUẬN:\nK.\nNHIỆM VỤ:\nKhông có."
-            : "Tóm tắt " + System.Text.RegularExpressions.Regex.Match(p, @"NỘI DUNG: (Mục \d)").Groups[1].Value + " đủ dài để là thảo luận thật.");
-        var agenda = Enumerable.Range(0, 5).Select(i => Item(i)).ToList();
-        var facts = new MeetingFacts("Họp", agenda, [], [], [.. Enumerable.Range(0, 5).Select(i => Said(i, 0))]);
+        var listed = "Tóm tắt nội dung:\n- Gia Khánh đề xuất chia dự án thành 4 phần.\n- Nguyễn Quang Huy nêu vấn đề tìm file;\n"
+            + "Nhóm thống nhất các tính năng gồm:\n- đăng nhập\n- phân quyền.\n- ghi âm\n\n2. Hoàng Đức Lộc hỏi về bỏ phiếu";
 
-        var draft = await new SummaryWriter(model, SummaryWriter.ApiChunkChars).WritePartsAsync(facts, 3, CancellationToken.None);
-
-        Assert.Equal(3, model.MostAtOnce);
-        Assert.Equal(6, model.Prompts.Count); // five items, one overview
-        Assert.Equal(string.Join('\n', Enumerable.Range(0, 5).Select(i => $"{i + 1}. Mục {i}\nTóm tắt Mục {i} đủ dài để là thảo luận thật.")),
-            draft.Discussion);
+        Assert.Equal("Gia Khánh đề xuất chia dự án thành 4 phần. Nguyễn Quang Huy nêu vấn đề tìm file. "
+            + "Nhóm thống nhất các tính năng gồm: đăng nhập, phân quyền, ghi âm. Hoàng Đức Lộc hỏi về bỏ phiếu.",
+            SummaryWriter.Paragraph(listed, keepIssues: false));
     }
 
     [Fact]
-    public async Task Through_an_api_a_long_item_is_one_call_where_the_in_house_model_needs_pieces()
+    public void Without_an_agenda_each_issue_keeps_its_heading_over_one_paragraph()
     {
-        var model = new ScriptedModel(p => p.Contains("MỤC TIÊU:") ? "KẾT LUẬN:\nKhông có." : "Một đoạn tóm tắt đủ dài cho phần này.");
-        var item = new AgendaFacts(Guid.NewGuid(), "Mục dài", null, null, Start, Start.AddHours(3));
-        var talk = Enumerable.Range(0, 60).Select(i => new TranscriptLine($"c:{i}", Start.AddMinutes(i + 1), "Người nói 1", new string('a', 500))).ToList();
+        Assert.Equal("1. Kế hoạch quý tới\nĐề nghị tăng ngân sách 10%. Chốt trước ngày 20/1.\n2. Lịch trực Tết\nAi trực tự đăng ký.",
+            SummaryWriter.Paragraph("1. Kế hoạch quý tới\nTóm tắt:\n- Đề nghị tăng ngân sách 10%.\n- Chốt trước ngày 20/1\n2. Lịch trực Tết\nAi trực tự đăng ký.",
+                keepIssues: true));
+    }
 
-        await new SummaryWriter(model, SummaryWriter.ApiChunkChars).WritePartsAsync(new MeetingFacts("Họp", [item], [], [], talk), 3, CancellationToken.None);
-
-        Assert.Equal(2, model.Prompts.Count); // the whole item, then the overview: no pieces, no merge
-        Assert.DoesNotContain(model.Prompts, p => p.Contains("Gộp các đoạn"));
+    [Fact]
+    public void A_sentence_that_merely_starts_with_tom_tat_is_kept()
+    {
+        Assert.Equal("Tóm tắt lại, nhóm đồng ý phương án 2.",
+            SummaryWriter.Paragraph("Tóm tắt lại, nhóm đồng ý phương án 2.", keepIssues: false));
     }
 }

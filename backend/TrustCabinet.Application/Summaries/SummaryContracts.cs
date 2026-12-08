@@ -69,6 +69,8 @@ public enum SummaryFailure
     AiUnavailable,
     ReadFailed,
     SaveFailed,
+    /// <summary>The reviewer did not confirm they have read the draft (Lộc 30/11/2026): no mark without that statement.</summary>
+    NotConfirmed,
 }
 
 public sealed record SummaryOutcome(SummaryFailure Failure = SummaryFailure.None, object? Data = null,
@@ -80,8 +82,11 @@ public interface ISummaryService
     /// <summary>Queues a draft, or a new one in place of the last; the last stays readable until the new one is done.</summary>
     Task<SummaryOutcome> RequestAsync(Guid meetingId, Guid actorId, CancellationToken ct = default);
     Task<SummaryOutcome> EditAsync(Guid meetingId, Guid actorId, SummaryEdit edit, CancellationToken ct = default);
-    /// <summary>The Chair or the Secretary vouches for the draft: the other participants may read it from now on.</summary>
-    Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, CancellationToken ct = default);
+    /// <summary>
+    /// The Chair or the Secretary vouches for the draft, after confirming they have read it: the other participants may
+    /// read it from now on. The mark is saved with an audit row naming who reviewed which text.
+    /// </summary>
+    Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, bool confirmed, CancellationToken ct = default);
     /// <summary>Writes the oldest queued draft; false when there was none.</summary>
     Task<bool> ProcessNextAsync(CancellationToken ct = default);
     Task<int> RequeueInterruptedAsync(CancellationToken ct = default);
@@ -139,8 +144,6 @@ public sealed record ClosedVoteOption(string Label, int BallotCount);
 public interface ISummarySourceQuery
 {
     Task<string> FindTitleAsync(Guid meetingId, CancellationToken ct);
-
-    Task<Sensitivity> FindSensitivityAsync(Guid meetingId, CancellationToken ct);
 
     /// <summary>The agenda in order, with each item's presenter, conclusion and actual times.</summary>
     Task<IReadOnlyList<AgendaFacts>> ListAgendaAsync(Guid meetingId, CancellationToken ct);

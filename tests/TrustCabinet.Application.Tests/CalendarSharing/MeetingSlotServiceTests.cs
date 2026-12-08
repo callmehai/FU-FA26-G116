@@ -96,7 +96,7 @@ public sealed class MeetingSlotServiceTests
         var meeting = Assert.Single(_meetings.Added);
         Assert.Equal([(_invitee, MeetingRole.Chair), (_finder, MeetingRole.Secretary)],
             meeting.Participants.Select(p => (p.UserId, p.Role)));
-        // The recheck reads outside a transaction; UC-14 then saves in its own.
+        // The recheck reads outside a transaction; UC-13 then saves in its own.
         Assert.Equal([TransactionMode.None, TransactionMode.ReadCommitted], _unitOfWork.Modes);
     }
 
@@ -106,7 +106,7 @@ public sealed class MeetingSlotServiceTests
         _shares.Share(_invitee, _finder, CalendarShareStatus.Effective, Today, Today.AddDays(10));
         var start = new DateTimeOffset(2026, 11, 18, 9, 0, 0, Vietnam);
         _busy.Rows.Add(new BusyAssignment(_invitee, AssignmentStatus.Current, MeetingRole.Member,
-            InvitationResponse.Accepted, null, MeetingStatus.Published, Sensitivity.Normal, start, start.AddHours(1), null,
+            InvitationResponse.Accepted, MeetingStatus.Published, Sensitivity.Normal, start, start.AddHours(1), null,
             null));
 
         var outcome = await Service().CreateDraftAsync(_finder, Draft(start));

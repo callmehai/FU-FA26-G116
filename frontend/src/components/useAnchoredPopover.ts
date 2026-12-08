@@ -12,7 +12,7 @@ export function useAnchoredPopover(
   open: boolean,
   anchorRef: RefObject<HTMLElement | null>,
   panelRef: RefObject<HTMLElement | null>,
-  { matchWidth = true }: { matchWidth?: boolean } = {},
+  { matchWidth = true, alignEnd = false }: { matchWidth?: boolean; alignEnd?: boolean } = {},
 ) {
   useLayoutEffect(() => {
     const panel = panelRef.current
@@ -32,8 +32,11 @@ export function useAnchoredPopover(
       const gap = 4
       const below = window.innerHeight - box.bottom
       const upwards = below < panel.offsetHeight + gap * 2 && box.top > below
-      // Never past the right edge: on a phone the panel is wider than a half-width field.
-      const left = Math.max(gap, Math.min(box.left, window.innerWidth - panel.offsetWidth - gap))
+      // Under the anchor's left edge, or its right one for a button at the end of a row (Khánh 01/12/2026: the room
+      // mic's picker, by the screen's right edge, opened a menu pushed left to line up with nothing). Never past the
+      // right edge either: on a phone the panel is wider than a half-width field.
+      const start = alignEnd ? box.right - panel.offsetWidth : box.left
+      const left = Math.max(gap, Math.min(start, window.innerWidth - panel.offsetWidth - gap))
 
       panel.style.left = `${left}px`
       if (matchWidth) panel.style.minWidth = `${box.width}px`
@@ -82,7 +85,7 @@ export function useAnchoredPopover(
       window.visualViewport?.removeEventListener('scroll', place)
       if (panel.matches(':popover-open')) panel.hidePopover()
     }
-  }, [open, anchorRef, panelRef, matchWidth])
+  }, [open, anchorRef, panelRef, matchWidth, alignEnd])
 }
 
 /** Closes on a pointer press outside `rootRef` — which a button or an input cannot detect on its own. */

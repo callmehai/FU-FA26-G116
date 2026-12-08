@@ -37,6 +37,9 @@ Thư mục gốc: [Diagrams](https://drive.google.com/drive/folders/18E52RJTqrrd
 | `main-flow` | `docs/09-bussinessflow/` | Main Flow | `1sgtXubMouySCezShiYC8PYtab7OJ2A2K` |
 | `screen-flow` | `docs/12-screenflow/` | Screen flow | `1FI9ytaVh7zNZmW4oflbcO874rdHEwtgr` |
 | `uc` | `docs/14-uc-diagram/` | UC diagram | `1YPCo8mUbu8QCS_el_M_SbnSzHfsqWPKf` |
+| `architecture` | `docs/16-architecture-diagram/` | Diagrams › Architecture diagram (script tự tạo thư mục con) | `18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx` |
+| `package` | `docs/15-package-diagram/` | Package diagram | `1xPB5icagcceX-ZhXpqTNmo5ktQYDHehD` |
+| `report-figures` | `docs/08-reports/source/figures/` | Diagrams › Report figures (script tự tạo thư mục con) | `18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx` |
 
 `docs/10-statemachine/` chưa có thư mục tương ứng trên Drive nên chưa nằm trong phạm vi đồng bộ.
 `docs/13-erd/` chỉ còn hai bản của mô hình đích (`muc-tieu`, `chen`); ảnh chụp schema đang chạy đã bỏ
@@ -65,12 +68,15 @@ Tên local → tên Drive đang dùng (`file_map`, `dir_map`):
 | `06-sequencediagram/notification-management/` | `Notification Management/` |
 | `06-sequencediagram/document-management/` | `Document Management/` |
 | `06-sequencediagram/voting-management/` | `Voting Management/` |
+| `06-sequencediagram/minutes-management/` | `Minutes Management/` |
+| `06-sequencediagram/calendar-sharing/` | `Calendar Sharing/` |
+| `06-sequencediagram/reporting/` | `Reporting/` |
 | `06-sequencediagram/drawio-png/` | `drawio/` |
 | `06-sequencediagram/TrustCabinet_Sequence_Diagrams.drawio` | `drawio/TrustCabinet_Sequence_Diagrams.drawio` |
 | `14-uc-diagram/uc-chair.png` | `trustcabinet-use-cases-Chair.drawio.png` |
 | `14-uc-diagram/uc-guest.png` | `trustcabinet-use-cases-Guest.drawio.png` |
-| `14-uc-diagram/uc-meeting-approver.png` | `trustcabinet-use-cases-Meeting Approver.drawio.png` |
-| `14-uc-diagram/uc-meeting-organizer.png` | `trustcabinet-use-cases-Meeting Organizer.drawio.png` |
+| `14-uc-diagram/uc-approver.png` | `trustcabinet-use-cases-Meeting Approver.drawio.png` |
+| `14-uc-diagram/uc-member.png` | `trustcabinet-use-cases-Meeting Organizer.drawio.png` |
 | `14-uc-diagram/uc-participant.png` | `trustcabinet-use-cases-Participant.drawio.png` |
 | `14-uc-diagram/uc-secretary.png` | `trustcabinet-use-cases-Secretary.drawio.png` |
 | `14-uc-diagram/uc-system-admin.png` | `trustcabinet-use-cases-System Admin.drawio.png` |
@@ -136,7 +142,17 @@ python scripts/push_diagrams.py sequence --prune --confirm
 6. `--check` trả exit 1 khi còn `create`, `update` **hoặc** `rename` chưa thực hiện, nên dùng được
    trong CI hay trước khi họp.
 
-## Hiện trạng (25/10/2026)
+## Hiện trạng (25/11/2026)
+
+Đã chạy `all --confirm` từ nhánh `docs/diagram-audit-fixes`: 371 create, 93 update, 5 unchanged; lần chạy sau thấy
+469/469 file khớp. Ba thư mục sequence mới vào `dir_map`: `Minutes Management`, `Calendar Sharing`, `Reporting`.
+
+Còn **278 file remote-only** trong nhóm `sequence` (tên theo số UC cũ, trước đợt đánh số lại; 92 file trong `drawio/`).
+`--prune --confirm` dừng ở `403 insufficientFilePermissions`: cả 278 file thuộc tài khoản đã tạo chúng ở lần đồng bộ đầu,
+tài khoản khác chỉ có quyền sửa nên Drive không cho chuyển vào thùng rác. Chủ file cần tự chạy
+`python scripts/push_diagrams.py all --prune --confirm`, hoặc chuyển quyền sở hữu trước.
+
+## Lần đồng bộ đầu (25/10/2026)
 
 Đã chạy `all --confirm` bằng credential thật và `all --check` trả **UP TO DATE: 202 file, 0 create,
 0 update, 0 rename, không còn file remote-only**. Chi tiết lần đồng bộ đầu tiên:

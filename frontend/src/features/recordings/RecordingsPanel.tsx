@@ -6,17 +6,19 @@ import { Icon } from '../../components/Icon'
 import { InfoTip } from '../../components/InfoTip'
 import { useToast } from '../../components/toastContext'
 import { errorMessage, isApiError } from '../../lib/errors'
-import { formatDate, formatDateTime } from '../../lib/format'
+import { formatDateTime } from '../../lib/format'
 import type { Recording, RecordingList, RecordingSource } from '../../types/recording'
 import type { TranscriptStatus } from '../../types/transcript'
 import { useAccessLost } from '../auth/useAccessLost'
 import { useMeetingEvents } from '../meetings/useMeetingEvents'
 import { useUploadsSettled } from '../uploads/uploadsContext'
 import { ConsentDialog } from './ConsentDialog'
-import { formatDuration, formatSize, probeDuration } from './format'
+import { formatSize, probeDuration } from './format'
 import { PlayerBar } from './PlayerBar'
 import { rememberSpeed, storedSpeed } from './playerSpeed'
+import { formatSpan, processingTime } from './transcribeTime'
 import { TranscriptView } from './TranscriptView'
+import { isTooLarge, limitHint, tooLargeMessage } from './uploadLimit'
 import { DEFAULT_PURPOSE, recordingsTarget, useRecordingSave } from './useRecordingSave'
 import { RECORDINGS_EVENTS } from './useRoomRecordings'
 
@@ -33,18 +35,31 @@ import { RECORDINGS_EVENTS } from './useRoomRecordings'
 const ACCEPT = '.mp3,.m4a,.aac,.wav,.webm,.ogg,audio/*'
 /** Same pace as an open transcript (TranscriptView). */
 const TRANSCRIPT_POLL_MS = 4000
+/** How often an open recording asks whether its light copy (ADR-0094) is ready; an hour of WAV takes the server seconds. */
+const COPY_CHECK_MS = 5000
 
 type LoadState = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'loaded'; data: RecordingList }
 
 /**
  * `existingOnly`: an online meeting has no room to record (ADR-0040) — show what it has, its combined recording built
  * after it ends from every mic (ADR-0069) or recordings made before, and nothing at all otherwise.
+ * `micInCall`: the room mic is switched on in the call room, not from the corner card — a hybrid meeting whose call room
+ * can be used (ADR-0072) — so the empty state points there.
  */
-export function RecordingsPanel({ meetingId, existingOnly = false }: { meetingId: string; existingOnly?: boolean }) {
+export function RecordingsPanel({
+  meetingId,
+  existingOnly = false,
+  micInCall = false,
+}: {
+  meetingId: string
+  existingOnly?: boolean
+  micInCall?: boolean
+}) {
   const toast = useToast()
   const handleAccessLost = useAccessLost()
-  const save = useRecordingSave(meetingId)
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
+  const maxUploadBytes = state.kind === 'loaded' ? state.data.maxUploadBytes : undefined
+  const save = useRecordingSave(meetingId, maxUploadBytes)
   const [upload, setUpload] = useState<File | null>(null)
   const [purpose, setPurpose] = useState(DEFAULT_PURPOSE)
   const [erasing, setErasing] = useState<Recording | null>(null)
@@ -98,7 +113,10 @@ export function RecordingsPanel({ meetingId, existingOnly = false }: { meetingId
   if (existingOnly && (state.kind === 'loading' || (data?.items.every((r) => r.status === 'Deleted') ?? false))) return null
 
   // An erased recording leaves the tab (PO 29/10/2026); its audit trail stays on the server.
-  const kept = data?.items.filter((r) => r.status !== 'Deleted') ?? []
+  // A take still being recorded has no row (Hải 25/11/2026): the mic card, the chip by the title and the call room
+  // already say the room is being recorded.
+  const kept = data?.items.filter((r) => r.status !== 'Deleted' && r.status !== 'Pending') ?? []
+  const live = data?.items.some((r) => r.status === 'Pending') ?? false
   return (
     <section className="list-panel recordings-panel recordings-page" aria-label="Bản ghi">
       <div className="toolbar">
@@ -109,7 +127,7 @@ export function RecordingsPanel({ meetingId, existingOnly = false }: { meetingId
               type="button"
               className="btn btn-outline"
               onClick={() => fileInput.current?.click()}
-              data-tooltip="mp3, m4a, wav, webm, ogg"
+              data-tooltip={['mp3, m4a, wav, webm, ogg', limitHint(maxUploadBytes)].filter(Boolean).join(' · ')}
             >
               <Icon name="upload" size={18} />
               Tải tệp lên
@@ -122,7 +140,11 @@ export function RecordingsPanel({ meetingId, existingOnly = false }: { meetingId
               onChange={(event) => {
                 const file = event.target.files?.[0]
                 event.target.value = ''
-                if (file) setUpload(file)
+                if (!file) return
+                // MSG293 before a byte is sent: past the limit the server drops the connection mid-way, which the
+                // browser would only report as a network error.
+                if (isTooLarge(file.size, maxUploadBytes)) toast.show(tooLargeMessage(maxUploadBytes!), 'error')
+                else setUpload(file)
               }}
             />
           </div>
@@ -154,8 +176,13 @@ export function RecordingsPanel({ meetingId, existingOnly = false }: { meetingId
         <div className="cell-empty">
           <p className="empty-title">Chưa có bản ghi.</p>
           {/* The mic card is in the corner only while the meeting runs (canRecord); before or after it, a file is the
-              only way in. ADR-0061: a hybrid meeting's room is recorded live only, so its words keep their time. */}
-          {data.canRecord && canUpload ? (
+              only way in. ADR-0061: a hybrid meeting's room is recorded live only, so its words keep their time, and
+              ADR-0072 moved its switch into the call room: the card shows there only when the call cannot be used. */}
+          {live ? (
+            <p className="field-hint">Có bản ghi khi tắt mic phòng.</p>
+          ) : data.canRecord && micInCall ? (
+            <p className="field-hint">Bật mic phòng trong phòng họp trực tuyến.</p>
+          ) : data.canRecord && canUpload ? (
             <p className="field-hint">Bật mic phòng ở ô góc màn hình, hoặc tải tệp ghi sẵn lên.</p>
           ) : data.canRecord ? (
             <p className="field-hint">Bật mic phòng ở ô góc màn hình.</p>
@@ -170,19 +197,15 @@ export function RecordingsPanel({ meetingId, existingOnly = false }: { meetingId
           {/* Oldest first, each with its transcript under it: the tab reads in the order the meeting went. */}
           {[...kept]
             .reverse()
-            .map((recording) =>
-              recording.status === 'Pending' ? (
-                <OpenTakeRow key={recording.id} take={recording} />
-              ) : (
-                <RecordingRow
-                  key={recording.id}
-                  meetingId={meetingId}
-                  recording={recording}
-                  online={existingOnly}
-                  onErase={() => setErasing(recording)}
-                />
-              ),
-            )}
+            .map((recording) => (
+              <RecordingRow
+                key={recording.id}
+                meetingId={meetingId}
+                recording={recording}
+                online={existingOnly}
+                onErase={() => setErasing(recording)}
+              />
+            ))}
         </ul>
       )}
 
@@ -255,30 +278,10 @@ const SOURCE_LABEL: Record<RecordingSource, string> = {
 }
 
 const TRANSCRIPT_BADGE: Partial<Record<TranscriptStatus, { tone: BadgeTone; label: string }>> = {
-  Pending: { tone: 'amber', label: 'Đang chuyển chữ' },
+  Pending: { tone: 'amber', label: 'Chờ chuyển chữ' },
   Processing: { tone: 'amber', label: 'Đang chuyển chữ' },
   Completed: { tone: 'emerald', label: 'Có bản gỡ băng' },
   Failed: { tone: 'red', label: 'Lỗi chuyển chữ' },
-}
-
-/** The room mic's take being recorded: everyone sees the room is being recorded, nobody hears it yet. */
-function OpenTakeRow({ take }: { take: Recording }) {
-  return (
-    <li className="recording-row recording-live">
-      <span className="recording-icon" aria-hidden="true">
-        <Icon name="mic" size={18} />
-      </span>
-      <div className="recording-main">
-        <span className="recording-name">Mic phòng đang ghi</span>
-        <span className="recording-meta">
-          <Badge tone="red">Đang ghi</Badge>
-          <span>{take.createdByName}</span>
-          <span>từ {formatDateTime(take.createdAt)}</span>
-          <InfoTip text="Tắt mic thì lượt này được nối vào bản ghi phòng và chuyển chữ lại cả bản." />
-        </span>
-      </div>
-    </li>
-  )
 }
 
 function RecordingRow({
@@ -337,9 +340,19 @@ function RecordingRow({
     setCurrentMs(element.currentTime * 1000)
   }
   const badge = deleted ? undefined : TRANSCRIPT_BADGE[transcriptStatus]
+  // The list is read again every few seconds while a transcript is made: its per cent rides on the badge.
+  const percent = transcriptStatus === 'Processing' ? recording.transcriptProgressPercent : 0
+  const tookMs =
+    transcriptStatus === 'Completed'
+      ? processingTime(recording.transcriptProcessingStartedAt, recording.transcriptCompletedAt)
+      : null
 
   // Where the player was when the file grew, to carry on from there once the longer file is loaded.
   const resume = useRef<{ ms: number; playing: boolean } | null>(null)
+  // ADR-0094: while the light copy is made, the link is asked for again every few seconds; once it is ready the player
+  // moves to it where it was, and every later click loads in a moment instead of about five seconds.
+  const [copyCheck, setCopyCheck] = useState(0)
+  const handledCheck = useRef(0)
 
   // The player's signed link is fetched each time the row opens: one from an earlier opening may have expired. And
   // again when the file grows (a room-mic take appended, ADR-0041): the player would keep the shorter file it loaded.
@@ -348,12 +361,19 @@ function RecordingRow({
   useEffect(() => {
     if (!open || deleted) return
     let gone = false
+    let wait: ReturnType<typeof setTimeout> | undefined
+    // Asked again only for the copy: a check that finds none yet, or none at all (no converter), leaves the player on
+    // the file it plays.
+    const recheck = copyCheck !== handledCheck.current
+    handledCheck.current = copyCheck
     void Promise.resolve().then(async () => {
       if (gone) return
       setPlayback((shown) => (shown?.kind === 'ready' ? shown : { kind: 'loading' }))
       try {
-        const url = (await getRecordingPlayback(recording.id)).url
+        const { url, preparing } = await getRecordingPlayback(recording.id)
         if (gone) return
+        if (preparing) wait = setTimeout(() => setCopyCheck((n) => n + 1), COPY_CHECK_MS)
+        if (recheck && (preparing || !url.includes('&copy=1'))) return
         const element = audio.current
         if (element?.currentSrc) resume.current = { ms: element.currentTime * 1000, playing: !element.paused }
         setPlayback({ kind: 'ready', url })
@@ -363,8 +383,9 @@ function RecordingRow({
     })
     return () => {
       gone = true
+      clearTimeout(wait)
     }
-  }, [open, deleted, recording.id, recording.byteSize])
+  }, [open, deleted, recording.id, recording.byteSize, copyCheck])
 
   const toast = useToast()
   // A signed link followed by the browser itself: a recording can be hundreds of megabytes. Always saved as MP3
@@ -382,10 +403,9 @@ function RecordingRow({
     }
   }
 
+  // Only who kept it (Hải 25/11/2026): the time is on the line, the purpose was agreed when the mic was switched on.
   const details = [
-    `Lưu bởi ${recording.createdByName} lúc ${formatDateTime(recording.createdAt)}`,
-    recording.consentPurpose && `Mục đích: ${recording.consentPurpose}`,
-    !deleted && recording.retainUntil && `Tự xoá ngày ${formatDate(recording.retainUntil)}`,
+    `Lưu bởi ${recording.createdByName}`,
     deleted && recording.deletedAt && `Đã xoá lúc ${formatDateTime(recording.deletedAt)}`,
   ]
     .filter(Boolean)
@@ -400,19 +420,25 @@ function RecordingRow({
         <span className="recording-name" title={recording.fileName}>
           {recording.fileName}
         </span>
-        <span className="recording-meta" data-tooltip={details} tabIndex={0}>
+        {/* Who kept it: behind an (i) a tap reaches too, never a hover on the line. */}
+        <span className="recording-meta">
           <Badge tone="slate">{SOURCE_LABEL[recording.source]}</Badge>
-          {recording.takes && recording.takes.length > 1 && <span>{recording.takes.length} lượt ghi</span>}
           {deleted ? (
             <Badge tone="red">Đã xoá</Badge>
           ) : (
             <>
-              {badge && <Badge tone={badge.tone}>{badge.label}</Badge>}
-              {recording.durationMs > 0 && <span>{formatDuration(recording.durationMs)}</span>}
+              {badge && (
+                <Badge tone={badge.tone}>
+                  {badge.label}
+                  {percent > 0 && ` ${percent}%`}
+                </Badge>
+              )}
+              {tookMs !== null && <span>chuyển chữ {formatSpan(tookMs)}</span>}
               <span>{formatSize(recording.byteSize)}</span>
             </>
           )}
           <span>{formatDateTime(recording.createdAt)}</span>
+          <InfoTip text={details} />
         </span>
       </div>
       {!deleted && (

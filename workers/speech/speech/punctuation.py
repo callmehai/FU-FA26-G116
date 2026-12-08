@@ -35,6 +35,16 @@ CONTEXT_WORDS = 20
 PASSES = 3
 # The tagger is small; two threads keep it from competing with the recogniser for every core.
 THREADS = 2
+# Capitals crowded together are kept only when the tagger is this sure. Read out, a list of screen names ("đăng nhập nội
+# bộ năng suất xác thực", meeting of 29/11/2026) has no sentence to lean on: the tagger capitalised word after word at
+# 0.5–0.9, as if each were a heading, while the names it knows ("Hà Nội") came at 1.00. A capital on its own, a name in a
+# sentence, stays as the tagger gave it: one bar for every capital (0.95) also took away "Huy", "Hải", "Khánh", "Google"
+# and "API" across the team's transcripts, which the tagger names at 0.6–0.9. A sentence's first word is capitalised
+# whatever this says (sentence_starts, passage).
+CASE_MIN_PROBABILITY = 0.95
+# Crowded: at least CROWD_CAPITALS capitals within CROWD_SPAN words either side, the word itself included.
+CROWD_SPAN = 4
+CROWD_CAPITALS = 3
 
 Restore = Callable[[str], str]
 
@@ -97,6 +107,34 @@ def apply_case(word: str, tag: str | None) -> str:
     return word
 
 
+def case_edit(word: str, tag: str) -> str | None:
+    """The case edit a tag asks of a word, or None. Only a word written without Vietnamese letters is put all in
+    capitals: an acronym is ("VDF", "API"), "và" never is (tagged so at 0.6 on 29/11/2026)."""
+    if tag not in CASE_TAGS:
+        return None
+    if tag == "$TRANSFORM_CASE_UPPER" and not word.isascii():
+        return None
+    return tag
+
+
+def sure_cases(words: Sequence[str], tags: Sequence[str], probabilities: Sequence[float], least: float,
+               span: int = CROWD_SPAN, crowd: int = CROWD_CAPITALS) -> list[str | None]:
+    """The case edits kept for one reading of ``words`` (``tags`` and ``probabilities`` start with ``$START``'s).
+
+    A capital among CROWD_CAPITALS within CROWD_SPAN words either side is a list read as headings unless the tagger is
+    at least ``least`` sure of it; any other capital is kept as tagged.
+    """
+    edits = [case_edit(word, tag) for word, tag in zip(words, tags[1 : len(words) + 1])]
+    kept: list[str | None] = [None] * len(words)
+    for index, edit in enumerate(edits):
+        if edit is None:
+            continue
+        near = sum(1 for other in edits[max(0, index - span) : index + span + 1] if other is not None)
+        if near < crowd or probabilities[index + 1] >= least:
+            kept[index] = edit
+    return kept
+
+
 def sentence_starts(words: Sequence[str]) -> list[str]:
     """Every word after a full stop, question or exclamation mark starts with a capital.
 
@@ -118,12 +156,14 @@ class Punctuator:
     """The loaded tagger; call it with plain words, get them back punctuated and capitalised."""
 
     def __init__(self, tokenizer: WordPiece, labels: Sequence[str], session: Session,
-                 chunk_words: int = CHUNK_WORDS, context_words: int = CONTEXT_WORDS) -> None:
+                 chunk_words: int = CHUNK_WORDS, context_words: int = CONTEXT_WORDS,
+                 case_min_probability: float = CASE_MIN_PROBABILITY) -> None:
         self._tokenizer = tokenizer
         self._labels = list(labels)
         self._session = session
         self._chunk = chunk_words
         self._context = min(context_words, chunk_words - 1)
+        self._case_min = case_min_probability
 
     @classmethod
     def load(cls, root: Path, threads: int = THREADS) -> Punctuator:
@@ -147,10 +187,10 @@ class Punctuator:
             chunk = words[at : at + self._chunk]
             cases: list[str | None] = [None] * len(chunk)
             for _ in range(PASSES):
-                tags = self._tags(chunk)
-                for index, tag in enumerate(tags[1 : len(chunk) + 1]):
-                    if tag in CASE_TAGS:
-                        cases[index] = tag
+                tags, probabilities = self._tags(chunk)
+                for index, kept in enumerate(sure_cases(chunk, tags, probabilities, self._case_min)):
+                    if kept is not None:
+                        cases[index] = kept
                 # The tagger reads lower case, as it was trained to: the capitals it gives are kept aside, not read
                 # again. Read back, one capital made it capitalise the word after it, and three passes turned a line
                 # into Title Case ("Nhà Nhà Ở Đâu? Hay Là Ở Trên…", meeting of 22/11/2026).
@@ -164,7 +204,8 @@ class Punctuator:
             at += keep
         return " ".join(sentence_starts(out))
 
-    def _tags(self, words: Sequence[str]) -> list[str]:
+    def _tags(self, words: Sequence[str]) -> tuple[list[str], list[float]]:
+        """Each word's most likely edit, ``$START`` first, with how sure the tagger is of it (0–1)."""
         ids: list[int] = []
         offsets: list[int] = []
         for word in [START, *words]:
@@ -176,8 +217,11 @@ class Punctuator:
             "attention_mask": np.ones_like(input_ids),
             "token_type_ids": np.zeros_like(input_ids),
             "input_offsets": np.array([offsets], dtype=np.int64),
-        })[0]
-        return [self._labels[index] for index in logits[0].argmax(axis=-1)]
+        })[0][0]
+        shifted = np.exp(logits - logits.max(axis=-1, keepdims=True))
+        probabilities = shifted / shifted.sum(axis=-1, keepdims=True)
+        best = probabilities.argmax(axis=-1)
+        return [self._labels[index] for index in best], [float(probabilities[i, index]) for i, index in enumerate(best)]
 
 
 def passage(lines: Sequence[str], restore: Restore) -> list[str]:

@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TrustCabinet.Application.Access;
 using TrustCabinet.Application.Agenda;
-using TrustCabinet.Application.Ai;
 using TrustCabinet.Application.Attendance;
 using TrustCabinet.Application.Audit;
 using TrustCabinet.Application.Authentication;
@@ -58,7 +57,6 @@ public static class DependencyInjection
         services.AddScoped<IDataRetentionService, DataRetentionService>();
         AddTranscription(services);
         AddVoiceId(services);
-        AddAi(services);
         AddSummaries(services);
         AddEmail(services);
         return services;
@@ -192,6 +190,7 @@ public static class DependencyInjection
     /// <summary>
     /// <see cref="RecordingOptions"/>, the storage and the signers are the infrastructure project's to supply.
     /// <see cref="SpeechClipGate"/> is one for the whole server: it limits the sentences sent to the speech worker.
+    /// <see cref="PlaybackCopies"/> too: its queue of light copies to make (ADR-0094) lives in memory.
     /// </summary>
     private static void AddRecordings(IServiceCollection services)
     {
@@ -199,6 +198,7 @@ public static class DependencyInjection
         services.AddScoped<IRoomTakeService, RoomTakeService>();
         services.AddScoped<ICombinedRecordingService, CombinedRecordingService>();
         services.AddSingleton<SpeechClipGate>();
+        services.AddSingleton<IPlaybackCopies, PlaybackCopies>();
         services.AddScoped<ISpeechClipService, SpeechClipService>();
     }
 
@@ -216,13 +216,6 @@ public static class DependencyInjection
         services.AddScoped<IVoiceIdErasure, VoiceIdErasure>();
         services.AddScoped<IVoiceIdService, VoiceIdService>();
         services.AddScoped<IVoiceCollectionService, VoiceCollectionService>();
-    }
-
-    /// <summary>The key protector, the API client factory and the repository are the infrastructure project's to supply.</summary>
-    private static void AddAi(IServiceCollection services)
-    {
-        services.AddScoped<ILanguageModelProvider, LanguageModelProvider>();
-        services.AddScoped<IAiSettingsService, AiSettingsService>();
     }
 
     /// <summary>

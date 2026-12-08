@@ -6,6 +6,8 @@ import { errorMessage } from '../../lib/errors'
 import type { Recording, RecordingList } from '../../types/recording'
 import { ConsentDialog } from './ConsentDialog'
 import { formatDuration } from './format'
+import { MicSelect } from './MicSelect'
+import { useMicChoice } from './micChoice'
 import { saveTake } from './roomMic'
 import type { RoomRecorder } from './useRoomRecorder'
 import { TAKE_SPLIT_SECONDS } from './takeRoller'
@@ -15,9 +17,10 @@ import { useFloatingBox, type Edge } from './useFloatingBox'
 /**
  * SCRUM-29, ADR-0041 — the Secretary's room mic, as AI-eCabinet's floating mic card: in the corner of every tab while
  * the meeting runs, so moving between tabs never stops it. It is dragged anywhere and widened from its sides, and
- * stays where it was left; nothing else in the corner pushes it, and the toasts start above it. One switch: on records the room, off saves the take into
- * the meeting's one recording and has it transcribed again. The participants are told before the first take only. The
- * card also carries on or saves a take this laptop kept from a session cut off, and saves one left open on another.
+ * stays where it was left; nothing else in the corner pushes it, and it pushes nothing: the toasts keep their corner,
+ * drawn over it (BA 23/11). One switch: on records the room, off saves the take into the meeting's one recording
+ * and has it transcribed again. The participants are told before the first take only. The card also carries on or
+ * saves a take this laptop kept from a session cut off, and saves one left open on another.
  */
 
 const MIN_KEY = 'trustcabinet.recorder.min'
@@ -37,21 +40,6 @@ function storedMin() {
   } catch {
     return phone
   }
-}
-
-/**
- * The toasts stack in the bottom-right corner, where the card starts, and a notification arriving while the room was
- * recorded hid the card's status and its switch (QA FE-09). So when the card sits in the toasts' column, in the lower half
- * of the window, the toasts start above it (`--mic-dock-lift`, read by `.toast-stack`); dragged up or aside, it leaves
- * them where they were. The column is read from the stack itself, which is always in the page, so it follows its CSS.
- */
-function liftToasts(card: HTMLElement) {
-  const column = document.querySelector('.toast-stack')?.getBoundingClientRect()
-  const box = card.getBoundingClientRect()
-  const shares = column !== undefined && box.left < column.right && box.right > column.left
-  const low = box.top + box.height / 2 > window.innerHeight / 2
-  const lift = shares && low ? Math.round(window.innerHeight - box.top + 8) : 0
-  document.documentElement.style.setProperty('--mic-dock-lift', `${lift}px`)
 }
 
 /** The level and what waits to be sent, read from the mic a few times a second while it is on. */
@@ -100,6 +88,15 @@ export function RecorderCard({
   const on = phase === 'on'
   const now = useNow(on)
   const { level, behindSeconds } = useMeter(room.meter, on)
+  // The mic the room is recorded with, the same one the voice samples should be taken with; switched live while on.
+  const choice = useMicChoice(phase)
+  const mic = {
+    ...choice,
+    pick: (id: string) => {
+      choice.pick(id)
+      if (on) room.switchDevice(id)
+    },
+  }
 
   // The page scrolls past the card (it reads the height here), and a card that grew is pulled back inside the window.
   useEffect(() => {
@@ -114,20 +111,17 @@ export function RecorderCard({
     return () => {
       observer.disconnect()
       root.style.removeProperty('--mic-dock-h')
-      root.style.removeProperty('--mic-dock-lift')
     }
   }, [dock, refit])
-  // Every move, resize and refit sets the box's place anew, so the toasts follow the card from here.
-  useLayoutEffect(() => {
-    if (dock.current) liftToasts(dock.current)
-  }, [dock, box.rect])
 
   const kept = !on && phase !== 'starting' && unfinished !== null
   // A take open that is not this laptop's: on another device, or this one's own that a closed tab left behind.
   const elsewhere = !on && phase === 'off' && !kept && open !== null ? open : null
   const firstTake = isFirstTake(list)
-  // A problem must be seen, whatever the Secretary chose.
-  const minimised = min && !room.error && !kept && !elsewhere
+  // A problem must be seen, whatever the Secretary chose. Another device recording is no problem: the card folds away
+  // like any other (Hải 25/11/2026, the minus did nothing while Khánh's laptop recorded).
+  const mayMinimise = !room.error && !kept
+  const minimised = min && mayMinimise
   useLayoutEffect(() => {
     if (!minimised) refit()
   }, [minimised, refit])
@@ -182,7 +176,7 @@ export function RecorderCard({
   const toggle = () => {
     if (on) room.stop()
     else if (firstTake) setAsking(true)
-    else room.start(false)
+    else room.start(false, mic.deviceId)
   }
   const toggleLabel = on ? 'Tắt mic, lưu lượt ghi' : 'Bật mic phòng'
 
@@ -213,15 +207,17 @@ export function RecorderCard({
       ))}
       <header className="mic-card-head">
         <h2 id="recorder-card-title">{title}</h2>
-        <button
-          type="button"
-          className="mic-card-min"
-          onClick={() => remember(true)}
-          aria-label="Thu nhỏ ô ghi âm"
-          data-tooltip="Thu nhỏ ô ghi âm"
-        >
-          <Icon name="minus" size={16} />
-        </button>
+        {mayMinimise && (
+          <button
+            type="button"
+            className="mic-card-min"
+            onClick={() => remember(true)}
+            aria-label="Thu nhỏ ô ghi âm"
+            data-tooltip="Thu nhỏ ô ghi âm"
+          >
+            <Icon name="minus" size={16} />
+          </button>
+        )}
       </header>
       <div className="mic-card-body">
         <div className="mic-status" role="status">
@@ -240,7 +236,7 @@ export function RecorderCard({
         </div>
         {kept ? (
           <div className="mic-choices">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => room.resumeUnfinished()}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => room.resumeUnfinished(mic.deviceId)}>
               <Icon name="mic" size={16} />
               Ghi tiếp
             </button>
@@ -259,10 +255,10 @@ export function RecorderCard({
                 className="btn btn-outline btn-sm"
                 disabled={closing}
                 onClick={() => void closeElsewhere(elsewhere)}
-                data-tooltip="Máy kia không quay lại thì lưu lượt đó để chuyển chữ"
+                data-tooltip="Lưu phần máy kia đã ghi để chuyển chữ, rồi bật mic ở máy này"
               >
-                <Icon name="check" size={16} />
-                {closing ? 'Đang lưu…' : 'Lưu lượt đó'}
+                <Icon name="micOff" size={16} />
+                {closing ? 'Đang lưu…' : 'Dừng ghi ở máy kia'}
               </button>
             </div>
           )
@@ -280,6 +276,7 @@ export function RecorderCard({
               <Icon name={on ? 'mic' : 'micOff'} size={22} />
             </button>
             <Meter level={level} live={on} />
+            <MicSelect choice={mic} compact disabled={phase === 'starting' || phase === 'saving'} />
           </div>
         )}
         {room.error ? (
@@ -335,7 +332,7 @@ export function RecorderCard({
           onClose={() => setAsking(false)}
           onConfirm={() => {
             setAsking(false)
-            room.start(true)
+            room.start(true, mic.deviceId)
           }}
         />
       )}

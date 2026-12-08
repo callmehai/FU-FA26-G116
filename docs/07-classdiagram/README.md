@@ -25,10 +25,10 @@ trích xuất nguyên trạng các class C# đã triển khai.
 | FE-11 Voting Management | [drawio](feature-11-voting-management-class-diagram.drawio) · [PNG](feature-11-voting-management-class-diagram.drawio.png) | UC-52a, UC-52b, UC-53–UC-57, UC-76a, UC-76b |
 | FE-12 Minutes Management | [drawio](feature-12-minutes-management-class-diagram.drawio) · [PNG](feature-12-minutes-management-class-diagram.drawio.png) | UC-58, UC-59, UC-60, UC-61, UC-64, UC-65, UC-83 |
 | FE-13 Notification | [drawio](feature-13-notification-management-class-diagram.drawio) · [PNG](feature-13-notification-management-class-diagram.drawio.png) | UC-66, UC-67a/b, UC-68 |
-| FE-15 Reporting | [drawio](feature-15-reporting-class-diagram.drawio) · [PNG](feature-15-reporting-class-diagram.drawio.png) | UC-70a, UC-70b |
-| FE-16 Calendar Sharing | [drawio](feature-16-calendar-sharing-class-diagram.drawio) · [PNG](feature-16-calendar-sharing-class-diagram.drawio.png) | UC-84 (UC-85a–c chưa vẽ trong sơ đồ này) |
+| FE-14 Reporting | [drawio](feature-14-reporting-class-diagram.drawio) · [PNG](feature-14-reporting-class-diagram.drawio.png) | UC-70a, UC-70b |
+| FE-15 Calendar Sharing | [drawio](feature-15-calendar-sharing-class-diagram.drawio) · [PNG](feature-15-calendar-sharing-class-diagram.drawio.png) | UC-84 (UC-85a–c chưa vẽ trong sơ đồ này) |
 
-FE-07 mới có phần đọc tài liệu cuộc họp và góp ý (UC-32a, UC-32c, UC-35 — SCRUM-21/22/23, 22/10/2026) và tải từ máy vào cuộc họp (UC-33a AF-1 — SCRUM-107, 23/10/2026): thêm `uploadDocuments` từ `MeetingDocumentsTab` xuống service, `FileStorage.write/delete` (R2, [ADR-0024](../05-decisions/0024-luu-file-tai-lieu-tren-cloudflare-r2.md)), `FolderRepository`, entity `Folder` và `Document` (dòng kho), `StoredFile.originalFileName`, và làn bên trái cho job dọn file mồ côi `OrphanFilePurgeJob` + `StoredFileRepository` (BR-213). Cùng đợt sửa `downloadDocument` của `DocumentViewer` thêm `meetingId` cho khớp controller. Sau đó (27/10/2026, PR 166): `DocumentRepository.sumStoredBytes` / `MeetingDocumentRepository.sumStoredBytes` (hạn mức 10 GB, BR-333, ADR-0034) và `viewLockedLibrary` + `findOwnerLibrary` trên `DocumentController`/`DocumentService`/`DocumentRepository` (UC-34b, BR-334, ADR-0035; code ở `PersonalLibraryService`); `User Repository` và `AuditLog` của UC-34b là lớp ngoài feature, chưa vẽ. Ảnh PNG xuất scale 1.2 với `--disable-gpu --disable-software-rasterizer` vì scale 2 bị cắt trên máy này. Luồng chọn từ kho, gỡ/gắn tài liệu, xem/quản lý kho (UC-33a luồng chính, UC-33b–d, UC-34, UC-36, UC-71, UC-72 — SCRUM-58/SCRUM-92) đã vẽ ngày 27/10/2026 và chuyển as-built ngày 28/10/2026 (§6e). Còn thiếu quan hệ tác giả `DocumentComment.authorId` → `User` (mới vẽ phía Guest); để lại cho SCRUM-23. FE-11 có class diagram thiết kế (25/10/2026, §6f); FE-09 và FE-10 có class diagram đối chiếu với code 30/10/2026 (§6g); FE-08, FE-12, FE-15 và FE-16 đã có class diagram trong đợt 20/11/2026 (§6j); FE-14 bỏ theo UC-69 nên không vẽ. FE-05 Meeting Session cũ
+FE-07 mới có phần đọc tài liệu cuộc họp và góp ý (UC-32a, UC-32c, UC-35 — SCRUM-21/22/23, 22/10/2026) và tải từ máy vào cuộc họp (UC-33a AF-1 — SCRUM-107, 23/10/2026): thêm `uploadDocuments` từ `MeetingDocumentsTab` xuống service, `FileStorage.write/delete` (kho tệp S3), `FolderRepository`, entity `Folder` và `Document` (dòng kho), `StoredFile.originalFileName`, và làn bên trái cho job dọn file mồ côi `OrphanFilePurgeJob` + `StoredFileRepository` (BR-213). Cùng đợt sửa `downloadDocument` của `DocumentViewer` thêm `meetingId` cho khớp controller. Sau đó (27/10/2026, PR 166): `DocumentRepository.sumStoredBytes` / `MeetingDocumentRepository.sumStoredBytes` (hạn mức cả hệ thống, BR-333, ADR-0034, nay 250 GB theo ADR-0084) và `viewLockedLibrary` + `findOwnerLibrary` trên `DocumentController`/`DocumentService`/`DocumentRepository` (UC-34b, BR-334, ADR-0035; code ở `PersonalLibraryService`); `User Repository` và `AuditLog` của UC-34b là lớp ngoài feature, chưa vẽ. Ảnh PNG xuất scale 1.2 với `--disable-gpu --disable-software-rasterizer` vì scale 2 bị cắt trên máy này. Luồng chọn từ kho, gỡ/gắn tài liệu, xem/quản lý kho (UC-33a luồng chính, UC-33b–d, UC-34, UC-36, UC-71, UC-72 — SCRUM-58/SCRUM-92) đã vẽ ngày 27/10/2026 và chuyển as-built ngày 28/10/2026 (§6e). Còn thiếu quan hệ tác giả `DocumentComment.authorId` → `User` (mới vẽ phía Guest); để lại cho SCRUM-23. FE-11 có class diagram thiết kế (25/10/2026, §6f); FE-09 và FE-10 có class diagram đối chiếu với code 30/10/2026 (§6g); FE-08, FE-12, FE-15 và FE-16 đã có class diagram trong đợt 20/11/2026 (§6j); FE-14 cũ bỏ theo UC-69 nên không vẽ. Ngày 25/11/2026 FE-15 Reporting và FE-16 Calendar Sharing đổi thành FE-14, FE-15 (đổi tên file `feature-15-…`, `feature-16-…` thành `feature-14-…`, `feature-15-…`; trên Drive giữ id, chỉ đổi tên); các mục lịch sử bên dưới giữ số cũ. FE-05 Meeting Session cũ
 đã bị bỏ theo [ADR-0013](../05-decisions/0013-mot-cuoc-hop-la-mot-buoi-hop.md); FE-05 hiện tại là Agenda.
 UC-07 hiện nằm trong FE-02, không còn một bản 02b độc lập.
 
@@ -156,6 +156,14 @@ mặc định script tìm `draw.io` tại `/c/Program Files/draw.io/draw.io.exe`
 chạy Git Bash), đặt biến `DRAWIO` nếu CLI nằm chỗ khác; script gọi `python` cho bước đọc kích thước ảnh.
 Ảnh xuất bằng `--disable-gpu --disable-software-rasterizer`, scale tự hạ để không bị draw.io thu nhỏ
 khi nội dung rộng quá ~2900 px.
+
+Sắp xếp lại toàn bộ một sơ đồ (28/11/2026, theo yêu cầu dàn lại cho dễ đọc):
+`python scripts/normalize_class_diagrams.py --relayout <file.drawio>` bỏ bố cục tay, xếp class thành từng dải
+theo stereotype từ trên xuống (boundary → control → service/policy/utility/interface → repository → entity →
+enumeration/dto/value object), thứ tự trong dải chọn để ít cắt nhau, mỗi class canh dưới class nó nối tới; thử
+nhiều bề rộng và thứ tự bắt đầu, route thật từng phương án, giữ phương án ít giao cắt nhất. Hai class đối diện có
+phần chồng nhau thì đường nối đi thẳng. Không đổi class, member hay quan hệ. Mất khoảng 5–10 phút cho cả 15 sơ đồ;
+sau đó xuất PNG và `python scripts/fill_report4_diagrams.py --write --refresh FE-01,…` để thay ảnh trong Report 4.
 
 ## 6. Đồng bộ theo Report 3 ngày 18/10/2026
 
@@ -294,7 +302,7 @@ nên tên/tham số là **PROPOSED**. Return, SQL I/O, activation và `alt` khô
 Dựng 2 class diagram của FE-09 và FE-10, đối chiếu với code `main` (9442794) ngày 30/10/2026, và 24 sequence của
 [meeting-recording](../06-sequencediagram/meeting-recording/README.md),
 [transcription-voice-id](../06-sequencediagram/transcription-voice-id/README.md) và
-[`UC39a_RecordSpeechWhileMicrophoneOn`](../06-sequencediagram/online-meeting-room/UC39a_RecordSpeechWhileMicrophoneOn.txt):
+[`UC45a_RecordSpeechWhileMicrophoneOn`](../06-sequencediagram/online-meeting-room/UC45a_RecordSpeechWhileMicrophoneOn.txt):
 `feature-09-meeting-recording-class-diagram.drawio` (+ `.drawio.png`) và
 `feature-10-transcription-voice-id-class-diagram.drawio` (+ `.drawio.png`). Kế hoạch:
 [plan 19 §8](../notes/ban-giao-ba-final-review/19-plan-fe-09-fe-10-ghi-am-go-bang-voice-id.md).
@@ -439,6 +447,15 @@ Sửa **cục bộ** ba source theo review của Hải; giữ ID cell, quan hệ
 - **Merge `main` vào `app` (20/11/2026):** FE-09 lấy bố cục chuẩn hoá của `main`; hộp `clipStore` giữ nội dung
   `ISpeechClipRepository` của §6i nhưng vẽ lại theo kiểu hộp chuẩn hoá, 370×230 tại (2120, 1163), ngay trên `SpeechClip`.
 
+## 6k. FE-10 — giữ phần sửa tay khi chuyển chữ lại · 23/11/2026 (note 59, ADR-0077)
+
+Sửa **cục bộ** source `feature-10-transcription-voice-id-class-diagram.drawio`, giữ ID (`segment`), quan hệ và bố cục còn lại:
+
+- Entity `TranscriptSegment` thêm `speakerAssignedById: Guid?` và `speakerAssignedAt: DateTimeOffset?` — dấu câu Thư ký
+  chuyển sang giọng khác, để lần chuyển chữ lại mang câu đó theo (BR-467); hộp rộng 180 → 240, cao 227 → 260.
+- Validator draw.io 0 lỗi (10 cảnh báo cạnh giao nhau có sẵn, cùng họ với §6g); PNG xuất lại bằng draw.io desktop CLI
+  scale 0.86 và đã mở xem: đủ hai dòng mới, không cắt chữ, không chồng hình.
+
 ## 7. Rà soát hiện trạng · 14/10/2026
 
 Đã đọc 7 source DCD, 44 sequence `.txt` theo feature, các README tương ứng, UC/BR/Entity Descriptions
@@ -518,21 +535,21 @@ message khi sửa thiết kế. Tất cả feature còn `NEEDS REVIEW` theo bả
 | UC-06c / FE-02 | [UC06c_DeactivateReactivateUserAccount.txt](../06-sequencediagram/user-management/UC06c_DeactivateReactivateUserAccount.txt) | `UserService → changeStatus; SessionService → endActiveSessions` | ≈ đổi trạng thái; DCD-02/05 |
 | UC-07 / FE-02 | [UC07_ResetUserPassword.txt](../06-sequencediagram/user-management/UC07_ResetUserPassword.txt) | `UserService → requestPasswordReset` | Trùng tên; token store/email/audit có collaborator |
 | UC-08 / FE-02 | [UC08_AssignSystemRoleToUser.txt](../06-sequencediagram/user-management/UC08_AssignSystemRoleToUser.txt) | `UserService → assignSystemRole` | Trùng tên; DCD-05 |
-| UC-10 / FE-03 | [UC10_ViewRolePermissionMatrix.txt](../06-sequencediagram/role-management/UC10_ViewRolePermissionMatrix.txt) | `RolePermissionService → getRolePermissionMatrix` | ≈ đọc; DCD-10 |
-| UC-11 / FE-03 | [UC11_ConfigureRolePermissions.txt](../06-sequencediagram/role-management/UC11_ConfigureRolePermissions.txt) | `RolePermissionService → updateRolePermissions` | ≈ sửa; DCD-08/10 |
-| UC-12a / FE-03 | [UC12a_CreateRole.txt](../06-sequencediagram/role-management/UC12a_CreateRole.txt) | `RoleService → createRole` | ≈ tạo; DCD-10 |
-| UC-12b / FE-03 | [UC12b_UpdateRole.txt](../06-sequencediagram/role-management/UC12b_UpdateRole.txt) | `RoleService → updateRole` | ≈ sửa; DCD-10 |
-| UC-12c / FE-03 | [UC12c_DeleteRole.txt](../06-sequencediagram/role-management/UC12c_DeleteRole.txt) | `RoleService → deleteRole` | ≈ xóa; DCD-10 |
-| UC-13 / FE-03 | [UC13_ViewAuditLog.txt](../06-sequencediagram/role-management/UC13_ViewAuditLog.txt) | `AuditLogEndpoints (AuditLogQueryParser) → parseQuery / getAuditLog; AuditLogQueryService → GetPageAsync` | Sửa 11/11/2026: bỏ `AuditLogRepository`, đọc `Database` trực tiếp (BA Final Review SCRUM-16, note 42) |
-| UC-14 / FE-04 | [UC14_CreateMeeting.txt](../06-sequencediagram/meeting-management/UC14_CreateMeeting.txt) | `MeetingService → createMeeting` | ≈ tạo |
-| UC-15 / FE-04 | [UC15_UpdateMeeting.txt](../06-sequencediagram/meeting-management/UC15_UpdateMeeting.txt) | `MeetingService → updateMeeting / rescheduleMeeting` | ≈ cập nhật lịch |
-| UC-16 / FE-04 | [UC16_ViewMeetingDetails.txt](../06-sequencediagram/meeting-management/UC16_ViewMeetingDetails.txt) | `MeetingService → getMeetingDetails` | Trùng tên |
-| UC-17 / FE-04 | [UC17_ViewMeetingList.txt](../06-sequencediagram/meeting-management/UC17_ViewMeetingList.txt) | `MeetingService → getMeetingList` | Trùng tên |
-| UC-18 / FE-04 | [UC18_SubmitMeetingForApproval.txt](../06-sequencediagram/meeting-management/UC18_SubmitMeetingForApproval.txt) | `MeetingService → prepareMeetingSubmission / submitMeetingForApproval` | Trùng tên |
-| UC-19 / FE-04 | [UC19_ReviewMeetingApproval.txt](../06-sequencediagram/meeting-management/UC19_ReviewMeetingApproval.txt) | `MeetingService → reviewMeetingApproval` | Trùng tên |
-| UC-20 / FE-04 | [UC20_PublishMeeting.txt](../06-sequencediagram/meeting-management/UC20_PublishMeeting.txt) | `MeetingService → publishMeeting` | Trùng tên; notification/invitation có collaborator |
-| UC-21 / FE-04 | [UC21_StartMeeting.txt](../06-sequencediagram/meeting-management/UC21_StartMeeting.txt) | `MeetingService → startMeeting` | Trùng tên |
-| UC-22 / FE-04 | [UC22_EndMeeting.txt](../06-sequencediagram/meeting-management/UC22_EndMeeting.txt) | `MeetingService → endMeeting` | Trùng tên; room/repository có collaborator |
+| UC-10 / FE-03 | [UC09_ViewRolePermissionMatrix.txt](../06-sequencediagram/role-management/UC09_ViewRolePermissionMatrix.txt) | `RolePermissionService → getRolePermissionMatrix` | ≈ đọc; DCD-10 |
+| UC-11 / FE-03 | [UC10_ConfigureRolePermissions.txt](../06-sequencediagram/role-management/UC10_ConfigureRolePermissions.txt) | `RolePermissionService → updateRolePermissions` | ≈ sửa; DCD-08/10 |
+| UC-12a / FE-03 | [UC11a_CreateRole.txt](../06-sequencediagram/role-management/UC11a_CreateRole.txt) | `RoleService → createRole` | ≈ tạo; DCD-10 |
+| UC-12b / FE-03 | [UC11b_UpdateRole.txt](../06-sequencediagram/role-management/UC11b_UpdateRole.txt) | `RoleService → updateRole` | ≈ sửa; DCD-10 |
+| UC-12c / FE-03 | [UC11c_DeleteRole.txt](../06-sequencediagram/role-management/UC11c_DeleteRole.txt) | `RoleService → deleteRole` | ≈ xóa; DCD-10 |
+| UC-13 / FE-03 | [UC12_ViewAuditLog.txt](../06-sequencediagram/role-management/UC12_ViewAuditLog.txt) | `AuditLogEndpoints (AuditLogQueryParser) → parseQuery / getAuditLog; AuditLogQueryService → GetPageAsync` | Sửa 11/11/2026: bỏ `AuditLogRepository`, đọc `Database` trực tiếp (BA Final Review SCRUM-16, note 42) |
+| UC-14 / FE-04 | [UC13_CreateMeeting.txt](../06-sequencediagram/meeting-management/UC13_CreateMeeting.txt) | `MeetingService → createMeeting` | ≈ tạo |
+| UC-15 / FE-04 | [UC14_UpdateMeeting.txt](../06-sequencediagram/meeting-management/UC14_UpdateMeeting.txt) | `MeetingService → updateMeeting / rescheduleMeeting` | ≈ cập nhật lịch |
+| UC-16 / FE-04 | [UC15_ViewMeetingDetails.txt](../06-sequencediagram/meeting-management/UC15_ViewMeetingDetails.txt) | `MeetingService → getMeetingDetails` | Trùng tên |
+| UC-17 / FE-04 | [UC16_ViewMeetingList.txt](../06-sequencediagram/meeting-management/UC16_ViewMeetingList.txt) | `MeetingService → getMeetingList` | Trùng tên |
+| UC-18 / FE-04 | [UC17_SubmitMeetingForApproval.txt](../06-sequencediagram/meeting-management/UC17_SubmitMeetingForApproval.txt) | `MeetingService → prepareMeetingSubmission / submitMeetingForApproval` | Trùng tên |
+| UC-19 / FE-04 | [UC18_ReviewMeetingApproval.txt](../06-sequencediagram/meeting-management/UC18_ReviewMeetingApproval.txt) | `MeetingService → reviewMeetingApproval` | Trùng tên |
+| UC-20 / FE-04 | [UC19_PublishMeeting.txt](../06-sequencediagram/meeting-management/UC19_PublishMeeting.txt) | `MeetingService → publishMeeting` | Trùng tên; notification/invitation có collaborator |
+| UC-21 / FE-04 | [UC20_StartMeeting.txt](../06-sequencediagram/meeting-management/UC20_StartMeeting.txt) | `MeetingService → startMeeting` | Trùng tên |
+| UC-22 / FE-04 | [UC21_EndMeeting.txt](../06-sequencediagram/meeting-management/UC21_EndMeeting.txt) | `MeetingService → endMeeting` | Trùng tên; room/repository có collaborator |
 | UC-23a / FE-05 | [UC23a_CreateAgendaItem.txt](../06-sequencediagram/agenda-management/UC23a_CreateAgendaItem.txt) | `AgendaService → create / update / delete agenda item` | Thiếu createAgendaItem; DCD-06 |
 | UC-23b / FE-05 | [UC23b_UpdateAgendaItem.txt](../06-sequencediagram/agenda-management/UC23b_UpdateAgendaItem.txt) | `AgendaService → create / update / delete agenda item` | Thiếu updateAgendaItem; DCD-06 |
 | UC-23c / FE-05 | [UC23c_DeleteAgendaItem.txt](../06-sequencediagram/agenda-management/UC23c_DeleteAgendaItem.txt) | `AgendaService → create / update / delete agenda item` | Thiếu deleteAgendaItem; DCD-06 |
@@ -540,17 +557,17 @@ message khi sửa thiết kế. Tất cả feature còn `NEEDS REVIEW` theo bả
 | UC-24 / FE-05 | [UC24_SetCurrentAgendaItem.txt](../06-sequencediagram/agenda-management/UC24_SetCurrentAgendaItem.txt) | `AgendaService → setCurrentAgendaItem` | Trùng tên; chữ ký thiếu type |
 | UC-25 / FE-05 | [UC25_CompleteAgendaItem.txt](../06-sequencediagram/agenda-management/UC25_CompleteAgendaItem.txt) | `AgendaService → completeAgendaItem` | Trùng tên; chữ ký thiếu type |
 | UC-26 / FE-05 | [UC26_ViewMeetingAgenda.txt](../06-sequencediagram/agenda-management/UC26_ViewMeetingAgenda.txt) | `AgendaService → getMeetingAgenda; MeetingAccessPolicy → canViewMeeting` | Trùng tên service; ≈ policy; DCD-06 |
-| UC-27 / FE-06 | [UC27_ViewMeetingParticipants.txt](../06-sequencediagram/meeting-participant-management/UC27_ViewMeetingParticipants.txt) | `MeetingParticipantService → listParticipants` | ≈ viewMeetingParticipants; DCD-07 |
-| UC-28a / FE-06 | [UC28a_AddMeetingParticipant.txt](../06-sequencediagram/meeting-participant-management/UC28a_AddMeetingParticipant.txt) | `MeetingParticipantService → add / manageRoleAndPermissions / remove participant` | Thiếu addMeetingParticipants riêng; DCD-07 |
-| UC-28b / FE-06 | [UC28b_AssignChangeMeetingRole.txt](../06-sequencediagram/meeting-participant-management/UC28b_AssignChangeMeetingRole.txt) | `MeetingParticipantService → add / manageRoleAndPermissions / remove participant` | ≈ manageMeetingRoleAndPermissions; DCD-07 |
-| UC-28c / FE-06 | [UC28c_RemoveMeetingParticipant.txt](../06-sequencediagram/meeting-participant-management/UC28c_RemoveMeetingParticipant.txt) | `MeetingParticipantService → add / manageRoleAndPermissions / remove participant` | Thiếu removeMeetingParticipant riêng; DCD-07 |
-| UC-29 / FE-06 | [UC29_RespondToMeetingInvitation.txt](../06-sequencediagram/meeting-participant-management/UC29_RespondToMeetingInvitation.txt) | `MeetingParticipantService → respondToInvitation` | ≈ respondToMeetingInvitation; DCD-07 |
-| UC-30 / FE-06 | [UC30_ViewParticipantResponseStatus.txt](../06-sequencediagram/meeting-participant-management/UC30_ViewParticipantResponseStatus.txt) | `MeetingParticipantService → getResponseStatus` | ≈ viewInvitationResponses; DCD-07 |
-| UC-31 / FE-06 | [UC31_RecordAttendance.txt](../06-sequencediagram/meeting-participant-management/UC31_RecordAttendance.txt) | `MeetingParticipantService → recordMeetingAttendance` | Trùng tên; DCD-12 |
-| UC-66 / FE-13 | [UC66_ViewNotifications.txt](../06-sequencediagram/notification-management/UC66_ViewNotifications.txt) | `NotificationService → getNotifications / getUnreadCount` | ≈ đọc; DCD-10/13 |
-| UC-67a / FE-13 | [UC67a_MarkNotificationAsRead.txt](../06-sequencediagram/notification-management/UC67a_MarkNotificationAsRead.txt) | `NotificationService → markAsRead` | ≈ đánh dấu đã đọc; DCD-10 |
-| UC-67b / FE-13 | [UC67b_MarkAllNotificationsAsRead.txt](../06-sequencediagram/notification-management/UC67b_MarkAllNotificationsAsRead.txt) | `NotificationService → markAllAsRead` | ≈ đánh dấu tất cả; DCD-10 |
-| UC-68 / FE-13 | [UC68_OpenNotificationTarget.txt](../06-sequencediagram/notification-management/UC68_OpenNotificationTarget.txt) | `NotificationService → openTarget` | ≈ điều hướng; DCD-10/13 |
+| UC-27 / FE-06 | [UC29_ViewMeetingParticipants.txt](../06-sequencediagram/meeting-participant-management/UC29_ViewMeetingParticipants.txt) | `MeetingParticipantService → listParticipants` | ≈ viewMeetingParticipants; DCD-07 |
+| UC-28a / FE-06 | [UC30a_AddMeetingParticipant.txt](../06-sequencediagram/meeting-participant-management/UC30a_AddMeetingParticipant.txt) | `MeetingParticipantService → add / manageRoleAndPermissions / remove participant` | Thiếu addMeetingParticipants riêng; DCD-07 |
+| UC-28b / FE-06 | [UC30b_AssignChangeMeetingRole.txt](../06-sequencediagram/meeting-participant-management/UC30b_AssignChangeMeetingRole.txt) | `MeetingParticipantService → add / manageRoleAndPermissions / remove participant` | ≈ manageMeetingRoleAndPermissions; DCD-07 |
+| UC-28c / FE-06 | [UC30c_RemoveMeetingParticipant.txt](../06-sequencediagram/meeting-participant-management/UC30c_RemoveMeetingParticipant.txt) | `MeetingParticipantService → add / manageRoleAndPermissions / remove participant` | Thiếu removeMeetingParticipant riêng; DCD-07 |
+| UC-29 / FE-06 | [UC31_RespondToMeetingInvitation.txt](../06-sequencediagram/meeting-participant-management/UC31_RespondToMeetingInvitation.txt) | `MeetingParticipantService → respondToInvitation` | ≈ respondToMeetingInvitation; DCD-07 |
+| UC-30 / FE-06 | [UC32_ViewParticipantResponseStatus.txt](../06-sequencediagram/meeting-participant-management/UC32_ViewParticipantResponseStatus.txt) | `MeetingParticipantService → getResponseStatus` | ≈ viewInvitationResponses; DCD-07 |
+| UC-31 / FE-06 | [UC33_RecordAttendance.txt](../06-sequencediagram/meeting-participant-management/UC33_RecordAttendance.txt) | `MeetingParticipantService → recordMeetingAttendance` | Trùng tên; DCD-12 |
+| UC-66 / FE-13 | [UC76_ViewNotifications.txt](../06-sequencediagram/notification-management/UC76_ViewNotifications.txt) | `NotificationService → getNotifications / getUnreadCount` | ≈ đọc; DCD-10/13 |
+| UC-67a / FE-13 | [UC77a_MarkNotificationAsRead.txt](../06-sequencediagram/notification-management/UC77a_MarkNotificationAsRead.txt) | `NotificationService → markAsRead` | ≈ đánh dấu đã đọc; DCD-10 |
+| UC-67b / FE-13 | [UC77b_MarkAllNotificationsAsRead.txt](../06-sequencediagram/notification-management/UC77b_MarkAllNotificationsAsRead.txt) | `NotificationService → markAllAsRead` | ≈ đánh dấu tất cả; DCD-10 |
+| UC-68 / FE-13 | [UC78_OpenNotificationTarget.txt](../06-sequencediagram/notification-management/UC78_OpenNotificationTarget.txt) | `NotificationService → openTarget` | ≈ điều hướng; DCD-10/13 |
 
 <a id="phụ-lục--có-dùng-jwt-không-mà-sao-lại-có-session-server"></a>
 

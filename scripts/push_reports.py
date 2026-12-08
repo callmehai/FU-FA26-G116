@@ -11,6 +11,7 @@ Run:
     python scripts/push_reports.py minutes --confirm
     python scripts/push_reports.py minutes --confirm --full   # also when only formatting changed
     python scripts/push_reports.py tests --check      # the whole Report 5 set
+    python scripts/push_reports.py ai-workflow --check   # docs/17-ai-workflow DOCX
     python scripts/push_reports.py all --check        # every target
 
 Reports 1-4 and 5.0-5.5 (5.2.2 is created on first push) each have one fixed Drive file, listed in
@@ -109,16 +110,28 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
         TEST_DIR / "Report5.2_Integration_Test.xlsx",
         None,
     ),
-    # Local "System Test" is the Drive "System Test_FRs"; local "Acceptance Test" is the
-    # Drive "5.5 Acceptance Test Scripts". Drive 5.4 (System Test_NFRs) has no local source.
+    # Local 5.3 System Test_FRs, 5.4 System Test_NFRs and 5.5 Acceptance Test keep the Drive numbers
+    # (Drive 5.5 is named "Acceptance Test Scripts").
     "5.3": (
         "1a8pRvfEquTioVXf6XRXf0iiBukVWEXzQ",
-        TEST_DIR / "Report5.3_System_Test.xlsx",
+        TEST_DIR / "Report5.3_System_Test_FRs.xlsx",
+        None,
+    ),
+    "5.4": (
+        "1Y_i_wnKfyc1qUXSjnaJFwvavjtFvsOyj",
+        TEST_DIR / "Report5.4_System_Test_NFRs.xlsx",
         None,
     ),
     "5.5": (
         "1cbHwanGSqSqumHlFE-UR_HLSWwSKf1cq",
-        TEST_DIR / "Report5.4_Acceptance_Test.xlsx",
+        TEST_DIR / "Report5.5_Acceptance_Test.xlsx",
+        None,
+    ),
+    # Not a report: the AI-assisted development workflow written for the review council
+    # (SCRUM-288). Edited in Word in place, so it has no Markdown snapshot.
+    "ai-workflow": (
+        "1SMP6Brd5UbL4j7IqHD3QL457NWB_Jee5",
+        ROOT / "docs" / "17-ai-workflow" / "AI_Development_Workflow.docx",
         None,
     ),
 }
@@ -135,11 +148,25 @@ NEW_FILES: dict[str, tuple[str, Path, str]] = {
 }
 
 # The complete Report 5 set, in report order.
-TEST_SET = ("5.0", "5.1", "5.2", "5.2.2", "5.3", "5.5")
+TEST_SET = ("5.0", "5.1", "5.2", "5.2.2", "5.3", "5.4", "5.5")
 
 # A minutes file renamed locally keeps its Drive file: the old Drive name is renamed and
-# its content replaced, instead of leaving a second copy beside a new one.
-MINUTES_RENAMED = {"Meeting_Minutes_21-10-2026_Week7.docx": "Meeting_Minutes_22-10-2026_Week7.docx"}
+# its content replaced, instead of leaving a second copy beside a new one. Each local name
+# lists the names its Drive file may still carry. The date in every minutes name changed
+# from dd-mm-yyyy to dd_mm_yyyy on 27/11/2026, so the dash date is always an old name.
+MINUTES_RENAMED = {
+    "Meeting_Minutes_21_10_2026_Week7.docx": ("Meeting_Minutes_22-10-2026_Week7.docx",),
+}
+MINUTES_DATE = re.compile(r"^(Meeting_Minutes_)(\d{2})_(\d{2})_(\d{4})_")
+
+
+def minutes_old_names(name: str) -> tuple[str, ...]:
+    return MINUTES_RENAMED.get(name, ()) + (MINUTES_DATE.sub(r"\1\2-\3-\4_", name),)
+
+
+def minutes_old_name(name: str, remote: dict) -> str | None:
+    """The Drive name this local minutes file replaces, when only the old name is on Drive."""
+    return next((old for old in minutes_old_names(name) if old in remote), None)
 
 # The Drive folder that holds the meeting minutes. Minutes are not fixed targets:
 # each session adds a new file, so they are matched by name inside this folder.
@@ -420,6 +447,11 @@ def run_minutes(args: argparse.Namespace) -> int:
         missing = outdated = 0
         for path in local:
             info = remote.get(path.name)
+            old_name = minutes_old_name(path.name, remote) if info is None else None
+            if old_name:
+                outdated += 1
+                print(f"{path.name:<58} {'RENAME':<12} on Drive as {old_name}")
+                continue
             if info is None:
                 missing += 1
                 print(f"{path.name:<58} {'MISSING':<12} not on Drive ({path.stat().st_size:,} bytes)")
@@ -433,7 +465,9 @@ def run_minutes(args: argparse.Namespace) -> int:
             else:
                 outdated += 1
                 print(f"{path.name:<58} {'OUT OF DATE':<12} text matches {ratio:.1%}")
-        renamed_from = {old for new, old in MINUTES_RENAMED.items() if new not in remote}
+        renamed_from = {
+            minutes_old_name(path.name, remote) for path in local if path.name not in remote
+        } - {None}
         for name in sorted(set(remote) - {path.name for path in local} - renamed_from):
             print(f"{name:<58} {'DRIVE ONLY':<12} not in the repo; left alone")
         print(
@@ -445,8 +479,8 @@ def run_minutes(args: argparse.Namespace) -> int:
     if not args.confirm:
         for path in local:
             info = remote.get(path.name)
-            old_name = MINUTES_RENAMED.get(path.name)
-            if info is None and old_name in remote:
+            old_name = minutes_old_name(path.name, remote)
+            if info is None and old_name:
                 print(f"would rename  {old_name} -> {path.name} and replace (id={remote[old_name]['id']})")
                 continue
             if info is None:
@@ -461,8 +495,8 @@ def run_minutes(args: argparse.Namespace) -> int:
     created = replaced = 0
     for path in local:
         info = remote.get(path.name)
-        old_name = MINUTES_RENAMED.get(path.name)
-        if info is None and old_name in remote:
+        old_name = minutes_old_name(path.name, remote)
+        if info is None and old_name:
             old = remote[old_name]
             upload(old["id"], path, old["mimeType"], path.name)
             replaced += 1
@@ -489,7 +523,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "target", help="report key (1-4, 5.0-5.3, 5.2.2, 5.5), 'tests', 'minutes' or 'all'"
+        "target", help="report key (1-4, 5.0-5.5, 5.2.2), 'ai-workflow', 'tests', 'minutes' or 'all'"
     )
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="compare Drive with the local file")

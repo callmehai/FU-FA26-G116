@@ -123,6 +123,9 @@ GROUPS: tuple[Group, ...] = (
                     "meeting-recording": "Meeting Recording",
                     "transcription-voice-id": "Transcription & Voice ID",
                     "online-meeting-room": "Online Meeting Room",
+                    "minutes-management": "Minutes Management",
+                    "calendar-sharing": "Calendar Sharing",
+                    "reporting": "Reporting",
                     "drawio-png": "drawio",
                 },
                 file_map={
@@ -139,6 +142,13 @@ GROUPS: tuple[Group, ...] = (
             Source(
                 local=ROOT / "docs" / "07-classdiagram",
                 patterns=("*.drawio", "*.png"),
+                # FE-15 and FE-16 became FE-14 and FE-15 on 25/11/2026 (no gap at the dropped FE-14).
+                renames={
+                    "feature-14-reporting-class-diagram.drawio": "feature-15-reporting-class-diagram.drawio",
+                    "feature-14-reporting-class-diagram.drawio.png": "feature-15-reporting-class-diagram.drawio.png",
+                    "feature-15-calendar-sharing-class-diagram.drawio": "feature-16-calendar-sharing-class-diagram.drawio",
+                    "feature-15-calendar-sharing-class-diagram.drawio.png": "feature-16-calendar-sharing-class-diagram.drawio.png",
+                },
             ),
         ),
     ),
@@ -200,13 +210,43 @@ GROUPS: tuple[Group, ...] = (
                 patterns=("*.drawio", "*.png"),
                 file_map={
                     "uc-system-admin.png": "trustcabinet-use-cases-System Admin.drawio.png",
-                    "uc-meeting-organizer.png": "trustcabinet-use-cases-Meeting Organizer.drawio.png",
-                    "uc-meeting-approver.png": "trustcabinet-use-cases-Meeting Approver.drawio.png",
+                    "uc-member.png": "trustcabinet-use-cases-Meeting Organizer.drawio.png",
+                    "uc-approver.png": "trustcabinet-use-cases-Meeting Approver.drawio.png",
                     "uc-chair.png": "trustcabinet-use-cases-Chair.drawio.png",
                     "uc-secretary.png": "trustcabinet-use-cases-Secretary.drawio.png",
                     "uc-participant.png": "trustcabinet-use-cases-Participant.drawio.png",
                     "uc-guest.png": "trustcabinet-use-cases-Guest.drawio.png",
                 },
+            ),
+        ),
+    ),
+    Group(
+        key="architecture",
+        title="Architecture diagram",
+        drive_folder="18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx",  # Diagrams root; files go to its "Architecture diagram" subfolder
+        sources=(
+            Source(
+                local=ROOT / "docs" / "16-architecture-diagram",
+                patterns=("*.drawio", "*.png"),
+                drive_dir="Architecture diagram",
+            ),
+        ),
+    ),
+    Group(
+        key="package",
+        title="Package diagram",
+        drive_folder="1xPB5icagcceX-ZhXpqTNmo5ktQYDHehD",
+        sources=(Source(local=ROOT / "docs" / "15-package-diagram", patterns=("*.drawio", "*.png")),),
+    ),
+    Group(
+        key="report-figures",
+        title="Report figures",
+        drive_folder="18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx",  # Diagrams root; files go to its "Report figures" subfolder
+        sources=(
+            Source(
+                local=ROOT / "docs" / "08-reports" / "source" / "figures",
+                patterns=("*.drawio", "*.png"),
+                drive_dir="Report figures",
             ),
         ),
     ),

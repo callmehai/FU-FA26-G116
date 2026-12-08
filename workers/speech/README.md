@@ -19,14 +19,18 @@ kiểm tra mã băm lúc build image, nên container chạy không cần interne
 
 | Vai trò | Model | License | Nguồn |
 |---|---|---|---|
-| Chuyển giọng nói thành chữ | Gipformer 1.5 — RNN-T Zipformer 68M tham số, int8 | MIT | [g-group-ai-lab/gipformer1.5-68M-rnnt](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt) |
+| Chuyển giọng nói thành chữ | Gipformer 1.5 — RNN-T Zipformer 68M tham số, fp32 (bản gốc; bản int8 dùng tới 24/11/2026, xem [ADR-0086](../../docs/05-decisions/0086-tach-nguoi-noi-va-chuyen-chu-mic-phong-dai.md)) | MIT | [g-group-ai-lab/gipformer1.5-68M-rnnt](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt) |
 | Vector giọng (512 chiều) — dùng cho cả tách người nói lẫn Voice ID | 3D-Speaker ERes2Net base, huấn luyện trên 200k người nói | Apache-2.0 | bản ONNX của k2-fsa |
 | Lọc khoảng lặng (VAD) | Silero VAD | MIT | bản ONNX của k2-fsa |
 | Dấu câu và chữ hoa | viBERT-capu — viBERT (FPT AI) tinh chỉnh bởi dragonSwing, int8 | CC BY-SA 4.0 (ghi công dragonSwing và FPT AI) | [dragonSwing/vibert-capu](https://huggingface.co/dragonSwing/vibert-capu), bản ONNX [welcomyou/vibert-capu-onnx](https://huggingface.co/welcomyou/vibert-capu-onnx) |
+| Ai đang nói trong từng khung 17 ms của 10 giây — chỉ dùng để xét lại người nói theo từng từ ([ADR-0096](../../docs/05-decisions/0096-pyannote-chia-doan-khi-xet-lai-tung-tu.md)) | pyannote segmentation-3.0 (CNRS), 1,5M tham số | MIT | [pyannote/segmentation-3.0](https://huggingface.co/pyannote/segmentation-3.0), bản ONNX [csukuangfj/sherpa-onnx-pyannote-segmentation-3-0](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0) |
+
+Gipformer còn kèm `bpe.model` (SentencePiece của chính các token đó): từ khoá ưu tiên cần nó để cắt mỗi từ khoá thành
+token của model. Không phải model riêng, chỉ là bảng token.
 
 Danh sách file, mã SHA-256 và URL nằm trong [models.manifest](models.manifest). Server kiểm tra lại
 mã băm mỗi lần khởi động; file bị thay hay thiếu thì **từ chối chạy**. Mỗi kết quả kèm mã model dạng
-`gipformer-1.5-68m-int8@b528768939c7` (12 ký tự đầu của SHA-256), để biết transcript nào làm bằng
+`gipformer-1.5-68m-fp32@96b3c83c9c39` (12 ký tự đầu của SHA-256), để biết transcript nào làm bằng
 model nào.
 
 ## Chạy cục bộ
@@ -34,7 +38,7 @@ model nào.
 **Cách 1: Docker** (giống server).
 
 ```bash
-docker compose --profile speech up -d --build   # lần đầu tải ~230 MB model khi build, image ~950 MB
+docker compose --profile speech up -d --build   # lần đầu tải ~420 MB model khi build, image ~1,15 GB
 curl http://127.0.0.1:8090/health
 ```
 
@@ -64,6 +68,9 @@ Cần `ffmpeg` trong `PATH` (`brew install ffmpeg`) để giải mã mp3, m4a, w
 | `SPEECH_CLIP_VAD_THRESHOLD` | `0.5` | Ngưỡng VAD của hồ sơ `clip` |
 | `SPEECH_PUNCTUATION` | `1` | `0` tắt bước thêm dấu câu (để so sánh); model vẫn phải có và đúng mã băm |
 | `SPEECH_NUMBERS` | `1` | `0` giữ số bằng chữ ("hai mươi ba" thay vì "23"), xem bước 8 ở [Cách chạy bên trong](#cách-chạy-bên-trong). Đo WER với đáp án viết bằng chữ thì đặt `0` |
+| `SPEECH_CLIP_PROCESS` | `1` | `0` cho câu mic cá nhân và mẫu giọng chạy chung process con với bản ghi dài như trước (máy ít RAM), xem [Cách chạy bên trong](#cách-chạy-bên-trong) |
+| `SPEECH_HOTWORDS_FILE` | danh sách kèm theo (`speech/hotwords.txt`) | Danh sách từ khoá ưu tiên khi giải mã; `0`/`off` tắt. Xem [Từ khoá ưu tiên](#từ-khoá-ưu-tiên-hotwords) |
+| `SPEECH_HOTWORDS_SCORE` | `1.0` | Mức cộng điểm cho mỗi token khớp từ khoá; `0` cũng là tắt |
 | `SPEECH_LOG_LEVEL` | `INFO` | Mức log |
 
 ## HTTP API
@@ -76,10 +83,10 @@ JSON dùng camelCase. Thân request là **byte âm thanh thô**, định dạng 
 Không cần xác thực.
 
 ```json
-{"status":"ok","models":{"asr":"gipformer-1.5-68m-int8@b528768939c7","embedding":"eres2net-base-200k@e2d2048292e0","vad":"silero-vad@9e2449e10874"}}
+{"status":"ok","models":{"asr":"gipformer-1.5-68m-fp32@96b3c83c9c39","embedding":"eres2net-base-200k@e2d2048292e0","vad":"silero-vad@9e2449e10874"}}
 ```
 
-### `POST /v1/transcribe?diarize=true|false[&speakers=N][&profile=room|clip][&context=…]`
+### `POST /v1/transcribe?diarize=true|false[&speakers=N][&profile=room|clip][&context=…][&run=…]`
 
 - `diarize` mặc định `true`. Với `false`, worker chỉ cắt theo khoảng lặng, không tách người nói,
   `speaker` là `null` và `speakers` rỗng. Dùng cho bản ghi micro của riêng một người, khi đã biết
@@ -92,11 +99,13 @@ Không cần xác thực.
 - `context` (tuỳ chọn, tối đa 2000 ký tự, dùng khi không quá 60 từ): câu ngay trước đó của cùng người nói. Worker đọc
   nó trước đoạn đầu tiên khi thêm dấu câu, nên một câu trình duyệt cắt ở chỗ ngắt hơi được thêm dấu câu như một câu liền, và
   trả lại câu trước đã chấm lại ở trường `context` của kết quả (`null` khi không gửi hay không dùng được).
+- `run` (tuỳ chọn, chữ, số và `-`, tối đa 64 ký tự): mã bên gọi đặt cho lượt chạy này, để hỏi tiến độ ở
+  `GET /v1/progress`. Backend gửi một GUID mới mỗi lượt.
 
 ```json
 {
   "durationMs": 23382, "language": "vi",
-  "asrModel": "gipformer-1.5-68m-int8@b528768939c7",
+  "asrModel": "gipformer-1.5-68m-fp32@96b3c83c9c39",
   "embeddingModel": "eres2net-base-200k@e2d2048292e0",
   "segments": [
     {"startMs": 31, "endMs": 5802, "speaker": "SPEAKER_00", "text": "Kính thưa các đồng chí, hôm nay chúng ta họp để thông qua kế hoạch ngân sách quý bốn.", "levelDbfs": -24.6, "wordStartsMs": [31, 311, 631, "… một mốc cho mỗi từ"], "wordConfidence": [99, 97, 64, "… một số cho mỗi từ"]}
@@ -127,6 +136,25 @@ Không cần xác thực.
   đoạn trước thì bắt đầu bằng chữ thường; đoạn đầu của một lượt nói luôn viết hoa, và một đoạn bị bỏ ngỏ ngay trước
   một đoạn model viết hoa (câu mới sau chỗ ngắt hơi) được thêm dấu chấm. Tên riêng model chỉ viết hoa được một phần; còn lại thư ký
   sửa tay.
+
+### `GET /v1/progress?run=…`
+
+Lượt chạy có mã `run` đã đi đến đâu. Cùng xác thực như các route khác.
+
+```json
+{"state":"running","percent":42}
+```
+
+| `state` | Nghĩa |
+|---|---|
+| `queued` | Đã nhận, đang chờ sau một việc khác (mỗi process con mỗi lần chạy một việc) |
+| `running` | Đang chạy; `percent` 0–100, chỉ tăng |
+| `unknown` | Worker không có lượt nào mang mã này: đã trả kết quả, chưa gửi tới, hoặc worker đã khởi động lại |
+
+`percent` là tổng các bước đã xong, mỗi bước tính theo phần thời gian nó thường chiếm, đo trên 12 phút bản tin
+tiếng Việt (MacBook M1, 4 luồng): tách người nói 52%, chuyển chữ 32%, vector giọng 6%, dấu câu 5%, VAD 4%, giải mã 1%.
+Trong mỗi bước, tiến độ chạy theo phần việc đã làm (khung giọng, phần âm thanh đã chuyển chữ, đoạn văn đã chấm câu).
+Chạy không tách người nói thì các bước còn lại chia nhau cả 100%. Trọng số nằm ở `speech/progress.py`.
 
 ### `POST /v1/embed`
 
@@ -173,12 +201,17 @@ Các bước xử lý một bản ghi:
    nói nhỏ.
 4. **Tách người nói**: cắt mỗi quãng thành các khung 3 giây, chồng nhau 1.5 giây. Mỗi khung
    được tạo một vector giọng, rồi các khung được gom nhóm bằng FastClustering của sherpa-onnx.
-   - Nhóm nào có dưới 2 giây tiếng (ho, cười, tiếng ồn) được nhập vào người gần nhất.
+   - Nhóm nào có dưới 2 giây tiếng (ho, cười, tiếng ồn) được nhập vào nhóm gần nhất.
    - Một khung lẻ khác nhãn với cả hai khung bên cạnh thì lấy theo nhãn của chúng.
    - Các khung liền nhau cùng nhãn ghép thành một lượt nói.
    - **Gộp lần hai**: mỗi nhóm được tạo một vector giọng tổng thể (tối đa 30 giây âm thanh của
      nhóm). Hai nhóm có cosine từ 0.8 trở lên là cùng một người bị tách đôi, nên được gộp lại,
      rồi các lượt liền nhau của cùng người được nối, để câu không bị cắt giữa chừng.
+   - Sau đó, giọng nào có dưới 2% tổng thời lượng lời của bản ghi (khoảng một phút với buổi họp một giờ) thì từng lượt
+     của nó về giọng gần nhất, so cả lượt với vector giọng tổng thể. Trên bản ghi phòng dài, các giọng nhỏ đó phần lớn là
+     chỗ hai người nói chồng nhau, nên không phải một người
+     ([ADR-0086](../../docs/05-decisions/0086-tach-nguoi-noi-va-chuyen-chu-mic-phong-dai.md), xem
+     [Hiệu chỉnh](#cuộc-họp-dài-mic-xa-25112026)).
 5. **Bỏ chỗ gần như im lặng** (chỉ hồ sơ `room`): đoạn nào khi đến micro (trước bước tăng âm) vừa
    nhỏ hơn −45 dBFS vừa nhỏ hơn trung vị các đoạn của bản ghi từ 25 dB trở lên thì bị bỏ trước khi
    chuyển chữ. Chỗ ngắt hơi hay chỗ nối hai lượt ghi được bước 2 nâng lên tới 30 dB, VAD tưởng là
@@ -187,11 +220,38 @@ Các bước xử lý một bản ghi:
    cuộc họp dùng để hiệu chỉnh chỉ thấp hơn chủ toạ 15–20 dB nên không bị bỏ, còn bản ghi nhỏ đều
    từ đầu tới cuối thì giữ nguyên. Người nói chỉ gồm các đoạn bị bỏ cũng bị bỏ theo.
 6. **Chuyển chữ** từng lượt nói bằng Gipformer. Lượt dài hơn 25 giây được chia thành các phần
-   bằng nhau.
+   bằng nhau. Mỗi lần đưa model một phần (trước đây 8 phần một lô). Một lô bị độn cho bằng phần dài nhất, và
+   onnxruntime giữ lại bộ nhớ của lô lớn nhất nó từng gặp: trên bản ghi 83 phút, process con tăng từ 1,05 GB lên
+   4,7 GB ở bước này (Docker, 2 CPU, 24/11/2026). Từng phần một thì bộ nhớ không tăng, bước này nhanh hơn 1,6–1,8 lần
+   với 2 luồng, và WER trên cuộc họp thật 300 giây gần như không đổi (13,90% → 14,06%, chênh 2 từ trên 1216).
+   Model giải mã có **từ khoá ưu tiên** (hotwords): các từ dự án nói bằng tiếng Anh như report, commit, deploy được
+   cộng điểm, xem [Từ khoá ưu tiên](#từ-khoá-ưu-tiên-hotwords).
+
+   **Xét lại người nói theo từng từ**
+   ([ADR-0095](../../docs/05-decisions/0095-tach-nguoi-noi-theo-tung-tu.md)). Khung 3 giây của bước 4 nhập một câu chen
+   1–2 giây vào lượt của người đang nói. Khi đã có mốc giờ từng từ, mỗi lượt từ 1,5 giây có giọng khác nói trong vòng
+   5 giây được xét lại như sau:
+   - pyannote segmentation-3.0 ([ADR-0096](../../docs/05-decisions/0096-pyannote-chia-doan-khi-xet-lai-tung-tu.md))
+     cho biết, mỗi 17 ms trong từng đoạn 10 giây, ai trong tối đa ba người cục bộ đang nói một mình. Mỗi từ thuộc về
+     người cục bộ nghe thấy nhiều nhất từ lúc nó bắt đầu.
+   - Toàn bộ âm thanh của một người cục bộ trong đoạn được ghép lại và chỉ được **so** với vector giọng tổng thể của
+     lượt và của tối đa 3 giọng nói gần đó, không gom nhóm lại. Chỉ đổi sang giọng khác khi giọng đó gần hơn ít nhất
+     0,08.
+   - Từ model không chấm được (im lặng, hai người cùng nói, người cục bộ nói chưa tới 0,5 giây) lấy kết quả của khung
+     1,5 giây trượt mỗi 0,5 giây (ADR-0095): mỗi từ lấy điểm trung bình của các khung phủ lên nó.
+   - Đoạn dưới 2 từ hoặc dưới 0,8 giây trả về giọng của đoạn dài hơn bên cạnh.
+   - Lượt được cắt ở chỗ giọng đổi, cắt cả chữ, mốc giờ và độ chắc từng từ.
+
+   `REFINE_WORDS=0` tắt bước này, `REFINE_SEGMENTS=0` chỉ dùng khung 1,5 giây.
 7. **Dấu câu và chữ hoa** bằng viBERT-capu. Model gắn cho mỗi từ một thao tác (giữ nguyên, viết hoa,
    thêm `,` `.` `:` `?`) và đọc lại tối đa ba lần. Model luôn đọc chữ thường: chữ hoa nó gắn được giữ riêng và
    chỉ đặt vào ở cuối, cộng thêm chữ hoa cho từ đầu mỗi câu (sau `.` `?` `!`). Đọc lại chính chữ hoa của mình, model
-   viết hoa luôn từ kế tiếp, và sau ba lần cả dòng thành Viết Hoa Như Tiêu Đề (buổi họp 22/11/2026). Các đoạn liền nhau của cùng một người, cách nhau
+   viết hoa luôn từ kế tiếp, và sau ba lần cả dòng thành Viết Hoa Như Tiêu Đề (buổi họp 22/11/2026). Chữ hoa dồn dày
+   (từ 3 chữ hoa trong 4 từ mỗi bên) chỉ giữ khi model chắc từ 0,95; chữ hoa đứng lẻ (tên người trong câu) giữ như model
+   gắn; viết hoa cả từ chỉ cho từ không dấu (từ viết tắt). Đọc to một danh sách tên màn hình, model coi mỗi cụm là tiêu
+   đề và viết hoa ở 0,5–0,9 ("Đăng Nhập Nội Bộ Năng Suất Xác Thực", "Kết thúc VÀ ghi chú", buổi họp 29/11/2026). Trên
+   2.760 đoạn của 13 bản gỡ băng thật: cụm viết hoa từ 3 từ liền 63 → 10, tên người gần như giữ nguyên (Hải 41 → 41,
+   Huy 52 → 49); một ngưỡng chung 0,95 cho mọi chữ hoa thì mất cả tên (Huy 52 → 37, Khánh 19 → 9). Các đoạn liền nhau của cùng một người, cách nhau
    không quá 5 giây, được đọc chung thành một đoạn văn, nên chỗ ngắt hơi giữa câu không thành dấu
    chấm. Model chỉ sửa từ tại chỗ, không thêm hay bớt từ, nên mốc giờ của từng đoạn giữ nguyên;
    lỡ số từ đổi thì đoạn đó quay về cách cũ (viết hoa chữ đầu, dấu chấm cuối).
@@ -219,16 +279,52 @@ Không dùng bộ tách người nói có sẵn của sherpa-onnx (pyannote + em
 cùng máy, bộ đó tốn RTF 0.3–0.5 khi chạy trực tiếp và 1.34 trong Docker. Cách trên chỉ tốn khoảng
 0.06 khi chạy trực tiếp.
 
-- Model nằm trong **một process con**, mỗi lần chạy một việc. Tách người nói giữ GIL của Python
+- Model nằm trong **process con**, mỗi process con mỗi lần chạy một việc. Tách người nói giữ GIL của Python
   trong lúc chạy, nên nếu để chung process thì cả `/health` cũng bị treo. Process HTTP chỉ chuyển
   đường dẫn file tạm và kết quả JSON qua lại. Process con chết (ví dụ hết RAM) thì request đó
   nhận `500`, request sau chạy trên process con mới.
-- Request thứ hai đến khi đang bận sẽ **xếp hàng**, không bị từ chối.
+- **Hai process con, hai làn.** Làn nặng nhận bản ghi nguyên buổi (mic phòng, tệp tải lên), chạy nhiều phút. Làn nhẹ
+  nhận việc có người đang chờ: câu mic cá nhân (`profile=clip`) và mẫu giọng (`/v1/embed`). Trước đây chỉ có một
+  process con, nên mỗi lần bản ghi phòng được chuyển chữ lại (8–30 phút trên server test), mọi câu mic cá nhân phải
+  chờ sau nó; backend chỉ chờ 30 giây rồi bỏ, nên ngày 23/11/2026 suốt 30 phút họp không lưu được câu nào. Mỗi process
+  con giữ một bản model riêng, nên làn nhẹ tốn thêm khoảng 400 MB. Process con của làn nặng chạy ở mức ưu tiên CPU thấp
+  hơn (`nice` +10): trên máy 2 vCPU, câu mic cá nhân, backend, PostgreSQL và LiveKit được CPU trước. `SPEECH_CLIP_PROCESS=0`
+  gộp lại một process con như cũ, cho máy thiếu RAM.
+
+  Đo trong Docker (Linux arm64 trên MacBook M1, `--cpus 2`, `--memory 2500m`, `SPEECH_THREADS=2` như server test,
+  24/11/2026), trong lúc chuyển chữ một bản ghi, cứ 15 giây gửi một câu 5 giây và đều đặn một mẫu giọng 25 giây. Cột
+  "trước" và "hai process con" cùng chuyển chữ 8 đoạn một lô, để chỉ so việc tách làn; cột cuối là bản cuối cùng, chuyển
+  chữ từng đoạn một (bước 6):
+
+  | | Trước: một process con | Hai process con | Hai process con, từng đoạn một |
+  |---|---|---|---|
+  | Bản ghi | 20 phút, 503 s | 20 phút, 489 s | 83 phút, 2117 s (RTF 0,42) |
+  | Câu mic cá nhân (5 s) | trung vị 289 s, lâu nhất 494 s | trung vị 0,6 s, 90% dưới 4,8 s, lâu nhất 6,8 s | trung vị 1,4 s, 90% dưới 5,9 s, lâu nhất 18 s |
+  | Mẫu giọng (25 s) | 123–482 s | 13–15 s | 12–26 s |
+  | Đỉnh process con nặng / nhẹ | 2,5 GB + 0,4 GB swap / — | 2,3 GB + 0,6 GB swap / 0,7 GB | 1,9 GB / 0,7 GB, không swap |
+
+  Lúc rảnh, một mẫu giọng mất 5,8 giây và một câu 0,3 giây. Câu chờ lâu nhất là câu đến đúng lúc làn nhẹ đang làm một
+  mẫu giọng (câu xếp hàng sau nó) hoặc đang nạp lại model sau mẫu giọng. Bản ghi 83 phút với 8 đoạn một lô cần 4,7 GB
+  khi không giới hạn RAM, và với hai process con trong 2500m thì process con nặng bị hết bộ nhớ giữa chừng; từng đoạn
+  một thì cả hai process con vừa trong 2500m. Một câu hay mẫu giọng chạy bên cạnh lấy bớt CPU của bản ghi: chạy một
+  mình, bản ghi 83 phút (8 đoạn một lô) mất 1674 s.
+- Request đến khi làn của nó đang bận sẽ **xếp hàng**, không bị từ chối.
 - **Bên gọi ngắt kết nối thì dừng.** Trong lúc chạy `/v1/transcribe`, process HTTP cứ nửa giây xem kết nối còn không;
   bên gọi đã đóng thì báo process con qua một danh sách số việc đã huỷ dùng chung, và process con dừng ở bước kế tiếp
-  (giữa hai khung giọng, hai lô câu, hai đoạn văn), việc đang xếp hàng sau được chạy ngay. Backend đóng kết nối khi
+  (giữa hai khung giọng, hai câu, hai đoạn văn), việc đang xếp hàng sau được chạy ngay. Backend đóng kết nối khi
   lượt mic phòng mới đến lúc bản cũ còn đang chạy. Đo trên máy dev: bên gọi ngắt ở giây thứ 6 của một bản ghi 9 phút, worker
   dừng chưa tới nửa giây sau đó, và request kế tiếp chạy ngay.
+- **Tiến độ đi theo chiều ngược lại.** Mỗi process con ghi (số việc, phần nghìn đã xong) vào một cặp số dùng chung của
+  riêng nó mỗi khi một bước báo tiến độ; process HTTP đọc các cặp đó khi backend hỏi `GET /v1/progress`. Việc đã nhận mà
+  chưa process con nào đang chạy là `queued`.
+- **Khởi động lại process con sau mỗi bản ghi dài.** Sau một việc không phải câu mic cá nhân (bản ghi phòng, tệp tải
+  lên), khi không còn việc nào đang chạy hay chờ, process HTTP tắt process con và mở process mới. Process cũ giữ phần
+  bộ nhớ của lần chạy dài (vùng nhớ của onnxruntime, âm thanh đã giải mã, các khung tách người nói) suốt đời nó. Trên
+  server test ngày 23/11/2026, sau bản ghi 35 phút nó vẫn giữ 2,4 GB RAM và 1,8 GB swap khi rảnh, nên lần chạy sau
+  chậm vì phải đọc swap. Process mới chỉ giữ model; nạp model mất khoảng 6 giây, request đến trong lúc đó chờ. Mỗi làn
+  khởi động lại process con của riêng nó: câu mic cá nhân không bao giờ làm process nào khởi động lại; một mẫu giọng làm
+  process con của làn nhẹ to thêm khoảng 300–400 MB nên làn nhẹ khởi động lại sau đó (khoảng 3 giây, câu đến trong lúc
+  đó chờ). Khi chỉ có một process con (`SPEECH_CLIP_PROCESS=0`), chỉ bản ghi dài làm nó khởi động lại, như trước.
 
 ## Kiểm thử
 
@@ -382,6 +478,122 @@ ngày 31/10). Người bị tách đôi dưới 0.8 vẫn hiện hai giọng; Th
 Ba đoạn tổng hợp còn sai đều là các cặp giọng nữ tiếng Anh của macOS (Samantha, Karen, Moira),
 gần như giống hệt nhau.
 
+### Từ khoá ưu tiên (hotwords)
+
+Khi giải mã, sherpa-onnx cộng điểm cho các nhánh đang đi theo một từ trong danh sách
+([`speech/hotwords.txt`](speech/hotwords.txt), `speech/hotwords.py`). Model không đổi, không tốn thêm RAM. Danh sách là
+các từ dự án nói bằng tiếng Anh: report, commit, deploy, test case, local, BR, UC, API… Gipformer viết từ mượn tiếng Anh bằng
+chữ cái tiếng Anh ("REPORT", "DATA" ra đúng như vậy) nhưng hay ra âm tiết Việt khi người nói đọc lướt ("COMM", "REPOT",
+"DEPROID"); cộng điểm kéo các chỗ đó về đúng từ. Áp dụng cho cả hai hồ sơ `room` và `clip` vì chúng dùng chung một
+bộ giải mã. `SPEECH_HOTWORDS_FILE=0` tắt hẳn.
+
+**Đo trên bản ghi mic phòng của buổi họp thử 23/11/2026** (3–4 người cùng phòng nói chuyện tự nhiên, nhiều từ IT): hai đoạn
+5 phút (phút 0–5 và 11:31–16:31), cắt bằng chính hồ sơ `room` của worker thành 87 đoạn, đáp án 1.654 từ, đo bằng
+[`eval/hotwords_wer.py`](eval/README.md#5-từ-khoá-ưu-tiên-hotwords-và-cách-giải-mã-trên-mic-phòng), giải mã từng đoạn một
+(`RECOGNISE_BATCH = 1`).
+
+Đáp án là **đáp án bạc, do máy làm rồi người sửa**, không phải bản gỡ băng nghe lại từ đầu. Whisper large-v3 (whisper.cpp
+trên Mac M1) không làm đáp án trực tiếp được: chạy cả đoạn thì lặp một câu hàng chục lần, chạy từng đoạn thì 21/87 đoạn ra
+câu chào cuối video YouTube ("Hãy subscribe cho kênh…") thay cho lời thật. Đáp án được dựng từng đoạn bằng cách đối chiếu
+Whisper, Gipformer và ngữ cảnh: khác bản Whisper 893 từ, khác bản Gipformer (chưa có từ khoá) 180 từ. Vì gần bản Gipformer
+hơn, WER tuyệt đối của Gipformer ở đây **thấp hơn thực tế**, và chỗ nào hai bản đều không nghe rõ thì đáp án giữ cách đọc
+của Gipformer không từ khoá, nên phép đo nghiêng về phía *không* dùng từ khoá. Sau khi xem các bản có từ khoá, ba chỗ
+được phân xử lại theo Whisper và ngữ cảnh (hai chỗ theo bản có từ khoá, một chỗ ngược lại).
+
+| Cấu hình | WER | CER | Từ trong danh sách ra đúng |
+|---|--:|--:|--:|
+| Gipformer, không từ khoá (trước) | 14,4 % | 12,2 % | 49/79 |
+| **Danh sách kèm theo, điểm 1.0 (chọn)** | **14,4 %** | **12,3 %** | **54/79** |
+| Danh sách kèm theo, điểm 1.5 | 14,8 % | 12,6 % | 55/79 |
+| Danh sách kèm theo, điểm 2.0 | 15,0 % | 12,9 % | |
+| Thêm 10 từ họp tiếng Việt (biên bản, dự thảo, biểu quyết…), điểm 1.0 / 1.5 / 2 / 3 | 14,9 / 15,1 / 15,4 / 16,4 % | 12,6 / 12,9 / 13,2 / 14,3 % | |
+| Chỉ 10 từ họp tiếng Việt, điểm 1.0 | 14,9 % | 12,5 % | |
+| `max_active_paths` 8 (mặc định 4), không từ khoá | 14,3 % | 12,3 % | |
+| `max_active_paths` 8 + danh sách, điểm 1.0 | 14,4 % | 12,4 % | |
+| `blank_penalty` 0.5 | 17,0 % | 14,7 % | |
+| Whisper large-v3, từng đoạn, không ngữ cảnh (chỉ để tham khảo, không triển khai được) | 53,9 % | 47,7 % | |
+
+Lô 8 đoạn như trước #512 cho 16,8 % trên cùng đáp án; `max_active_paths` 2 và `blank_penalty` 1.0 đo ở lô 8 đều tệ hơn
+(18,1 % và 20,2 %).
+
+- **Chọn danh sách kèm theo ở điểm 1.0**: WER giữ nguyên, số từ trong danh sách ra đúng tăng từ 49 lên 54 trên 79 (commit,
+  report, deploy, detect, mic, local), thêm 2 chỗ ra nhầm "BR". Điểm cao hơn được thêm một hai từ nhưng đổi cả những từ xung
+  quanh, WER tăng. Từ họp tiếng Việt thì model vốn đã nhận đúng; cộng điểm chỉ chèn thêm "chủ", "họp", "tài liệu" lạc chỗ,
+  nên không đưa vào.
+- **Giữ nguyên cách giải mã**: `max_active_paths` 8 chỉ hơn một từ, `blank_penalty` làm tệ hơn.
+- Hai từ dự án không sửa được bằng từ khoá: "voice" người nói đọc thành "voi" và "bug" thành "bấc/bức", model viết đúng
+  các âm tiết đó dù được cộng điểm bao nhiêu.
+- Tốc độ: từ khoá không làm chậm bước chuyển chữ (riêng bước này, 506 giây lời của hai đoạn, MacBook M1, 2 luồng, lấy lần nhanh nhất trong 3 lần chạy xen kẽ: RTF 0,020 không từ khoá, 0,019 có từ khoá).
+- **Lời đọc thường không bị ảnh hưởng**: tập test VIVOS (760 câu đọc, 45 phút, 7.623 từ) qua hồ sơ `clip` cho WER khoảng 4,9 % cả khi có lẫn khi không có từ khoá; chia bốn phần thì từng phần bằng nhau tới 0,1 %.
+
+Từ khoá riêng của từng cuộc họp (tên người tham dự, từ trong tên cuộc họp) chưa làm. sherpa-onnx đã cho truyền từ khoá
+theo từng luồng (`create_stream(hotwords=…)`, cộng thêm vào danh sách chung), nên phần worker chỉ là một tham số mới của
+`/v1/transcribe`; phần lớn việc nằm ở backend (gửi danh sách) và ở việc đo lại, vì tên riêng tiếng Việt là từ thường
+("Hải", "Lộc") và dễ kéo nhầm. Đáng thử sau buổi bảo vệ.
+
+### Cuộc họp dài, mic xa (25/11/2026)
+
+Mic phòng buổi họp 24/11/2026 (62 phút, laptop trên bàn, −40 dBFS, nói tự nhiên, chen ngang) ra 20–25 "Người nói" cho
+6–7 người, và nhiều từ máy không chắc. Cuộc họp thật không có đáp án ai nói lúc nào, nên đo trên các cuộc họp tổng hợp có
+đáp án chính xác: câu đọc VIVOS đặt vào một phòng xa (`eval/far_meeting.py`: mỗi người một khoảng cách và độ vang, một
+người qua loa laptop, ồn, rì rầm, 15–25% lượt nói chồng, người chỉ nói vài giây) và các cuộc họp ngắn của
+`vivos_dataset.py`; đo bằng chính code worker (`eval/meeting_bench.py`, [eval/](eval/README.md#6-cuộc-họp-dài-mic-xa-tách-người-nói-và-chuyển-chữ-cả-buổi)).
+Quyết định và các phương án đã thử: [ADR-0086](../../docs/05-decisions/0086-tach-nguoi-noi-va-chuyen-chu-mic-phong-dai.md).
+
+Trên cuộc họp dài, gom nhóm để lại một đuôi nhóm nhỏ 3–124 giây bên cạnh người thật, phần lớn có độ thuần chỉ khoảng 0,5:
+khung hai người nói chồng nhau, giọng nửa người này nửa người kia, không đủ giống ai để gộp lần hai (0,8) nhận. Hai thay
+đổi:
+
+1. Nhóm dưới **2% tổng thời lượng lời** (khoảng một phút trong buổi họp một giờ; dưới 2 giây với cuộc họp vài phút nên
+   luật 2 giây cũ vẫn quyết định) về người gần nhất (`MIN_SPEAKER_SHARE`). Ngưỡng gom nhóm 0,72 và gộp lần hai 0,8 giữ
+   nguyên: chúng được chỉnh trên giọng thật cùng phòng, còn giọng VIVOS khác nhau rõ hơn giọng thật.
+2. Chuyển chữ bằng **Gipformer bản gốc fp32** thay bản int8: bản int8 mất từ nhiều hơn ở chỗ xa và ồn.
+
+| Bộ | WER trước → sau | CER trước → sau | DER trước → sau | Giọng trước → sau / người (≥ 30 giây) |
+|---|--:|--:|--:|---|
+| far-long (3 × 30–36 phút, 7 người) | 9,5% → **8,4%** | 7,2% → 6,4% | 16,2% → **13,3%** | 42 → **18** / 21 (18) |
+| far-hard (2 × 50–52 phút, 6 người, ồn 10 dB) | 10,8% → **10,2%** | 8,2% → 7,9% | 18,1% → **16,5%** | 26 → **10** / 12 (8) |
+| far-test (3 × 8–9 phút, người của VIVOS test) | 12,0% → **11,1%** | 8,8% → 8,3% | 21,0% → 20,4% | 26 → 18 / 18 (14) |
+| vivos-room (12 × 2–4 phút) | 6,2% → **5,9%** | 3,7% → 3,5% | 27,4% → 27,4% | 52 → 52 / 61 |
+| vivos-clean (12 × 2–4 phút) | 5,1% → 5,1% | 3,1% → 3,1% | 19,6% → 19,6% | 60 → 60 / 61 |
+
+- WER/CER trên chữ của máy chuyển chữ, bỏ dấu câu, số viết bằng chữ, có từ khoá ưu tiên. DER kiểu NIST, không chừa biên,
+  mỗi giọng ứng nhiều nhất một người. DER hai bộ `vivos-*` cao vì đáp án gồm cả khoảng lặng hai đầu mỗi câu.
+- Cái giá: người chỉ nói 2–15 giây giữ được nhãn riêng ở 5/10 trường hợp trước, 1/10 sau; lời họ nằm dưới giọng người gần
+  nhất cho tới khi Thư ký sửa.
+- Riêng model (cùng đoạn cắt): VIVOS test 4,9% → 4,7%, VietMed (nói tự nhiên, 573 câu) 24,0% → 23,6%, VietMed phát qua
+  phòng xa 23,0% → 22,1%, far-test 11,6% → 10,9%. Hai model tiếng Việt khác của sherpa-onnx (zipformer-vi 2025-04-20 huấn
+  luyện trên 70 nghìn giờ, Zipformer 30M) ngang hoặc tệ hơn Gipformer int8.
+- Tốc độ cả lượt (dấu câu, viết số, từ khoá; M1, 4 luồng, process chạy nền): 50 phút RTF 0,133 → 0,137, 8 phút 0,139 →
+  0,153; bộ nhớ đỉnh 1,49 → 1,63 GB. Bước chuyển chữ chậm hơn khoảng 45%, nhưng ít giọng hơn thì các bước theo giọng nhanh
+  hơn.
+
+**Gộp sau gộp lần hai, theo lượt (25/11/2026).** Bản đầu gộp từng khung 3 giây trước gộp lần hai. Trên buổi họp 24/11 nó
+dời 15% số khung (khoảng 13 phút lời) vào các nhóm lớn; các nhóm bị lẫn đó không còn đạt 0,8 của gộp lần hai, nên một
+người nói 17 phút ra ba giọng (11, 4 và 2 phút) và Thư ký phải gán cả ba cho cùng một người. Gộp sau gộp lần hai, từng
+lượt theo cả lượt, người đó còn một giọng 17 phút, vẫn 8 giọng. Trên bộ tổng hợp (chỉ phần tách người nói, `--diar-only`):
+
+| Bộ | DER gộp theo khung → theo lượt | Giọng / người | Người nói rất ít giữ nhãn riêng |
+|---|--:|---|---|
+| far-long | 13,3% → 13,3% | 18 → 18 / 21 | 0/3 → 0/3 |
+| far-hard | 16,5% → **16,0%** | 10 → 10 / 12 | 1/4 → 1/4 |
+| far-test | 20,4% → **20,2%** | 18 → 18 / 18 | 0/3 → 1/3 |
+| vivos-room | 27,4% → 27,4% | 52 → 52 / 61 | — |
+
+Hai người nói đan nhau trong 2–3 giây (một câu chen, một tiếng "có") từng ra một lượt của một người, vì giọng được xét
+theo khung 3 giây. Từ 30/11/2026, bước xét lại theo từng từ ([ADR-0095](../../docs/05-decisions/0095-tach-nguoi-noi-theo-tung-tu.md))
+tách được câu chen từ khoảng 0,8 giây và hai từ trở lên. Từ cùng ngày, các từ được chia theo người nói cục bộ của
+pyannote segmentation ([ADR-0096](../../docs/05-decisions/0096-pyannote-chia-doan-khi-xet-lai-tung-tu.md)). Đo trên
+bộ tổng hợp, chạy cả chuyển chữ (DER / gán nhầm người; WER không đổi: 11,0% và 10,5%):
+
+| Bộ | Không xét lại | Khung 1,5 giây (ADR-0095) | pyannote + khung 1,5 giây (ADR-0096) |
+|---|--:|--:|--:|
+| far-test (3 cuộc, 8–9 phút) | 20,2% / 7,2% | 19,5% / 6,6% | **19,0% / 6,0%** |
+| far-hard (2 cuộc, 13 phút, 25% nói chồng) | 18,6% / 8,0% | 17,7% / 7,0% | **17,0% / 6,3%** |
+
+Chưa xử lý: hai người nói **cùng lúc** vẫn ra một giọng cho mỗi từ, vì máy chuyển chữ chỉ ra một chuỗi từ. pyannote
+nhận ra chỗ nói chồng nhưng không tách được chữ; muốn tách cần một model tách nguồn âm trước khi chuyển chữ.
+
 ## Hiệu năng
 
 Đo trên MacBook M1 (16 GB), 4 luồng:
@@ -399,8 +611,9 @@ gần như giống hệt nhau.
 RTF là thời gian xử lý chia cho độ dài âm thanh. Thời gian tăng tuyến tính theo độ dài. Bước dấu câu
 thêm khoảng 2% thời gian (cuộc họp thật 300 s: 20.7 s → 21.2 s) và khoảng 270 MB RAM, WER không đổi
 (16.1%) vì model không đổi từ nào. Với RTF
-0.25, một giờ họp mất khoảng 15 phút. Container lúc rảnh dùng khoảng 260 MB RAM. Process con giữ
-lại bộ nhớ đã dùng, nên sau vài bản ghi 10 phút liên tiếp, container giữ khoảng 2.4 GB. Docker ở
+0.25, một giờ họp mất khoảng 15 phút. Container lúc rảnh dùng khoảng 700 MB RAM (hai process con, mỗi process
+khoảng 385 MB, đo 24/11/2026; trước khi có dấu câu và làn nhẹ là 260 MB). Process con giữ lại bộ nhớ đã dùng cho
+tới khi được khởi động lại (xem [Cách chạy bên trong](#cách-chạy-bên-trong)). Docker ở
 đây chạy trong máy ảo Linux của Docker Desktop (8 CPU), chậm hơn chạy trực tiếp khoảng 3 lần.
 
 Chưa đo trên máy chủ x86.

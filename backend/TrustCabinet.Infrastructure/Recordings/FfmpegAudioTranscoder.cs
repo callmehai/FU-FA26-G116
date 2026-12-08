@@ -54,7 +54,7 @@ public sealed class FfmpegAudioTranscoder(IOptions<RecordingOptions> options, IL
         }
     }
 
-    public async Task<Stream> OpenMp3Async(Stream source, CancellationToken ct)
+    public async Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null)
     {
         // A file is handed to ffmpeg by name: an m4a whose index sits at its end cannot be read through a pipe.
         var path = source is FileStream file ? file.Name : null;
@@ -63,7 +63,7 @@ public sealed class FfmpegAudioTranscoder(IOptions<RecordingOptions> options, IL
         arguments.AddRange(
         [
             "-i", path is null ? "pipe:0" : $"file:{path}",
-            "-vn", "-map_metadata", "-1", "-ac", "1", "-codec:a", "libmp3lame", "-b:a", $"{options.Value.Mp3Kbps}k",
+            "-vn", "-map_metadata", "-1", "-ac", "1", "-codec:a", "libmp3lame", "-b:a", $"{kbps ?? options.Value.Mp3Kbps}k",
             "-f", "mp3", "pipe:1",
         ]);
         var process = Prepare(arguments, input: path is null);

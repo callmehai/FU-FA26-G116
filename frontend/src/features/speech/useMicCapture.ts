@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { isApiError } from '../../lib/errors'
 import { ClipCutter, SAMPLE_RATE } from './clipCutter'
 import { clipStore, type StoredClip } from './clipStore'
+import { MIC_PROCESSING } from '../../lib/micProcessing'
 import { encodeWav, Resampler } from './wav'
 // Always a file of our own origin: Vite would inline a file this small as a data: URL, which the test server's CSP
 // (script-src 'self') refuses to run as a worklet.
@@ -76,11 +77,35 @@ function micError(error: unknown) {
   return 'Không mở được micro.'
 }
 
+/**
+ * The call's mic, opened again for the sentence tap. LiveKit names the browser's choice `default`, a device id only
+ * Chromium on a desktop has: Safari on an iPhone answers `{ exact: 'default' }` with OverconstrainedError, so nothing a
+ * phone said was ever cut into sentences while the call itself carried it fine (team test 02/12/2026). The browser's
+ * choice is asked for without an id; a named device that has gone (unplugged, renamed after a permission prompt)
+ * falls back to it rather than to no capture.
+ */
+async function openMic(deviceId: string | undefined) {
+  const named = deviceId && deviceId !== 'default' ? deviceId : undefined
+  const ask = (id?: string) =>
+    navigator.mediaDevices.getUserMedia({ audio: { ...(id ? { deviceId: { exact: id } } : {}), ...MIC_PROCESSING } })
+  if (!named) return ask()
+  try {
+    return await ask(named)
+  } catch (failure) {
+    const name = failure instanceof DOMException ? failure.name : ''
+    if (name !== 'OverconstrainedError' && name !== 'NotFoundError') throw failure
+    return ask()
+  }
+}
+
 /** A server error worth retrying: it may pass. Anything else is the sentence's own fault and never will. */
 const retryable = (error: unknown) =>
   !(error instanceof ApiError) || error.status >= 500 || error.status === 408 || error.status === 429
 
 const lockName = (meetingId: string, owner: string) => `trustcabinet-mic:${meetingId}:${owner}`
+/** How long, and how often, to wait for a mic lock a page that just went away may still hold. */
+const LOCK_RETRY_MS = 400
+const LOCK_RETRIES = 3
 
 /** A sentence kept before owners were stored is a member's: until SCRUM-129 only members recorded. */
 const ownedBy = (clip: StoredClip, owner: string) =>
@@ -112,6 +137,8 @@ export function useMicCapture(
   const pumpRef = useRef<() => void>(() => undefined)
   const countRef = useRef<() => void>(() => undefined)
   const savedRef = useRef(onSaved)
+  /** The mic lock this tab last held, so a run of the capture effect takes its own lock back rather than yield. */
+  const heldHere = useRef<string | null>(null)
   useEffect(() => {
     savedRef.current = onSaved
   }, [onSaved])
@@ -202,7 +229,10 @@ export function useMicCapture(
     let stream: MediaStream | undefined
     let context: AudioContext | undefined
     const cutter = new ClipCutter()
-    let anchor = 0
+    // Samples fed to the cutter so far. A sentence is dated back from the newest sample, which is "now", not forward
+    // from when capture began: a machine that drops audio frames (busy CPU, a tab in the background) would otherwise
+    // count fewer samples than seconds passed and file every later sentence minutes early (team test 02/12/2026).
+    let fed = 0
     let lastLevelAt = 0
 
     const enqueue = (clips: ReturnType<ClipCutter['push']>) => {
@@ -210,7 +240,7 @@ export function useMicCapture(
         const item: Pending = {
           id: crypto.randomUUID(),
           meetingId,
-          startedAt: new Date(anchor + (clip.startSample / SAMPLE_RATE) * 1000),
+          startedAt: new Date(Date.now() - ((fed - clip.startSample) / SAMPLE_RATE) * 1000),
           durationMs: (clip.samples.length / SAMPLE_RATE) * 1000,
           audio: encodeWav(clip.samples, SAMPLE_RATE),
           attempt: 0,
@@ -260,17 +290,7 @@ export function useMicCapture(
       setState('starting')
       setError(null)
       try {
-        // Echo cancellation keeps the call's loudspeaker out; automatic gain stays off, or a quiet owner's mic is
-        // lifted to the level of the neighbour it overhears (AI-eCabinet, crosstalk between personal mics).
-        const opened = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-            echoCancellation: true,
-            autoGainControl: false,
-            noiseSuppression: true,
-            channelCount: 1,
-          },
-        })
+        const opened = await openMic(deviceId)
         // Switched off, left or taken over while the browser asked: close() ran before there was a mic to stop.
         if (closed) {
           opened.getTracks().forEach((track) => track.stop())
@@ -283,9 +303,10 @@ export function useMicCapture(
         const source = context.createMediaStreamSource(stream)
         const tap = new AudioWorkletNode(context, 'speech-tap')
         const resampler = new Resampler(context.sampleRate, SAMPLE_RATE)
-        anchor = Date.now()
         tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
-          enqueue(cutter.push(resampler.push(event.data)))
+          const chunk = resampler.push(event.data)
+          fed += chunk.length
+          enqueue(cutter.push(chunk))
           const now = performance.now()
           if (now - lastLevelAt > 120) {
             lastLevelAt = now
@@ -313,16 +334,26 @@ export function useMicCapture(
     }
 
     let release: (() => void) | undefined
+    let retry: number | undefined
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
-    if (!locks) void Promise.resolve().then(start)
-    else
+    const name = lockName(meetingId, owner)
+    // The lock this tab held a moment ago is still ours: right after a reload the call's mic id arrives a beat after
+    // the mic switches on, this effect runs again, and the lock the first run let go is not free yet. Asking politely
+    // then found it "taken" and the tab said "Đang ghi ở tab khác" — nothing was written until the mic was switched
+    // off and on (team test 02/12/2026). Our own lock is taken back; another tab's is waited for a little first, since
+    // the page this reload replaced may not have let go yet either.
+    const ours = heldHere.current === name
+    const ask = (tries: number) => {
+      if (!locks) return
       locks
-        .request(lockName(meetingId, owner), claim > 0 ? { steal: true } : { ifAvailable: true }, (lock) => {
+        .request(name, claim > 0 || ours ? { steal: true } : { ifAvailable: true }, (lock) => {
           if (stopped) return
           if (!lock) {
-            setState('elsewhere')
+            if (tries > 0) retry = window.setTimeout(() => ask(tries - 1), LOCK_RETRY_MS)
+            else setState('elsewhere')
             return
           }
+          heldHere.current = name
           void start()
           // Held for as long as this tab records.
           return new Promise<void>((resolve) => (release = resolve))
@@ -330,12 +361,17 @@ export function useMicCapture(
         .catch(() => {
           // Another tab of this person took the mic over: this one stops and says so.
           if (stopped) return
+          heldHere.current = null
           close()
           setState('elsewhere')
         })
+    }
+    if (!locks) void Promise.resolve().then(start)
+    else ask(LOCK_RETRIES)
 
     return () => {
       stopped = true
+      window.clearTimeout(retry)
       close()
       release?.()
     }

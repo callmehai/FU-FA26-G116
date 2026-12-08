@@ -3,7 +3,7 @@ using TrustCabinet.Domain.Participants;
 
 namespace TrustCabinet.Domain.Audit;
 
-/// <summary>One kind of audit event, as the audit log screen's event filter lists it (UC-13 AF-1).</summary>
+/// <summary>One kind of audit event, as the audit log screen's event filter lists it (UC-12 AF-1).</summary>
 public sealed record AuditEventType(string Code, string Label, string Group);
 
 /// <summary>
@@ -23,7 +23,6 @@ public static class AuditEventCatalog
     private const string Minutes = "Biên bản";
     private const string Recordings = "Bản ghi và gỡ băng";
     private const string Voice = "Voice ID";
-    private const string Settings = "Cấu hình";
     private const string CalendarSharing = "Chia sẻ lịch";
     private const string Reports = "Báo cáo";
     private const string Cleanup = "Hệ thống dọn dữ liệu";
@@ -73,12 +72,15 @@ public static class AuditEventCatalog
         new(AuditActions.CallGuestAdmitted, "Khách vào phòng họp", Participants),
 
         new(AuditActions.DocumentViewed, "Xem tài liệu cuộc họp Mật", Documents),
+        new(AuditActions.DocumentDownloaded, "Tải về tài liệu cuộc họp Nội bộ", Documents),
         new(AuditActions.PersonalLibraryRead, "Quản trị đọc kho tài liệu cá nhân", Documents),
 
         new(AuditActions.VoteDraftDeletedOnMeetingEnd, "Xoá biểu quyết nháp khi kết thúc họp", Votes),
         new(AuditActions.VoteDraftDeletedOnMeetingCancel, "Xoá biểu quyết nháp khi huỷ họp", Votes),
 
+        new(AuditActions.SummaryReviewed, "Duyệt dự thảo AI", Minutes),
         new(AuditActions.MinutesIssued, "Ban hành biên bản", Minutes),
+        new(AuditActions.MinutesDownloaded, "Tải về biên bản cuộc họp Nội bộ", Minutes),
 
         new(AuditActions.RecordingUploaded, "Tải lên bản ghi", Recordings),
         new(AuditActions.RecordingErased, "Xoá âm thanh bản ghi", Recordings),
@@ -105,8 +107,6 @@ public static class AuditEventCatalog
         new(AuditActions.VoiceSampleDeleted, "Xoá mẫu giọng", Voice),
         new(AuditActions.VoiceSamplePlayed, "Thư ký nghe lại mẫu giọng thu hộ", Voice),
 
-        new(AuditActions.AiSettingsUpdated, "Đổi cấu hình AI", Settings),
-
         new(AuditActions.CalendarShareRequested, "Xin xem lịch", CalendarSharing),
         new(AuditActions.CalendarShareShared, "Tự chia sẻ lịch", CalendarSharing),
         new(AuditActions.CalendarShareAccepted, "Chấp nhận chia sẻ lịch", CalendarSharing),
@@ -120,7 +120,7 @@ public static class AuditEventCatalog
         new(AuditActions.CalendarShareEnded, "Ngừng chia sẻ lịch", CalendarSharing),
         new(AuditActions.CalendarShareStopped, "Dừng chia sẻ lịch (mất quyền hoặc vô hiệu hoá)", CalendarSharing),
         new(AuditActions.CalendarShareClosedAfterEndDate, "Đóng chia sẻ lịch đã quá hạn khi có chia sẻ mới", CalendarSharing),
-        // SCRUM-38 (BR-438): only the export is recorded, not viewing the report — the meeting report or a report query
+        // SCRUM-38 (BR-009–BR-011): only the export is recorded, not viewing the report — the meeting report or a report query
         // table (details.report names which).
         new(AuditActions.ReportExported, "Xuất báo cáo", Reports),
 

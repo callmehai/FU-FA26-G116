@@ -108,7 +108,11 @@ public sealed class RecordingEndpointTests(RecordingFixture fixture) : IClassFix
         await AssertCode(await client.PostAsync(s.Url, Form(audio: [])), 400, "MSG291");
         await AssertCode(await client.PostAsync(s.Url, JsonContent.Create(new { file = "x" })), 400, "MSG291");
         await AssertCode(await client.PostAsync(s.Url, Form(type: "text/plain")), 415, "MSG292");
-        var big = new byte[RecordingFixture.MaxUploadMegabytes * 1024 * 1024 + 1];
+        // The list says the limit, so a browser refuses a bigger file before sending it: past the limit the server
+        // drops the connection mid-body and the browser only sees a network error, not this 413.
+        var limit = (await client.GetFromJsonAsync<JsonElement>(s.Url)).GetProperty("maxUploadBytes").GetInt64();
+        Assert.Equal(RecordingFixture.MaxUploadMegabytes * 1024L * 1024, limit);
+        var big = new byte[limit + 1];
         await AssertCode(await client.PostAsync(s.Url, Form(audio: big)), 413, "MSG293");
 
         Assert.Equal(before, fixture.StoredFileCount());
@@ -217,6 +221,55 @@ public sealed class RecordingEndpointTests(RecordingFixture fixture) : IClassFix
         fixture.Clock.Now = playback.GetProperty("expiresAt").GetDateTimeOffset().AddSeconds(1);
         try { Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync(url)).StatusCode); }
         finally { fixture.Clock.Now = saved; }
+    }
+
+    [Fact]
+    public async Task A_wav_plays_from_its_light_copy_once_made_and_the_copy_goes_with_the_recording()
+    {
+        // ADR-0094: a WAV over a slow link made the player wait about five seconds at every click.
+        var s = await fixture.Seed();
+        var id = await Upload(s);
+        using var member = fixture.Client(s.Member);
+        var first = await member.GetFromJsonAsync<JsonElement>($"/api/recordings/{id}/playback");
+        Assert.True(first.GetProperty("preparing").GetBoolean());
+        Assert.DoesNotContain("copy=1", first.GetProperty("url").GetString());
+
+        string stored;
+        await using (var db = fixture.Db())
+            stored = Path.Combine(fixture.StorageRoot, (await db.Recordings.SingleAsync(r => r.Id == id)).StoragePath);
+        var copyFile = Path.Combine(fixture.StorageRoot, "playback",
+            Path.GetRelativePath(fixture.StorageRoot, stored) + ".mp3");
+        // The queue is one for the server: other tests' recordings opened before are made here too.
+        var copies = fixture.Host.Services.GetRequiredService<IPlaybackCopies>();
+        while (await copies.MakeNextAsync(CancellationToken.None)) { }
+        Assert.True(File.Exists(copyFile));
+        Assert.Equal(new RecordingOptions().PlaybackKbps, fixture.Transcoder.LastKbps);
+
+        var second = await member.GetFromJsonAsync<JsonElement>($"/api/recordings/{id}/playback");
+        Assert.False(second.GetProperty("preparing").GetBoolean());
+        var url = second.GetProperty("url").GetString()!;
+        Assert.EndsWith("&copy=1", url);
+
+        using var browser = fixture.Client();
+        var full = await browser.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, full.StatusCode);
+        Assert.Equal("audio/mpeg", full.Content.Headers.ContentType!.MediaType);
+        var light = await full.Content.ReadAsByteArrayAsync();
+        Assert.Equal([.. RecordingFixture.FakeAudioTranscoder.Tag, .. Audio], light);
+        var ranged = new HttpRequestMessage(HttpMethod.Get, url);
+        ranged.Headers.Range = new RangeHeaderValue(0, 2);
+        var part = await browser.SendAsync(ranged);
+        Assert.Equal(HttpStatusCode.PartialContent, part.StatusCode);
+        Assert.Equal(RecordingFixture.FakeAudioTranscoder.Tag, await part.Content.ReadAsByteArrayAsync());
+        // The signed link without the flag still plays the stored file, as a player that loaded it before keeps doing.
+        Assert.Equal("audio/wav", (await browser.GetAsync(url[..^"&copy=1".Length])).Content.Headers.ContentType!.MediaType);
+
+        // Erased, the recording takes its copy with it: no voice is left behind through the copy.
+        using var secretary = fixture.Client(s.Secretary);
+        await AssertCode(await secretary.DeleteAsync($"/api/recordings/{id}"), 200, "MSG296");
+        Assert.False(File.Exists(stored));
+        Assert.False(File.Exists(copyFile));
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync(url)).StatusCode);
     }
 
     [Fact]

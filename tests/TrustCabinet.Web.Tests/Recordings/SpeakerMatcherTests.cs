@@ -29,10 +29,48 @@ public sealed class SpeakerMatcherTests
     }
 
     [Fact]
-    public void A_near_tie_between_two_people_is_not_guessed()
+    public void A_near_tie_between_two_people_is_suggested_but_not_sure()
     {
-        var result = Suggest([new("SPEAKER_00", 1000, [1f, 1f])], C(Lan, [1f, 0.9f]), C(Minh, [0.9f, 1f]));
-        Assert.Empty(result);
+        // ADR-0087: the closer person leads the picker as "Khớp giọng nhất"; the machine names nobody.
+        var result = Suggest([new("SPEAKER_00", 1000, [1f, 0.95f])], C(Lan, [1f, 0.9f]), C(Minh, [0.9f, 1f]));
+        Assert.Equal(Lan, result["SPEAKER_00"].UserId);
+        Assert.False(result["SPEAKER_00"].Sure);
+    }
+
+    [Fact]
+    public void Two_near_ties_suggest_two_different_people_the_closer_first()
+    {
+        // The test server, 25/11/2026: two people, two voices, every score within 0.03 of the other person's. Each
+        // voice is suggested as its best match, not sure; one person is never suggested for both.
+        var lan = new float[] { 1f, 0f, 0f };
+        var minh = new float[] { 0f, 1f, 0f };
+        var a = new SpeechSpeaker("SPEAKER_00", 28000, [1f, 0.94f, 0.3f]);
+        var b = new SpeechSpeaker("SPEAKER_01", 51000, [0.97f, 1f, 0.3f]);
+        var result = Suggest([a, b], C(Lan, lan), C(Minh, minh));
+        Assert.Equal(Lan, result["SPEAKER_00"].UserId);
+        Assert.Equal(Minh, result["SPEAKER_01"].UserId);
+        Assert.All(result.Values, r => Assert.False(r.Sure));
+
+        // Both voices closest to Lan: only the closer one is suggested as her.
+        var c = new SpeechSpeaker("SPEAKER_01", 51000, [1f, 0.97f, 0.3f]);
+        var both = Suggest([a, c], C(Lan, lan), C(Minh, minh));
+        Assert.Single(both);
+        Assert.Equal(Lan, both.Values.Single().UserId);
+    }
+
+    [Fact]
+    public void A_near_tie_does_not_take_a_person_already_named_for_another_voice()
+    {
+        var lan = new float[] { 1f, 0f, 0f };
+        var minh = new float[] { 0f, 1f, 0f };
+        // Lan surely for SPEAKER_00; SPEAKER_01 is a near tie led by Lan (0.622 to 0.602) and does not sound like
+        // SPEAKER_00 (0.68 < 0.7)...
+        var result = Suggest([new("SPEAKER_00", 1000, [1f, 0.1f, 0f]), new("SPEAKER_01", 1000, [0.62f, 0.6f, 0.5f])],
+            C(Lan, lan), C(Minh, minh));
+        Assert.True(result["SPEAKER_00"].Sure);
+        // ...so Lan is out of the running there and Minh leads by the margin: named surely, not left as Lan's near tie.
+        Assert.Equal(Minh, result["SPEAKER_01"].UserId);
+        Assert.True(result["SPEAKER_01"].Sure);
     }
 
     [Fact]
@@ -49,15 +87,31 @@ public sealed class SpeakerMatcherTests
     }
 
     [Fact]
-    public void A_second_voice_that_does_not_sound_like_the_first_is_not_given_the_same_name()
+    public void A_second_voice_that_does_not_sound_like_the_first_is_suggested_but_never_named()
     {
-        // Both voices pass Lan's two samples, but they are far apart (cosine 0.6 < 0.7): two people, one of whom
-        // never enrolled. Only the surer one is suggested as Lan.
+        // Both voices pass Lan's two samples, but they are far apart (cosine 0.6 < 0.7): Lan split in two, or someone
+        // who never enrolled. Only the surer one is named; the other is suggested as Lan for the Secretary to confirm
+        // (Lộc's second voice at 0.709, 29/11/2026, had no suggestion at all).
         var result = Suggest(
             [new("SPEAKER_00", 1000, [1f, 0f]), new("SPEAKER_01", 1000, [0.6f, 0.8f])],
             C(Lan, [1f, 0f]), C(Lan, [0.6f, 0.8f]));
         Assert.Equal(Lan, result["SPEAKER_00"].UserId);
-        Assert.False(result.ContainsKey("SPEAKER_01"));
+        Assert.True(result["SPEAKER_00"].Sure);
+        Assert.Equal(Lan, result["SPEAKER_01"].UserId);
+        Assert.False(result["SPEAKER_01"].Sure);
+        // The picker then shows it as the same person as the named voice.
+        Assert.Equal("SPEAKER_00", SpeakerMatcher.SameAs([.. result.Select(kv => (kv.Key, (Guid?)kv.Value.UserId,
+            (double?)kv.Value.Score, kv.Key == "SPEAKER_00" ? (Guid?)Lan : null))])["SPEAKER_01"]);
+    }
+
+    [Fact]
+    public void A_split_voice_whose_best_match_is_someone_else_is_not_suggested_as_the_named_person()
+    {
+        // SPEAKER_01 scores Lan 0.75 but Minh higher: it is Minh's, whatever it scores against Lan.
+        var result = SpeakerMatcher.Suggest(
+            [new("SPEAKER_00", 1000, [1f, 0f, 0f]), new("SPEAKER_01", 1000, [0.75f, 0f, 0.6614f])],
+            [C(Lan, [1f, 0f, 0f]), C(Minh, [0.6f, 0f, 0.8f])], 0.6, 0.05, 0.8, 0.7, 0.9);
+        Assert.Equal(Minh, result["SPEAKER_01"].UserId);
     }
 
     [Fact]
@@ -109,5 +163,35 @@ public sealed class SpeakerMatcherTests
         // Named as Lan, a voice leads whatever its score; named someone else, it is out of the group.
         Assert.Equal("SPEAKER_00", SpeakerMatcher.SameAs([("SPEAKER_00", Lan, 0.70, Lan), ("SPEAKER_01", Lan, 0.82, null)])["SPEAKER_01"]);
         Assert.Empty(SpeakerMatcher.SameAs([("SPEAKER_00", Lan, 0.70, Minh), ("SPEAKER_01", Lan, 0.82, null)]));
+    }
+
+    [Fact]
+    public void Scores_rank_each_person_by_their_best_sample_also_for_a_voice_left_unnamed()
+    {
+        // Every person and score is listed, named or not: what the transcription logs for each voice.
+        var scores = SpeakerMatcher.Scores([new("SPEAKER_00", 1000, [1f, 1f])],
+            [C(Lan, [1f, -0.6f]), C(Lan, [1f, 0.9f]), C(Minh, [1f, 0.5f])]);
+        var ranked = scores["SPEAKER_00"];
+        Assert.Equal(2, ranked.Length);
+        Assert.Equal(Lan, ranked[0].UserId);
+        Assert.Equal(SpeakerMatcher.Cosine([1f, 1f], [1f, 0.9f]), ranked[0].Score, 6);
+        Assert.True(ranked[0].Score >= ranked[1].Score);
+    }
+
+    [Fact]
+    public void A_runner_up_already_suggested_for_a_different_voice_does_not_block_the_best_match()
+    {
+        // Lan's own voice is A; voice B sounds like Minh (0.66) and a little like Lan (0.60), as Hải against Khánh
+        // on 23/11. A and B differ (0.66 < 0.7), so Lan is not B and Minh is suggested.
+        var a = new SpeechSpeaker("SPEAKER_00", 1000, [1f, 0.1f, 0f]);
+        var b = new SpeechSpeaker("SPEAKER_01", 1000, [0.6f, 0.66f, 0.452f]);
+        var result = Suggest([a, b], C(Lan, [1f, 0f, 0f]), C(Minh, [0f, 1f, 0f]));
+        Assert.Equal(Lan, result["SPEAKER_00"].UserId);
+        Assert.Equal(Minh, result["SPEAKER_01"].UserId);
+
+        // Without Lan's own voice in the recording it is a near tie: Minh is suggested, not sure.
+        var alone = Suggest([b], C(Lan, [1f, 0f, 0f]), C(Minh, [0f, 1f, 0f]));
+        Assert.Equal(Minh, alone["SPEAKER_01"].UserId);
+        Assert.False(alone["SPEAKER_01"].Sure);
     }
 }

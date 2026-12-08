@@ -20,6 +20,7 @@ public sealed class RecordingServiceTests
     private readonly FakeRecordingStorage _storage;
     private readonly FakeAuditService _audit = new();
     private readonly FakeAudioTranscoder _transcoder = new();
+    private readonly FakePlaybackCopies _copies = new();
     private readonly FakeSpeechChangePublisher _publisher;
     private readonly RecordingTestMeeting _meeting;
 
@@ -31,7 +32,7 @@ public sealed class RecordingServiceTests
     }
 
     private RecordingService Service() => new(_meetings, _recordings, _unitOfWork, _storage, new FakeRecordingSigner(), _audit,
-        _publisher, new FakeCombinedRecordings(), _transcoder, new FixedClock(Now), Options.Create(new RecordingOptions()),
+        _publisher, new FakeCombinedRecordings(), _transcoder, _copies, new FixedClock(Now), Options.Create(new RecordingOptions()),
         NullLogger<RecordingService>.Instance);
 
     private RecordingUpload Upload(bool consent = true)
@@ -56,6 +57,15 @@ public sealed class RecordingServiceTests
         Assert.Empty(_storage.Deleted);
     }
 
+    [Fact]
+    public async Task The_list_tells_the_upload_limit_in_bytes()
+    {
+        var outcome = await Service().ListAsync(_meeting.Meeting.Id, _meeting.Secretary);
+
+        var list = Assert.IsType<RecordingList>(outcome.Data);
+        Assert.Equal(new RecordingOptions().MaxUploadMegabytes * 1024L * 1024, list.MaxUploadBytes);
+    }
+
     private Recording Stored(string contentType)
     {
         var recording = new Recording
@@ -65,6 +75,28 @@ public sealed class RecordingServiceTests
         };
         _recordings.Add(recording);
         return recording;
+    }
+
+    [Fact]
+    public async Task Playback_points_at_the_light_copy_once_it_is_ready_and_says_when_it_is_being_made()
+    {
+        // ADR-0094: over a slow link a WAV made the player wait about five seconds at every click.
+        var wav = Stored("audio/wav");
+        _copies.State = PlaybackCopyState.Preparing;
+        var preparing = (RecordingPlayback)(await Service().PlaybackAsync(wav.Id, _meeting.Secretary)).Data!;
+        Assert.True(preparing.Preparing);
+        Assert.DoesNotContain("copy=1", preparing.Url);
+        Assert.Equal(wav.StoragePath, _copies.Checked.Single().StoragePath);
+
+        _copies.State = PlaybackCopyState.Ready;
+        var ready = (RecordingPlayback)(await Service().PlaybackAsync(wav.Id, _meeting.Secretary)).Data!;
+        Assert.False(ready.Preparing);
+        Assert.EndsWith("&copy=1", ready.Url);
+
+        _copies.State = PlaybackCopyState.NotNeeded;
+        var asStored = (RecordingPlayback)(await Service().PlaybackAsync(wav.Id, _meeting.Secretary)).Data!;
+        Assert.Equal($"signed/{wav.Id}", asStored.Url);
+        Assert.False(asStored.Preparing);
     }
 
     [Fact]

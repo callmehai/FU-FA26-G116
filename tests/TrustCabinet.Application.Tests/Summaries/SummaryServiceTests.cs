@@ -17,16 +17,15 @@ public sealed class SummaryServiceTests
     private readonly FakeSummarySourceQuery _sources = new();
     private readonly FakeMeetingTranscriptQuery _transcript = new();
     private readonly FakeUnitOfWork _unitOfWork = new();
+    private readonly FakeAuditLog _audit = new();
     private readonly FakeMeetingRepository _meetings = new();
     private readonly FakeLanguageModel _local = new("qwen-local");
-    private readonly FakeLanguageModelProvider _models;
     private readonly Guid _secretary = Guid.CreateVersion7();
     private readonly Guid _member = Guid.CreateVersion7();
     private readonly Guid _meeting = Guid.CreateVersion7();
 
     public SummaryServiceTests()
     {
-        _models = new FakeLanguageModelProvider(_local);
         MeetingParticipant Participant(Guid userId, MeetingRole role) => new()
         {
             MeetingId = _meeting, UserId = userId, Role = role, AssignmentStatus = AssignmentStatus.Current,
@@ -42,9 +41,8 @@ public sealed class SummaryServiceTests
         _meetings.ActiveUsers.UnionWith([_secretary, _member]);
     }
 
-    private SummaryService Service() => new(_summaries, _sources, _unitOfWork, _meetings, _models,
-        new MeetingTranscriptReader(_transcript), new FixedClock(Now), NullLogger<SummaryService>.Instance,
-        Options.Create(new LanguageModelOptions { ApiParallelism = 1 }));
+    private SummaryService Service() => new(_summaries, _sources, _unitOfWork, _meetings, _local,
+        new MeetingTranscriptReader(_transcript), new FixedClock(Now), NullLogger<SummaryService>.Instance, _audit);
 
     [Fact]
     public async Task The_secretary_queues_a_draft_and_reads_it_back_as_queued()
@@ -123,7 +121,7 @@ public sealed class SummaryServiceTests
     }
 
     [Fact]
-    public async Task The_worker_writes_the_draft_with_the_in_house_harness_for_the_in_house_model()
+    public async Task The_worker_writes_the_draft_with_the_in_house_model()
     {
         await Service().RequestAsync(_meeting, _secretary);
 
@@ -133,21 +131,7 @@ public sealed class SummaryServiceTests
         Assert.Equal(SummaryStatus.Ready, row.Status);
         Assert.Equal("qwen-local", row.Model);
         Assert.Contains("Rà soát tiến độ.", row.Content);
-        Assert.DoesNotContain(_local.Systems, s => s.Contains(SummaryWriter.ApiSpellingRule.Trim(), StringComparison.Ordinal));
         Assert.False(await Service().ProcessNextAsync());
-    }
-
-    [Fact]
-    public async Task A_remote_model_writes_the_draft_with_the_hosted_harness()
-    {
-        var api = new FakeLanguageModel("deepseek-v4", remote: true);
-        _models.Model = api;
-        await Service().RequestAsync(_meeting, _secretary);
-
-        Assert.True(await Service().ProcessNextAsync());
-
-        Assert.Equal("deepseek-v4", Assert.Single(_summaries.Rows).Model);
-        Assert.Contains(api.Systems, s => s.Contains(SummaryWriter.ApiSpellingRule.Trim(), StringComparison.Ordinal));
     }
 
     [Fact]
@@ -170,5 +154,77 @@ public sealed class SummaryServiceTests
 
         Assert.Equal(1, await Service().RequeueInterruptedAsync());
         Assert.Equal(SummaryStatus.Queued, _summaries.Rows[0].Status);
+    }
+
+    private MeetingSummary Drafted(SummaryStatus status = SummaryStatus.Ready)
+    {
+        var row = new MeetingSummary
+        {
+            MeetingId = _meeting, Status = status, RequestedById = _secretary, RequestedAt = Now, Model = "qwen-local",
+            GeneratedAt = Now, Content = System.Text.Json.JsonSerializer.Serialize(
+                new SummaryDraft("Mục tiêu.", "Thảo luận.", "Kết luận.", []), SummaryService.Json),
+        };
+        _summaries.Rows.Add(row);
+        return row;
+    }
+
+    [Fact]
+    public async Task Reviewing_the_draft_records_who_reviewed_which_text_in_the_same_transaction()
+    {
+        // Lộc 30/11/2026: the approval of the AI draft leaves an audit row, saved with the mark itself.
+        var row = Drafted();
+
+        var outcome = await Service().ReviewAsync(_meeting, _secretary, confirmed: true);
+
+        Assert.Equal(SummaryFailure.None, outcome.Failure);
+        Assert.Equal(_secretary, row.ReviewedById);
+        var entry = Assert.Single(_audit.Rows);
+        Assert.Equal(TrustCabinet.Domain.Audit.AuditActions.SummaryReviewed, entry.Action);
+        Assert.Equal(TrustCabinet.Domain.Audit.AuditActions.MeetingObjectType, entry.ObjectType);
+        Assert.Equal((_secretary, _meeting, Now), (entry.ActorId, entry.ObjectId, entry.OccurredAt));
+        using var details = System.Text.Json.JsonDocument.Parse(entry.Details!);
+        Assert.Equal(row.Id, details.RootElement.GetProperty("summaryId").GetGuid());
+        Assert.Equal("Secretary", details.RootElement.GetProperty("role").GetString());
+        Assert.True(details.RootElement.GetProperty("confirmed").GetBoolean());
+        Assert.Equal(64, details.RootElement.GetProperty("contentSha256").GetString()!.Length);
+        Assert.DoesNotContain("Thảo luận", entry.Details);
+        Assert.Equal((1, 1, 0), (_unitOfWork.Commits, _unitOfWork.Saves, _unitOfWork.Rollbacks));
+        Assert.Contains(TransactionMode.ReadCommitted, _unitOfWork.Modes);
+    }
+
+    [Fact]
+    public async Task Reviewing_without_confirming_the_draft_was_read_marks_nothing_and_logs_nothing()
+    {
+        var row = Drafted();
+
+        var outcome = await Service().ReviewAsync(_meeting, _secretary, confirmed: false);
+
+        Assert.Equal(SummaryFailure.NotConfirmed, outcome.Failure);
+        Assert.Null(row.ReviewedById);
+        Assert.Empty(_audit.Rows);
+        Assert.Equal(0, _unitOfWork.Saves);
+    }
+
+    [Fact]
+    public async Task A_member_is_refused_before_the_confirmation_is_considered()
+    {
+        Drafted();
+
+        var outcome = await Service().ReviewAsync(_meeting, _member, confirmed: false);
+
+        Assert.Equal(SummaryFailure.Forbidden, outcome.Failure);
+        Assert.Empty(_audit.Rows);
+    }
+
+    [Fact]
+    public async Task A_review_whose_audit_row_cannot_be_saved_is_rolled_back_and_reported()
+    {
+        Drafted();
+        _unitOfWork.FailNextSave = new PersistenceUnavailableException();
+
+        var outcome = await Service().ReviewAsync(_meeting, _secretary, confirmed: true);
+
+        Assert.Equal(SummaryFailure.SaveFailed, outcome.Failure);
+        Assert.Equal((0, 1), (_unitOfWork.Commits, _unitOfWork.Rollbacks));
     }
 }

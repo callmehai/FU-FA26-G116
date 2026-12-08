@@ -1,0 +1,66 @@
+{
+  "feature": "FE-15",
+  "module": "CAL",
+  "sheet": "CalendarSharing.Withdraw",
+  "description": "Changing, withdrawing and ending a share.",
+  "precondition": "An open share.",
+  "methods": [
+    {
+      "method": "CalendarSharingService.WithdrawAsync",
+      "layer": "Application",
+      "file": "backend/TrustCabinet.Application/CalendarSharing/CalendarSharingService.cs",
+      "line": 314,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Pending share started by Binh (viewer): Level2, 2026-11-20 to 2026-12-20."
+          ],
+          "inputs": "actor: Binh (sender); shareId.",
+          "return": "Success Withdrawn (MSG438); share status Withdrawn, ClosedAt now, ClosedById Binh.",
+          "exception": "N/A",
+          "log": "Notification CalendarShareWithdrawn queued for An; audit calendar_share.withdrawn.",
+          "type": "Normal",
+          "note": "UC-80e · MSG438",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Pending share started by Binh (viewer): Level2, 2026-11-20 to 2026-12-20."
+          ],
+          "inputs": "actor: An (the asked side).",
+          "return": "Failure NotAllowed (MSG450); only the sender withdraws.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-80e · MSG450",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "Share between owner An and viewer Binh; today is 2026-11-18; An and Binh are active and Binh is a Meeting Organizer.",
+            "Pending share started by Binh (viewer): Level2, 2026-11-20 to 2026-12-20.",
+            "The database fails while saving."
+          ],
+          "inputs": "actor: Binh.",
+          "return": "Failure SaveFailed (MSG447); share stays Pending.",
+          "exception": "N/A",
+          "log": "Unit of work changes discarded; error logged.",
+          "type": "Abnormal",
+          "note": "UC-80e · MSG447",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        }
+      ]
+    }
+  ]
+}

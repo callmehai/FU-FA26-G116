@@ -141,7 +141,8 @@ public interface IVoiceEmbedder
 /// <summary>
 /// Who each diarized voice probably is. Only people offered as candidates — the meeting's own participants who
 /// consented — can be suggested, and only when the best match is both close enough and clearly ahead of the
-/// runner-up for that voice. Anything less stays "Người nói N".
+/// runner-up for that voice. Anything less stays "Người nói N". A runner-up already suggested, more surely, for another
+/// voice that sounds different is not a runner-up: one person is not two voices that differ.
 /// <para>
 /// One person may be suggested for several voices, as in AI-eCabinet: diarization splits a person in two, and the
 /// Secretary then sees both as that person, the weaker marked "the same voice as" the stronger
@@ -149,6 +150,8 @@ public interface IVoiceEmbedder
 /// someone else who scores well against the same sample, such as a person who never enrolled. It must also score at
 /// least <c>secondVoice</c> against the person: two people recorded by one room mic can sound as alike as one person
 /// split in two (0.745 against 0.777 on the test server, 31/10/2026), but the stranger scores lower against the sample.
+/// A second voice that scores at least <c>secondVoice</c> as its clear best match yet does not sound like the first
+/// is still suggested as that person, not sure: it may be them or a stranger, and only the Secretary can tell.
 /// </para>
 /// <para>
 /// A voice left unnamed that sounds nearly the same as a person's first voice (<c>inherit</c>) is that person: the
@@ -160,7 +163,11 @@ public interface IVoiceEmbedder
 public static class SpeakerMatcher
 {
     public sealed record Candidate(Guid UserId, float[] Embedding);
-    public sealed record Suggestion(Guid UserId, double Score);
+    /// <summary>
+    /// <c>Sure</c>: ahead of the runner-up by the margin. A voice whose best match is a near tie still gets that person
+    /// as a suggestion (ADR-0087), but never named by the machine: the Secretary confirms it.
+    /// </summary>
+    public sealed record Suggestion(Guid UserId, double Score, bool Sure = true);
 
     public static double Cosine(float[] a, float[] b)
     {
@@ -175,27 +182,57 @@ public static class SpeakerMatcher
         return na == 0 || nb == 0 ? 0 : dot / Math.Sqrt(na * nb);
     }
 
+    /// <summary>
+    /// Each voice's score against every candidate, best first. A person's score for a voice is their best sample against
+    /// it: samples differ by mood, mic and room.
+    /// </summary>
+    public static Dictionary<string, (Guid UserId, double Score)[]> Scores(IReadOnlyList<SpeechSpeaker> speakers,
+        IReadOnlyList<Candidate> candidates)
+        => speakers.ToDictionary(s => s.Label, s => candidates.GroupBy(c => c.UserId)
+            .Select(g => (UserId: g.Key, Score: g.Max(c => Cosine(s.Embedding, c.Embedding))))
+            .OrderByDescending(x => x.Score).ToArray());
+
     public static IReadOnlyDictionary<string, Suggestion> Suggest(IReadOnlyList<SpeechSpeaker> speakers,
         IReadOnlyList<Candidate> candidates, double threshold, double margin, double sameVoice, double secondVoice,
         double inherit)
     {
         var voices = speakers.ToDictionary(s => s.Label, s => s.Embedding);
-        // A person's score for a voice is their best sample against it: samples differ by mood, mic and room.
-        var scores = speakers.ToDictionary(s => s.Label, s => candidates.GroupBy(c => c.UserId)
-            .Select(g => (UserId: g.Key, Score: g.Max(c => Cosine(s.Embedding, c.Embedding))))
-            .OrderByDescending(x => x.Score).ToArray());
+        var scores = Scores(speakers, candidates);
         var result = new Dictionary<string, Suggestion>();
         // The voice each person was first suggested for: the surest, as pairs come best first.
         var first = new Dictionary<Guid, string>();
+        // A voice's best match held back only by the margin: two people's samples taken at one place sound alike, and in
+        // a short or far recording their scores come out within a few hundredths (Khánh 0.726 against Hải 0.697 on
+        // 25/11/2026). Kept to suggest, not to name.
+        var unsure = new Dictionary<string, (Guid UserId, double Score)>();
+        // A voice whose clear best match is a person already suggested for another voice, and which scores well against
+        // their sample (secondVoice), but does not sound like that voice (sameVoice): one person the clustering split
+        // in two, or a stranger who sounds like them. Suggested, never named: the Secretary tells which (Lộc's second
+        // voice at 0.709, 29/11/2026, left as "Người nói 5" with no suggestion at all).
+        var split = new Dictionary<string, (Guid UserId, double Score)>();
         foreach (var (label, userId, score) in scores
                      .SelectMany(kv => kv.Value.Select(x => (Label: kv.Key, x.UserId, x.Score)))
                      .OrderByDescending(x => x.Score))
         {
             if (result.ContainsKey(label) || score < threshold) continue;
-            var runnerUp = scores[label].Where(x => x.UserId != userId).Select(x => x.Score).DefaultIfEmpty(0).Max();
-            if (score - runnerUp < margin) continue;
-            if (first.TryGetValue(userId, out var lead) && (Cosine(voices[label], voices[lead]) < sameVoice || score < secondVoice))
+            // A runner-up already suggested, more surely, for another voice that does not sound like this one is not
+            // in the running: one person is not two voices that differ. Two people's samples cut from one room
+            // recording sound alike (Hải 0.670 against Khánh 0.635 for Hải's voice, 23/11/2026, Khánh already 0.735
+            // as his own), and the margin alone left Hải unnamed.
+            var runnerUp = scores[label]
+                .Where(x => x.UserId != userId
+                    && !(first.TryGetValue(x.UserId, out var own) && Cosine(voices[label], voices[own]) < sameVoice))
+                .Select(x => x.Score).DefaultIfEmpty(0).Max();
+            if (score - runnerUp < margin)
+            {
+                if (scores[label][0].UserId == userId) unsure.TryAdd(label, (userId, score));
                 continue;
+            }
+            if (first.TryGetValue(userId, out var lead) && (Cosine(voices[label], voices[lead]) < sameVoice || score < secondVoice))
+            {
+                if (score >= secondVoice && scores[label][0].UserId == userId) split.TryAdd(label, (userId, score));
+                continue;
+            }
             result[label] = new(userId, Math.Round(score, 4));
             first.TryAdd(userId, label);
         }
@@ -206,6 +243,15 @@ public static class SpeakerMatcher
             var closest = first.Values.MaxBy(lead => Cosine(voices[label], voices[lead]))!;
             if (Cosine(voices[label], voices[closest]) >= inherit) result[label] = result[closest];
         }
+        // Each near tie suggests its best match, once per person, the closer first, and never someone already named for
+        // another voice: that voice sounds like them more surely.
+        var taken = new HashSet<Guid>(result.Values.Select(r => r.UserId));
+        foreach (var (label, (userId, score)) in unsure.OrderByDescending(kv => kv.Value.Score))
+            if (!result.ContainsKey(label) && taken.Add(userId)) result[label] = new(userId, Math.Round(score, 4), Sure: false);
+        // A split voice is suggested as its person even though that person is named elsewhere: SameAs then points it at
+        // the surer voice, and the Secretary confirms one or both.
+        foreach (var (label, (userId, score)) in split)
+            if (!result.ContainsKey(label)) result[label] = new(userId, Math.Round(score, 4), Sure: false);
         return result;
     }
 

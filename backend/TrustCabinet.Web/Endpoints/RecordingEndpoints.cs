@@ -104,9 +104,12 @@ public static class RecordingEndpoints
         // An <audio> element cannot send a bearer token, so this one route is reached through a signed, expiring URL
         // handed out by /playback above — which is where the caller's right to listen was checked — or by /download,
         // signed apart, which saves the file instead — as MP3 (ADR-0069), converted while it is sent.
+        // `copy=1` (ADR-0094) plays the light copy /playback found ready; it is not signed, being the same sound. A copy gone
+        // since (the file replaced or erased) falls back to the file.
         app.MapGet("/api/recordings/{recordingId:guid}/audio", async (Guid recordingId, long? expires, string? signature,
-            string? download, IRecordingService service, IRecordingStorage storage, IRecordingPlaybackSigner signer,
-            IAudioTranscoder transcoder, TimeProvider clock, HttpContext context, CancellationToken ct) =>
+            string? download, string? copy, IRecordingService service, IRecordingStorage storage, IPlaybackCopyStore copies,
+            IRecordingPlaybackSigner signer, IAudioTranscoder transcoder, TimeProvider clock, HttpContext context,
+            CancellationToken ct) =>
         {
             var save = download == "1";
             if (expires is not { } until || string.IsNullOrEmpty(signature)
@@ -114,6 +117,8 @@ public static class RecordingEndpoints
                 return Results.NotFound();
             if (await service.FindPlayableAsync(recordingId, ct) is not { } file) return Results.NotFound();
             context.Response.Headers.CacheControl = "private, no-store";
+            if (!save && copy == "1" && copies.OpenFresh(file.StoragePath) is { } light)
+                return Results.Stream(light, "audio/mpeg", enableRangeProcessing: true);
             if (!save) return Results.Stream(storage.OpenRead(file.StoragePath), file.ContentType, enableRangeProcessing: true);
             var name = RecordingRules.Mp3FileName(file.FileName);
             if (RecordingRules.IsMp3(file.ContentType))
@@ -137,7 +142,7 @@ public static class RecordingEndpoints
     private static async Task<IResult> UploadAsync(Guid meetingId, HttpContext context, IRecordingService service,
         IRecordingStorage storage, IOptions<RecordingOptions> options, CancellationToken ct)
     {
-        var maxBytes = options.Value.MaxUploadMegabytes * 1024L * 1024;
+        var maxBytes = options.Value.MaxUploadBytes;
         var actor = CapabilityGate.GatedUserId(context.User);
         var allowed = await service.CanUploadAsync(meetingId, actor, ct);
         if (allowed.Failure != RecordingFailure.None) return Map(allowed);

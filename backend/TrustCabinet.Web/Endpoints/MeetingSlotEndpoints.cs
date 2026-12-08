@@ -5,7 +5,7 @@ using TrustCabinet.Domain.CalendarSharing;
 namespace TrustCabinet.Web.Endpoints;
 
 /// <summary>
-/// SCRUM-137 — find meeting time slots (UC-85a) and create a draft meeting from one (UC-85b). Every route needs an active
+/// SCRUM-137 — find meeting time slots (UC-81a) and create a draft meeting from one (UC-81b). Every route needs an active
 /// account; the Meeting Organizer right is checked again in the service, so a caller without it gets MSG448 (as the
 /// shared week does) before any parameter is looked at.
 /// </summary>
@@ -29,7 +29,7 @@ public static class MeetingSlotEndpoints
     internal sealed record DraftBody(
         string? Title, string? PlannedStartTime, string? PlannedEndTime, string? Mode, string? Location, string? OnlineLink,
         string? Sensitivity, string? Description, Guid[]? UserIds, bool? IncludeMe, int? BufferMinutes,
-        Guid[]? AcceptedBusyUserIds);
+        Guid[]? AcceptedBusyUserIds, Dictionary<Guid, string>? Roles = null);
 
     public static void MapMeetingSlotEndpoints(this IEndpointRouteBuilder app)
     {
@@ -64,7 +64,7 @@ public static class MeetingSlotEndpoints
         {
             var input = new SlotDraftInput(body?.Title, body?.PlannedStartTime, body?.PlannedEndTime, body?.Mode,
                 body?.Location, body?.OnlineLink, body?.Sensitivity, body?.Description, body?.UserIds, body?.IncludeMe,
-                body?.BufferMinutes, body?.AcceptedBusyUserIds);
+                body?.BufferMinutes, body?.AcceptedBusyUserIds, body?.Roles);
             var outcome = await service.CreateDraftAsync(CapabilityGate.GatedUserId(context.User), input, ct);
             if (outcome.Failure != MeetingSlotFailure.None) return Failure(outcome.Failure, outcome.Errors);
 

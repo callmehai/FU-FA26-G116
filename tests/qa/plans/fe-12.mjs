@@ -1,18 +1,17 @@
 // FE-12 — Biên bản & Duyệt, ban hành (QA subtask SCRUM-199): the minutes of a meeting from the one fixed template
-// (UC-58 view, UC-59 generate, UC-60 edit and download), the AI draft that fills sections I–III (UC-47 generate, UC-48
-// view, UC-49 edit, UC-50 approve), and the approval (UC-61 submit, UC-64 approve and issue, UC-65 return, UC-83 correct
-// issued minutes), with BR-373–BR-396, BR-404–BR-413 and BR-446.
+// (UC-69 view, UC-70 generate, UC-71 edit and download), the AI draft that fills sections I–III (UC-58 generate, UC-59
+// view, UC-60 edit, UC-61 approve), and the approval (UC-72 submit, UC-73 approve and issue, UC-74 return, UC-75 correct
+// issued minutes), with BR-126–BR-133, BR-135–BR-139, BR-010.
 //
 // Criteria come from docs/01-requirements/05-use-case-specifications.md, 06-business-rules.md,
 // docs/03-api/17-du-thao-bien-ban.md, 18-may-ai.md, the message catalogue and the comments of SCRUM-32, SCRUM-33 and
 // SCRUM-36 (one approver, approving issues at once, the meeting stays Ended; a reader may download issued minutes, PO
 // 08/11; a Guest never sees the minutes, PO 07/11; no recall of a submitted revision and no email on issue, PO 11/11).
-// Signing the minutes, even simulated (UC-62, UC-63, SCRUM-37), was dropped by the PO on 14/11 and is not tested.
+// Signing the minutes, even simulated (former UC-62, former UC-63, SCRUM-37), was dropped by the PO on 14/11 and is not tested.
 //
-// AI: the server is set to write Normal meetings through a paid outside API (ADR-0056). This plan therefore never asks
-// for an AI draft of a Normal meeting — not through the API and not by pressing "Tạo dự thảo" — and never changes the
-// AI settings. A draft is only asked for on Internal meetings, which always stay on the in-house machine (BR-381); when
-// that machine is off, the request fails with a reason the Secretary can act on, which is what is checked here.
+// AI: every draft is written by the team's in-house machine (ADR-0088), which is often off. A draft is only asked for on
+// one reused Internal meeting, so a run does not queue a draft per meeting; when the machine is off, the request fails
+// with a reason the Secretary can act on, which is what is checked here.
 //
 // Safe on a shared local database: every meeting is created here through the API, titled "[QA] FE-12 …", nine weeks
 // ahead, organised by thuky@ (Secretary) with chutoa@ as Chair and approver and thanhvien@ as Member. Meetings whose
@@ -22,7 +21,7 @@
 
 import { request as playwrightRequest } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -155,6 +154,7 @@ async function reused(qa, key) {
     notStarted: ['Draft', 'Internal', 'dùng lại chưa họp (Nội bộ)'],
     secret: ['Ended', 'Secret', 'dùng lại họp Mật'],
     ai: ['Ended', 'Internal', 'dùng lại dự thảo AI (Nội bộ)'],
+    aiPhone: ['Ended', 'Internal', 'dùng lại dự thảo AI (Nội bộ) 2'],
   }[key]
   const [status, sensitivity, label] = spec
   const title = qa.name(`FE-12 ${label}`)
@@ -169,13 +169,18 @@ async function reused(qa, key) {
 
 /**
  * Khánh 19/11/2026 (PR #421): an AI draft needs something said in the meeting (MSG481). When the reused AI meeting has
- * no sentence yet (a fresh database), the Secretary uploads a short machine-voiced recording after the end (UC-44c) —
+ * no sentence yet (a fresh database), the Secretary uploads a short machine-voiced recording after the end (UC-52c) —
  * `say -v Linh`, never a real person's voice — and the speech worker transcribes it.
  */
 async function ensureSaid(qa, meeting) {
   const sec = await client(qa, 'secretary')
   const S = `/api/meetings/${meeting.id}/summary`
-  if ((await sec.get(S)).body?.readiness?.sentences > 0) return
+  // Something said and nothing still transcribing: a recording being transcribed blocks "Tạo dự thảo" (Hải 23/11).
+  const said = async () => {
+    const r = (await sec.get(S)).body?.readiness
+    return r?.sentences > 0 && !r?.transcribing
+  }
+  if (await said()) return
   const dir = process.env.QA_AUDIO_DIR ?? join(tmpdir(), 'trustcabinet-qa-fe12')
   const wav = join(dir, 'said.wav')
   try {
@@ -210,7 +215,7 @@ async function ensureSaid(qa, meeting) {
   }
   const until = Date.now() + 150_000
   while (Date.now() < until) {
-    if ((await sec.get(S)).body?.readiness?.sentences > 0) return
+    if (await said()) return
     await new Promise((r) => setTimeout(r, 3000))
   }
   qa.inconclusive('Bản ghi đã tải lên chưa chuyển chữ xong sau 150 giây: máy chuyển chữ (speech worker) có đang chạy không?')
@@ -245,7 +250,7 @@ async function driveTo(qa, meetingId, target) {
       res =
         target === 'Rejected'
           ? await chair.post(`${R(m.id)}/reject`, { reason: 'QA: bổ sung kết luận mục 2.', updatedAt: m.updatedAt })
-          : await chair.post(`${R(m.id)}/approve`, { updatedAt: m.updatedAt })
+          : await chair.post(`${R(m.id)}/approve`, { updatedAt: m.updatedAt, confirmed: true })
     else if (m.status === 'Issued') res = await sec.post(`${R(m.id)}/corrections`)
     else throw new Error(`cannot drive minutes from ${m.status} to ${target}`)
     qa.expect([200, 201], `drive to ${target}: HTTP ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`).toContain(res.status)
@@ -377,6 +382,10 @@ async function typeNewParagraph(qa, editor, text) {
     sel.removeAllRanges()
     sel.addRange(range)
   })
+  // The editor (ProseMirror) learns of a selection set from script on the next `selectionchange`, which the browser
+  // fires as a separate task. An Enter sent before that splits the paragraph where focus() left the caret, at the top
+  // of the header table — most likely the phone failures of 21–22/11 (MIN_FT09), which do not happen by hand.
+  await qa.page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   await qa.page.keyboard.press('Enter')
   await qa.page.keyboard.type(text)
 }
@@ -391,7 +400,7 @@ export default {
   title: 'FE-12 Biên bản & Duyệt, ban hành: bản nháp từ mẫu, dự thảo AI, sửa, gửi duyệt, trả lại, duyệt ban hành, đính chính',
   devices: ['desktop'],
   criteria: [
-    // ------------------------------------------------------------------------------------------- UC-59 Generate
+    // ------------------------------------------------------------------------------------------- UC-70 Generate
     {
       id: 'AC1',
       role: 'secretary',
@@ -402,7 +411,7 @@ export default {
         'Bấm "Tạo bản nháp"',
       ],
       expected:
-        'Trước: "Bản nháp điền sẵn thông tin cuộc họp…", báo "Chưa có dự thảo AI nên mục I–III để trống."; sau: toast "Đã tạo bản nháp biên bản." (MSG395), chip "Bản nháp", tờ biên bản có tên cuộc họp, Chủ toạ, Thư ký, mục nghị sự và kết luận Chủ toạ đã ghi, chỗ "……"; nút Sửa, Gửi duyệt, Tạo lại, Tải xuống; API Draft, bản số 1; không cuộn ngang',
+        'Trước: "Bản nháp điền sẵn thông tin cuộc họp…", báo "Chưa có dự thảo AI nên mục I–III để trống."; sau: toast "Đã tạo bản nháp biên bản." (MSG395), chip "Bản nháp", tờ biên bản có tên cuộc họp, Chủ toạ, Thư ký, mục nghị sự và kết luận Chủ toạ đã ghi, chỗ "……"; nút Sửa, Gửi duyệt, Tải xuống, không có Tạo lại (chưa có dự thảo AI thì tạo lại cũng chỉ ra bản như cũ); API Draft, bản số 1; không cuộn ngang',
       async run(qa) {
         const u = await users(qa)
         let m = await flow(qa)
@@ -423,7 +432,8 @@ export default {
         for (const text of [m.title, u.chair.name, u.secretary.name, ITEM_DONE, ITEM_CONCLUSION])
           await qa.expect(p, `the paper misses "${text}"`).toContainText(text)
         await qa.expect(p).toContainText('……')
-        for (const name of ['Sửa', 'Gửi duyệt', 'Tạo lại', 'Tải xuống']) await qa.expect(btn(qa, name)).toBeVisible()
+        for (const name of ['Sửa', 'Gửi duyệt', 'Tải xuống']) await qa.expect(btn(qa, name)).toBeVisible()
+        await qa.expect(btn(qa, 'Tạo lại')).toHaveCount(0)
         await qa.expect(meta(qa)).toContainText('Lưu lần cuối')
         await snap(qa, 'da-tao-ban-nhap')
         await noSidewaysScroll(qa)
@@ -448,7 +458,7 @@ export default {
         'thanhvien@ POST trước và sau khi có bản nháp',
       ],
       expected:
-        '201 MSG395; 409 MSG399 bản cũ giữ nguyên; tạo lại 201 MSG395, đoạn đã sửa mất (BR-388); đang họp 409 MSG398 "Chỉ soạn biên bản khi cuộc họp đã kết thúc."; chưa họp 409 MSG398; thành viên 403 MSG397 cả hai lần (không lộ bản nháp)',
+        '201 MSG395; 409 MSG399 bản cũ giữ nguyên; tạo lại 201 MSG395, đoạn đã sửa mất (UC-71); đang họp 409 MSG398 "Chỉ soạn biên bản khi cuộc họp đã kết thúc."; chưa họp 409 MSG398; thành viên 403 MSG397 cả hai lần (không lộ bản nháp)',
       async run(qa) {
         const c = checker(qa)
         const chair = await client(qa, 'chair')
@@ -482,7 +492,7 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-60 Edit
+    // ------------------------------------------------------------------------------------------- UC-71 Edit
     {
       id: 'AC3',
       role: 'secretary',
@@ -516,11 +526,15 @@ export default {
         if (ribbon.hidden > 0 && !ribbon.scrolls) qa.expect(ribbon.hidden, 'toolbar buttons fall off the screen with no way to scroll to them').toBe(0)
         if (ribbon.hidden > 0) qa.note(`Điện thoại: ${ribbon.hidden} nút của thanh công cụ nằm ngoài màn hình, vuốt ngang trong thanh để tới`)
         const line = `Thư ký bổ sung: giao Phòng Kế hoạch tổng hợp số liệu ${rand()}.`
+        // The editor streams its content in; place the caret only once the closing line is there,
+        // otherwise the paragraph can land in a half-loaded document (seen on the phone).
+        await qa.expect(editor).toContainText('Cuộc họp kết thúc vào')
         await typeNewParagraph(qa, editor, line)
         await qa.expect(editor).toContainText(line)
         await snap(qa, 'da-go-doan-moi')
         await press(qa, card(qa).getByRole('button', { name: 'Lưu', exact: true }))
         await qa.expect(toast(qa, 'Đã lưu biên bản.')).toBeVisible()
+        await qa.expect(meta(qa)).toContainText('Lưu lần cuối')
         await qa.expect(editor).toHaveCount(0)
         await qa.expect(paper(qa)).toContainText(line)
         await snap(qa, 'da-luu')
@@ -536,9 +550,83 @@ export default {
       },
     },
     {
+      // MIN_FT09 as written: a "……" replaced by a bold sentence, saved, then the page reloaded.
+      id: 'AC3R',
+      role: 'secretary',
+      devices: ['desktop', 'phone'],
+      title: 'Thư ký thay một chỗ "……" bằng câu in đậm, lưu, tải lại trang: câu in đậm vẫn còn',
+      steps: [
+        'Mở tab Biên bản của bản nháp, bấm "Sửa"',
+        'Chọn một chỗ "……", gõ câu mới, bôi đậm bằng "Đậm (Ctrl+B)"',
+        'Bấm "Lưu", rồi tải lại trang',
+      ],
+      expected:
+        'Toast "Đã lưu biên bản." (MSG396); tờ biên bản có câu mới in đậm; sau khi tải lại vẫn còn câu đó, in đậm; API lưu câu trong <strong>',
+      async run(qa) {
+        const m = await flow(qa)
+        await driveTo(qa, m.id, 'Draft')
+        await openMinutes(qa, m)
+        await press(qa, btn(qa, 'Sửa'))
+        const editor = card(qa).getByRole('textbox', { name: 'Nội dung biên bản' })
+        await qa.expect(editor).toBeVisible()
+        // Select the first "……" placeholder of the paper, as a person double-clicking it would.
+        const found = await editor.evaluate((el) => {
+          el.focus()
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const at = n.textContent.indexOf('……')
+            if (at < 0) continue
+            const range = document.createRange()
+            range.setStart(n, at)
+            range.setEnd(n, at + 2)
+            const sel = getSelection()
+            sel.removeAllRanges()
+            sel.addRange(range)
+            return true
+          }
+          return false
+        })
+        if (!found) qa.inconclusive('Bản nháp không còn chỗ "……" để thay')
+        const line = `Thống nhất kế hoạch quý IV ${rand()}.`
+        await qa.page.keyboard.type(line)
+        // Select what was typed and make it bold with the ribbon's button.
+        await editor.evaluate((el, text) => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const at = n.textContent.indexOf(text)
+            if (at < 0) continue
+            const range = document.createRange()
+            range.setStart(n, at)
+            range.setEnd(n, at + text.length)
+            const sel = getSelection()
+            sel.removeAllRanges()
+            sel.addRange(range)
+            return
+          }
+        }, line)
+        await press(qa, card(qa).getByRole('button', { name: /^Đậm/ }))
+        await qa.expect(editor.locator('strong', { hasText: line })).toHaveCount(1)
+        await editor.locator('strong', { hasText: line }).scrollIntoViewIfNeeded()
+        await snap(qa, 'da-go-cau-in-dam')
+        await press(qa, card(qa).getByRole('button', { name: 'Lưu', exact: true }))
+        await qa.expect(toast(qa, 'Đã lưu biên bản.')).toBeVisible()
+        await qa.expect(editor).toHaveCount(0)
+        await qa.expect(paper(qa).locator('strong', { hasText: line })).toHaveCount(1)
+        await qa.page.reload()
+        await qa.expect(card(qa)).toBeVisible()
+        await qa.expect(card(qa)).not.toHaveAttribute('aria-busy', 'true')
+        await qa.expect(paper(qa).locator('strong', { hasText: line })).toHaveCount(1)
+        await paper(qa).locator('strong', { hasText: line }).scrollIntoViewIfNeeded()
+        await snap(qa, 'sau-khi-tai-lai')
+        await noSidewaysScroll(qa)
+        const st = await minutesState(qa, 'secretary', m.id)
+        qa.expect(st.minutes.content).toMatch(new RegExp(`<strong>[^<]*${line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
+      },
+    },
+    {
       id: 'AC4',
       role: 'secretary',
-      title: 'API lưu bản nháp: trống, quá 300.000 ký tự → 400 MSG402; bản cũ → 409 MSG401; HTML bị lọc (BR-385); thành viên 404',
+      title: 'API lưu bản nháp: trống, quá 300.000 ký tự → 400 MSG402; bản cũ → 409 MSG401; HTML bị lọc (UC-71, NFR); thành viên 404',
       steps: [
         'PUT nội dung "<p> </p><br>"; nội dung 300.001 ký tự',
         'Chủ toạ lưu, rồi Thư ký lưu với updatedAt cũ',
@@ -603,6 +691,14 @@ export default {
         await snap(qa, 'menu-tai-xuong')
         const [download] = await Promise.all([qa.page.waitForEvent('download'), menu.getByRole('menuitem', { name: /Word/ }).click()])
         c.fact('tên file Word', download.suggestedFilename() === `Biên bản - ${m.title}.docx`, download.suggestedFilename())
+        // FT19: the Word file holds the same paper — heading, meeting title, sections.
+        const dlPath = join(tmpdir(), `bb-${rand()}.docx`)
+        await download.saveAs(dlPath)
+        const dir = mkdtempSync(join(tmpdir(), 'bbx-'))
+        execFileSync('tar', ['-xf', dlPath, '-C', dir])
+        const xml = await readFile(join(dir, 'word', 'document.xml'), 'utf8')
+        c.fact('Word có BIÊN BẢN', xml.includes('BIÊN BẢN'), xml.slice(0, 120))
+        c.fact('Word có tên cuộc họp', xml.includes(m.title), xml.slice(0, 120))
         const docx = await sec.get(`${R(cur.id)}/export`)
         c.check('docx', docx, 200)
         c.fact('docx content-type', /wordprocessingml/.test(docx.headers['content-type'] ?? ''), docx.headers['content-type'])
@@ -616,7 +712,7 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-61 Submit
+    // ------------------------------------------------------------------------------------------- UC-72 Submit
     {
       id: 'AC6',
       role: 'secretary',
@@ -697,7 +793,7 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-65 Return
+    // ------------------------------------------------------------------------------------------- UC-74 Return
     {
       id: 'AC8',
       role: 'chair',
@@ -800,18 +896,18 @@ export default {
         const member = await client(qa, 'member')
         const m = await fresh(qa, 'api-approval', 'Ended', 'API duyệt')
         const cur = await driveTo(qa, m.id, 'WaitingApproval')
-        c.check('thư ký duyệt', await sec.post(`${R(cur.id)}/approve`, { updatedAt: cur.updatedAt }), 403, 'MSG428')
+        c.check('thư ký duyệt', await sec.post(`${R(cur.id)}/approve`, { updatedAt: cur.updatedAt, confirmed: true }), 403, 'MSG428')
         c.check('thư ký trả lại', await sec.post(`${R(cur.id)}/reject`, { reason: 'x', updatedAt: cur.updatedAt }), 403, 'MSG428')
-        c.check('thành viên duyệt', await member.post(`${R(cur.id)}/approve`, { updatedAt: cur.updatedAt }), 404, null)
+        c.check('thành viên duyệt', await member.post(`${R(cur.id)}/approve`, { updatedAt: cur.updatedAt, confirmed: true }), 404, null)
         c.check('thành viên trả lại', await member.post(`${R(cur.id)}/reject`, { reason: 'x', updatedAt: cur.updatedAt }), 404, null)
         const blank = await chair.post(`${R(cur.id)}/reject`, { reason: '   ', updatedAt: cur.updatedAt })
         if (c.check('lý do trống', blank, 400, 'MSG431')) c.fact('message MSG431', blank.body.message === 'Nhập lý do trả lại, tối đa 2.000 ký tự.', blank.body.message)
         c.check('lý do 2.001 ký tự', await chair.post(`${R(cur.id)}/reject`, { reason: 'a'.repeat(2001), updatedAt: cur.updatedAt }), 400, 'MSG431')
-        c.check('duyệt bản cũ', await chair.post(`${R(cur.id)}/approve`, { updatedAt: '2020-01-01T00:00:00Z' }), 409, 'MSG401')
+        c.check('duyệt bản cũ', await chair.post(`${R(cur.id)}/approve`, { updatedAt: '2020-01-01T00:00:00Z', confirmed: true }), 409, 'MSG401')
         const first = await chair.post(`${R(cur.id)}/reject`, { reason: 'Lý do A: thiếu kết luận.', updatedAt: cur.updatedAt })
         if (c.check('trả lại lần 1', first, 200, 'MSG430')) c.fact('message MSG430', first.body.message === 'Đã trả lại biên bản cho Thư ký.', first.body.message)
         const rejected = (await minutesState(qa, 'chair', m.id)).minutes
-        c.check('duyệt bản bị trả lại', await chair.post(`${R(cur.id)}/approve`, { updatedAt: rejected.updatedAt }), 409, 'MSG429')
+        c.check('duyệt bản bị trả lại', await chair.post(`${R(cur.id)}/approve`, { updatedAt: rejected.updatedAt, confirmed: true }), 409, 'MSG429')
         c.check('trả lại bản bị trả lại', await chair.post(`${R(cur.id)}/reject`, { reason: 'x', updatedAt: rejected.updatedAt }), 409, 'MSG429')
         c.check('gửi lại', await sec.post(`${R(cur.id)}/submit`, { updatedAt: rejected.updatedAt }), 200, 'MSG424')
         const again = (await minutesState(qa, 'chair', m.id)).minutes
@@ -822,7 +918,7 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-64 Approve & issue
+    // ------------------------------------------------------------------------------------------- UC-73 Approve & issue
     {
       id: 'AC11',
       role: 'chair',
@@ -839,6 +935,8 @@ export default {
         await press(qa, btn(qa, 'Duyệt và ban hành'))
         const d = dialog(qa, 'Duyệt và ban hành biên bản?')
         await qa.expect(d).toBeVisible()
+        await qa.expect(d.getByRole('button', { name: 'Duyệt và ban hành', exact: true })).toBeDisabled()
+        await d.getByRole('checkbox', { name: 'Tôi đã đọc và đồng ý ban hành biên bản này.' }).check()
         await snap(qa, 'hoi-duyet')
         await press(qa, d.getByRole('button', { name: 'Duyệt và ban hành', exact: true }))
         await qa.expect(toast(qa, 'Đã duyệt và ban hành biên bản.')).toBeVisible()
@@ -861,14 +959,14 @@ export default {
         c.fact('Chủ toạ không tự nhận MinutesIssued', (await notificationsOf(qa, 'chair', m.id, 'MinutesIssued')).length === 0)
         c.fact('nhật ký minutes.issued', (await issuedAudit(qa, st.minutes.id)).length === 1)
         const chair = await client(qa, 'chair')
-        c.check('duyệt lại', await chair.post(`${R(st.minutes.id)}/approve`, { updatedAt: st.minutes.updatedAt }), 409, 'MSG429')
+        c.check('duyệt lại', await chair.post(`${R(st.minutes.id)}/approve`, { updatedAt: st.minutes.updatedAt, confirmed: true }), 409, 'MSG429')
         c.check('sửa bản đã ban hành', await chair.put(R(st.minutes.id), { content: '<p>x</p>', updatedAt: st.minutes.updatedAt }), 409, 'MSG400')
         c.check('tạo lại bản đã ban hành', await chair.post(M(m.id), { rebuild: true }), 409, 'MSG400')
         c.done()
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-58 What members see
+    // ------------------------------------------------------------------------------------------- UC-69 What members see
     {
       id: 'AC12',
       role: 'member',
@@ -893,6 +991,14 @@ export default {
         await snap(qa, 'thanh-vien-chua-thay-gi')
         await noSidewaysScroll(qa)
         await noRawCodes(qa)
+        // FT39: a returned minutes stays hidden from the Member too.
+        const m2 = await fresh(qa, 'api-rejected', 'Ended', 'API bị trả lại')
+        await driveTo(qa, m2.id, 'Rejected')
+        await openMinutes(qa, m2)
+        await qa.expect(card(qa).getByText('Chưa có biên bản ban hành.')).toBeVisible()
+        await qa.expect(paper(qa)).toHaveCount(0)
+        await qa.expect(card(qa).getByRole('button')).toHaveCount(0)
+        await snap(qa, 'thanh-vien-bi-tra-lai-khong-thay')
         const c = checker(qa)
         const st = await minutesState(qa, 'member', m.id)
         c.fact('minutes null', st.minutes === null, JSON.stringify(st.minutes)?.slice(0, 100))
@@ -929,6 +1035,10 @@ export default {
         const menu = qa.page.getByRole('menu', { name: 'Tải xuống' })
         await qa.expect(menu).toBeVisible()
         await snap(qa, 'thanh-vien-menu-tai')
+        const [word] = await Promise.all([qa.page.waitForEvent('download'), press(qa, menu.getByRole('menuitem', { name: /Word/ }))])
+        qa.expect(word.suggestedFilename()).toBe(`Biên bản - ${m.title}.docx`)
+        await press(qa, btn(qa, 'Tải xuống'))
+        await qa.expect(menu).toBeVisible()
         const [download] = await Promise.all([qa.page.waitForEvent('download'), press(qa, menu.getByRole('menuitem', { name: /PDF/ }))])
         qa.expect(download.suggestedFilename()).toBe(`Biên bản - ${m.title}.pdf`)
         const c = checker(qa)
@@ -941,7 +1051,7 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-83 Correct
+    // ------------------------------------------------------------------------------------------- UC-75 Correct
     {
       id: 'AC14',
       role: 'secretary',
@@ -949,7 +1059,7 @@ export default {
       title: 'Thư ký tạo bản đính chính từ biên bản đã ban hành; bản cũ giữ nguyên và người khác vẫn đọc bản cũ',
       steps: ['Mở tab Biên bản đã ban hành', 'Bấm "Tạo bản đính chính", xác nhận', 'Thành viên mở tab Biên bản'],
       expected:
-        'Toast "Đã tạo bản đính chính." (MSG432); chip "Bản nháp", ô "Phiên bản biên bản" có Bản gốc (Đã ban hành) và Đính chính 1 (Bản nháp); Sửa, Gửi duyệt có, không có Tạo lại (BR-413); API: bản số 2, supersedesId = bản gốc, nội dung bằng bản gốc; thành viên vẫn đọc bản gốc, history không có bản đính chính, không nhận thông báo nào mới',
+        'Toast "Đã tạo bản đính chính." (MSG432); chip "Đính chính · bản nháp", ô "Phiên bản biên bản" có Bản gốc (Đã ban hành) và Đính chính 1 (Bản nháp); Sửa, Gửi duyệt có, không có Tạo lại (BR-137, BR-138); API: bản số 2, supersedesId = bản gốc, nội dung bằng bản gốc; thành viên vẫn đọc bản gốc, history không có bản đính chính, không nhận thông báo nào mới',
       async run(qa) {
         const m = await flow(qa)
         const latest = (await minutesState(qa, 'secretary', m.id)).minutes
@@ -963,12 +1073,12 @@ export default {
         await snap(qa, 'hoi-dinh-chinh')
         await press(qa, d.getByRole('button', { name: 'Tạo bản đính chính', exact: true }))
         await qa.expect(toast(qa, 'Đã tạo bản đính chính.')).toBeVisible()
-        await qa.expect(badge(qa, 'Bản nháp')).toBeVisible()
+        await qa.expect(badge(qa, 'Đính chính · bản nháp')).toBeVisible()
         await qa.expect(card(qa).getByRole('button', { name: /^Phiên bản biên bản/ })).toBeVisible()
         await qa.expect(btn(qa, 'Tạo lại')).toHaveCount(0)
         await qa.expect(btn(qa, 'Gửi duyệt')).toBeVisible()
         const editorOpen = await card(qa).getByRole('textbox', { name: 'Nội dung biên bản' }).count()
-        if (!editorOpen) qa.note('UC-83 bước 4 nói hệ thống "mở bản mới để sửa (UC-60)"; màn hình chỉ hiện bản nháp đính chính với nút Sửa, chưa mở trình soạn')
+        if (!editorOpen) qa.note('UC-75 bước 4 nói hệ thống "mở bản mới để sửa (UC-71)"; màn hình chỉ hiện bản nháp đính chính với nút Sửa, chưa mở trình soạn')
         await snap(qa, 'da-tao-dinh-chinh')
         await noSidewaysScroll(qa)
         await press(qa, card(qa).getByRole('button', { name: /^Phiên bản biên bản/ }))
@@ -990,6 +1100,14 @@ export default {
         c.check('thành viên GET bản đính chính', await (await client(qa, 'member')).get(R(st.minutes.id)), 404, null)
         if (latest && latest.status !== 'Issued') qa.note(`Trước tiêu chí này biên bản ở trạng thái ${latest.status}; đã đưa về Đã ban hành qua API`)
         c.done()
+        // FT41: readers keep reading the issued text on screen: badge, no version select, no correction sign.
+        await qa.signIn('member')
+        await openMinutes(qa, m)
+        await qa.expect(badge(qa, 'Đã ban hành')).toBeVisible()
+        await qa.expect(paper(qa)).toContainText(ITEM_CONCLUSION)
+        await qa.expect(card(qa).getByRole('button', { name: /^Phiên bản biên bản/ })).toHaveCount(0)
+        await settled(qa)
+        await qa.shot('thanh-vien-van-doc-ban-hanh')
       },
     },
     {
@@ -1022,7 +1140,7 @@ export default {
         const notesBefore = (await notificationsOf(qa, 'member', m.id, 'MinutesIssued')).length
         c.check('gửi duyệt đính chính', await sec.post(`${R(draft.id)}/submit`, { updatedAt: draft.updatedAt }), 200, 'MSG424')
         const waiting = (await minutesState(qa, 'chair', m.id)).minutes
-        const ok = await chair.post(`${R(draft.id)}/approve`, { updatedAt: waiting.updatedAt })
+        const ok = await chair.post(`${R(draft.id)}/approve`, { updatedAt: waiting.updatedAt, confirmed: true })
         if (c.check('duyệt đính chính', ok, 200, 'MSG427')) c.fact('message MSG427', ok.body.message === 'Đã duyệt và ban hành biên bản.', ok.body.message)
         const old = await chair.get(R(original.id))
         c.fact('bản gốc thành Superseded', old.body?.minutes?.status === 'Superseded', old.body?.minutes?.status)
@@ -1080,7 +1198,7 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- BR-390 Secret meeting
+    // ------------------------------------------------------------------------------------------- BR-132 Secret meeting
     {
       id: 'AC17',
       role: 'chair',
@@ -1136,7 +1254,7 @@ export default {
         c.check('GET minutes/{id}', await admin.get(R(issued.id)), 404, null)
         c.check('export', await admin.get(`${R(issued.id)}/export`), 404, null)
         c.check('submit', await admin.post(`${R(issued.id)}/submit`, { updatedAt: issued.updatedAt }), 404, null)
-        c.check('approve', await admin.post(`${R(issued.id)}/approve`, { updatedAt: issued.updatedAt }), 404, null)
+        c.check('approve', await admin.post(`${R(issued.id)}/approve`, { updatedAt: issued.updatedAt, confirmed: true }), 404, null)
         c.check('reject', await admin.post(`${R(issued.id)}/reject`, { reason: 'x', updatedAt: issued.updatedAt }), 404, null)
         c.check('corrections', await admin.post(`${R(issued.id)}/corrections`), 404, null)
         c.check('GET summary', await admin.get(`/api/meetings/${m.id}/summary`), 404, null)
@@ -1145,27 +1263,21 @@ export default {
       },
     },
 
-    // ------------------------------------------------------------------------------------------- UC-47–UC-50 AI draft
+    // ------------------------------------------------------------------------------------------- UC-58–UC-61 AI draft
     {
       id: 'AC19',
       role: 'secretary',
-      title: 'Dự thảo AI — quyền và trạng thái (không gọi API trả phí): thành viên 403 MSG385; chưa họp, đang họp 409 MSG386; đã kết thúc mà chưa có câu nói 409 MSG481; chưa có dự thảo 409 MSG390; họp Thường chỉ đọc aiReady',
+      title: 'Dự thảo AI — quyền và trạng thái: thành viên 403 MSG385; chưa họp, đang họp 409 MSG386; đã kết thúc mà chưa có câu nói 409 MSG481; chưa có dự thảo 409 MSG390; họp Thường chỉ đọc aiReady',
       steps: [
-        'Đọc cấu hình AI (quantri@ GET /api/admin/ai), không đổi gì',
         'Cuộc họp Nội bộ đã kết thúc: thanhvien@ POST, PUT …/summary, POST …/summary/review',
         'Cuộc họp Nội bộ chưa họp: Thư ký POST …/summary; PUT …/summary; POST …/summary/review',
         'Cuộc họp Thường đang họp: POST …/summary',
         'Cuộc họp Thường đã kết thúc, không có câu nói nào: GET …/summary; POST …/summary (bị chặn trước khi vào hàng chờ)',
-        'Đọc lại cấu hình AI',
       ],
       expected:
-        'Thành viên 403 MSG385 ba lần; chưa họp: POST 409 MSG386 "Chỉ tạo dự thảo khi cuộc họp đã kết thúc.", PUT/review 409 MSG390 (không có gì vào hàng chờ); đang họp: POST 409 MSG386; họp Thường đã kết thúc: aiReady true, canManage true, readiness.sentences 0, POST 409 MSG481 "Cuộc họp chưa có lời thoại nào để AI tóm tắt." và không có gì vào hàng chờ; cấu hình AI trước và sau giống hệt',
+        'Thành viên 403 MSG385 ba lần; chưa họp: POST 409 MSG386 "Chỉ tạo dự thảo khi cuộc họp đã kết thúc.", PUT/review 409 MSG390 (không có gì vào hàng chờ); đang họp: POST 409 MSG386; họp Thường đã kết thúc: aiReady true, canManage true, readiness.sentences 0, POST 409 MSG481 "Cuộc họp chưa có lời thoại nào để AI tóm tắt." và không có gì vào hàng chờ',
       async run(qa) {
         const c = checker(qa)
-        const admin = await client(qa, 'admin')
-        const before = await admin.get('/api/admin/ai')
-        c.check('đọc cấu hình AI', before, 200)
-        qa.note(`Cấu hình AI: mode ${before.body.mode}, localConfigured ${before.body.localConfigured}, model local ${before.body.localModel}`)
         const S = (id) => `/api/meetings/${id}/summary`
         const member = await client(qa, 'member')
         const sec = await client(qa, 'secretary')
@@ -1193,9 +1305,7 @@ export default {
           const silent = await sec.post(S(normal.id))
           if (c.check('chưa có câu nói POST', silent, 409, 'MSG481')) c.fact('message MSG481', silent.body.message === 'Cuộc họp chưa có lời thoại nào để AI tóm tắt.', silent.body.message)
           c.fact('không có gì vào hàng chờ (MSG481)', (await sec.get(S(normal.id))).body?.summary === null)
-        } else qa.note(`Bỏ qua MSG481: cuộc họp Thường có ${n.body?.readiness?.sentences} câu nói (không gửi để khỏi gọi API trả phí)`)
-        const after = await admin.get('/api/admin/ai')
-        c.fact('cấu hình AI không đổi', JSON.stringify(after.body) === JSON.stringify(before.body), JSON.stringify(after.body))
+        } else qa.note(`Bỏ qua MSG481: cuộc họp Thường có ${n.body?.readiness?.sentences} câu nói (không gửi để khỏi xếp thêm dự thảo)`)
         c.done()
       },
     },
@@ -1232,7 +1342,7 @@ export default {
     {
       id: 'AC21',
       role: 'secretary',
-      title: 'Thư ký yêu cầu dự thảo AI cho cuộc họp Nội bộ: vào hàng chờ (MSG384), luôn chạy trên máy AI local; máy tắt thì thẻ báo lỗi dễ hiểu, không gọi API ngoài',
+      title: 'Thư ký yêu cầu dự thảo AI cho cuộc họp Nội bộ: vào hàng chờ (MSG384), chạy trên máy AI local; máy tắt thì thẻ báo lỗi dễ hiểu',
       steps: [
         'Cuộc họp "[QA] FE-12 dùng lại dự thảo AI (Nội bộ)" chưa có câu nói nào thì Thư ký tải lên một bản ghi giọng máy và chờ chuyển chữ (dự thảo cần lời thoại, MSG481)',
         'Mở tab Biên bản của cuộc họp đó (đã kết thúc)',
@@ -1240,14 +1350,13 @@ export default {
         'Chờ tối đa 90 giây',
       ],
       expected:
-        'Toast "Đã gửi yêu cầu. Dự thảo sẽ tự hiện khi AI viết xong." (MSG384), chip "Đang chờ"/"AI đang viết"; POST lần nữa khi đang chờ 409 MSG387; kết thúc: chip "Lỗi" + lý do của máy local ("Không kết nối được máy AI…", không phải "API AI"), hoặc dự thảo 3 mục có nhãn "Nội dung do AI tạo — cần rà soát", model là model local',
+        'Toast "Đã gửi yêu cầu. Dự thảo sẽ tự hiện khi AI viết xong." (MSG384), chip "Đang chờ"/"AI đang viết"; POST lần nữa khi đang chờ 409 MSG387; kết thúc: chip "Lỗi" + lý do của máy local ("Không kết nối được máy AI…"), hoặc dự thảo 3 mục có nhãn "Nội dung do AI tạo — cần rà soát", có tên model',
       async run(qa) {
         const S = (id) => `/api/meetings/${id}/summary`
         const sec = await client(qa, 'secretary')
         const ai = await reused(qa, 'ai')
-        qa.expect(ai.sensitivity, 'never ask for a draft of a Normal meeting (it would call the paid API)').toBe('Internal')
+        qa.expect(ai.sensitivity, 'drafts are only asked for on the reused Internal meeting').toBe('Internal')
         await ensureSaid(qa, ai)
-        const settings = (await (await client(qa, 'admin')).get('/api/admin/ai')).body
         const state0 = (await sec.get(S(ai.id))).body
         const status0 = state0.summary?.status
         await openMinutes(qa, ai)
@@ -1289,11 +1398,10 @@ export default {
           await qa.expect(alert).toContainText(s.errorMessage)
           await snap(qa, 'may-ai-tat-bao-loi')
           qa.expect(s.errorMessage, 'the failure reason is empty').not.toBe('')
-          qa.expect(s.errorMessage, 'an Internal meeting went to the outside API (ADR-0056)').not.toMatch(/API AI|Nhà cung cấp/)
           qa.note(`Máy AI local không viết được: "${s.errorMessage}". Phần viết dự thảo thật cần bật máy AI local (xem AC22)`)
         } else {
           qa.expect(s.status).toBe('Ready')
-          qa.expect(s.model, 'an Internal meeting was written by another model than the local one').toBe(settings.localModel)
+          qa.expect(s.model, 'the draft names the model that wrote it').toBeTruthy()
           await qa.expect(draftCard(qa).getByText('Nội dung do AI tạo — cần rà soát')).toBeVisible()
           await snap(qa, 'du-thao-da-viet')
         }
@@ -1303,7 +1411,7 @@ export default {
     {
       id: 'AC22',
       role: 'secretary',
-      title: 'Sửa và duyệt dự thảo AI (UC-49, UC-50); biên bản lấy mục I–III từ dự thảo, báo khi dự thảo chưa duyệt (UC-59 AF-4)',
+      title: 'Sửa và duyệt dự thảo AI (UC-60, UC-61); biên bản lấy mục I–III từ dự thảo, báo khi dự thảo chưa duyệt (UC-70 AF-4)',
       steps: [
         'Cần dự thảo đã viết xong trên "[QA] FE-12 dùng lại dự thảo AI (Nội bộ)" (máy AI local bật)',
         'PUT mục I trống → MSG389; PUT hợp lệ → MSG388, chưa duyệt',
@@ -1336,11 +1444,128 @@ export default {
         await openMinutes(qa, ai)
         if (latest?.status === 'Draft' && !latest.supersedesId) await qa.expect(card(qa).getByText('Biên bản đang dùng dự thảo AI chưa duyệt.')).toBeVisible()
         await snap(qa, 'bien-ban-dung-du-thao-chua-duyet')
-        const reviewed = await sec.post(`${S(ai.id)}/review`)
+        const reviewed = await sec.post(`${S(ai.id)}/review`, { confirmed: true })
         c.check('duyệt dự thảo', reviewed, 200, 'MSG391')
         const seen = (await member.get(S(ai.id))).body.summary
         c.fact('thành viên thấy dự thảo đã duyệt', seen?.draft?.objectives === objectives, JSON.stringify(seen)?.slice(0, 120))
         c.done()
+      },
+    },
+    {
+      // MIN_FT10: an emptied draft cannot be saved, and cancelling restores the paper.
+      id: 'AC23',
+      role: 'secretary',
+      devices: ['desktop', 'phone'],
+      title: 'Xoá hết nội dung bản nháp thì nút Lưu khoá (aria-disabled), bấm không gửi gì; Huỷ giữ nguyên tờ biên bản (UC-71 EX-2)',
+      steps: ['Mở tab Biên bản của bản nháp (đã kết thúc), bấm "Sửa"', 'Chọn hết (Ctrl+A), xoá', 'Bấm "Lưu" đang khoá, rồi bấm "Huỷ"'],
+      expected:
+        'Nút "Lưu" aria-disabled với lý do "Biên bản chưa có nội dung"; bấm không gửi PUT /api/minutes/{id}; bấm "Huỷ" đóng trình soạn, tờ biên bản và API giữ nguyên nội dung',
+      async run(qa) {
+        const m = await flow(qa)
+        const before = await driveTo(qa, m.id, 'Draft')
+        await openMinutes(qa, m)
+        let puts = 0
+        await qa.page.route('**/api/minutes/*', (route) => {
+          if (route.request().method() === 'PUT') puts += 1
+          route.continue()
+        })
+        try {
+          await press(qa, btn(qa, 'Sửa'))
+          const editor = card(qa).getByRole('textbox', { name: 'Nội dung biên bản' })
+          await qa.expect(editor).toBeVisible()
+          await editor.click()
+          await qa.page.keyboard.press('ControlOrMeta+a')
+          await qa.page.keyboard.press('Backspace')
+          const save = btn(qa, 'Lưu')
+          await qa.expect(save).toHaveAttribute('aria-disabled', 'true')
+          await snap(qa, 'soan-trong-khoa-luu')
+          // Blocked, not native-disabled: a real press shows the reason and sends nothing (force skips
+          // Playwright's enabled check the way a mouse does).
+          await pressBlocked(qa, save)
+          await qa.expect(editor).toBeVisible()
+          qa.expect(puts, 'a PUT was sent while the editor was empty').toBe(0)
+          await press(qa, btn(qa, 'Huỷ'))
+          await qa.expect(editor).toHaveCount(0)
+          await qa.expect(paper(qa)).toBeVisible()
+          await snap(qa, 'huy-giu-nguyen')
+          await noSidewaysScroll(qa)
+          qa.expect(puts, 'a PUT reached the API at all').toBe(0)
+          const st = await minutesState(qa, 'secretary', m.id)
+          qa.expect(st.minutes.content).toBe(before.content)
+        } finally {
+          await qa.page.unroute('**/api/minutes/*')
+        }
+      },
+    },
+    {
+      // R1/FE-12 (24/11/2026): AC mới — MIN_FT02 (tạo bản nháp biên bản từ dự thảo AI chưa duyệt, UC-70 AF-4).
+      id: 'AC24',
+      role: 'secretary',
+      devices: ['desktop', 'phone'],
+      title: 'Tạo bản nháp từ dự thảo chưa duyệt: báo "Dự thảo AI chưa duyệt…", "Duyệt dự thảo" cuộn tới nút Duyệt, bản nháp giữ mục I–III của AI (MIN_FT02)',
+      steps: [
+        'Cần dự thảo AI đã viết xong, chưa duyệt, chưa có biên bản trên "[QA] FE-12 dùng lại dự thảo AI (Nội bộ)" (chạy --only AC21 trước)',
+        'Mở tab Biên bản, đọc cảnh báo, bấm "Duyệt dự thảo"',
+        'Bấm "Tạo bản nháp", đọc bản nháp và thông báo',
+      ],
+      expected:
+        'Cảnh báo "Dự thảo AI chưa duyệt: biên bản sẽ dùng nội dung chưa rà soát." với nút "Duyệt dự thảo"; bấm thì trang cuộn tới nút "Duyệt" của thẻ "Dự thảo nội dung" và nhấp nháy; toast "Đã tạo bản nháp biên bản."; mục I–III giữ nội dung AI; thông báo "Biên bản đang dùng dự thảo AI chưa duyệt." (UC-70 AF-4, UC-70)',
+      async run(qa) {
+        const S = (id) => `/api/meetings/${id}/summary`
+        const sec = await client(qa, 'secretary')
+        // Mỗi màn hình một cuộc họp riêng: lượt desktop đã tạo biên bản thì lượt phone vẫn còn chỗ làm.
+        const ai = await reused(qa, qa.device === 'phone' ? 'aiPhone' : 'ai')
+        qa.expect(ai.sensitivity, 'drafts are only asked for on the reused Internal meeting').toBe('Internal')
+        let state = (await sec.get(S(ai.id))).body
+        if (state.summary?.status !== 'Ready' || !state.summary?.draft) {
+          await ensureSaid(qa, ai)
+          const asked = await sec.post(S(ai.id))
+          if (![200, 202].includes(asked.status) && asked.status !== 409)
+            qa.inconclusive(`Xin dự thảo trả ${asked.status} ${JSON.stringify(asked.body).slice(0, 200)}`)
+          if (asked.status !== 409) qa.note(`Xin dự thảo: ${asked.status} ${asked.body?.code}`)
+          const until = Date.now() + 8 * 60_000
+          while (Date.now() < until) {
+            state = (await sec.get(S(ai.id))).body
+            if (!['Queued', 'Running'].includes(state.summary?.status)) break
+            await new Promise((r) => setTimeout(r, 5000))
+          }
+        }
+        state = (await sec.get(S(ai.id))).body
+        if (state.summary?.status !== 'Ready' || !state.summary?.draft || state.summary?.reviewedAt)
+          qa.inconclusive(`Chưa có dự thảo AI viết xong và chưa duyệt (trạng thái ${state.summary?.status ?? 'chưa có'}): bật máy AI local, chờ dự thảo xong rồi chạy lại --only AC24`)
+        const draft = state.summary.draft
+        const minutes0 = (await minutesState(qa, 'secretary', ai.id)).minutes
+        if (minutes0) qa.inconclusive(`Cuộc họp dùng lại đã có biên bản (${minutes0.status}): AC24 cần cuộc họp chưa có biên bản`)
+        await openMinutes(qa, ai)
+        const warn = card(qa).getByText('Dự thảo AI chưa duyệt: biên bản sẽ dùng nội dung chưa rà soát.')
+        await qa.expect(warn).toBeVisible()
+        await qa.expect(card(qa).getByRole('button', { name: 'Duyệt dự thảo' })).toBeVisible()
+        await snap(qa, 'canh bao du thao chua duyet')
+        await press(qa, card(qa).getByRole('button', { name: 'Duyệt dự thảo' }))
+        // goTo() cuộn nút vào giữa màn hình, focus và gắn btn-ping trong 4 giây.
+        const reviewBtn = qa.page.locator('#summary-review')
+        await qa.expect(reviewBtn).toBeVisible({ timeout: 10_000 })
+        await qa.expect
+          .poll(async () => reviewBtn.evaluate((b) => b.classList.contains('btn-ping')).catch(() => false), { timeout: 10_000 })
+          .toBe(true)
+        await qa.expect(reviewBtn).toBeInViewport()
+        await qa.expect(draftCard(qa).getByText('Nội dung do AI tạo — cần rà soát')).toBeVisible()
+        await snap(qa, 'cuon toi nut duyet')
+        const built = qa.page.waitForResponse((r) => r.url().endsWith(`/api/meetings/${ai.id}/minutes`) && r.request().method() === 'POST')
+        await press(qa, btn(qa, 'Tạo bản nháp'))
+        const res = await built
+        qa.expect(res.status(), 'POST minutes').toBe(201)
+        const body = await res.json()
+        qa.expect(body.code, JSON.stringify(body)).toBe('MSG395')
+        await qa.expect(toast(qa, 'Đã tạo bản nháp biên bản.')).toBeVisible()
+        const paper = card(qa).getByText(draft.objectives.slice(0, 60))
+        await qa.expect(paper).toBeVisible({ timeout: 15_000 })
+        await qa.expect(card(qa).getByText('II. Nội dung thảo luận và đánh giá')).toBeVisible()
+        await qa.expect(card(qa).getByText('III. Kết luận và phân công thực hiện')).toBeVisible()
+        await qa.expect(card(qa).getByText('Biên bản đang dùng dự thảo AI chưa duyệt.')).toBeVisible()
+        await noSidewaysScroll(qa)
+        await snap(qa, 'bien ban dung du thao chua duyet')
+        await noRawCodes(qa)
       },
     },
   ],

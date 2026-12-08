@@ -5,7 +5,6 @@ import {
   inviteToSpeak,
   lowerHand,
   raiseHand,
-  startSpeaking,
 } from '../../api/speaking'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
@@ -13,12 +12,13 @@ import { avatarColors, initials } from '../../lib/avatar'
 import { formatClock } from '../../lib/format'
 import { MEETING_ROLE_LABEL } from '../../types/call'
 import type { SpeakingRequest } from '../../types/speaking'
+import { finishTurn, startTurn } from './turn'
 import type { Speaking } from './useSpeaking'
 
 type Confirm = { kind: 'decline' | 'finish'; request: SpeakingRequest }
 
 /**
- * Register to Speak (SCRUM-27, UC-79): the call room's side panel (ADR-0011). It shows only in the room — hands are
+ * Register to Speak (SCRUM-27, UC-50): the call room's side panel (ADR-0011). It shows only in the room — hands are
  * raised there, and the meeting page carries no queue. Whether the caller may run the turns comes from the server's
  * `canManage`. One line per raised hand: the person, then where they stand; the time and the agenda item wait behind
  * the line's marker. The caller raises and lowers their own hand, and starts and finishes their own turn.
@@ -26,10 +26,13 @@ type Confirm = { kind: 'decline' | 'finish'; request: SpeakingRequest }
 export function SpeakingPanel({
   meetingId,
   speaking,
+  onTurn,
 }: {
   meetingId: string
   /** The room's own queue, already read for its "Giơ tay" button. */
   speaking: Speaking
+  /** The microphone on when the caller's own turn starts, off when it ends. */
+  onTurn: (on: boolean) => void
 }) {
   const { state, data, pending, reload, run } = speaking
   const [confirm, setConfirm] = useState<Confirm | null>(null)
@@ -61,7 +64,7 @@ export function SpeakingPanel({
 
   const live = data.meetingStatus === 'InProgress'
   const queued = data.requests.filter((r) => r.status === 'Queued')
-  // BR-338: one person holds the floor; the Chair invites the next only once that turn is closed.
+  // BR-104–BR-106: one person holds the floor; the Chair invites the next only once that turn is closed.
   const floorTaken = data.requests.some((r) => r.status !== 'Queued')
 
   return wrap(
@@ -80,7 +83,7 @@ export function SpeakingPanel({
       {!live ? (
         <p className="speaking-note">Chỉ đăng ký phát biểu khi cuộc họp đang diễn ra.</p>
       ) : (
-        <MyTurn meetingId={meetingId} speaking={speaking} />
+        <MyTurn meetingId={meetingId} speaking={speaking} onTurn={onTurn} />
       )}
 
       {live &&
@@ -140,9 +143,9 @@ export function SpeakingPanel({
 
 /**
  * The caller's own hand in the room: raise it, see where it stands, lower it, and — once invited — start and finish
- * the turn. The invitation never turns the microphone on (BR-338): the person does that themself (UC-39a).
+ * the turn. The invitation never turns the microphone on: starting the turn does, and finishing it turns it off.
  */
-function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking }) {
+function MyTurn({ meetingId, speaking, onTurn }: { meetingId: string; speaking: Speaking; onTurn: (on: boolean) => void }) {
   const { data, mine, pending, run } = speaking
   if (!data) return null
 
@@ -169,7 +172,7 @@ function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking
           type="button"
           className="btn btn-primary btn-sm"
           disabled={pending}
-          onClick={() => void run(() => finishSpeaking(meetingId, mine.id))}
+          onClick={() => void finishTurn(speaking, meetingId, mine.id, onTurn)}
         >
           Kết thúc phát biểu
         </button>
@@ -187,7 +190,7 @@ function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking
           type="button"
           className="btn btn-primary btn-sm"
           disabled={pending}
-          onClick={() => void run(() => startSpeaking(meetingId, mine.id))}
+          onClick={() => void startTurn(speaking, meetingId, mine.id, onTurn)}
         >
           Bắt đầu phát biểu
         </button>
@@ -210,7 +213,7 @@ function MyTurn({ meetingId, speaking }: { meetingId: string; speaking: Speaking
 
 interface Manage {
   pending: boolean
-  /** Nobody is invited or speaking (BR-338). */
+  /** Nobody is invited or speaking (BR-104–BR-106). */
   canInvite: boolean
   onInvite: () => void
   onDecline: () => void

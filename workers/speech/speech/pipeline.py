@@ -26,13 +26,21 @@ from typing import Callable
 
 import numpy as np
 
-from . import manifest, numbers, punctuation, text
+from . import hotwords, manifest, numbers, progress, punctuation, text
 
 log = logging.getLogger(__name__)
 
 SAMPLE_RATE = 16000
 
 # --- Transcription ----------------------------------------------------------------------------
+# The recogniser's files (models.manifest): Gipformer as published, in fp32, not its int8 copy (ADR-0086). The int8
+# copy loses words where the speech is far and noisy: on synthetic far-field meetings WER 11.8% → 11.1% and 8.2% → 7.6%,
+# on spontaneous speech played through a far room (VietMed) 23.0% → 22.1%, on read speech 4.9% → 4.7%. It costs about
+# 45% more time in the recogniser (a whole run on a Mac M1: RTF 0.133 → 0.137 on 50 minutes, 0.139 → 0.153 on 8), a
+# 190 MB larger file and about 150 MB more memory per process (peak 1.49 → 1.63 GB).
+ASR_FILES = {part: f"gipformer/{part}.onnx" for part in ("encoder", "decoder", "joiner")}
+# pyannote segmentation-3.0 (ADR-0096): who of up to three local speakers is active, frame by frame, in 10 s of audio.
+SEGMENTATION_FILE = "pyannote/segmentation-3.0.onnx"
 # Longest piece handed to the recogniser at once; the VAD cuts speech at this length, and a
 # longer turn is split again. The transducer degrades and memory grows on very long inputs.
 MAX_CHUNK_S = 25.0
@@ -51,6 +59,14 @@ VAD_THRESHOLD = 0.2
 # Speech regions are widened by this much on each side (never into a neighbour) so the VAD's
 # late onsets and early offsets do not clip the edges of words.
 VAD_PAD_S = 0.1
+
+# Pieces handed to the recogniser at once. It was 8: a batch is padded to its longest piece, and onnxruntime keeps the
+# memory of the largest batch it has seen, so a fresh worker grew from 1.05 GB to 4.7 GB in the recognition stage of an
+# 83-minute recording (Docker, 2 CPUs, 24/11/2026) — past the 2.5 GB the container may hold. One at a time the
+# recogniser's memory stays flat and it ran 1.6–1.8 times faster on 2 threads (560 s of random pieces: 24.5 s → 15 s);
+# WER on the real 300 s meeting of the README stayed within two words (13.90% → 14.06% of 1216 words). A sentence of
+# the "clip" profile is mostly one piece, so it was decoded on its own already.
+RECOGNISE_BATCH = 1
 
 # --- Punctuation ------------------------------------------------------------------------------
 # A speaker's consecutive segments are punctuated as one passage (speech/punctuation.py), so a
@@ -110,6 +126,22 @@ MIN_REGION_S = 0.5
 # A cluster with less speech than this is not a person but noise, laughter or a cough; its windows
 # join the nearest real speaker. Skipped when the caller states the number of speakers.
 MIN_SPEAKER_S = 2.0
+# ...nor is a cluster with less than this share of the recording's speech (ADR-0086). On a long room recording the
+# clustering leaves a tail of small clusters beside the real people: windows where two people talk at once (half one
+# person, half the other), a laugh, the far end of a laptop speaker. A real meeting of 24/11/2026 (62 minutes, 6–7
+# people) came out as 20–25 voices, only about 7 with more than a minute. On synthetic far-field meetings with exact
+# truth (eval/far_meeting.py: 30–52 minutes, 6–7 people) those clusters held 3–124 s each, mostly half one person and
+# half another (two people at once), and 2% of the speech (about a minute in an hour) folded them: 42 voices for 21
+# people → 18, and 26 for 12 → 10, DER 16.2% → 13.3% and 18.1% → 16.5% (README, "Hiệu chỉnh"). A short meeting is
+# untouched: 2% of three minutes is under MIN_SPEAKER_S. The price is that a person who says less than that share is
+# written under the nearest voice, as one who said a single word already was.
+# The fold runs after the second pass (MERGE_THRESHOLD), turn by turn: each turn of a small voice goes to the closest
+# voice judged on the whole turn (Engine._fold_small_voices). Folding 3-second windows before the second pass, as it
+# first did, moved 15% of the windows of that 24/11 meeting into the large clusters; the mixed clusters then missed
+# the 0.8 of the second pass, and one person 17 minutes long came out as three voices (11, 4 and 2 minutes). Turn by
+# turn after the merge it stays one voice of 17 minutes; on the synthetic meetings DER 16.5% → 16.0% (far-hard) and
+# 20.4% → 20.2% (far-test), the same elsewhere, with the same number of voices.
+MIN_SPEAKER_SHARE = 0.02
 # Cut for sherpa-onnx FastClustering over the window embeddings (README, "Hiệu chỉnh"; ADR-0074). 0.5
 # was tuned on synthetic clips (17 of 20 right) and on real rooms split 4 people into 41 voices (team
 # test 21/11/2026, 15 minutes) and 3 people plus a laptop speaker into 15. On those two recordings 0.72
@@ -125,6 +157,50 @@ DEFAULT_CLUSTER_THRESHOLD = 0.72
 # 0.8 (was 0.85, ADR-0074): on the 21/11 rooms one person's halves were 0.75–0.82 alike. Skipped
 # when the caller states the number of speakers.
 MERGE_THRESHOLD = 0.8
+
+# --- Speakers word by word (ADR-0095) ------------------------------------------------------------
+# The clustering above hears voices in 3-second windows, so people taking turns within those seconds (one says a
+# sentence, another answers "có", the first goes on) come out as one turn of whoever filled most of the windows
+# (bug report 25/11/2026: "Khánh, Hải, Khánh" in three seconds written as one person). Once the recogniser has timed
+# the words of a turn, shorter windows judge who said each word: they are too noisy to cluster (WINDOW_S), but here
+# each one is only compared with voices already found, embedded from up to SPEAKER_EMBED_MAX_S of their speech, and
+# only with the turn's own voice and those heard around it. A word goes to another voice when that one is closer than
+# the turn's own by REFINE_MARGIN; a run of words too short to be a turn of its own goes back to its neighbours; the
+# turn is then cut where the voice changes, its text and word times with it. 0 turns it off (eval/meeting_bench.py).
+REFINE_WORDS = 1
+REFINE_WINDOW_S = 1.5
+REFINE_HOP_S = 0.5
+REFINE_MARGIN = 0.08
+# A run shorter than both of these is not a turn: one word, or a breath the windows scored oddly.
+REFINE_MIN_RUN_WORDS = 2
+REFINE_MIN_RUN_S = 0.8
+# Turns shorter than this, or with fewer words than two runs need, are left whole.
+REFINE_MIN_PIECE_S = 1.5
+# The voices a turn's words may go to: its own, and up to REFINE_MAX_OTHERS heard within REFINE_NEIGHBOUR_S of it.
+REFINE_NEIGHBOUR_S = 5.0
+REFINE_MAX_OTHERS = 3
+# ADR-0096. The windows above still missed a person's answer of 1–1.5 s between two parts of another's turn (the
+# "pyraminx" exchange of 24/11/2026): no 1.5 s window holds only that answer. pyannote segmentation-3.0 instead says,
+# every 17 ms of a 10-second chunk, which of up to three local speakers is talking, and marks two at once. The words of
+# one local speaker of a chunk are judged together, on all their audio (the two parts of the first person's turn as one
+# piece of speech), against the same voices as above; a group under REFINE_MIN_GROUP_S keeps the turn's voice. 0 goes
+# back to the windows.
+REFINE_SEGMENTS = 1
+REFINE_MIN_GROUP_S = 0.5
+# The words the model cannot judge (silence, two at once, a group too short) take the windows' answer; 0 keeps the
+# turn's voice for them.
+REFINE_SEGMENT_FALLBACK = 1
+# The model's frames (its config): 10 s windows, a frame every 270 samples, each heard over 991 samples.
+SEGMENT_WINDOW = 160_000
+SEGMENT_FRAME_SHIFT = 270
+SEGMENT_FRAME_SIZE = 991
+
+# --- Progress (speech/progress.py) --------------------------------------------------------------
+# The VAD reports how far it got once every this many windows (32 ms each): every half minute of audio.
+PROGRESS_EVERY_WINDOWS = 1000
+# Of the diarization stage, the share the window embeddings take; clustering and the second pass take the rest
+# (measured: 36 s and 5 s of 41 s on 12 minutes of speech).
+DIARIZE_EMBED_SHARE = 0.88
 
 # --- Enrolment sample quality gates (POST /v1/embed) ------------------------------------------
 # A voice sample becomes someone's reference voice, so a bad one causes wrong suggestions in
@@ -261,10 +337,11 @@ def model_ids(hashes: dict[str, str]) -> dict[str, str]:
         return hashes[path][:12]
 
     return {
-        "asr": f"gipformer-1.5-68m-int8@{short('gipformer/encoder.int8.onnx')}",
+        "asr": f"gipformer-1.5-68m-fp32@{short(ASR_FILES['encoder'])}",
         "embedding": f"eres2net-base-200k@{short('eres2net_base.onnx')}",
         "vad": f"silero-vad@{short('silero_vad.onnx')}",
         "punctuation": f"vibert-capu-int8@{short(punctuation.MODEL_FILE)}",
+        "segmentation": f"pyannote-segmentation-3.0@{short(SEGMENTATION_FILE)}",
     }
 
 
@@ -510,6 +587,136 @@ def spans_to_turns(spans: list[tuple[int, int, int]], labels: np.ndarray) -> lis
     return turns
 
 
+def word_scores(starts: list[float], begins: list[float], window_s: float, scores: np.ndarray) -> np.ndarray:
+    """(words × voices): for each word, by when it begins, the mean of the scores of the windows that cover it.
+
+    `begins` are the windows' starts and `scores` (windows × voices) their likeness to each voice, all in seconds into
+    one turn. A word no window covers (past the last one) takes the window whose middle is nearest.
+    """
+    at = np.asarray(begins, dtype=np.float64)
+    out = np.empty((len(starts), scores.shape[1]), dtype=np.float64)
+    for index, start in enumerate(starts):
+        covering = (at <= start) & (start < at + window_s)
+        if not covering.any():
+            covering = np.zeros(at.size, dtype=bool)
+            covering[int(np.argmin(np.abs(at + window_s / 2 - start)))] = True
+        out[index] = scores[covering].mean(axis=0)
+    return out
+
+
+def word_voices(scores: np.ndarray, own: int, margin: float) -> list[int]:
+    """Each word's voice (a column of `scores`): another than `own` only when it is closer than `own` by `margin`."""
+    voices = []
+    for row in scores:
+        best = int(np.argmax(row))
+        voices.append(best if best != own and row[best] - row[own] >= margin else own)
+    return voices
+
+
+def word_runs(voices: list[int]) -> list[tuple[int, int]]:
+    """(first, stop) word indices of each run of one voice, in order."""
+    runs: list[tuple[int, int]] = []
+    for index, voice in enumerate(voices):
+        if runs and voices[runs[-1][0]] == voice:
+            runs[-1] = (runs[-1][0], index + 1)
+        else:
+            runs.append((index, index + 1))
+    return runs
+
+
+def settle_runs(voices: list[int], starts: list[float], end: float, min_words: int, min_s: float) -> list[int]:
+    """The words' voices once every run is long enough to be a turn: the shortest run under `min_words` words or
+    `min_s` seconds (from its first word to the next run's, or to `end`) takes the voice of its longer neighbour, again
+    until none is left. One word heard as someone else is a window scored oddly far more often than a turn."""
+    voices = list(voices)
+
+    def length(run: tuple[int, int]) -> float:
+        first, stop = run
+        return (starts[stop] if stop < len(starts) else end) - starts[first]
+
+    while len(runs := word_runs(voices)) > 1:
+        short = [run for run in runs if run[1] - run[0] < min_words or length(run) < min_s]
+        if not short:
+            break
+        run = min(short, key=length)
+        index = runs.index(run)
+        neighbour = max((runs[i] for i in (index - 1, index + 1) if 0 <= i < len(runs)), key=length)
+        for i in range(*run):
+            voices[i] = voices[neighbour[0]]
+    return voices
+
+
+def local_speakers(classes: np.ndarray) -> np.ndarray:
+    """Each frame's local speaker (0–2) from pyannote's powerset class: -1 for silence, -2 for two speakers at once.
+
+    segmentation-3.0 scores seven classes per frame: nobody, speaker 1, 2 or 3 alone, or a pair of them."""
+    out = np.full(classes.shape, -2, dtype=np.int64)
+    out[classes == 0] = -1
+    for speaker in range(3):
+        out[classes == speaker + 1] = speaker
+    return out
+
+
+def frame_centres(frames: int) -> np.ndarray:
+    """The middle of each of a chunk's frames, in samples from the chunk's start."""
+    return np.arange(frames) * SEGMENT_FRAME_SHIFT + SEGMENT_FRAME_SIZE // 2
+
+
+def word_groups(starts: list[float], duration: float, chunks: list[np.ndarray], longest_s: float = 1.0
+                ) -> list[tuple[int, int] | None]:
+    """Each word's (chunk, local speaker): the one heard alone most often from the word's start to the next word's (or
+    the turn's end, at most `longest_s` later); None when only silence or two at once is heard there.
+
+    `chunks[c]` holds the local speaker of every frame of the c-th SEGMENT_WINDOW of the turn."""
+    window_s = SEGMENT_WINDOW / SAMPLE_RATE
+    out: list[tuple[int, int] | None] = []
+    for index, start in enumerate(starts):
+        end = min(starts[index + 1] if index + 1 < len(starts) else duration, start + longest_s)
+        end = max(end, start + SEGMENT_FRAME_SHIFT / SAMPLE_RATE)
+        heard: dict[tuple[int, int], int] = defaultdict(int)
+        for chunk, speakers in enumerate(chunks):
+            centres = chunk * window_s + frame_centres(speakers.size) / SAMPLE_RATE
+            inside = (centres >= start) & (centres < end) & (speakers >= 0)
+            for speaker in speakers[inside]:
+                heard[(chunk, int(speaker))] += 1
+        out.append(max(heard, key=heard.get) if heard else None)
+    return out
+
+
+def group_spans(chunks: list[np.ndarray], group: tuple[int, int], length: int) -> list[tuple[int, int]]:
+    """The sample spans of a turn (`length` samples) where one local speaker of one chunk talks alone, each frame
+    standing for the SEGMENT_FRAME_SHIFT samples around its middle, neighbouring frames joined."""
+    chunk, speaker = group
+    centres = chunk * SEGMENT_WINDOW + frame_centres(chunks[chunk].size)
+    spans: list[tuple[int, int]] = []
+    half = SEGMENT_FRAME_SHIFT // 2
+    for centre in centres[chunks[chunk] == speaker]:
+        begin, end = max(0, int(centre) - half), min(length, int(centre) + half)
+        if begin >= end:
+            continue
+        if spans and begin <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], end))
+        else:
+            spans.append((begin, end))
+    return spans
+
+
+def split_turn(words: list[str], starts: list[float], sure: list[float] | None, duration: float,
+               voices: list[int]) -> list[tuple[float, float, int, str, list[float], list[float] | None]]:
+    """A turn cut where its words' voice changes: (from, to, voice, raw text, word starts, word scores) per part, the
+    times in seconds into the turn and each part's word starts from its own beginning. A part begins when its first
+    word does (the first part at 0) and ends where the next one begins (the last at `duration`)."""
+    runs = word_runs(voices)
+    parts = []
+    for number, (first, stop) in enumerate(runs):
+        begin = 0.0 if number == 0 else starts[first]
+        finish = starts[stop] if stop < len(starts) else duration
+        parts.append((begin, finish, voices[first], " ".join(words[first:stop]),
+                      [start - begin for start in starts[first:stop]],
+                      None if sure is None else list(sure[first:stop])))
+    return parts
+
+
 def merge_turns(turns: list[tuple[int, int, int]]) -> list[tuple[int, int, int]]:
     """Join back-to-back turns of one speaker, so a relabelled turn is not cut mid-sentence."""
     merged: list[tuple[int, int, int]] = []
@@ -533,6 +740,8 @@ class Engine:
 
     # Asked between steps of a run (transcribe_file's `cancelled`), so a run nobody waits for stops within a second.
     _cancelled: Callable[[], bool] = staticmethod(_never)
+    # Told how far each stage of a run has got (transcribe_file's `progress`, through progress.Tracker).
+    _track: Callable[[str, float], None] = staticmethod(progress.ignore)
     # Numbers written in digits (speech/numbers.py); SPEECH_NUMBERS=0 keeps them in words, to compare with and without.
     _numbers: bool = True
 
@@ -558,15 +767,19 @@ class Engine:
         self.model_ids = model_ids(hashes)
 
         started = time.monotonic()
+        # Meeting and project words the model mishears get a boost while it decodes (speech/hotwords.py);
+        # SPEECH_HOTWORDS_FILE=0 turns it off, to compare with and without.
+        self._hotwords = hotwords.prepare(root, hotwords.settings())
         self._recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
-            encoder=str(root / "gipformer/encoder.int8.onnx"),
-            decoder=str(root / "gipformer/decoder.int8.onnx"),
-            joiner=str(root / "gipformer/joiner.int8.onnx"),
+            encoder=str(root / ASR_FILES["encoder"]),
+            decoder=str(root / ASR_FILES["decoder"]),
+            joiner=str(root / ASR_FILES["joiner"]),
             tokens=str(root / "gipformer/tokens.txt"),
             num_threads=threads,
             sample_rate=SAMPLE_RATE,
             feature_dim=80,
             decoding_method="modified_beam_search",
+            **hotwords.recognizer_options(self._hotwords),
         )
         self._extractor = sherpa_onnx.SpeakerEmbeddingExtractor(
             sherpa_onnx.SpeakerEmbeddingExtractorConfig(
@@ -594,6 +807,7 @@ class Engine:
         self._clip_vad_config.num_threads = 1
         self._clip_max_gain_db = float(os.environ.get("SPEECH_CLIP_MAX_GAIN_DB") or CLIP_MAX_GAIN_DB)
         # SPEECH_PUNCTUATION=0 turns it off, to compare with and without; the model is still pinned.
+        self._segmenter = self._load_segmenter(root, threads)
         self._punctuator = (
             punctuation.Punctuator.load(root)
             if os.environ.get("SPEECH_PUNCTUATION", "1").lower() not in ("0", "false", "off")
@@ -602,9 +816,11 @@ class Engine:
         self._numbers = os.environ.get("SPEECH_NUMBERS", "1").lower() not in ("0", "false", "off")
         log.info(
             "models loaded in %.1fs, %d threads, embedding dim %d, cluster threshold %.2f, "
-            "min enrolment consistency %.2f, punctuation %s, numbers in digits %s",
+            "min enrolment consistency %.2f, punctuation %s, numbers in digits %s, hotwords %s",
             time.monotonic() - started, threads, self._extractor.dim, self._cluster_threshold,
             self._min_consistency, "on" if self._punctuator else "off", "on" if self._numbers else "off",
+            f"{self._hotwords.count} at {self._hotwords.score:g} from {self._hotwords.source.name}"
+            if self._hotwords else "off",
         )
 
     # --- building blocks (call with the lock held) ---------------------------------------------
@@ -625,9 +841,11 @@ class Engine:
                 found.append((vad.front.start, vad.front.start + len(vad.front.samples)))
                 vad.pop()
 
-        for start in range(0, samples.size, window):
+        for number, start in enumerate(range(0, samples.size, window)):
             vad.accept_waveform(samples[start : start + window])
             drain()
+            if number % PROGRESS_EVERY_WINDOWS == 0:
+                self._track("detect", start / samples.size)
         vad.flush()
         drain()
         return [(start, samples[start:end]) for start, end in pad_regions(found, samples.size)]
@@ -639,10 +857,16 @@ class Engine:
         texts: list[str] = []
         timings: list[list[float] | None] = []
         sureness: list[list[float] | None] = []
-        for first in range(0, len(pieces), 8):
+        # Done by audio rather than by pieces: a piece is anything from a word to 25 seconds.
+        total = sum(piece.size for piece in pieces) or 1
+        done = 0
+        batch = RECOGNISE_BATCH
+        for first in range(0, len(pieces), batch):
+            self._track("recognise", done / total)
+            done += sum(piece.size for piece in pieces[first : first + batch])
             self._check()
             streams = []
-            for piece in pieces[first : first + 8]:
+            for piece in pieces[first : first + batch]:
                 stream = self._recognizer.create_stream()
                 stream.accept_waveform(SAMPLE_RATE, piece)
                 streams.append(stream)
@@ -668,7 +892,9 @@ class Engine:
         out = [""] * len(pieces)
         before = context_words(context)
         restored_context = None
-        for number, indices in enumerate(passages(pieces, raws)):
+        groups = passages(pieces, raws)
+        for number, indices in enumerate(groups):
+            self._track("punctuate", number / len(groups))
             self._check()
             lines = [" ".join(raws[i].split()).lower() for i in indices]
             ahead = number == 0 and before is not None
@@ -727,6 +953,127 @@ class Engine:
             turns = [(start, end, keep if label == drop else label) for start, end, label in turns]
         return merge_turns(turns)
 
+    def _fold_small_voices(self, regions: list[tuple[int, np.ndarray]],
+                           turns: list[tuple[int, int, int]]) -> list[tuple[int, int, int]]:
+        """Give each turn of a voice under MIN_SPEAKER_SHARE of the speech to the closest of the other voices, judged on
+        the whole turn against each voice's own embedding, after _merge_same_voices has joined one person's parts."""
+        held: dict[int, int] = defaultdict(int)
+        for start, end, label in turns:
+            held[label] += end - start
+        least = MIN_SPEAKER_SHARE * sum(held.values())
+        large = {label for label, length in held.items() if length >= least}
+        if not large or len(large) == len(held):
+            return turns
+        parts: dict[int, list[np.ndarray]] = defaultdict(list)
+        for start, end, label in turns:
+            if label in large:
+                parts[label].append(self._slice(regions, start, end))
+        voices = {label: self._voice(audio) for label, audio in parts.items()}
+        folded = []
+        for start, end, label in turns:
+            if label not in large:
+                self._check()
+                label = nearest(self._embed(self._slice(regions, start, end)), voices)
+            folded.append((start, end, label))
+        return merge_turns(folded)
+
+    def _refine_speakers(self, pieces: list[tuple[float, float, str | None, np.ndarray]], raws: list[str],
+                         timings: list[list[float] | None], sureness: list[list[float] | None],
+                         voices: dict[str, np.ndarray]):
+        """The pieces (with their raw text, word starts and scores) cut where the voice changes word by word
+        (REFINE_WORDS): a turn left whole by the 3-second windows may hold someone else's quick answer."""
+        out_pieces, out_raws, out_timings, out_sure = [], [], [], []
+        split = 0
+        for index, piece in enumerate(pieces):
+            start, end, label, audio = piece
+            words, starts = raws[index].split(), timings[index]
+            others = self._heard_around(pieces, index)
+            if (label not in voices or starts is None or len(words) < 2 * int(REFINE_MIN_RUN_WORDS)
+                    or end - start < REFINE_MIN_PIECE_S or not others):
+                out_pieces.append(piece)
+                out_raws.append(raws[index])
+                out_timings.append(starts)
+                out_sure.append(sureness[index])
+                continue
+            candidates = [label, *others]
+            matrix = np.stack([voices[candidate] for candidate in candidates])
+            heard = self._voices_by_segment(audio, starts, end - start, matrix) if REFINE_SEGMENTS else None
+            if heard is None or (REFINE_SEGMENT_FALLBACK and None in heard):
+                windows = self._voices_by_windows(audio, starts, matrix)
+                heard = windows if heard is None else [w if h is None else h for h, w in zip(heard, windows)]
+            heard = [0 if voice is None else voice for voice in heard]
+            chosen = settle_runs(heard, starts, end - start, int(REFINE_MIN_RUN_WORDS), REFINE_MIN_RUN_S)
+            parts = split_turn(words, starts, sureness[index], end - start, chosen)
+            split += len(parts) - 1
+            for begin, finish, voice, raw, times, sure in parts:
+                out_pieces.append((start + begin, start + finish, candidates[voice],
+                                   audio[round(begin * SAMPLE_RATE) : round(finish * SAMPLE_RATE)]))
+                out_raws.append(raw)
+                out_timings.append(times)
+                out_sure.append(sure)
+        if split:
+            log.info("cut %d turns word by word where the voice changed", split)
+        return out_pieces, out_raws, out_timings, out_sure
+
+    @staticmethod
+    def _load_segmenter(root: Path, threads: int):
+        """pyannote segmentation-3.0 on onnxruntime (the pinned file, checked by manifest.verify)."""
+        import onnxruntime  # imported here so the unit tests run without the native library
+
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = threads
+        options.inter_op_num_threads = 1
+        return onnxruntime.InferenceSession(str(root / SEGMENTATION_FILE), options, providers=["CPUExecutionProvider"])
+
+    def _segment(self, audio: np.ndarray) -> list[np.ndarray]:
+        """The local speaker of every frame of each SEGMENT_WINDOW of a turn (the last one padded with silence)."""
+        count = max(1, math.ceil(audio.size / SEGMENT_WINDOW))
+        batch = np.zeros((count, 1, SEGMENT_WINDOW), dtype=np.float32)
+        for chunk in range(count):
+            part = audio[chunk * SEGMENT_WINDOW : (chunk + 1) * SEGMENT_WINDOW]
+            batch[chunk, 0, : part.size] = part
+        self._check()
+        scores = self._segmenter.run(None, {"x": batch})[0]
+        return [local_speakers(np.argmax(chunk, axis=-1)) for chunk in scores]
+
+    def _voices_by_segment(self, audio: np.ndarray, starts: list[float], duration: float,
+                           matrix: np.ndarray) -> list[int | None]:
+        """Each word's voice (a row of `matrix`, 0 the turn's own): the voice of the local speaker the word was heard
+        from, judged on all that speaker's audio in its chunk; None where the model hears only silence or two at once,
+        or that speaker's audio is too short to judge."""
+        chunks = self._segment(audio)
+        groups = word_groups(starts, duration, chunks)
+        judged: dict[tuple[int, int], int] = {}
+        for group in {group for group in groups if group is not None}:
+            spans = group_spans(chunks, group, audio.size)
+            if sum(end - begin for begin, end in spans) < REFINE_MIN_GROUP_S * SAMPLE_RATE:
+                continue
+            speech = np.concatenate([audio[begin:end] for begin, end in spans])
+            judged[group] = word_voices((matrix @ self._checked(self._embed, speech))[None, :], 0, REFINE_MARGIN)[0]
+        return [judged.get(group) if group is not None else None for group in groups]
+
+    def _voices_by_windows(self, audio: np.ndarray, starts: list[float], matrix: np.ndarray) -> list[int]:
+        """Each word's voice (a row of `matrix`, 0 the turn's own) from the REFINE_WINDOW_S windows over its start."""
+        window, hop = int(REFINE_WINDOW_S * SAMPLE_RATE), int(REFINE_HOP_S * SAMPLE_RATE)
+        begins = window_starts(audio.size, window, hop)
+        scores = np.stack([matrix @ self._checked(self._embed, audio[b : b + window]) for b in begins])
+        return word_voices(word_scores(starts, [b / SAMPLE_RATE for b in begins], REFINE_WINDOW_S, scores), 0,
+                           REFINE_MARGIN)
+
+    @staticmethod
+    def _heard_around(pieces: list[tuple[float, float, str | None, np.ndarray]], index: int) -> list[str]:
+        """The other voices of the pieces within REFINE_NEIGHBOUR_S of one piece, nearest first, at most
+        REFINE_MAX_OTHERS."""
+        start, end, label, _ = pieces[index]
+        gaps: dict[str, float] = {}
+        for other_start, other_end, other, _ in pieces:
+            if other is None or other == label:
+                continue
+            gap = max(0.0, other_start - end, start - other_end)
+            if gap <= REFINE_NEIGHBOUR_S:
+                gaps[other] = min(gap, gaps.get(other, math.inf))
+        return sorted(gaps, key=gaps.get)[: int(REFINE_MAX_OTHERS)]
+
     def _diarize(self, regions: list[tuple[int, np.ndarray]], speakers: int | None) -> list[tuple[int, int, int]]:
         """(start sample, end sample, cluster) turns over the VAD's speech regions."""
         window, hop = int(WINDOW_S * SAMPLE_RATE), int(HOP_S * SAMPLE_RATE)
@@ -747,7 +1094,11 @@ class Engine:
             offset, audio = by_group[group]
             return audio[start - offset : end - offset]
 
-        vectors = np.stack([self._checked(self._embed, audio_of(*span)) for span in spans])
+        embedded = []
+        for number, span in enumerate(spans):
+            self._track("diarize", DIARIZE_EMBED_SHARE * number / len(spans))
+            embedded.append(self._checked(self._embed, audio_of(*span)))
+        vectors = np.stack(embedded)
         clustering = self._onnx.FastClustering(
             self._onnx.FastClusteringConfig(
                 num_clusters=min(speakers, len(spans)) if speakers else -1,
@@ -765,7 +1116,10 @@ class Engine:
             for start, end in short:
                 turns.append((start, end, nearest(self._embed(self._slice(regions, start, end)), anchors)))
         turns = [turn for turn in sorted(turns) if turn[1] - turn[0] >= MIN_TURN_S * SAMPLE_RATE]
-        return self._merge_same_voices(regions, turns) if turns and not speakers else turns
+        self._track("diarize", DIARIZE_EMBED_SHARE)
+        if not turns or speakers:
+            return turns
+        return self._fold_small_voices(regions, self._merge_same_voices(regions, turns))
 
     def _checked(self, function, *args):
         self._check()
@@ -782,22 +1136,31 @@ class Engine:
 
     def transcribe_file(self, path: str | os.PathLike[str], diarize: bool = True,
                         speakers: int | None = None, profile: str = "room", context: str | None = None,
-                        cancelled: Callable[[], bool] | None = None) -> dict:
-        """`cancelled` is asked between steps; once it says yes the run raises Cancelled instead of going on."""
+                        cancelled: Callable[[], bool] | None = None,
+                        progress_to: Callable[[float], None] | None = None) -> dict:
+        """`cancelled` is asked between steps; once it says yes the run raises Cancelled instead of going on.
+
+        `progress_to` is told the share of the run done so far, 0–1, only ever higher (speech/progress.py).
+        """
         if cancelled is not None and cancelled():
             raise Cancelled()
+        track = progress.Tracker(progress_to, progress.stages_for(diarize)) if progress_to else progress.ignore
+        track("decode", 0.0)
         samples = decode(path)
         with self._lock:
             started = time.monotonic()
             self._cancelled = cancelled or _never
+            self._track = track
             try:
                 self._check()
+                track("detect", 0.0)
                 result = self._transcribe(samples, diarize, speakers, profile, context)
             except Cancelled:
                 log.info("run stopped after %.1fs: the caller went away", time.monotonic() - started)
                 raise
             finally:
                 self._cancelled = _never
+                self._track = progress.ignore
             elapsed = time.monotonic() - started
         audio_s = samples.size / SAMPLE_RATE
         log.info(
@@ -851,6 +1214,17 @@ class Engine:
                         turns_by_label[label].append(part)
 
         raws, timings, sureness = self._transcribe_pieces([piece[3] for piece in pieces])
+        if REFINE_WORDS and len(turns_by_label) > 1:
+            voices = {label: self._voice(turns) for label, turns in turns_by_label.items()}
+            cut = self._refine_speakers(pieces, raws, timings, sureness, voices)
+            if len(cut[0]) != len(pieces):
+                pieces, raws, timings, sureness = cut
+                # The voices and the loudness follow the pieces as cut: a quick answer is its speaker's speech now.
+                turns_by_label = defaultdict(list)
+                for _, _, label, part in pieces:
+                    turns_by_label[label].append(part)
+                levels = [rms_dbfs(raw[round(start * SAMPLE_RATE) : round(start * SAMPLE_RATE) + part.size])
+                          for start, _, _, part in pieces]
         texts, restored_context = self._readable(pieces, raws, context)
         segments = []
         for (start, end, label, part), sentence, loudness, timing, sure in zip(pieces, texts, levels, timings, sureness):
@@ -868,7 +1242,8 @@ class Engine:
         segments.sort(key=lambda segment: (segment["startMs"], segment["endMs"]))
 
         voices = []
-        for label in sorted(turns_by_label):
+        for number, label in enumerate(sorted(turns_by_label)):
+            self._track("voices", number / len(turns_by_label))
             self._check()
             turns = turns_by_label[label]
             voices.append({

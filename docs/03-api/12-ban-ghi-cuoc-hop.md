@@ -64,6 +64,7 @@ bản ghi phòng (`409 MSG358`), lời của nó đã nằm trên mic từng ng�
   "meetingId": "…",
   "canUpload": true,
   "canRecord": true,
+  "maxUploadBytes": 314572800,
   "items": [
     {
       "id": "…", "fileName": "ghi-am-phong-29-10-2026-0900.wav", "contentType": "audio/wav",
@@ -84,6 +85,9 @@ bản ghi phòng (`409 MSG358`), lời của nó đã nằm trên mic từng ng�
 được, không xoá được (`409 MSG364`). `source`: `Upload` | `BrowserCapture` (mic phòng). Mới nhất lên đầu.
 `takes`: các lượt mic phòng trong bản ghi, `null` với tệp tải lên. `canRecord`: người gọi bật được mic phòng ngay lúc
 này (Thư ký, cuộc họp `InProgress`, có phòng). `canClose`: Thư ký lưu hộ được lượt đang mở.
+`maxUploadBytes`: tệp lớn nhất `POST …/recordings` nhận (`Recordings:MaxUploadMegabytes` tính ra byte). Trình duyệt kiểm
+trước khi gửi và báo `MSG293` ngay: quá giới hạn thì server trả `413` khi tệp còn đang lên rồi cắt kết nối, nên trình
+duyệt thường chỉ thấy lỗi mạng (QA round 1, REC_FT27). Kết nối đứt khi đang gửi tệp quá giới hạn cũng được báo là `MSG293`.
 `durationMs = 0` nghĩa là chưa biết (trình duyệt không gửi); gỡ băng sẽ điền giá trị thật. Bản ghi mic phòng tính độ
 dài từ số byte. Không trả đường dẫn lưu trữ.
 
@@ -158,8 +162,12 @@ Thư ký xoá lượt thứ `take` (đếm từ 1) của một bản ghi phòng 
 
 - Tiếng của lượt bị cắt khỏi tệp (một tệp mới thay tệp cũ, header WAV ghi lại độ dài). `takes` bỏ lượt đó, các
   lượt sau dời lên đúng độ dài của nó.
-- Bản gỡ băng đã xong: câu bắt đầu trong lượt bị bỏ, câu sau dời giờ lên. Chữ đã sửa và tên đã gán của các lượt khác
-  giữ nguyên. Giọng chỉ có trong lượt đó bị bỏ cùng. Không chuyển chữ lại.
+- Bản gỡ băng đã xong: bỏ **từng từ** nói trong lượt bị xoá, theo mốc giờ của từ (SCRUM-284). Câu vắt qua chỗ nối giữa
+  hai lượt chỉ mất phần nói trong lượt bị xoá, phần nói trong lượt giữ lại vẫn còn. Câu không còn từ nào thì bị bỏ.
+  Câu không có mốc giờ từng từ (Thư ký đã sửa chữ, hoặc bản gỡ băng cũ) thì bỏ nếu bắt đầu trong lượt bị xoá, còn lại
+  giữ cả câu. Câu sau dời giờ lên. Chữ đã sửa và tên đã gán của các lượt khác giữ nguyên. Giọng chỉ có trong lượt đó bị
+  bỏ cùng. Không chuyển chữ lại. Từ bản sửa này, mốc giờ từng từ được lưu đúng như máy đo, kể cả khi từ nằm ngoài lượt
+  chứa câu đó.
 - Bản gỡ băng còn chờ hoặc đang chạy: chạy lại từ tệp ngắn hơn. Câu của lần chạy xong trước đó vẫn bị cắt và dời như
   trên, để lần chạy sau tìm thấy phần sửa tay đúng chỗ ([ADR-0077](../05-decisions/0077-giu-phan-sua-tay-khi-go-bang-lai.md)).
 - Nhật ký kiểm toán ghi `recording.take_deleted` kèm lượt, độ dài và số câu đã bỏ.
@@ -185,17 +193,28 @@ hiện trên máy người khác khi chưa tải lại trang). Sự kiện khôn
 Thẻ `<audio>` không gửi được bearer token, nên FE xin một **link ký sẵn** rồi gán vào `src`:
 
 ```json
-{ "url": "/api/recordings/…/audio?expires=1761210000&signature=…", "expiresAt": "…" }
+{ "url": "/api/recordings/…/audio?expires=1761210000&signature=…", "expiresAt": "…", "preparing": false }
 ```
 
 Link sống `Recordings:PlaybackUrlMinutes` (mặc định 120 phút), ký HMAC-SHA256 bằng khoá dẫn xuất
 (HKDF) từ `Authentication:SigningKey` với nhãn riêng — không cần cấu hình thêm bí mật. Quyền nghe
 được kiểm ở bước xin link.
 
+**Bản nghe nhẹ** ([ADR-0094](../05-decisions/0094-ban-nghe-nhe-cho-ban-ghi-wav.md)). Bản ghi lưu dạng WAV (mic phòng,
+bản tổng hợp, WAV tải lên) được nghe từ một bản MP3 mono `Recordings:PlaybackKbps` kbit/s làm sẵn, nhỏ hơn khoảng 8 lần:
+
+- bản nhẹ đã có: `url` thêm `&copy=1`, `preparing: false`;
+- chưa có: `url` phát tệp gốc, `preparing: true`, và server xếp bản ghi vào hàng làm bản nhẹ (một worker, mỗi lần một
+  bản). FE hỏi lại mỗi 5 giây; khi có `&copy=1` thì chuyển player sang link mới, giữ chỗ đang nghe;
+- tệp đã nén (mp3, m4a, webm, ogg), hoặc server không có ffmpeg: phát tệp gốc, `preparing: false`.
+
 ### `GET /api/recordings/{recordingId}/audio?expires=…&signature=…`
 
 Không cần đăng nhập; trả tệp với `Range` (tua được), `Cache-Control: private, no-store`. Sai chữ ký,
 hết hạn, hoặc bản ghi đã xoá: `404` không body.
+
+Có `&copy=1` (không nằm trong chữ ký, vì cùng một tiếng) thì trả bản nghe nhẹ, `Content-Type: audio/mpeg`, có `Range`.
+Bản nhẹ không còn (tệp vừa được thay khi thêm hay xoá lượt) thì trả tệp gốc.
 
 Với link tải (`&download=1`) thì trả **MP3** ([ADR-0069](../05-decisions/0069-ban-ghi-tong-hop-hop-truc-tuyen-tai-mp3.md)):
 `Content-Type: audio/mpeg`, `Content-Disposition: attachment` với tên bản ghi đổi đuôi thành `.mp3`. Tệp đang lưu là MP3
@@ -225,7 +244,7 @@ chỉ trộn các câu theo micro (không có mic phòng; bản ghi phòng cũ n
 hạn lưu với bản ghi mic phòng (họp trực tuyến: đồng ý là thông báo ghi âm của phòng họp, tính từ giờ bắt đầu; mục đích
 `Lập biên bản cuộc họp`; người tạo là Thư ký, không có thì người tạo cuộc họp); nghe (`/playback`), tải MP3 (`/download`)
 và xoá (`DELETE`) như mọi bản ghi. `retainUntil` là ngày
-sớm nhất trong các nguồn: `retainUntil` của bản ghi mic phòng (BR-347, tính từ lượt đầu), hoặc câu sớm nhất +
+sớm nhất trong các nguồn: `retainUntil` của bản ghi mic phòng (BR-110, tính từ lượt đầu), hoặc câu sớm nhất +
 `Recordings:RetentionDays` — bản tổng hợp không sống lâu hơn nguồn ([ADR-0067](../05-decisions/0067-don-du-lieu-dinh-ky.md)).
 
 - Dựng khi cuộc họp `Ended`, không Mật, đã có cả bản ghi mic phòng lẫn câu trực tuyến có tiếng (họp trực tuyến: ít nhất
@@ -252,6 +271,7 @@ sớm nhất trong các nguồn: `retainUntil` của bản ghi mic phòng (BR-34
 | `IdleTakeHours` | `12` | Lượt mic phòng không nhận phần nào lâu hơn thì server tự lưu |
 | `FfmpegPath` | `ffmpeg` (trên PATH) | ffmpeg chuyển bản ghi sang MP3 khi tải (ADR-0069); image cài sẵn |
 | `Mp3Kbps` | `64` | Bitrate MP3 mono khi tải, khoảng 29 MB mỗi giờ |
+| `PlaybackKbps` | `32` | Bitrate bản nghe nhẹ của bản ghi WAV (ADR-0094), khoảng 14 MB mỗi giờ |
 
 ## Gỡ băng (SCRUM-31)
 
@@ -273,10 +293,22 @@ là tiếng đệm ("Ừ.", "À. Ừ.", "Ờm"). Câu dài luôn giữ nguyên. 
 "Người nói N", và các nhãn còn lại được đánh số lại theo thứ tự lên tiếng (`SPEAKER_00`, `SPEAKER_01`…), không
 nhảy số.
 
-Danh sách bản ghi trả thêm `transcriptStatus` cho mỗi dòng.
+Danh sách bản ghi trả thêm cho mỗi dòng: `transcriptStatus`, `transcriptProgressPercent` (0–99 khi `Processing`, 100
+khi `Completed`), `transcriptProcessingStartedAt` (lúc lượt chạy hiện tại hay lượt cuối bắt đầu; `null` khi đang chờ,
+hay với bản gỡ băng làm trước 23/11/2026) và `transcriptCompletedAt`.
+
+**Tiến độ và thời gian xử lý** (PO 23/11/2026: "hiện được process bar ko ? và hiện thời gian xử lí được ko"). Mỗi lượt
+chạy, `TranscriptionService` gửi worker một mã lượt (`run`, một GUID mới) cùng tệp âm thanh. Vòng kiểm tra cũ của lượt
+chạy (5 giây một lần, xem bản ghi còn `Processing` không) nay hỏi thêm worker `GET /v1/progress?run=…`
+([workers/speech/README.md](../../workers/speech/README.md#get-v1progressrun)) và ghi `progress_percent` khi số tăng:
+chỉ tăng, dừng ở 99 tới khi ghi kết quả (100). Worker không trả lời được trong 3 giây, hay trả lỗi, thì bỏ qua lần đó;
+tiến độ không bao giờ làm lượt chạy dừng hay lỗi. `processing_started_at` được đặt khi một lượt nhận bản ghi ra khỏi hàng
+chờ và xoá khi bản ghi quay lại `Pending` (chạy lại, thêm hay xoá lượt ghi, app khởi động lại giữa chừng). FE vẽ thanh
+tiến độ, đồng hồ chạy theo giây từ `processingStartedAt`, và thời gian còn lại ≈ đã chạy × (100 − p) / p khi p ≥ 5% và
+đã chạy ≥ 30 giây; bản đã xong hiện "chuyển chữ N phút" (`completedAt − processingStartedAt`).
 
 **Chuyển chữ lại giữ phần sửa tay** ([ADR-0077](../05-decisions/0077-giu-phan-sua-tay-khi-go-bang-lai.md)). Bản ghi mic
-phòng được chuyển chữ lại cả tệp sau mỗi lượt (5 phút một lần), và máy đánh số giọng lại từ đầu. Trước khi thay bản cũ,
+phòng được chuyển chữ lại cả tệp sau mỗi lượt (khoảng 30 phút một lần, [ADR-0080](../05-decisions/0080-mic-phong-luot-30-phut.md)), và máy đánh số giọng lại từ đầu. Trước khi thay bản cũ,
 `TranscriptionService` đặt phần Thư ký sửa tay lên kết quả mới, chỉ dựa vào thời gian (`TranscriptCarry`):
 
 - **Tên Thư ký gán cho giọng** (có `AssignedById`, kể cả bỏ gán) đi sang giọng mới trùng giọng cũ ≥ 60% lời trong phần
@@ -294,8 +326,9 @@ phòng được chuyển chữ lại cả tệp sau mỗi lượt (5 phút một
 ```json
 {
   "recordingId": "…", "status": "Completed",
-  "provider": "self-hosted:gipformer-1.5-68m-int8@b528768939c7",
+  "provider": "self-hosted:gipformer-1.5-68m-fp32@96b3c83c9c39",
   "language": "vi", "errorMessage": "", "completedAt": "…", "durationMs": 23380, "canEdit": true,
+  "progressPercent": 100, "processingStartedAt": "…",
   "segments": [
     { "id": "…", "position": 1, "startMs": 0, "endMs": 5800, "text": "Kính thưa các đồng chí, …",
       "speakerLabel": "SPEAKER_00", "editedAt": null, "editedByName": null,
@@ -455,12 +488,14 @@ người dự vào phòng (đọc bằng `?since=<bây giờ>` để không kéo
 gần nó trong khoảng ±2 giây**, vì dấu lọt tiếng của một câu cũ có thể đổi khi bản to hơn đến sau hoặc bị
 loại. Câu bị xoá thì đọc lại từ đầu (sự kiện `speechChanged` có `changeType: "ClipDeleted"`).
 
-### `PUT /api/meetings/{meetingId}/speech-clips/{clientClipId}?startedAt=…&durationMs=…`
+### `PUT /api/meetings/{meetingId}/speech-clips/{clientClipId}?startedAt=…&durationMs=…&sentAt=…`
 
 Thân là âm thanh của **một câu** (`audio/wav`, `audio/webm`, `audio/ogg`, tối đa 3 MB, 1 ms–60 giây).
 `clientClipId` do trình duyệt sinh; gửi lại cùng id (mất phản hồi, mạng chập chờn) trả lại câu đã lưu,
-không gỡ băng lần hai. `startedAt` theo đồng hồ trình duyệt; lệch quá 2 phút hoặc trước giờ họp thì lấy
-giờ server; gửi sau khi họp xong thì câu kết thúc muộn nhất lúc cuộc họp kết thúc. `200 MSG318` kèm
+không gỡ băng lần hai. `startedAt` và `sentAt` (lúc trình duyệt gửi, không bắt buộc) đều theo đồng hồ trình
+duyệt; khi có `sentAt` và đồng hồ máy lệch quá 2 giây, giờ bắt đầu được tính theo giờ server:
+`giờ server nhận − (sentAt − startedAt)`, nên máy để sai giờ không đẩy câu về chỗ khác (buổi test 02/12/2026).
+Sau đó, nếu vẫn lệch quá 2 phút hoặc trước giờ họp thì lấy giờ server; gửi sau khi họp xong thì câu kết thúc muộn nhất lúc cuộc họp kết thúc. `200 MSG318` kèm
 `clip`, `204` nếu toàn im lặng hoặc chỉ toàn tiếng đệm, `503 MSG312` khi worker chưa sẵn sàng (trình duyệt giữ câu và gửi lại),
 `409 MSG320` khi cuộc họp là `InPerson`, chưa bắt đầu, hoặc đã kết thúc quá 7 ngày. Khách: xem mục Khách ở trên.
 

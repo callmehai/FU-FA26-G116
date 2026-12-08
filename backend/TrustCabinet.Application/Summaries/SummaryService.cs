@@ -1,11 +1,13 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using TrustCabinet.Application.Abstractions;
-using TrustCabinet.Application.Ai;
+using TrustCabinet.Application.Audit;
 using TrustCabinet.Application.Meetings;
+using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Meetings;
@@ -20,8 +22,8 @@ namespace TrustCabinet.Application.Summaries;
 /// (SCRUM-32) take the draft as their starting point, and a person is answerable for what they say.
 /// </summary>
 public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummarySourceQuery sources, IUnitOfWork unitOfWork,
-    IMeetingRepository meetings, ILanguageModelProvider models, MeetingTranscriptReader transcript, TimeProvider clock,
-    ILogger<SummaryService> logger, IOptions<LanguageModelOptions> aiOptions, IMeetingChangePublisher? changes = null)
+    IMeetingRepository meetings, ILanguageModel model, MeetingTranscriptReader transcript, TimeProvider clock,
+    ILogger<SummaryService> logger, IAuditLogRepository auditLog, IMeetingChangePublisher? changes = null)
     : ISummaryService
 {
     /// <summary>
@@ -40,10 +42,6 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         if (outcome.Failure == SummaryFailure.None) await AnnounceAsync(meetingId);
         return outcome;
     }
-    /// <summary>ADR-0056 — the hosted harness: whole agenda items, <c>Ai:ApiParallelism</c> of them at once.</summary>
-    private Task<SummaryDraft> WriteThroughApiAsync(ILanguageModel model, MeetingFacts facts, CancellationToken ct)
-        => new SummaryWriter(model, SummaryWriter.ApiChunkChars, SummaryWriter.ApiSpellingRule)
-            .WritePartsAsync(facts, Math.Clamp(aiOptions.Value.ApiParallelism, 1, 8), ct);
 
     /// <summary>
     /// Vietnamese letters are stored as they are: the default encoder writes each one as a six-character <c>\uXXXX</c>,
@@ -65,8 +63,8 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
                 var manages = Manages(meeting, actorId);
                 var row = await summaries.FindWithPeopleAsync(meetingId, token);
                 var visible = row is not null && (manages || row.ReviewedAt is not null);
-                // Ready for this meeting: an ordinary one may be written by the API, any other only by the in-house model.
-                var ready = (await models.ForAsync(meeting.Sensitivity, token)).IsConfigured;
+                // Every meeting is written by the team's own model (ADR-0088), so readiness is that model's configuration.
+                var ready = model.IsConfigured;
                 return new(Data: new SummaryState(visible ? View(row!) : null, manages, ready,
                     manages ? await sources.ReadinessAsync(meetingId, token) : null));
             }, ct);
@@ -91,7 +89,7 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
                 // the agenda and the votes alone the model has nothing to summarise and fills the gap itself (Khánh 19/11/2026).
                 if (meeting.Status != MeetingStatus.Ended) return new(SummaryFailure.WrongMeetingStatus);
                 if (await sources.CountSentencesAsync(meetingId, token) == 0) return new(SummaryFailure.NothingSaid);
-                if (!(await models.ForAsync(meeting.Sensitivity, token)).IsConfigured) return new(SummaryFailure.AiUnavailable);
+                if (!model.IsConfigured) return new(SummaryFailure.AiUnavailable);
                 var row = await summaries.FindByMeetingAsync(meetingId, true, token);
                 if (row is { Status: SummaryStatus.Queued or SummaryStatus.Running }) return new(SummaryFailure.Busy);
                 var now = clock.GetUtcNow();
@@ -158,11 +156,12 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         }
     }
 
-    public async Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
+    public async Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, bool confirmed, CancellationToken ct = default)
     {
         try
         {
-            return await AnnounceAsync(meetingId, await ReadAsync(async token =>
+            // One transaction: a review is never saved without the audit row that says who vouched for which text.
+            var outcome = await unitOfWork.ExecuteAsync(async token =>
             {
                 var (meeting, failure) = await ReadableAsync(meetingId, actorId, token);
                 if (meeting is null) return new SummaryOutcome(failure);
@@ -171,11 +170,30 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
                 if (row is null || Read(row) is null) return new(SummaryFailure.NotDrafted);
                 // Nor reviewed while the AI writes it again: the mark would end up on a text nobody has read.
                 if (row.Status is SummaryStatus.Queued or SummaryStatus.Running) return new(SummaryFailure.Busy);
+                // The reviewer states they read the AI's text (Lộc 30/11/2026); the statement travels in the audit row.
+                if (!confirmed) return new(SummaryFailure.NotConfirmed);
                 var now = clock.GetUtcNow();
                 var saved = await summaries.MarkReviewedAsync(row.Id, actorId, now, token);
                 if (saved == 0) return new(SummaryFailure.Busy);
-                return await GetAsync(meetingId, actorId, token);
-            }, ct));
+                auditLog.Add(new AuditLogEntry
+                {
+                    ActorId = actorId, Action = AuditActions.SummaryReviewed, ObjectType = AuditActions.MeetingObjectType,
+                    ObjectId = meetingId, OccurredAt = now, CreatedAt = now, UpdatedAt = now,
+                    Details = JsonSerializer.Serialize(new
+                    {
+                        meetingId, summaryId = row.Id, role = HoldsChair(meeting, actorId) ? "Chair" : "Secretary",
+                        model = row.Model, generatedAt = row.GeneratedAt, editedAt = row.EditedAt,
+                        // Which text was vouched for, without copying the meeting's content into the log.
+                        contentSha256 = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(row.Content ?? ""))),
+                        confirmed = true,
+                    }),
+                });
+                await unitOfWork.SaveChangesAsync(token);
+                return new SummaryOutcome();
+            }, result => result.Failure == SummaryFailure.None, TransactionMode.ReadCommitted, ct);
+            if (outcome.Failure != SummaryFailure.None) return outcome;
+            await AnnounceAsync(meetingId);
+            return await GetAsync(meetingId, actorId, ct);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -194,7 +212,6 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         await AnnounceAsync(next.MeetingId);
 
         string? content = null;
-        ILanguageModel? model = null;
         var error = "";
         // The draft is of the record as it stood now, when it is read: a line corrected while the model writes (minutes
         // on a laptop) is not in it, so the draft must read as behind that correction (readiness.transcriptChangedAt).
@@ -202,13 +219,7 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         try
         {
             var facts = await ReadAsync(token => FactsAsync(next.MeetingId, token), ct);
-            // Chosen now, as the job runs: a meeting marked Internal or Secret since it was queued stays on the in-house model.
-            var sensitivity = await ReadAsync(token => sources.FindSensitivityAsync(next.MeetingId, token), ct);
-            model = await models.ForAsync(sensitivity, ct);
-            // The in-house model keeps its own harness untouched; a hosted API reads whole agenda items, side by side or in one call.
-            var draft = model.Remote
-                ? await WriteThroughApiAsync(model, facts, ct)
-                : await new SummaryWriter(model).WriteAsync(facts, ct);
+            var draft = await new SummaryWriter(model).WriteAsync(facts, ct);
             content = JsonSerializer.Serialize(draft, Json);
         }
         catch (LanguageModelException failure)
@@ -228,7 +239,7 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
             try
             {
                 // A new draft replaces the old one whole: what was reviewed or corrected was the old text.
-                await ReadAsync(token => summaries.StoreDraftAsync(next.Id, content, model!.Model, readAt, now, token), ct);
+                await ReadAsync(token => summaries.StoreDraftAsync(next.Id, content, model.Model, readAt, now, token), ct);
                 await AnnounceAsync(next.MeetingId);
                 return true;
             }
@@ -312,9 +323,12 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
 
     private static SummaryPerson? Person(User? user) => user is null ? null : new(user.Id, user.FullName);
 
-    /// <summary>The current Chair or Secretary (BR-357's pair): they own the record of the meeting.</summary>
+    /// <summary>The current Chair or Secretary (BR-114, BR-115's pair): they own the record of the meeting.</summary>
     internal static bool Manages(Meeting meeting, Guid actor) => meeting.Participants.Any(p => p.MeetingId == meeting.Id
         && p.UserId == actor && (p.Role == MeetingRole.Chair || p.Role == MeetingRole.Secretary) && ParticipantRules.Active(p));
+
+    private static bool HoldsChair(Meeting meeting, Guid actor) => meeting.Participants.Any(p => p.MeetingId == meeting.Id
+        && p.UserId == actor && p.Role == MeetingRole.Chair && ParticipantRules.Active(p));
 
     private async Task<(Meeting? Meeting, SummaryFailure Failure)> ReadableAsync(Guid meetingId, Guid actorId, CancellationToken ct)
     {

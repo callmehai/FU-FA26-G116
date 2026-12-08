@@ -6,6 +6,8 @@ UC Specification, Business Rules hoặc ADR đã chốt.
 
 ## Danh sách
 
+- [Cẩm nang nghiệp vụ, code và database FE-01 → FE-15](cam-nang-nghiep-vu-code-fe01-fe15.md) ([HTML](cam-nang-nghiep-vu-code-fe01-fe15.html), [PDF](cam-nang-nghiep-vu-code-fe01-fe15.pdf)) — 29/11/2026; tổng hợp 15 cụm chức năng (81 UC, 156 BR, code BE/FE, 31 sơ đồ Mermaid gồm 14 `erDiagram`), tra cứu chi tiết 41 bảng PostgreSQL từ `ModelSnapshot` và bộ 60 câu trắc nghiệm tương tác ôn tập nghiệp vụ, luồng UC và DB.
+- [Bàn giao case UI Round 1 làm manual](NOTE-ban-giao-manual-ui-round1.md) — 23/11/2026; ID đã đánh lại sau khi thu gọn bộ case: 3 case Failed, 110 case UI chưa chạy chia theo cách làm (tiếng nói, Voice ID, email, Guest, hai người, case dễ), 12 case API chưa chạy.
 - [Kế hoạch BE SCRUM-137](NOTE-ke-hoach-be-scrum-137.md) — 11/11/2026; kế hoạch triển khai từng bước tìm giờ họp (UC-85a, UC-85b):
   tham số và mặc định (BR-421, BR-422), cách sinh khung, kiểm lại khung khi tạo nháp (BR-428), API, test, chỗ lệch cần ghi Jira.
 - [Kế hoạch BE SCRUM-142](NOTE-ke-hoach-be-scrum-142.md) — 08/11/2026, sửa theo PO 09/11/2026; kế hoạch triển khai từng bước chia sẻ lịch

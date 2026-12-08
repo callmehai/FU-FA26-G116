@@ -9,7 +9,7 @@ public sealed class FileStorageOptions
 {
     public const string SectionName = "FileStorage";
 
-    /// <summary>R2: <c>https://&lt;account-id&gt;.r2.cloudflarestorage.com</c>; dev: <c>http://localhost:8333</c>.</summary>
+    /// <summary>Server: <c>http://files:8333</c> (SeaweedFS on the Docker network); dev: <c>http://localhost:8333</c>.</summary>
     public string ServiceUrl { get; set; } = string.Empty;
     public string BucketName { get; set; } = string.Empty;
     public string AccessKeyId { get; set; } = string.Empty;
@@ -17,15 +17,15 @@ public sealed class FileStorageOptions
 
     public int OrphanPurgeIntervalMinutes { get; set; } = 60;
 
-    /// <summary>How long an unreferenced file is left alone, so one being attached is not purged mid-way (BR-213).
+    /// <summary>How long an unreferenced file is left alone, so one being attached is not purged mid-way (BR-077).
     /// At least an hour, whatever is configured: an upload's own rows are unreferenced until it commits.</summary>
     public int OrphanGracePeriodHours { get; set; } = 24;
 
     /// <summary>
-    /// What every stored document together may take, in GB (PO 27/10/2026, ADR-0034): R2's free tier holds 10 GB.
-    /// The organisation that takes the system over raises it to what it pays for.
+    /// What every stored document together may take, in GB (ADR-0034, ADR-0084): the files sit on the app server's own
+    /// disk, which the database shares, so uploads must never fill it. Override with <c>STORAGE_MAX_GB</c> on the server.
     /// </summary>
-    public int MaxTotalGigabytes { get; set; } = 10;
+    public int MaxTotalGigabytes { get; set; } = 250;
 
     public long MaxTotalBytes => MaxTotalGigabytes * 1024L * 1024 * 1024;
 

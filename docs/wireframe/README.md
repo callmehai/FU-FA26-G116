@@ -16,15 +16,19 @@ Một phiên bản mới (ví dụ v5 → v6) nộp đủ ba phần:
 
 Chỉ sửa HTML bằng tay. Plugin và ảnh luôn sinh ra từ HTML bằng script trong `_tools/`. Giữ file HTML và thư mục `figma-v<N>` của bản cũ.
 
-## Bản hiện có — v13
+## Bản hiện có — v17
 
 | Thành phần | Đường dẫn | Vai trò |
 |---|---|---|
-| HTML | [TrustCabinet-wireframe-v13.html](TrustCabinet-wireframe-v13.html) | Bản thiết kế gốc. |
-| Plugin Figma | [figma-v13/](figma-v13/) (`manifest.json`, `code.js`, `README.md`) | Dựng lại màn trong Figma Desktop. |
-| Ảnh | [screens/](screens/) | PNG từng màn của v13. |
+| HTML | [TrustCabinet-wireframe-v17.html](TrustCabinet-wireframe-v17.html) | Bản thiết kế gốc. |
+| Plugin Figma | [figma-v17/](figma-v17/) (`manifest.json`, `code.js`, `README.md`) | Dựng lại màn trong Figma Desktop. |
+| Ảnh | [screens/](screens/) | PNG từng màn của v17. |
 | Tool | [_tools/](_tools/) | Sinh plugin và ảnh từ HTML. |
 
+Bản v16 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v16.html](TrustCabinet-wireframe-v16.html), [figma-v16/](figma-v16/).
+Bản v15 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v15.html](TrustCabinet-wireframe-v15.html), [figma-v15/](figma-v15/).
+Bản v14 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v14.html](TrustCabinet-wireframe-v14.html), [figma-v14/](figma-v14/).
+Bản v13 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v13.html](TrustCabinet-wireframe-v13.html), [figma-v13/](figma-v13/).
 Bản v12 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v12.html](TrustCabinet-wireframe-v12.html), [figma-v12/](figma-v12/).
 
 Bản đen trắng rút gọn (1 sơ đồ luồng, 20 màn chính) nằm ở [lofi/](lofi/README.md), có quy trình riêng
@@ -103,7 +107,7 @@ Ví dụ nâng từ v5 lên v6:
 | `<script>` đầu | Builder: hàm nhỏ trả về chuỗi HTML (`B`, `C`, `F`, `T`, `DL`, `SH`, `SPR`…) |
 | Dữ liệu mẫu | `M`, `MS` (cuộc họp mẫu), `WHO` (người mẫu), `DTABS` (tab trang chi tiết), `VOTE`, `ROLES`… |
 | `const LUONG = [...]` | Luồng cuộc họp S01–S17. Mỗi bước có `frames`, mỗi frame có `fig: 'x.y'`: số màn trong Figma |
-| `const GROUPS = [...]` | 15 nhóm FE-01 → FE-16 (trừ FE-14 Tổng quan cá nhân: UC-69 đã bỏ 15/11/2026). Mỗi phần tử trong `screens` là **một màn** (một frame trong Figma, một file PNG) |
+| `const GROUPS = [...]` | 15 nhóm FE-01 → FE-15 (từ v15 đánh số liền; nhóm Tổng quan cá nhân UC-69 đã bỏ 15/11/2026). Mỗi phần tử trong `screens` là **một màn** (một frame trong Figma, một file PNG) |
 | Cuối script | Render bảng màn, nút **Kích thước thật** |
 
 Một màn được khai báo theo một trong hai cách:
@@ -120,7 +124,7 @@ Một màn được khai báo theo một trong hai cách:
 |---|---|
 | `no` | Số màn: `'11.1'`, `'11.1b'`. Dùng làm tên frame Figma và tên ảnh (`screen-11_1b.png`) |
 | `name` | Tên màn, hiện ở chú thích và trong tên frame Figma (`11.1 Tab Biểu quyết – đang họp`) |
-| `ucs` | Các UC màn phục vụ, ví dụ `'UC-52a · UC-53'` |
+| `ucs` | Các UC màn phục vụ, ví dụ `'UC-62 · UC-63'` |
 | `html` | Nội dung màn, vẽ ở tỉ lệ 1:1 trong khung 1280×800 |
 | `notes` | Mảng ghi chú hành vi. Mã thông báo (MSGxxx) ghi ở đây, không đưa vào giao diện |
 | `phone: 1` | Màn điện thoại 390×780. Với màn lấy từ `LUONG`, đặt `phone: 1` trong frame của `LUONG` |
@@ -134,7 +138,7 @@ Một màn được khai báo theo một trong hai cách:
 | `OFF(text)` | Nút chính bị mờ (disabled) | `OFF('Mở biểu quyết')` |
 | `C(text, kiểu)` | Chip. Kiểu: `brand`, `soft`… | `C('Chủ trì', 'brand')` |
 | `S(k)` / `TS(text, tone)` | Chip trạng thái cuộc họp (`draft`, `pub`, `live`, `end`…) / chip trạng thái tuỳ ý (`green`, `amber`, `red`, `slate`, `live`, `ended`, `violet`) | `S('live')`, `TS('Đã đóng', 'ended')` |
-| `L(k)` | Chip mức độ: `n` Thường, `i` Nội bộ, `c` Hạn chế, `s` Mật | `L('s')` |
+| `L(k)` | Chip mức độ: `n` Thường, `i` Nội bộ, `s` Mật | `L('s')` |
 | `P(tên, phụ)` / `A(tên)` | Người (avatar + tên + dòng phụ) / chỉ avatar | `P('Trần Quốc Bảo', 'Chủ trì')` |
 | `F(nhãn, giá trị, o)` | Ô nhập. `o`: `req`, `ph` (placeholder), `area`, `sel` (dropdown), `hint`, `err`, `span` | `F('Ghi chú', '…', { hint: 'Không bắt buộc.' })` |
 | `T(cột, dòng)` | Bảng | `T(['Tên', 'Vai trò'], [[P('…'), 'Thư ký']])` |
@@ -160,7 +164,8 @@ Class bố cục dùng thẳng trong HTML: `row` (ngang, căn giữa), `col` (d�
 
 - **Đánh số:** biến thể của một màn có sẵn thì thêm hậu tố chữ (`11.1b`, `7.4b`); màn mới hẳn lấy số tiếp
   theo trong nhóm (`11.5`). **Không đánh số lại màn đã có**: Figma, tên ảnh và tài liệu đều tham chiếu theo
-  số. Plugin chỉ nhận dạng `số.số` hoặc `số.số` + một chữ thường.
+  số. Ngoại lệ duy nhất là v15, khi nhóm FE-15, FE-16 thành FE-14, FE-15 theo Report 1–4: màn 15.x thành 14.x,
+  16.x thành 15.x, ảnh `screen-15_*`, `screen-16_*` cũ đã thay bằng ảnh theo số mới. Plugin chỉ nhận dạng `số.số` hoặc `số.số` + một chữ thường.
 - **Vị trí:** đặt màn vào đúng chỗ trong mảng `screens` của nhóm. Thứ tự trong mảng là thứ tự frame trong
   section Figma.
 - **Màn điện thoại:** thêm `phone: 1`. Khung 390×780, nội dung thường là `<div class="ph">…</div>`.
@@ -360,5 +365,9 @@ LAYOUT = [ { code: 'FE-11', name: 'FE-11 · Biểu quyết',
 | v11 | 01/11/2026 | Thống nhất giao diện: sidebar gồm Lịch làm việc, Cuộc họp, Kho tài liệu, Giọng nói của tôi, Quản trị; trang chi tiết 7 tab, thanh trạng thái theo từng bước, cột phải Lịch sử trạng thái; danh sách cuộc họp có ô đếm, cột STT, Thao tác; kho tài liệu mở thư mục trong bảng; nghị sự và biểu quyết dạng thẻ; bản ghi theo mic phòng và từng người; thống nhất tên Đang diễn ra. Thêm 1.4, 1.5, 2.4, 3.1b, 3.1c, 4.4c, 4.4d, 4.4e, 4.5d, 4.10, 4.11, 4.12, 6.2b, 7.2b, 7.2c, 8.8, 8.9, 9.1b, 9.3, 9.4, 9.4b, 9.4c. 02/11/2026: 10.1 vẽ lại theo `features/recordings` (gán tên ở ô chọn người nói, sửa chữ tại chỗ; bỏ khung gán riêng, ô tìm, nút Tạo tóm tắt). 02/11/2026, đối chiếu web sau khi merge main (ADR-0043): thông tin chung lưới hai cột, luôn có chip mức độ, danh sách có thanh lọc ngoài thẻ và cột sắp xếp, form tạo/sửa/dời lịch 2 cột, sidebar có nút thu gọn; 4.4c đổi thành tìm người dự; thêm 4.1e, 4.4f, 4.4g, 9.3b |
 | v12 | 13/11/2026 | Thêm nhóm FE-16 Lịch làm việc & tìm giờ họp (SCRUM-142, SCRUM-137, ADR-0058): Chia sẻ lịch vẽ theo web đang chạy (16.1, 16.1b, 16.2, 16.2b, 16.3, 16.4, 16.4b, 16.5, 16.6) và Tìm giờ họp theo contract BE, mục sidebar riêng hai tab, bố cục tham khảo AI-eCabinet: cột cài đặt, người dự chính có trạng thái chia sẻ, kết quả là ô giờ bắt đầu theo ngày, chọn ô mở chi tiết và Tạo nháp (16.7, 16.7b, 16.7c, 16.7d, 16.7e trước khi tìm, 16.8, 16.9, 16.10 điện thoại). Màn cũ giữ nguyên. Plugin: section FE-16 trước đây là dấu hiệu "file Figma còn số FE cũ" (v2/v3); từ v12 chỉ section FE-16 mang tên khác "FE-16 · Lịch làm việc & tìm giờ họp" mới tính là số cũ, nếu không chạy plugin lần hai sẽ dịch số màn |
 | v13 | 19/11/2026 | Đối chiếu với web đang chạy sau UI audit 16/11 (PR #396–#399, BR-420) và gộp tồn đọng note 1–53: MSG480 dưới nút Vào phòng (8.1), thiết bị micro và camera (8.1/8.1b), thanh trả lời chỉ ở Published (4.5b), thẻ Dự thảo 3 câu theo vai trò + nhãn đính chính (12.1, thêm 12.1b), nút Tải PDF + luồng duyệt thay luồng ký (12.2–12.4), email ellipsis + responsive (6.1), 4 thẻ summary + sort tăng dần (4.3), nhãn Cách họp khác / Làm tròn giờ (16.7), gom chia sẻ đã kết thúc sau nút (16.1/16.1b), trang Người dùng + phân trang client 20/50/100 (2.1/2.2), lỗi từng ô đăng nhập (1.1). Tồn đọng: câu cảnh báo + bộ lọc Nhật ký (3.3), tab Thư ký thu hộ (9.4, thêm 9.4d), nhãn Tổng hợp (9.1b), màn Khách (1.3/6.4), nút kẹp giấy (7.3), huỷ họp + kết luận (4.10/5.3), giơ tay trong phòng (8.3), empty-state báo cáo (15.1). Sửa 39 màn, thêm 9.4d, 12.1b |
+| v14 | 25/11/2026 | Bám sát audit đối chiếu v13 với code app ngày 25/11/2026: shared + FE-01/02/03 + FE-04/05 + FE-06/07 + FE-08/09/10 + FE-11/12/13/15/16; xóa 10.2. Sửa hàng loạt màn (header đổi + builder dùng chung), thêm 20 màn: 1.3b, 1.3c, 2.1b, 3.1d, 3.4, 4.1f, 4.1p, 4.5e, 4.5f, 4.5g, 4.11b, 5.4, 7.2d, 7.2e, 7.5c, 7.6, 8.1c, 13.2b, 15.1b, 16.6b |
+| v15 | 25/11/2026 | Đánh số lại nhóm chức năng theo Report 1–4: FE-15 Báo cáo thành FE-14, FE-16 Lịch làm việc & tìm giờ họp thành FE-15; màn 15.1, 15.1b thành 14.1, 14.1b và 16.1 → 16.10 thành 15.1 → 15.10. Nội dung các màn không đổi |
+| v16 | 26/11/2026 | Đối chiếu từng màn với web đang chạy (app.trustcabinet.workspace-hub.space). Trang chi tiết: cột phải 360px ở mọi tab kể cả Biên bản, thẻ Ghi chú dưới Lịch sử trạng thái (Chủ toạ “Xem ghi chú”, Thư ký “Mở ghi chú”, khi đang họp hoặc đã kết thúc), Thông tin chung một cột. Thanh lịch dùng nút biểu tượng (4.1–4.2, sửa chip “undefined” ở 4.2); điện thoại thanh trên màu xanh, 4.1p lịch ngày dạng lưới giờ. Vẽ lại 2.1, 3.3, 3.4, 7.3 (nhóm Biểu quyết), 9.1 (trình phát, người nói, lời thoại, nguồn Tổng hợp), 9.4 (lời đồng ý theo VoiceEnrol), 12.1, 13.1, 14.1, 14.1b (khoảng tháng, dải số liệu, bảng theo tháng, Xuất Excel), 15.6, 15.6b, 15.9 (lịch tuần lưới giờ), 15.7 (bộ đếm người dự /10). Thêm 10.2 Dự thảo nội dung (AI) – sửa và duyệt. Sửa 77 màn, thêm 1 màn. Chưa đối chiếu: phòng họp FE-08, màn khách, 6.4 |
+| v17 | 27/11/2026 | Bỏ màn Cấu hình AI ([ADR-0088](../05-decisions/0088-bo-cau-hinh-ai-chi-dung-may-ai-cua-nhom.md)): xoá 3.4, nhóm Quản trị ở sidebar còn Người dùng, Vai trò, Nhật ký hệ thống. Chụp lại 61 màn có sidebar Quản trị viên |
 
 Ra bản mới thì thêm một dòng vào bảng này.

@@ -36,6 +36,7 @@ public sealed class DocExportUnitRound1Wave2Tests
     private readonly FakeMeetingSummaryRepository _summaries = new();
     private readonly FakeNotificationRepository _notifications = new();
     private readonly FakeAuditLog _audit = new();
+    private readonly FakeAuditService _auditService = new();
     private readonly FakeEmailMessageRepository _emails = new();
     private readonly CapturingMinutesLog _logger = new();
     private readonly Guid _secretary = Guid.CreateVersion7();
@@ -88,7 +89,7 @@ public sealed class DocExportUnitRound1Wave2Tests
     private MinutesService MinutesService(IMeetingMinutesRepository? minutes = null) => new(minutes ?? _minutes,
         _sources, _summarySources, _summaries, new FakeMinutesRenderer(),
         _notifications, _audit, _unitOfWork, _meetings, new FixedClock(Now), _logger, _emails,
-        Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }));
+        Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }), _auditService);
 
     /// <summary>A store whose reads fail, standing in for a database that cannot be
     /// reached mid-read; declared here so the shared Fakes/ stay untouched.</summary>
@@ -110,9 +111,9 @@ public sealed class DocExportUnitRound1Wave2Tests
             => inner.HasLaterRevisionAsync(meetingId, revisionNumber, ct);
         public Task<IReadOnlyList<MinutesRevisionRow>> ListRevisionsAsync(Guid meetingId, bool manages, CancellationToken ct)
             => inner.ListRevisionsAsync(meetingId, manages, ct);
-        public Task<int> SaveContentAsync(Guid minutesId, string content, DateTimeOffset from, DateTimeOffset to,
-            DateTimeOffset now, CancellationToken ct)
-            => inner.SaveContentAsync(minutesId, content, from, to, now, ct);
+        public Task<int> SaveContentAsync(Guid minutesId, string content, Guid editorId, DateTimeOffset from,
+            DateTimeOffset to, DateTimeOffset now, CancellationToken ct)
+            => inner.SaveContentAsync(minutesId, content, editorId, from, to, now, ct);
         public void Add(MeetingMinutes minutes) => inner.Add(minutes);
     }
 }

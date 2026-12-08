@@ -44,15 +44,23 @@ public sealed record RecordingUpload(string FileName, string ContentType, string
 /// <summary>
 /// <c>Status</c> <c>Pending</c> is the room mic's take being streamed: everyone sees that the room is being recorded,
 /// nobody hears it yet. <c>CanClose</c> lets the Chair or a Secretary save a take left open on another device.
+/// <c>Transcript*</c>: how its transcript stands — how far a running one got, when the current or last run started,
+/// and when it finished — so the row shows progress and how long the run took without opening it.
 /// </summary>
 public sealed record RecordingView(Guid Id, string FileName, string ContentType, long ByteSize, long DurationMs,
     string Source, string Status, DateTimeOffset CreatedAt, string CreatedByName, DateTimeOffset? ConsentObtainedAt,
     string ConsentPurpose, DateTimeOffset? RetainUntil, DateTimeOffset? DeletedAt, bool CanErase,
     string TranscriptStatus, bool CanDownload = false, Guid CreatedById = default,
-    IReadOnlyList<RecordingTake>? Takes = null, bool CanClose = false);
+    IReadOnlyList<RecordingTake>? Takes = null, bool CanClose = false, int TranscriptProgressPercent = 0,
+    DateTimeOffset? TranscriptProcessingStartedAt = null, DateTimeOffset? TranscriptCompletedAt = null);
 
-/// <summary><c>CanRecord</c>: the caller may switch the room mic on now (ADR-0041).</summary>
-public sealed record RecordingList(Guid MeetingId, bool CanUpload, IReadOnlyList<RecordingView> Items, bool CanRecord = false);
+/// <summary>
+/// <c>CanRecord</c>: the caller may switch the room mic on now (ADR-0041). <c>MaxUploadBytes</c>: the largest file the
+/// upload takes. A browser checks it before sending: the server refuses a bigger body while it is still arriving, and the
+/// browser then sees the connection drop rather than the 413 (MSG293).
+/// </summary>
+public sealed record RecordingList(Guid MeetingId, bool CanUpload, IReadOnlyList<RecordingView> Items, bool CanRecord = false,
+    long MaxUploadBytes = 0);
 
 /// <summary>
 /// Switching the room mic on. The participants are told once, before the meeting's first take: a later take is
@@ -69,7 +77,9 @@ public sealed record RoomTakeOpened(Guid RecordingId, int PartSize, long MaxByte
 /// </summary>
 public sealed record RoomTakeSaved(Guid? RecordingId, bool Appended);
 
-public sealed record RecordingPlayback(string Url, DateTimeOffset ExpiresAt);
+/// <param name="Preparing">The light copy of this recording (ADR-0094) is being made: the link plays the stored file
+/// meanwhile, and asking again in a few seconds gives one that loads faster.</param>
+public sealed record RecordingPlayback(string Url, DateTimeOffset ExpiresAt, bool Preparing = false);
 
 public sealed record StoredRecordingFile(string StoragePath, string ContentType, string FileName);
 
@@ -185,7 +195,24 @@ public interface IAudioTranscoder
     /// and so does a failure. Throws <see cref="AudioTranscodeException"/> when the conversion cannot start or yields
     /// nothing, before a byte is returned, so the caller can still answer with an error instead of a broken file.
     /// </summary>
-    Task<Stream> OpenMp3Async(Stream source, CancellationToken ct);
+    /// <param name="kbps">The bitrate; <see cref="RecordingOptions.Mp3Kbps"/>, a download's, when not given.</param>
+    Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null);
+}
+
+/// <summary>
+/// ADR-0094 — the light copy a stored WAV is played from: MP3 at <see cref="RecordingOptions.PlaybackKbps"/>, kept next to
+/// the file it was made from. It goes with that file: <see cref="IRecordingStorage.Delete"/> removes both, and the orphan
+/// sweep removes a copy whose file is gone, so a voice is never kept longer, or after an erasure, through its copy.
+/// </summary>
+public interface IPlaybackCopyStore
+{
+    /// <summary>The copy of <paramref name="storagePath"/>, or null when there is none or the file changed after it.</summary>
+    Stream? OpenFresh(string storagePath);
+
+    bool HasFresh(string storagePath);
+
+    /// <summary>Writes the copy whole before it can be opened: a copy half written is never played.</summary>
+    Task SaveAsync(string storagePath, Stream mp3, CancellationToken ct);
 }
 
 public sealed class AudioTranscodeException(string message, Exception? inner = null) : Exception(message, inner);
@@ -211,6 +238,12 @@ public static class RecordingRules
     /// <summary>The hub's change type for "the meeting's recordings changed": a take opened or saved, a file kept or erased, a transcript done.</summary>
     public const string RecordingsChanged = "RecordingsChanged";
 
+    /// <summary>
+    /// The Secretary opened the room mic's first take of the meeting: the people in it are told once that they are being
+    /// recorded (Lộc, 01/12/2026). Later takes after a pause say nothing more.
+    /// </summary>
+    public const string RoomMicStarted = "RoomMicStarted";
+
     /// <summary>The hub's change type for "a recording's transcript was corrected": a voice named, a line's words or speaker changed.</summary>
     public const string TranscriptChanged = "TranscriptChanged";
 
@@ -224,6 +257,13 @@ public static class RecordingRules
 
     /// <summary>ADR-0069: a file stored as MP3 is downloaded as it is; any other is converted on the way out.</summary>
     public static bool IsMp3(string contentType) => Extensions.TryGetValue(contentType, out var extension) && extension == ".mp3";
+
+    /// <summary>
+    /// ADR-0094 — uncompressed audio, 32 KB a second at 16 kHz, is played from a light copy: over a slow link the player
+    /// waited about five seconds at every click. A compressed upload is played as it is.
+    /// </summary>
+    public static bool NeedsPlaybackCopy(string contentType)
+        => Extensions.TryGetValue(contentType, out var extension) && extension == ".wav";
 
     /// <summary>The name a download is saved under: the recording's own, ending in .mp3.</summary>
     public static string Mp3FileName(string fileName)

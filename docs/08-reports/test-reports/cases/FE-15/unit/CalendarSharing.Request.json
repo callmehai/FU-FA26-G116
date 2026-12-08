@@ -1,0 +1,117 @@
+{
+  "feature": "FE-15",
+  "module": "CAL",
+  "sheet": "CalendarSharing.Request",
+  "description": "Requesting and directly sharing a calendar: validation, duplicates, notification.",
+  "precondition": "Two active users.",
+  "methods": [
+    {
+      "method": "CalendarSharingService.RequestAsync",
+      "layer": "Application",
+      "file": "backend/TrustCabinet.Application/CalendarSharing/CalendarSharingService.cs",
+      "line": 85,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "Today is 2026-11-18 in Vietnam.",
+            "An is an active Meeting Organizer (the viewer); Binh is an active user (the owner).",
+            "No share exists between Binh and An."
+          ],
+          "inputs": "actor: An; ownerId: Binh; level: \"Level1\"; start: 2026-11-18; end: 2026-12-18.",
+          "return": "Share created in status Pending, InitiatedBy Viewer, owner Binh, viewer An; Success Requested (MSG435); share view returned.",
+          "exception": "N/A",
+          "log": "Share saved; notification CalendarShareRequested queued for Binh (\"Yêu cầu xem lịch\"); audit action calendar_share.requested by An with owner, viewer, level and dates.",
+          "type": "Normal",
+          "note": "UC-80a · BR-142, BR-143 · MSG435",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "Today is 2026-11-18 in Vietnam.",
+            "An is an active Meeting Organizer (the viewer); Binh is an active user (the owner).",
+            "No share exists."
+          ],
+          "inputs": "actor: An; ownerId: Binh; level: \"Level2\"; start: 2026-11-18; end: 2027-11-17.",
+          "return": "Success Requested (MSG435); Level2, exactly 365 days.",
+          "exception": "N/A",
+          "log": "Share saved; notification queued for Binh; audit calendar_share.requested.",
+          "type": "Boundary",
+          "note": "UC-80a · BR-140, BR-141 · MSG435",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "Today is 2026-11-18 in Vietnam.",
+            "An is not in the user list (unknown actor)."
+          ],
+          "inputs": "actor: an unknown id; ownerId: Binh.",
+          "return": "Failure NotOrganizer (MSG448); nothing saved.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-80a · BR-140, BR-141 · MSG448",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC004",
+          "preconditions": [
+            "Today is 2026-11-18 in Vietnam.",
+            "An is an active Meeting Organizer (the viewer); Binh is an active user (the owner).",
+            "A Pending share Binh -> An already exists."
+          ],
+          "inputs": "actor: An; ownerId: Binh; valid values.",
+          "return": "Failure AlreadyShared (MSG449); nothing saved.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-80a · BR-142, BR-143 · MSG449",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Today is 2026-11-18 in Vietnam.",
+            "An is an active Meeting Organizer (the viewer); Binh is an active user (the owner).",
+            "A Declined share Binh -> An exists (closed)."
+          ],
+          "inputs": "actor: An; ownerId: Binh; valid values.",
+          "return": "Success Requested (MSG435); closed shares do not block a new one.",
+          "exception": "N/A",
+          "log": "New share saved; notification queued for Binh; audit calendar_share.requested.",
+          "type": "Boundary",
+          "note": "UC-80a · BR-142, BR-143 · MSG435",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Today is 2026-11-18 in Vietnam.",
+            "An is an active Meeting Organizer (the viewer); Binh is an active user (the owner)."
+          ],
+          "inputs": "actor: An; ownerId: Binh; level: null; start: 2026-11-18; end: 2026-12-18.",
+          "return": "Failure InvalidValues (MSG443).",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-80a · BR-140, BR-141 · MSG443",
+          "round1": "Passed",
+          "date1": "2026-11-25",
+          "tester1": "Phạm Gia Khánh"
+        }
+      ]
+    }
+  ]
+}

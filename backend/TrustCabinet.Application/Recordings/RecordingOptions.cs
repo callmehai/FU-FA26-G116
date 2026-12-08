@@ -19,6 +19,10 @@ public sealed class RecordingOptions
     /// <summary>Three hours of mp3 or one of uncompressed 16 kHz WAV fit with room to spare.</summary>
     public int MaxUploadMegabytes { get; set; } = 300;
 
+    /// <summary><see cref="MaxUploadMegabytes"/> in bytes: what the server refuses past, and what the list tells the
+    /// browser so it refuses a bigger file before sending it.</summary>
+    public long MaxUploadBytes => MaxUploadMegabytes * 1024L * 1024;
+
     /// <summary>How long a signed playback URL works. Covers listening through a long meeting without re-signing.</summary>
     public int PlaybackUrlMinutes { get; set; } = 120;
 
@@ -39,4 +43,10 @@ public sealed class RecordingOptions
 
     /// <summary>MP3 bitrate of a download, in kbit/s. Mono speech stays clear at 64: about 29 MB an hour.</summary>
     public int Mp3Kbps { get; set; } = 64;
+
+    /// <summary>
+    /// ADR-0094 — MP3 bitrate of the light copy a WAV is played from, in kbit/s: 4 KB a second against the WAV's 32, and
+    /// speech recorded at 16 kHz loses nothing a listener checking the transcript needs.
+    /// </summary>
+    public int PlaybackKbps { get; set; } = 32;
 }

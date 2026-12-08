@@ -3,7 +3,7 @@ using TrustCabinet.Application.Summaries;
 namespace TrustCabinet.Web.Endpoints;
 
 /// <summary>
-/// SCRUM-36 — the AI draft of a meeting's content (UC-47 to UC-50): read it, ask the AI for it (again), correct it, review
+/// SCRUM-36 — the AI draft of a meeting's content (UC-58 to UC-61): read it, ask the AI for it (again), correct it, review
 /// it. Writing it takes minutes, so asking only queues it; the page polls GET until it is ready.
 /// </summary>
 public static class SummaryEndpoints
@@ -20,8 +20,12 @@ public static class SummaryEndpoints
     private const string Msg393SaveFailed = "MSG393";
     private const string Msg394AiUnavailable = "MSG394";
     private const string Msg481NothingSaid = "MSG481";
+    private const string Msg486NotConfirmed = "MSG486";
 
     internal sealed record EditBody(string? Objectives, string? Discussion, string? Conclusions);
+
+    /// <summary>The reviewer ticked "I have read the draft"; a body without it is refused (MSG486).</summary>
+    internal sealed record ReviewBody(bool? Confirmed);
 
     public static void MapSummaryEndpoints(this IEndpointRouteBuilder app)
     {
@@ -37,8 +41,10 @@ public static class SummaryEndpoints
         write.MapPut("", async (Guid meetingId, EditBody body, HttpContext context, ISummaryService service, CancellationToken ct)
             => Map(await service.EditAsync(meetingId, CapabilityGate.GatedUserId(context.User),
                 new SummaryEdit(body.Objectives, body.Discussion, body.Conclusions), ct), Msg388Saved));
-        write.MapPost("/review", async (Guid meetingId, HttpContext context, ISummaryService service, CancellationToken ct)
-            => Map(await service.ReviewAsync(meetingId, CapabilityGate.GatedUserId(context.User), ct), Msg391Reviewed));
+        write.MapPost("/review", async (Guid meetingId, ReviewBody? body, HttpContext context, ISummaryService service,
+                CancellationToken ct)
+            => Map(await service.ReviewAsync(meetingId, CapabilityGate.GatedUserId(context.User), body?.Confirmed == true, ct),
+                Msg391Reviewed));
     }
 
     private static IResult Map(SummaryOutcome result, string? successCode = null)
@@ -56,7 +62,8 @@ public static class SummaryEndpoints
                 SummaryFailure.Busy => (409, Msg387Busy, "AI đang viết dự thảo, vui lòng chờ."),
                 SummaryFailure.NotDrafted => (409, Msg390NotDrafted, "Chưa có dự thảo để sửa hoặc duyệt."),
                 SummaryFailure.Invalid => (400, Msg389Invalid, "Nội dung dự thảo không hợp lệ."),
-                SummaryFailure.AiUnavailable => (503, Msg394AiUnavailable, "Máy AI chưa sẵn sàng. Liên hệ quản trị hệ thống."),
+                SummaryFailure.NotConfirmed => (400, Msg486NotConfirmed, "Xác nhận đã đọc nội dung trước khi duyệt."),
+                SummaryFailure.AiUnavailable => (503, Msg394AiUnavailable, "Máy AI chưa sẵn sàng. Vui lòng thử lại sau."),
                 SummaryFailure.ReadFailed => (500, Msg392ReadFailed, "Không tải được dự thảo."),
                 _ => (503, Msg393SaveFailed, "Không lưu được dự thảo. Vui lòng thử lại."),
             };

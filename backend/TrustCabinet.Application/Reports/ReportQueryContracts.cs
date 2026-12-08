@@ -9,7 +9,7 @@ namespace TrustCabinet.Application.Reports;
 /// <see cref="ViewerManages"/>: the caller is an active Chair or Secretary of it (who also sees draft votes and minutes
 /// not yet issued). <see cref="ViewerOnRoster"/>: the caller is an active participant (who may list its recordings).
 /// <see cref="Invitees"/>, <see cref="Present"/> and <see cref="Marked"/> count current internal participants and guests
-/// whose invitation stands, as BR-435 does. Untracked.
+/// whose invitation stands, as BR-151 does. Untracked.
 /// </summary>
 public sealed record ReportMeetingRow(
     Guid Id,
@@ -31,7 +31,7 @@ public sealed record ReportMeetingRow(
     bool ViewerOnRoster);
 
 /// <summary>
-/// One current participant (not removed, not delegated away) or one guest whose invitation stands. A guest's
+/// One current participant (not removed) or one guest whose invitation stands. A guest's
 /// <see cref="PersonKey"/> is "guest:" and the invitation id — never the email (PO 01/11/2026).
 /// </summary>
 public sealed record ReportParticipantRow(Guid MeetingId, string PersonKey, string PersonName, MeetingRole Role,

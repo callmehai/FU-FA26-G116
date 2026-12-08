@@ -11,8 +11,8 @@ public sealed record GuestInvitationView(Guid InvitationId, GuestMeetingView Mee
 public sealed record GuestCodeSent(int ExpiresInSeconds, int ResendAfterSeconds);
 public sealed record GuestVerified(string AccessToken, DateTimeOffset ExpiresAt, Guid MeetingId, bool ProfileCompleted);
 /// <summary>
-/// The guest's own session. <c>CanDownload</c> is false on a Secret meeting (MSG159), so the page hides
-/// "Tải về" instead of refusing it on click; the sensitivity itself is still not sent.
+/// The guest's own session. <c>CanDownload</c> is false on a Secret meeting (MSG159) and an Internal one (MSG485,
+/// ADR-0089), so the page hides "Tải về" instead of refusing it on click; the sensitivity itself is still not sent.
 /// </summary>
 public sealed record GuestSessionView(Guid SessionId, DateTimeOffset ExpiresAt, GuestMeetingView Meeting, string Email,
     string InvitedName, string? DisplayName, string? JobTitle, bool ProfileCompleted, bool CanDownload);

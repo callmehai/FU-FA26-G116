@@ -93,7 +93,8 @@ export function Select<T extends string>({
 
   const close = useCallback(() => setOpen(false), [])
   useOutsidePress(open, rootRef, close)
-  useAnchoredPopover(open, triggerRef, menuRef)
+  // An icon trigger ends a row (the room mic, a line's tools): its menu opens from its right edge.
+  useAnchoredPopover(open, triggerRef, menuRef, { alignEnd: !!icon })
 
   // The search box takes the focus as the menu opens; the trigger gets it back on close (commit, Escape).
   useEffect(() => {

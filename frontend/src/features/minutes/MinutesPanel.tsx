@@ -37,6 +37,14 @@ const MinutesEditor = lazy(() => import('./MinutesEditor').then((m) => ({ defaul
 
 /** The hub event of the AI draft and the minutes changing, from either officer's window or the AI worker. */
 const MINUTES_CHANGED = ['minutesChanged'] as const
+/** A recording's transcript finishing, which is what a draft asked for while one is transcribing waits on. */
+const RECORDINGS_CHANGED = ['recordingsChanged'] as const
+
+/**
+ * Why no draft can be asked for while a recording of the meeting is still being transcribed: it would leave that
+ * recording out (Hải 23/11/2026). The server does not refuse it; the screen just makes the officer wait.
+ */
+const WAIT_FOR_TRANSCRIPT = 'Đợi chuyển chữ xong'
 
 type Load<T> = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: T }
 
@@ -50,7 +58,7 @@ export function MinutesPanel({ meeting }: { meeting: Meeting }) {
   const [summary, setSummary] = useState<Load<SummaryState>>({ kind: 'loading' })
   const [minutes, setMinutes] = useState<Load<MinutesState>>({ kind: 'loading' })
   const [barHost, setBarHost] = useState<HTMLDivElement | null>(null)
-  // A revision opened from the history (UC-58); null is the one the server picks: the latest for the Chair and the
+  // A revision opened from the history (UC-69); null is the one the server picks: the latest for the Chair and the
   // Secretary, the latest issued for everyone else.
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -102,6 +110,16 @@ export function MinutesPanel({ meeting }: { meeting: Meeting }) {
     MINUTES_CHANGED,
   )
 
+  // A recording being transcribed holds the draft back: read the readiness again when its transcript is done.
+  const transcribing = summary.kind === 'ready' && (summary.data.readiness?.transcribing ?? 0) > 0
+  useMeetingEvents(
+    meeting.id,
+    () => {
+      if (transcribing) void loadSummary()
+    },
+    RECORDINGS_CHANGED,
+  )
+
   // Poll while the AI writes, as eCab's pipeline chip does (every 5 s until the job is done).
   const waiting = summary.kind === 'ready' && ['Queued', 'Running'].includes(summary.data.summary?.status ?? '')
   useEffect(() => {
@@ -125,6 +143,7 @@ export function MinutesPanel({ meeting }: { meeting: Meeting }) {
         source={draftSource(summary)}
         // Nothing said in the meeting: no AI draft can be made, so the minutes card does not point at one.
         nothingSaid={summary.kind === 'ready' && summary.data.readiness?.sentences === 0}
+        askBlocked={transcribing ? WAIT_FOR_TRANSCRIPT : undefined}
         onChanged={(next) => {
           // Every change answers with the state the server picks, so the card leaves an opened revision with it.
           setSelected(null)
@@ -163,6 +182,7 @@ function SummaryCard({
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [naming, setNaming] = useState(false)
 
@@ -189,11 +209,14 @@ function SummaryCard({
   // (Khánh 19/11/2026); the server refuses otherwise (MSG386, MSG481).
   const canAsk = canManage && meeting.status === 'Ended'
   const notYet = readiness?.sentences === 0 ? 'Chưa có lời thoại nào để AI tóm tắt' : undefined
+  const transcribing = (readiness?.transcribing ?? 0) > 0
   // The Dự thảo is a snapshot of the transcript: a line corrected, left out or named since leaves it behind (eCab).
   const changedAt = readiness?.transcriptChangedAt
   const stale =
     !!draft && !running && !!changedAt && !!summary?.generatedAt && Date.parse(changedAt) > Date.parse(summary.generatedAt)
-  const askBlocked = notYet ?? (!aiReady ? 'Máy AI chưa sẵn sàng' : dirty ? 'Lưu hoặc hoàn tác thay đổi trước' : undefined)
+  const askBlocked = transcribing
+    ? WAIT_FOR_TRANSCRIPT
+    : notYet ?? (!aiReady ? 'Máy AI chưa sẵn sàng' : dirty ? 'Lưu hoặc hoàn tác thay đổi trước' : undefined)
 
   const ask = async () => {
     setBusy(true)
@@ -225,17 +248,15 @@ function SummaryCard({
     }
   }
 
+  // Run from the confirm dialog: a failure stays in it, and a draft being written again re-reads the card.
   const review = async () => {
-    setBusy(true)
     try {
       const result = await reviewSummary(meeting.id)
       onChanged({ kind: 'ready', data: result })
       toast.show(result.message, 'success')
     } catch (error) {
-      toast.show(errorMessage(error), 'error')
       if (isApiError(error, 409, 'MSG387')) onRetry()
-    } finally {
-      setBusy(false)
+      throw error
     }
   }
 
@@ -252,7 +273,7 @@ function SummaryCard({
                 className="btn btn-primary btn-sm"
                 disabled={busy}
                 blocked={dirty && 'Lưu thay đổi trước khi duyệt'}
-                onClick={() => void review()}
+                onClick={() => setReviewing(true)}
               >
                 <Icon name="checkCircle" size={16} />
                 Duyệt
@@ -306,7 +327,8 @@ function SummaryCard({
         </p>
       )}
 
-      {!draft && !running && summary?.status !== 'Failed' && (
+      {/* While a recording is transcribing, its one warning line already says what to do. */}
+      {!draft && !running && summary?.status !== 'Failed' && !transcribing && (
         <p className="field-hint minutes-empty">
           {notYet
             ? 'Chưa có lời thoại nào để AI tóm tắt, nên chưa tạo được dự thảo.'
@@ -345,6 +367,19 @@ function SummaryCard({
           onClose={() => setConfirming(false)}
         >
           AI viết lại từ đầu. Khi xong, dự thảo mới thay dự thảo hiện tại, kể cả phần đã sửa và đã duyệt.
+        </ConfirmDialog>
+      )}
+
+      {reviewing && (
+        <ConfirmDialog
+          title="Duyệt dự thảo?"
+          confirmLabel="Duyệt"
+          pendingLabel="Đang duyệt…"
+          acknowledge="Tôi đã đọc và xác nhận nội dung dự thảo do AI viết."
+          onConfirm={review}
+          onClose={() => setReviewing(false)}
+        >
+          Sau khi duyệt, mọi người dự họp đọc được dự thảo. Hệ thống ghi lại người duyệt.
         </ConfirmDialog>
       )}
 
@@ -400,8 +435,17 @@ function ReadinessNote({
   drafted: boolean
   onNameVoices?: () => void
 }) {
+  // A recording still being transcribed blocks the draft altogether: that is the one thing to say until it is done.
+  if (readiness.transcribing > 0)
+    return (
+      <div className="minutes-readiness" role="status">
+        <p className="minutes-readiness-line">
+          <Icon name="warning" size={16} />
+          <span>{readiness.transcribing} bản ghi đang chuyển chữ, xong mới tạo được dự thảo.</span>
+        </p>
+      </div>
+    )
   const gaps: string[] = []
-  if (readiness.transcribing > 0) gaps.push(`${readiness.transcribing} bản ghi đang chuyển chữ, chưa được tính.`)
   if (readiness.failedTranscripts > 0) gaps.push(`${readiness.failedTranscripts} bản ghi chuyển chữ lỗi, không được tính.`)
   if (!drafted && readiness.agendaItems > 0 && readiness.agendaItemsTimed < readiness.agendaItems)
     gaps.push('Có nội dung chưa được bắt đầu: lời thoại không chia được theo từng nội dung.')
@@ -492,6 +536,7 @@ function MinutesCard({
   state,
   source,
   nothingSaid,
+  askBlocked,
   onChanged,
   onSelect,
   onRetry,
@@ -500,6 +545,8 @@ function MinutesCard({
   state: Load<MinutesState>
   source: DraftSource
   nothingSaid: boolean
+  /** Why no draft can be asked for now, as the Dự thảo card's own button says; empty when one can. */
+  askBlocked?: string
   onChanged: (state: Load<MinutesState>) => void
   onSelect: (minutesId: string | null) => void
   onRetry: () => void
@@ -526,18 +573,20 @@ function MinutesCard({
       </section>
     )
 
-  const { minutes, canManage, draftChangedAt, history, canSubmit, canApprove } = state.data
+  const { minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue } = state.data
   // The revision on screen is the newest the caller may see; an older one opened from the history is only read.
   const latest = !minutes || history.length === 0 || history[0].id === minutes.id
   // Minutes are built only once the meeting has ended (Khánh 19/11/2026; the server answers MSG398 before), which is
   // also when this tab opens.
   const ended = meeting.status === 'Ended'
-  // A draft, or one the Chair returned, is written again (BR-407); a correction is too, but never rebuilt (BR-413).
+  // A draft, or one the Chair returned, is written again (BR-135, BR-136); a correction is too, but never rebuilt (BR-137, BR-138).
   const editable = !!minutes && latest && canManage && ended && (minutes.status === 'Draft' || minutes.status === 'Rejected')
   const canBuild = canManage && ended && (!minutes || (editable && !minutes.supersedesId))
   const waiting = !!minutes && latest && minutes.status === 'WaitingApproval'
   const issued = !!minutes && latest && minutes.status === 'Issued'
-  // Issued text, and what it replaced, downloads for every reader; a draft only for the two officers (BR-412).
+  // A Chair who built or edited the draft last approves it themselves: no sending it to themselves first (Hải 03/12/2026).
+  const selfIssue = editable && canIssue
+  // Issued text, and what it replaced, downloads for every reader; a draft only for the two officers (BR-139).
   const canDownload = !!minutes && meeting.sensitivity !== 'Secret'
   // The draft has moved on since the minutes were built (or they were built before there was one).
   const stale =
@@ -646,7 +695,8 @@ function MinutesCard({
                 ]}
               />
             )}
-            {minutes && canBuild && (
+            {/* With no AI draft a rebuild would only bring back the same empty sections I–III (Hải 23/11/2026). */}
+            {minutes && canBuild && source !== 'none' && (
               <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => setDialog('rebuild')}>
                 <Icon name="refresh" size={16} />
                 Tạo lại
@@ -655,7 +705,7 @@ function MinutesCard({
             {minutes && editable && (
               <button
                 type="button"
-                className={canSubmit ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}
+                className={canSubmit || selfIssue ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}
                 disabled={busy}
                 onClick={() => setDraft({ text: minutes.content, base: minutes.updatedAt, hasText: true })}
               >
@@ -663,7 +713,7 @@ function MinutesCard({
                 Sửa
               </button>
             )}
-            {editable && canSubmit && (
+            {editable && canSubmit && !selfIssue && (
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => setDialog('submit')}>
                 <Icon name="send" size={16} />
                 Gửi duyệt
@@ -675,7 +725,7 @@ function MinutesCard({
                 Trả lại
               </button>
             )}
-            {waiting && canApprove && (
+            {((waiting && canApprove) || selfIssue) && (
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => setDialog('approve')}>
                 <Icon name="checkCircle" size={16} />
                 Duyệt và ban hành
@@ -731,10 +781,10 @@ function MinutesCard({
         <div className="alert alert-info minutes-notice" role="status">
           <span>Chưa có dự thảo AI nên mục I–III để trống.</span>
           {!nothingSaid && (
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => notify(goTo('summary-ask'))}>
+            <BlockedButton className="btn btn-outline btn-sm" blocked={askBlocked} onClick={() => notify(goTo('summary-ask'))}>
               <Icon name="sparkles" size={16} />
               Tạo dự thảo
-            </button>
+            </BlockedButton>
           )}
         </div>
       )}
@@ -829,7 +879,7 @@ function MinutesCard({
           onConfirm={() => act(() => submitMinutes(minutes.id, minutes.updatedAt))}
           onClose={() => setDialog(null)}
         >
-          {/* UC-61 AF-1: the screen warns about the blanks the template left, the server does not block them. */}
+          {/* UC-72 AF-1: the screen warns about the blanks the template left, the server does not block them. */}
           {minutes.content.includes('……') && <strong>Biên bản còn chỗ “……” chưa điền. </strong>}
           Sau khi gửi, biên bản khoá lại cho tới khi Chủ toạ duyệt hoặc trả lại.
         </ConfirmDialog>
@@ -840,9 +890,11 @@ function MinutesCard({
           title="Duyệt và ban hành biên bản?"
           confirmLabel="Duyệt và ban hành"
           pendingLabel="Đang ban hành…"
+          acknowledge="Tôi đã đọc và đồng ý ban hành biên bản này."
           onConfirm={() => act(() => approveMinutes(minutes.id, minutes.updatedAt))}
           onClose={() => setDialog(null)}
         >
+          {selfIssue && minutes.content.includes('……') && <strong>Biên bản còn chỗ “……” chưa điền. </strong>}
           Biên bản được khoá và gửi tới mọi người dự họp. Muốn sửa sau đó phải tạo bản đính chính.
         </ConfirmDialog>
       )}

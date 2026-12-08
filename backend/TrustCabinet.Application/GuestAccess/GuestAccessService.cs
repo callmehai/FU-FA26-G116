@@ -154,7 +154,7 @@ internal sealed class GuestAccessService(IGuestSessionRepository sessions, IGues
                     ExpiresAt = now.AddHours(limits.SessionLifetimeHours),
                 };
                 sessions.AddSession(session);
-                // BR-444 — no actor (a Guest has no account); the invitation goes under the key the audit log reads Guests by.
+                // BR-009–BR-011 — no actor (a Guest has no account); the invitation goes under the key the audit log reads Guests by.
                 audit.Add(new AuditLogEntry
                 {
                     Action = AuditActions.GuestVerified, ObjectType = AuditActions.GuestSessionObjectType, ObjectId = session.Id,
@@ -218,7 +218,7 @@ internal sealed class GuestAccessService(IGuestSessionRepository sessions, IGues
                     return declared == name && current.Invitation.SelfDeclaredJobTitle == title
                         ? new(Data: View(current))
                         : new(GuestAccessFailure.ProfileLocked);
-                // BR-180: shown as self-declared; InvitedName and Email stay the invitation evidence.
+                // UC-04: shown as self-declared; InvitedName and Email stay the invitation evidence.
                 current.Invitation.SelfDeclaredDisplayName = name;
                 current.Invitation.SelfDeclaredJobTitle = title;
                 current.Invitation.UpdatedAt = clock.GetUtcNow();
@@ -252,7 +252,7 @@ internal sealed class GuestAccessService(IGuestSessionRepository sessions, IGues
         Meeting(session.Invitation.Meeting), session.Invitation.Email, session.Invitation.InvitedName,
         session.Invitation.SelfDeclaredDisplayName, session.Invitation.SelfDeclaredJobTitle,
         session.Invitation.SelfDeclaredDisplayName is not null,
-        session.Invitation.Meeting.Sensitivity != Sensitivity.Secret);
+        session.Invitation.Meeting.Sensitivity == Sensitivity.Normal);
 
     internal static GuestMeetingView Meeting(Meeting m)
         => new(m.Id, m.Title, m.Status.ToString(), m.PlannedStartTime, m.PlannedEndTime);

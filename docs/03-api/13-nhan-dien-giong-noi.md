@@ -126,7 +126,7 @@ Người có quyền **`VoiceCollector`** thu, nghe lại, xoá giọng mẫu th
   nên đồng ý 1.4 vẫn đủ).
 - Mỗi lần thu phải gửi kèm `personAgreed=true` (người thu đã hỏi và người đó đồng ý cho lần thu này): thiếu là `400 MSG483`.
 
-Tối đa 50 mẫu thu hộ cho một người (ai thu cũng tính). Mẫu mã hoá gắn với người được thu, nằm dưới đồng ý Voice ID của họ;
+Tối đa 5 mẫu thu hộ cho một người (ai thu cũng tính; từ 23/11/2026, trước là 50). Mẫu mã hoá gắn với người được thu, nằm dưới đồng ý Voice ID của họ;
 bản ghi mẫu luôn được lưu (mã hoá) để người thu nghe lại kiểm tra. Mỗi lần thu, chủ mẫu nhận thông báo `VoiceSampleCollected`.
 Thu và xoá ghi nhật ký với `scope: "proxy"`, `meetingId: null`.
 
@@ -135,13 +135,13 @@ Thu và xoá ghi nhật ký với `scope: "proxy"`, `meetingId: null`.
 ```json
 {
   "userId": "…", "fullName": "Nguyễn Văn A", "consented": true, "canCollect": true,
-  "maxSamples": 50,
+  "maxSamples": 5,
   "samples": [ { "id": "…", "createdAt": "…", "speechMs": 9100, "playable": true,
                  "meetingId": null, "meetingTitle": null, "collectedByName": "Lê Thư Ký" } ]
 }
 ```
 
-`consented`: đồng ý hiện có là theo thông báo 1.4 trở lên. `canCollect`: đã đồng ý và chưa đủ 50 mẫu. (`maxSamplesPerCollector`
+`consented`: đồng ý hiện có là theo thông báo 1.4 trở lên. `canCollect`: đã đồng ý và chưa đủ 5 mẫu. (`maxSamplesPerCollector`
 đã bỏ cùng giới hạn 5 mẫu mỗi người thu, ADR-0075.) `samples`: **mọi** mẫu thu hộ của người đó, trong cuộc họp (`meetingId`, `meetingTitle` có giá trị) và
 ngoài cuộc họp, ai thu cũng hiện. Không gồm mẫu người đó tự thu.
 
@@ -149,7 +149,7 @@ ngoài cuộc họp, ai thu cũng hiện. Không gồm mẫu người đó tự 
 
 Kiểm tra tệp và chất lượng như `POST /api/me/voice/samples` (`415 MSG292`, `422 MSG309`, `503 MSG312`). `201 MSG473`,
 `data` có dạng một phần tử của `samples` ở trên. Người được thu nhận thông báo `VoiceSampleCollected`. Chưa đồng ý theo
-thông báo 1.4: `409 MSG475`. Thiếu `personAgreed=true`: `400 MSG483`. Đủ 50 mẫu: `409 MSG476`.
+thông báo 1.4: `409 MSG475`. Thiếu `personAgreed=true`: `400 MSG483`. Đủ 5 mẫu: `409 MSG476`.
 
 ### `GET /api/users/{userId}/voice-collection/samples/{sampleId}/audio`
 
@@ -185,8 +185,15 @@ họp; người khác nhận `null`. Tên hiển thị của một giọng: `ass
 *Người nói N*.
 
 **Cách gợi ý** (`SpeakerMatcher`): điểm của một người với một giọng là cosine cao nhất giữa vector giọng
-và các giọng mẫu của người đó. Chỉ gợi ý khi điểm ≥ `VoiceId:SuggestThreshold` (0,6) **và** hơn người
-xếp sau ít nhất `VoiceId:SuggestMargin` (0,05).
+và các giọng mẫu của người đó. Chỉ gợi ý khi điểm ≥ `VoiceId:SuggestThreshold` (0,6). Gợi ý là **chắc** khi còn hơn
+người xếp sau ít nhất `VoiceId:SuggestMargin` (0,05). Kém hơn mức đó là **sát điểm**: từ 25/11/2026
+([ADR-0087](../05-decisions/0087-sat-diem-van-goi-y-khong-tu-gan.md)) giọng vẫn được gợi ý người khớp nhất, nhưng máy
+không tự gán tên; mỗi người chỉ được gợi ý sát điểm cho một giọng, không gợi ý sát điểm người đã được gợi ý chắc cho giọng
+khác. Gợi ý chắc và sát điểm trả về giống nhau (`suggestedUserId`…); khác nhau ở `autoAssigned`.
+Người xếp sau đã được gợi ý chắc hơn cho một giọng khác, mà giọng đó nghe không giống giọng đang xét (cosine
+< `SameVoiceThreshold`), thì không tính là người xếp sau: một người không thể là hai giọng khác nhau. Ví dụ buổi thử
+23/11/2026: giọng của Hải được 0,670 với Hải và 0,635 với Khánh. Mẫu của hai người cùng cắt từ một bản ghi mic phòng
+nên nghe giống nhau. Khánh đã là giọng khác ở 0,735, nên Hải được gợi ý thay vì bị bỏ vì sát điểm.
 
 > **21/11/2026** ([ADR-0074](../05-decisions/0074-nguong-tach-nguoi-noi-va-voice-id-sau-buoi-thu-21-11.md)): mọi ngưỡng
 > Voice ID từng bị hạ xuống 0,5 để bớt "Người nói N"; buổi thử cùng ngày cho thấy một tên nhận tới 7 giọng máy, có giọng
@@ -206,6 +213,10 @@ một người được gợi ý cho nhiều giọng. Giọng thứ hai trở đ
 (cosine giữa hai vector giọng ≥ `VoiceId:SameVoiceThreshold`, 0,7). Thiếu điều kiện này, người chưa đăng ký
 có giọng gần một người đã đăng ký bị gợi ý tên (11% lời của họ trên bộ sạch); ở 0,7 không còn trường hợp nào,
 còn lời của người đã đăng ký được gợi ý đúng tăng từ 97% lên 99% (đo lại 29/10/2026, `evaluate.py --rule`).
+Từ [ADR-0093](../05-decisions/0093-giong-thu-hai-khong-giong-giong-dau-van-goi-y.md), giọng khớp rõ nhất với một người
+đã được gợi ý cho giọng khác, đạt `SecondVoiceThreshold` so với giọng mẫu nhưng không giống giọng đầu, vẫn được gợi ý
+người đó ở dạng **sát điểm** (máy không tự gán, như ADR-0087): Thư ký nghe rồi xác nhận. Buổi thử 29/11/2026, giọng thứ
+hai của Lộc (0,709) trước đó không có gợi ý nào.
 Giọng gợi ý kém chắc hơn có `sameAsLabel`: nhãn của giọng chắc hơn (giọng đã được Thư ký gán đúng người đó
 thì nó đứng đầu, gán người khác thì bị loại khỏi nhóm). FE hiện "Cùng giọng với Người nói N" và cho gán cả
 hai trong một lần. Hai giọng đều giữ gợi ý; máy không tự gộp, vì gộp sai là gán nhầm tên người.
@@ -222,7 +233,7 @@ giống nhau 0,81–0,85, giọng hát lại khớp kém với giọng mẫu đ�
 nhau chưa từng giống nhau quá 0,745. Giọng đầu được máy tự gán thì các giọng nhận theo cũng được tự gán.
 
 **Máy tự gán** (ADR-0045, PO 01/11/2026): giọng có điểm ≥ `VoiceId:AutoAssignThreshold` (0,6 từ 22/11/2026, bằng
-`SuggestThreshold`, nên **mọi giọng được gợi ý** đều được tự gán) được gán luôn tên người được gợi ý lúc chuyển chữ xong: `assignedUserId` có giá trị, `autoAssigned: true`. Nhật ký ghi
+`SuggestThreshold`, nên **mọi giọng được gợi ý chắc** đều được tự gán; gợi ý sát điểm thì không, ADR-0087) được gán luôn tên người được gợi ý lúc chuyển chữ xong: `assignedUserId` có giá trị, `autoAssigned: true`. Nhật ký ghi
 `transcript.speaker_assigned` không có người làm, kèm `automatic: true` và điểm. Thư ký đổi hoặc bỏ tên bằng `PUT`
 như thường; sau đó `autoAssigned` là `false`. Người đó rút đồng ý Voice ID thì tên máy gán bị bỏ cùng gợi ý, còn tên
 Thư ký gán thì giữ. Máy không gán Khách. Máy chỉ tự gán người có đồng ý từ thông báo 1.2 trở lên (ADR-0048):
@@ -294,8 +305,8 @@ câu mất theo.
 |---|---|---|
 | `EncryptionKey` | rỗng | Base64 của 32 byte ngẫu nhiên. Rỗng (máy dev) thì dẫn xuất bằng HKDF từ `Authentication:SigningKey` với nhãn riêng. Server phải đặt khoá riêng. Đổi khoá thì giọng mẫu cũ không giải mã được — người dùng ghi lại |
 | `SuggestThreshold` | `0.6` | Xem phần *Cách gợi ý* |
-| `SuggestMargin` | `0.05` | |
+| `SuggestMargin` | `0.05` | Kém hơn người xếp sau dưới mức này thì chỉ gợi ý, không tự gán (ADR-0087) |
 | `SameVoiceThreshold` | `0.7` | Giọng thứ hai được gợi ý cùng một người phải giống giọng đầu tới mức này, xem *Một người bị tách làm hai* |
 | `SecondVoiceThreshold` | `0.7` | Điểm tối thiểu so với giọng mẫu của giọng thứ hai trở đi của cùng một người |
 | `InheritVoiceThreshold` | `0.8` | Giọng chưa có tên giống giọng đầu của một người từ mức này thì nhận người đó (ADR-0050) |
-| `AutoAssignThreshold` | `0.6` | Từ điểm này máy tự gán tên, xem *Máy tự gán*. Bằng `SuggestThreshold`: mọi giọng được gợi ý đều được tự gán |
+| `AutoAssignThreshold` | `0.6` | Từ điểm này máy tự gán tên, xem *Máy tự gán*. Bằng `SuggestThreshold`: mọi giọng được gợi ý chắc đều được tự gán |
