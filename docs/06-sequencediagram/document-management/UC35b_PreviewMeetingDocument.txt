@@ -7,6 +7,7 @@ control ":Meeting Document Service" as DocumentService
 participant ":Meeting Access Policy" as MeetingAccessPolicy
 participant ":Meeting Document Repository" as MeetingDocumentRepository
 participant ":File Storage" as FileStorage
+participant ":Document Watermarker" as DocumentWatermarker
 participant ":Audit Log Repository" as AuditLogRepository
 database ":Database" as Database
 
@@ -64,8 +65,30 @@ else Document can be provided
         DocumentViewer-->User: MSG382 - The file of this document is no longer in storage and cannot be opened.\nPlease contact the administrator.
 
     else File read
+        opt Download chosen and permitted - AF-1
+            DocumentService->MeetingDocumentRepository: Get the reader's name and email\n(account, or the Guest invitation)
+            activate MeetingDocumentRepository
+            MeetingDocumentRepository->Database: Retrieve the user or the Guest invitation
+            activate Database
+            Database-->MeetingDocumentRepository: Name and email
+            deactivate Database
+            MeetingDocumentRepository-->DocumentService: Name and email
+            deactivate MeetingDocumentRepository
+
+            DocumentService->DocumentWatermarker: Make a copy of the file with the watermark\n"name · email · download time"; the stored file is not changed
+            activate DocumentWatermarker
+            DocumentWatermarker-->DocumentService: Watermarked copy / Cannot be watermarked
+            deactivate DocumentWatermarker
+
+            opt The watermark cannot be added - EX-5
+                DocumentService-->DocumentController: MSG487 - The watermark cannot be added to this document, so it cannot be downloaded.\nYou can still view it online.
+                DocumentController-->DocumentViewer: MSG487 - The watermark cannot be added to this document, so it cannot be downloaded.\nYou can still view it online.
+                DocumentViewer-->User: MSG487 - The watermark cannot be added to this document, so it cannot be downloaded.\nYou can still view it online.
+            end
+        end
+
         opt Meeting is Secret (view) or Internal (download)
-            DocumentService->AuditLogRepository: Record document.viewed (Secret) or document.downloaded (Internal) with the actor and time,\nbefore any content is sent
+            DocumentService->AuditLogRepository: Record document.viewed (Secret) or document.downloaded (Internal, with its watermark)\nwith the actor and time, before any content is sent
             activate AuditLogRepository
             AuditLogRepository->Database: Insert audit entry
             activate Database
@@ -75,13 +98,13 @@ else Document can be provided
             deactivate AuditLogRepository
         end
 
-        DocumentService-->DocumentController: File content and file name
+        DocumentService-->DocumentController: File content (the watermarked copy for a download) and file name
         DocumentController-->DocumentViewer: File content and file name
 
         alt Download chosen and permitted - AF-1
-            DocumentViewer-->User: Provide the original file
+            DocumentViewer-->User: Provide the watermarked copy
         else Viewing
-            DocumentViewer-->User: Show the document with its name and the Meeting sensitivity
+            DocumentViewer-->User: Show the document with its name, the Meeting sensitivity\nand a watermark of the user's name, email and opening time
         end
     end
 end
