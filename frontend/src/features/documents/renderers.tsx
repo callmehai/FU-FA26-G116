@@ -234,19 +234,22 @@ export function DocxView({ blob, zoom }: { blob: Blob; zoom: number }) {
  * the file saved, as text, so no formula runs and nothing in the file becomes markup.
  */
 export function XlsxView({ blob, zoom }: { blob: Blob; zoom: number }) {
-  const [sheets, setSheets] = useState<Sheet[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  // Kept with the file it was read from, so another file in the same viewer never shows the last one's grid or error.
+  const [read, setRead] = useState<{ blob: Blob; sheets: Sheet[] | null } | null>(null)
   const [active, setActive] = useState(0)
+  const current = read?.blob === blob ? read : null
+  const sheets = current?.sheets ?? null
+  const failed = current !== null && current.sheets === null
 
   useEffect(() => {
     let cancelled = false
     readWorkbook(blob).then(
       (all) => {
         if (cancelled) return
-        setSheets(all)
+        setRead({ blob, sheets: all })
         setActive(0)
       },
-      () => !cancelled && setFailed(true),
+      () => !cancelled && setRead({ blob, sheets: null }),
     )
     return () => {
       cancelled = true

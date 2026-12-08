@@ -31,7 +31,8 @@ sách), nên nhóm chọn thêm Excel trước. Hai dạng Excel khác nhau hẳ
 4. Sheet, dòng và cột bị ẩn trong Excel cũng không hiện: ở cuộc họp Mật trình xem là cách duy nhất để đọc tệp, nên nó
    không được lộ phần người soạn đã ẩn (review PR #614).
 5. Giới hạn để một tệp 10 MB nén cao không làm treo tab: một part XML nở ra quá 32 MB, hoặc cả workbook quá 48 MB, thì
-   không vẽ (`MSG383`), và tổng được kiểm trước khi đọc sheet nào. Mỗi sheet hiện tối đa 1.000 dòng × 52 cột.
+   không vẽ (`MSG383`), và tổng được kiểm trước khi đọc sheet nào. Byte được đếm thật trong lúc giải nén, nên tệp zip
+   khai sai cỡ cũng dừng ở giới hạn. Mỗi sheet hiện tối đa 1.000 dòng × 52 cột.
 
 ## Hệ quả
 

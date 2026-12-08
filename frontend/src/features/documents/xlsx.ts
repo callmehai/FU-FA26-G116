@@ -4,6 +4,8 @@
  * the file can reach the page as markup.
  */
 
+import type JSZip from 'jszip'
+
 export interface Cell {
   text: string
   /** A number or a date: right-aligned, as Excel shows it. */
@@ -32,11 +34,17 @@ const MAX_PART_BYTES = 32 * 1024 * 1024
 const MAX_WORKBOOK_BYTES = 48 * 1024 * 1024
 
 /** Excel's built-in number formats that matter for reading (ECMA-376 §18.8.30); the rest show as General. */
-const BUILT_IN_FORMATS: Record<number, string> = {
+export const BUILT_IN_FORMATS: Record<number, string> = {
   1: '0',
   2: '0.00',
   3: '#,##0',
   4: '#,##0.00',
+  // Currency (5–8) and accounting, Excel's Comma Style (37–44): the symbol depends on the reader's locale and is
+  // left out like any literal text, but the grouping and decimals are what the reader expects.
+  5: '#,##0',
+  6: '#,##0',
+  7: '#,##0.00',
+  8: '#,##0.00',
   9: '0%',
   10: '0.00%',
   14: 'dd/mm/yyyy',
@@ -48,6 +56,14 @@ const BUILT_IN_FORMATS: Record<number, string> = {
   20: 'h:mm',
   21: 'h:mm:ss',
   22: 'dd/mm/yyyy h:mm',
+  37: '#,##0',
+  38: '#,##0',
+  39: '#,##0.00',
+  40: '#,##0.00',
+  41: '#,##0',
+  42: '#,##0',
+  43: '#,##0.00',
+  44: '#,##0.00',
   45: 'mm:ss',
   46: 'h:mm:ss',
   47: 'mm:ss',
@@ -142,12 +158,49 @@ export const unescapeText = (text: string) =>
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
 const relsOf = (path: string) => `${folderOf(path)}_rels/${path.slice(path.lastIndexOf('/') + 1)}.rels`
 
+/**
+ * A part's text, counting its bytes as they inflate and stopping past `limit`: a zip may claim any size, and JSZip checks
+ * its claim only once the whole part is inflated.
+ */
+export function inflateText(file: JSZip.JSZipObject, limit: number): Promise<{ text: string; bytes: number }> {
+  return new Promise((resolve, reject) => {
+    const chunks: Uint8Array[] = []
+    let bytes = 0
+    // ZipObject#internalStream is in JSZip's API docs (async is built on it) but missing from its typings.
+    const stream = (
+      file as JSZip.JSZipObject & { internalStream(type: 'uint8array'): JSZip.JSZipStreamHelper<Uint8Array> }
+    ).internalStream('uint8array')
+    stream
+      .on('data', (chunk) => {
+        bytes += chunk.length
+        if (bytes > limit) {
+          stream.pause()
+          reject(new Error(`${file.name} is too large to draw`))
+          return
+        }
+        chunks.push(chunk)
+      })
+      .on('error', reject)
+      .on('end', () => {
+        const all = new Uint8Array(bytes)
+        let offset = 0
+        for (const chunk of chunks) {
+          all.set(chunk, offset)
+          offset += chunk.length
+        }
+        resolve({ text: new TextDecoder().decode(all), bytes })
+      })
+      .resume()
+  })
+}
+
 /** The visible sheets of a workbook. Throws when the file is not one this reader can draw (MSG383). */
 export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
   const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(blob)
 
-  // JSZip keeps the central directory's size here; not public API, so a missing one means "unknown", not "too big".
+  // The size the zip claims, for refusing a big workbook before parsing it. JSZip keeps it here, not as public API, so a
+  // missing one reads as 0; the limit itself is kept by inflateText, which counts the bytes it actually inflates.
   const sizeOf = (path: string) =>
     (zip.file(path) as unknown as { _data?: { uncompressedSize?: number } } | null)?._data?.uncompressedSize ?? 0
   let inflated = 0
@@ -155,10 +208,9 @@ export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
   async function xml(path: string) {
     const file = zip.file(path)
     if (!file) return null
-    const size = sizeOf(path)
-    inflated += size
-    if (size > MAX_PART_BYTES || inflated > MAX_WORKBOOK_BYTES) throw new Error(`${path} is too large to draw`)
-    const doc = new DOMParser().parseFromString(await file.async('string'), 'application/xml')
+    const text = await inflateText(file, Math.min(MAX_PART_BYTES, MAX_WORKBOOK_BYTES - inflated))
+    inflated += text.bytes
+    const doc = new DOMParser().parseFromString(text.text, 'application/xml')
     if (doc.getElementsByTagName('parsererror').length) throw new Error(`${path} is not XML`)
     return doc
   }
