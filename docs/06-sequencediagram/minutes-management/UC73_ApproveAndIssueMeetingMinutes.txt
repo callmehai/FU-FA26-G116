@@ -29,14 +29,11 @@ alt Actor is the current Secretary, not the Chair - EX-1
     MinutesController-->MeetingPage: MSG428
     MeetingPage-->Actor: MSG428 - Only the Chair may approve or return the minutes.
 else Actor is the Chair
-    opt Draft or returned revision - AF-2
-        MinutesService->MinutesService: Check that the Meeting has ended and the Chair last edited the revision
-    end
     alt Neither waiting for approval nor eligible for direct issue - EX-2
         MinutesService-->MinutesController: MSG429
         MinutesController-->MeetingPage: MSG429
         MeetingPage-->Actor: MSG429 - These minutes are not waiting for approval.
-    else Waiting for approval or eligible for direct issue
+    else Waiting for approval, or Draft/Returned after Meeting Ended with current Chair as last editor (AF-2)
         alt Minutes changed after the actor opened them - EX-3
             MinutesService-->MinutesController: MSG401
             MinutesController-->MeetingPage: MSG401
@@ -48,7 +45,7 @@ else Actor is the Chair
         else Revision is unchanged and reading confirmed
             MinutesService->MinutesRepository: Mark revision issued
             activate MinutesRepository
-            MinutesRepository->Database: Update revision, audit and notifications
+            MinutesRepository->Database: Save issue, audit and notifications\nIf issuing a correction, mark the earlier revision Superseded (AF-1)
             activate Database
             Database-->MinutesRepository: Updated
             deactivate Database

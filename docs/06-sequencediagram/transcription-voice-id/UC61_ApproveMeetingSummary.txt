@@ -8,7 +8,7 @@ participant ":Meeting Repository" as MeetingRepository
 participant ":Meeting Summary Repository" as MeetingSummaryRepository
 database ":Database" as Database
 
-Actor->DraftCard: Confirm reading and select Approve
+Actor->DraftCard: Confirm reading and select Approve on a finished draft
 activate DraftCard
 
 DraftCard->SummaryController: review(meetingId, confirmed)
@@ -62,7 +62,7 @@ else Finished draft and reading confirmed
     deactivate MeetingSummaryRepository
 
     SummaryService-->SummaryController: State
-    SummaryController-->DraftCard: MSG391
+    SummaryController-->DraftCard: MSG391 - Draft approved.
     DraftCard-->Actor: MSG391 - Draft approved.
 end
 

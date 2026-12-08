@@ -6,11 +6,11 @@ control ":Minutes Controller" as MinutesController
 control ":Minutes Service" as MinutesService
 participant ":Meeting Access Policy" as MeetingAccessPolicy
 participant ":Minutes Repository" as MinutesRepository
-participant ":Minutes Source Query" as MinutesSources
+participant ":Meeting Repository" as MeetingRepository
 participant ":Meeting Summary Repository" as SummaryRepository
 database ":Database" as Database
 
-Actor->MeetingPage: Select Create draft or Rebuild
+Actor->MeetingPage: Select Create draft or confirm Rebuild (AF-1)
 activate MeetingPage
 
 MeetingPage->MinutesController: Generate meeting minutes
@@ -27,66 +27,46 @@ alt Actor is not the current Chair or Secretary - EX-1
     MinutesService-->MinutesController: MSG397
     MinutesController-->MeetingPage: MSG397
     MeetingPage-->Actor: MSG397 - Only the Chair or Secretary may write the minutes.
-else Actor is Chair or Secretary
-    alt Meeting has not ended - EX-2
-        MinutesService-->MinutesController: MSG398
-        MinutesController-->MeetingPage: MSG398
-        MeetingPage-->Actor: MSG398 - The minutes can be written only after the meeting has ended.
-    else Meeting has ended
-        alt Latest revision is waiting for approval or issued - EX-4
-            MinutesService-->MinutesController: MSG400
-            MinutesController-->MeetingPage: MSG400
-            MeetingPage-->Actor: MSG400 - The minutes have been submitted or issued\nand can no longer be changed.
-        else A draft already exists and rebuild was not confirmed - EX-3
-            MinutesService-->MinutesController: MSG399
-            MinutesController-->MeetingPage: MSG399
-            MeetingPage-->Actor: MSG399 - This meeting already has a minutes draft.
-        else Actor requests a rebuild of a draft correction - EX-6
-            MinutesService-->MinutesController: MSG456
-            MinutesController-->MeetingPage: MSG456
-            MeetingPage-->Actor: MSG456 - A correction cannot be rebuilt from the template.\nCorrect it by hand.
-        else No draft exists or an editable draft is rebuilt - AF-1
-            MinutesService->MinutesSources: Read meeting records, agenda and closed Votes
-            activate MinutesSources
-            MinutesSources->Database: Retrieve the meeting dossier
-            activate Database
-            Database-->MinutesSources: Meeting dossier
-            deactivate Database
-            MinutesSources-->MinutesService: Meeting dossier
-            deactivate MinutesSources
-            MinutesService->SummaryRepository: Read the current AI draft
-            activate SummaryRepository
-            SummaryRepository->Database: Retrieve the current AI draft
-            activate Database
-            Database-->SummaryRepository: Draft / None
-            deactivate Database
-            SummaryRepository-->MinutesService: Draft / None
-            deactivate SummaryRepository
-            alt No finished AI draft - AF-2
-                MinutesService->MinutesService: Fill the fixed template and leave blanks for sections I–III
-            else Unreviewed AI draft - AF-3
-                MinutesService->MinutesService: Fill sections I–III and mark the source as unreviewed
-            else Reviewed AI draft
-                MinutesService->MinutesService: Fill sections I–III from the reviewed draft
-            end
-            MinutesService->MinutesRepository: Save draft minutes
-            activate MinutesRepository
-            MinutesRepository->Database: Insert or update minutes draft
-            activate Database
-            Database-->MinutesRepository: Saved / Save failed
-            deactivate Database
-            MinutesRepository-->MinutesService: Saved draft / Save failed
-            deactivate MinutesRepository
+else Meeting has not ended - EX-2
+    MinutesService-->MinutesController: MSG398
+    MinutesController-->MeetingPage: MSG398
+    MeetingPage-->Actor: MSG398 - The minutes can be written only after the meeting has ended.
+else Latest revision is waiting for approval or issued - EX-4
+    MinutesService-->MinutesController: MSG400
+    MinutesController-->MeetingPage: MSG400
+    MeetingPage-->Actor: MSG400 - The minutes have been submitted or issued\nand can no longer be changed.
+else A draft exists and rebuild was not confirmed - EX-3
+    MinutesService-->MinutesController: MSG399
+    MinutesController-->MeetingPage: MSG399
+    MeetingPage-->Actor: MSG399 - This meeting already has a minutes draft.
+else Actor requests a rebuild of a draft correction - EX-6
+    MinutesService-->MinutesController: MSG456
+    MinutesController-->MeetingPage: MSG456
+    MeetingPage-->Actor: MSG456 - A correction cannot be rebuilt from the template.\nCorrect it by hand.
+else Create a draft or rebuild after confirmation
+    MinutesService->MeetingRepository: Read the meeting dossier, agenda and closed Votes
+    MeetingRepository-->MinutesService: Meeting dossier
+    MinutesService->SummaryRepository: Read the current AI draft, reviewed or not
+    SummaryRepository-->MinutesService: AI draft / None
+    MinutesService->MinutesService: Fill the template from the dossier and available AI draft (BR-130)\nLeave blanks for missing content (AF-2)
 
-            alt The draft could not be saved - EX-5
-                MinutesService-->MinutesController: MSG404
-                MinutesController-->MeetingPage: MSG404
-                MeetingPage-->Actor: MSG404 - Unable to save the minutes. Please try again.
-            else Draft saved
-                MinutesService-->MinutesController: MSG395
-                MinutesController-->MeetingPage: MSG395
-                MeetingPage-->Actor: MSG395 - Minutes draft created.
-            end
+    MinutesService->MinutesRepository: Save new or rebuilt draft
+    activate MinutesRepository
+    MinutesRepository->Database: Insert or update minutes draft
+    Database-->MinutesRepository: Saved / Save failed
+    MinutesRepository-->MinutesService: Saved draft / Save failed
+    deactivate MinutesRepository
+
+    alt Draft could not be saved - EX-5
+        MinutesService-->MinutesController: MSG404
+        MinutesController-->MeetingPage: MSG404
+        MeetingPage-->Actor: MSG404 - Unable to save the minutes. Please try again.
+    else Draft saved
+        MinutesService-->MinutesController: MSG395
+        MinutesController-->MeetingPage: MSG395
+        MeetingPage-->Actor: MSG395 - Minutes draft created.
+        opt Draft uses an unreviewed AI source - AF-3
+            MeetingPage-->Actor: Show unreviewed source and offer review (UC-61)
         end
     end
 end

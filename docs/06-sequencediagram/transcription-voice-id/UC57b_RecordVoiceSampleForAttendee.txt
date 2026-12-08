@@ -16,74 +16,74 @@ activate UsersPage
 UsersPage->CollectionController: Save the voice sample for the person
 activate CollectionController
 
-CollectionController->CollectionService: add(userId, actorId, audio, contentType, personAgreed)
-activate CollectionService
+alt Audio file type is not supported - EX-3
+    CollectionController-->UsersPage: MSG292
+    UsersPage-->Collector: MSG292 - Unsupported audio format. \nUse MP3, M4A, WAV, WebM, or OGG.
+else Supported audio type
+    CollectionController->CollectionService: add(userId, actorId, audio, contentType, personAgreed)
+    activate CollectionService
 
-CollectionService->VoiceRepository: Get the person's consent and collected samples
-activate VoiceRepository
-VoiceRepository->Database: Retrieve consent and collected samples
-activate Database
-Database-->VoiceRepository: Consent and collected samples
-deactivate Database
-VoiceRepository-->CollectionService: Consent and collected samples
-deactivate VoiceRepository
+    CollectionService->VoiceRepository: Get the person's consent and collected samples
+    activate VoiceRepository
+    VoiceRepository->Database: Retrieve consent and collected samples
+    activate Database
+    Database-->VoiceRepository: Consent and collected samples
+    deactivate Database
+    VoiceRepository-->CollectionService: Consent and collected samples
+    deactivate VoiceRepository
 
-alt Person has not agreed under the current terms - EX-1
-    CollectionService-->CollectionController: MSG475
-    CollectionController-->UsersPage: MSG475
-    UsersPage-->Collector: MSG475 - This person has not agreed to Voice ID under the current terms.\nThey can enable it on the My voice page.
-else Collector did not confirm agreement for this take - EX-4
-    CollectionService-->CollectionController: MSG483
-    CollectionController-->UsersPage: MSG483
-    UsersPage-->Collector: MSG483 - Confirm the person agreed to this recording.
-else Person already has 5 collected samples - EX-2
-    CollectionService-->CollectionController: MSG476
-    CollectionController-->UsersPage: MSG476
-    UsersPage-->Collector: MSG476 - This person already has 5 collected voice samples. \nDelete a collected sample before recording a new one.
-else Samples may be added
-    CollectionService->SpeechEngine: Check the sample and make its voiceprint
-    activate SpeechEngine
-    SpeechEngine-->CollectionService: Voiceprint / Sample rejected / Unavailable
-    deactivate SpeechEngine
+    alt Person has not agreed under the current terms - EX-1
+        CollectionService-->CollectionController: MSG475
+        CollectionController-->UsersPage: MSG475
+        UsersPage-->Collector: MSG475 - This person has not agreed to Voice ID under the current terms.\nThey can enable it on the My voice page.
+    else Collector did not confirm agreement for this take - EX-4
+        CollectionService-->CollectionController: MSG483
+        CollectionController-->UsersPage: MSG483
+        UsersPage-->Collector: MSG483 - Confirm the person agreed to this recording.
+    else Person already has 5 collected samples - EX-2
+        CollectionService-->CollectionController: MSG476
+        CollectionController-->UsersPage: MSG476
+        UsersPage-->Collector: MSG476 - This person already has 5 collected voice samples. \nDelete a collected sample before recording a new one.
+    else Samples may be added
+        CollectionService->SpeechEngine: Check the sample and make its voiceprint
+        activate SpeechEngine
+        SpeechEngine-->CollectionService: Voiceprint / Sample rejected / Unavailable
+        deactivate SpeechEngine
 
-    alt Audio type is not supported - EX-3
-        CollectionService-->CollectionController: MSG292
-        CollectionController-->UsersPage: MSG292
-        UsersPage-->Collector: MSG292 - Unsupported audio format. \nUse MP3, M4A, WAV, WebM, or OGG.
-    else Recording fails the quality rules - EX-3
-        CollectionService-->CollectionController: MSG309
-        CollectionController-->UsersPage: MSG309
-        UsersPage-->Collector: MSG309 - Voice sample did not meet quality requirements. \nPlease read the full sample text clearly.
-    else Speech recognition service is unavailable - EX-5
-        CollectionService-->CollectionController: MSG312
-        CollectionController-->UsersPage: MSG312
-        UsersPage-->Collector: MSG312 - Speech recognition service is currently unavailable. \nPlease try again later.
-    else Voiceprint made
-        CollectionService->Protector: Protect the voiceprint and the recording
-        activate Protector
-        Protector-->CollectionService: Protected voiceprint and recording
-        deactivate Protector
+        alt Recording fails the quality rules - EX-3
+            CollectionService-->CollectionController: MSG309
+            CollectionController-->UsersPage: MSG309
+            UsersPage-->Collector: MSG309 - Voice sample did not meet quality requirements. \nPlease read the full sample text clearly.
+        else Speech recognition service is unavailable - EX-5
+            CollectionService-->CollectionController: MSG312
+            CollectionController-->UsersPage: MSG312
+            UsersPage-->Collector: MSG312 - Speech recognition service is currently unavailable. \nPlease try again later.
+        else Voiceprint made
+            CollectionService->Protector: Protect the voiceprint and the recording
+            activate Protector
+            Protector-->CollectionService: Protected voiceprint and recording
+            deactivate Protector
 
-        CollectionService->VoiceRepository: Save the sample and notify the person
-        activate VoiceRepository
-        VoiceRepository->Database: Insert voice sample and notification
-        activate Database
-        Database-->VoiceRepository: Saved
-        deactivate Database
-        VoiceRepository-->CollectionService: Saved
-        deactivate VoiceRepository
+            CollectionService->VoiceRepository: Save the sample and notify the person
+            activate VoiceRepository
+            VoiceRepository->Database: Insert voice sample and notification
+            activate Database
+            Database-->VoiceRepository: Saved
+            deactivate Database
+            VoiceRepository-->CollectionService: Saved
+            deactivate VoiceRepository
 
-        CollectionService->AuditService: Record the new collected sample
-        activate AuditService
-        AuditService-->CollectionService: Entry saved
-        deactivate AuditService
+            CollectionService->AuditService: Record the new collected sample
+            activate AuditService
+            AuditService-->CollectionService: Entry saved
+            deactivate AuditService
 
-        CollectionService-->CollectionController: MSG473
-        CollectionController-->UsersPage: MSG473
-        UsersPage-->Collector: MSG473 - Voice sample recorded for the attendee.
+            CollectionService-->CollectionController: MSG473
+            CollectionController-->UsersPage: MSG473
+            UsersPage-->Collector: MSG473 - Voice sample recorded for the attendee.
+        end
     end
+    deactivate CollectionService
 end
-
-deactivate CollectionService
 deactivate CollectionController
 deactivate UsersPage

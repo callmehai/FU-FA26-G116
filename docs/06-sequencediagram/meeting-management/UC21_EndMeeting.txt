@@ -42,10 +42,7 @@ else Eligible
     deactivate MeetingRepository
 
     opt Online or Hybrid Meeting
-        MeetingService->Room: Close the room after status and history are saved (BR-025)
-        activate Room
-        Room-->MeetingService: Room closed
-        deactivate Room
+        MeetingService->Room: Request room closure after saving the Ended state (BR-025)
     end
 
     MeetingService-->MeetingController: End successful

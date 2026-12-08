@@ -61,6 +61,10 @@ else Last page reached
             ReadService-->DocumentController: MSG225 - This vote is no longer accepting ballots.
             DocumentController-->DocumentViewer: MSG225 - This vote is no longer accepting ballots.
             DocumentViewer-->User: MSG225 - This vote is no longer accepting ballots.
+        else First confirmation and last-page flag is missing or false - EX-1
+            ReadService-->DocumentController: MSG254
+            DocumentController-->DocumentViewer: MSG254
+            DocumentViewer-->User: MSG254 - Scroll to the last page before confirming.
         else Eligible voter of an Open Vote
             ReadService->ReadConfirmationRepository: Save the confirmation (kept if already confirmed - AF-1)
             activate ReadConfirmationRepository
