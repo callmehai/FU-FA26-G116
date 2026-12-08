@@ -8,6 +8,7 @@ Tài liệu được lập theo nhận xét của Hội đồng Review cấp Kho
 
 | Tệp | Nội dung |
 |---|---|
+| [AI_Development_Workflow.docx](AI_Development_Workflow.docx) | Bản DOCX tiếng Anh cho hội đồng, cùng mẫu bìa, footer và mục lục với Report 2: tự chứa (không trỏ sang tài liệu khác), số liệu đo tại commit `65a059e6`, link thẳng tới PR, ticket Jira và CI làm bằng chứng. Sửa trực tiếp trong Word; nội dung bám theo `01-quy-trinh-su-dung-ai.md` |
 | [01-quy-trinh-su-dung-ai.md](01-quy-trinh-su-dung-ai.md) | Quy trình 8 bước bám theo [DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md), bảng phân vai Người–AI, bộ tài liệu requirement đầu vào, 12 skills, 4 subagents, 4 prompt mẫu và 3 case study bằng chứng thật |
 | [ai-workflow.drawio](ai-workflow.drawio) | Sơ đồ quy trình 4 swimlane (nguồn draw.io có thể chỉnh sửa) |
 | [ai-workflow.png](ai-workflow.png) | Ảnh xuất độ nét cao của sơ đồ quy trình (dùng cho tài liệu và slide bảo vệ `SCRUM-216`) |
