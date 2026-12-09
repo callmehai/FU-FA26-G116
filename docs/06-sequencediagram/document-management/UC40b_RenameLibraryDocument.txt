@@ -32,9 +32,9 @@ alt Document is missing or no longer belongs to the actor - EX-1
 
 else Document is available
     alt Document name is invalid - EX-2
-        DocumentService-->DocumentController: MSG347 - The document name is not valid. It must not be blank and must keep the .pdf or .docx extension of the file.
-        DocumentController-->LibraryScreen: MSG347 - The document name is not valid. It must not be blank and must keep the .pdf or .docx extension of the file.
-        LibraryScreen-->Actor: MSG347 - The document name is not valid. It must not be blank and must keep the .pdf or .docx extension of the file.
+        DocumentService-->DocumentController: MSG347 - The document name is not valid. It must not be blank and must keep the .pdf, .docx or .xlsx extension of the file.
+        DocumentController-->LibraryScreen: MSG347 - The document name is not valid. It must not be blank and must keep the .pdf, .docx or .xlsx extension of the file.
+        LibraryScreen-->Actor: MSG347 - The document name is not valid. It must not be blank and must keep the .pdf, .docx or .xlsx extension of the file.
 
     else Document name is valid
         DocumentService->DocumentRepository: Save the new library document name only,\nleaving the file content and names already copied into Meetings unchanged

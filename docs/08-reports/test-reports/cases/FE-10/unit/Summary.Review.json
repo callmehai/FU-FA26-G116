@@ -9,29 +9,32 @@
       "method": "SummaryService.ReviewAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-      "line": 161,
+      "line": 159,
       "cases": [
         {
           "id": "UTC001",
           "preconditions": [
             "A Ready draft exists; actor is the current secretary."
           ],
-          "inputs": "meetingId: a meeting with a Ready draft; actorId: its current secretary.",
+          "inputs": "meetingId: a meeting with a Ready draft; actorId: its current secretary; confirmed: true.",
           "return": "Success with the fresh state (MSG391 \"Đã duyệt dự thảo.\"); the draft is marked reviewed with reviewer and time, and other readers may see it from now on.",
           "exception": "N/A",
-          "log": "Saved: reviewer and review time on the draft.",
+          "log": "Saved: reviewer and review time on the draft; audit row \"summary.reviewed\" naming the reviewer, saved with the mark.",
           "type": "Normal",
           "note": "UC-61 · BR-126, BR-127 · MSG391",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
           "preconditions": [
             "No draft exists yet; actor is the current secretary."
           ],
-          "inputs": "meetingId: a meeting without a draft; actorId: its current secretary.",
+          "inputs": "meetingId: a meeting without a draft; actorId: its current secretary; confirmed: true.",
           "return": "Failure NotDrafted (MSG390); nothing is marked.",
           "exception": "N/A",
           "log": "N/A",
@@ -39,14 +42,17 @@
           "note": "UC-61 · MSG390",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
           "preconditions": [
             "A Ready draft exists; actor takes part but is neither chair nor secretary."
           ],
-          "inputs": "meetingId: a meeting with a Ready draft; actorId: an ordinary member.",
+          "inputs": "meetingId: a meeting with a Ready draft; actorId: an ordinary member; confirmed: true.",
           "return": "Failure Forbidden (MSG385); nothing is marked.",
           "exception": "N/A",
           "log": "N/A",
@@ -54,7 +60,28 @@
           "note": "UC-61 · BR-126, BR-127 · MSG385",
           "round1": "Passed",
           "date1": "2026-10-30",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC004",
+          "preconditions": [
+            "A Ready draft exists, not yet reviewed; actor is the current secretary."
+          ],
+          "inputs": "meetingId: a meeting with a Ready draft; actorId: its current secretary; confirmed: false.",
+          "return": "Failure NotConfirmed (MSG486); nothing is marked.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-61 · MSG486",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

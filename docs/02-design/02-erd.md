@@ -12,9 +12,9 @@ Tài liệu này mô tả **mô hình dữ liệu khái niệm/logic mục tiêu
 [ảnh toàn bộ mô hình](../13-erd/chen/trustcabinet-erd-chen.drawio.png). Một ảnh chứa toàn bộ
 35 thực thể hình chữ nhật và 59 quan hệ hình thoi; action trong hình thoi dùng tiếng Anh.
 Bản dạng bảng ở [13-erd/muc-tieu](../13-erd/muc-tieu/README.md) vẽ lại theo code ngày 15/11/2026
-(sinh từ EF model snapshot bằng `scripts/draw_erd.py`): đủ 43 bảng lúc đó — 37 thực thể (kể cả `AiProviderSetting`, nay đã bỏ), bốn bảng nối
-`MeetingDocumentAgendaItem`, `VoteEligibleVoter`, `VoteDocument`, `DocumentReadConfirmation`, và hai bảng
-kỹ thuật `MeetingInvitationDispatch`, `GuestVerificationChallenge`.
+(sinh từ EF model snapshot bằng `scripts/draw_erd.py`): 42 bảng lúc đó — 37 thực thể (kể cả `AiProviderSetting`, nay đã bỏ), bốn bảng nối
+`MeetingDocumentAgendaItem`, `VoteEligibleVoter`, `VoteDocument`, `DocumentReadConfirmation`, và bảng
+kỹ thuật `GuestVerificationChallenge`.
 Bội số thể hiện bằng đầu nối crow’s foot, không ghi số trên đường nối. Sơ đồ bỏ thuộc tính
 để tập trung vào thực thể và quan hệ, bố trí quanh Meeting và User theo DB design hiện có.
 [Bản dạng bảng](../13-erd/muc-tieu/README.md) được giữ để đối chiếu các thuộc tính và thiết kế dữ liệu.
@@ -64,7 +64,7 @@ Các trạng thái dưới đây nói về code/schema hiện tại. `NOT IMPLEM
 | Transcript | Transcript của Recording | IMPLEMENTED | Tối đa một cho mỗi Recording. |
 | TranscriptSegment | Đoạn transcript | IMPLEMENTED | Giữ. `SpeakerAssignedById`/`SpeakerAssignedAt` (có thể null): Thư ký chuyển câu sang giọng khác, để chuyển chữ lại chuyển câu thêm lần nữa ([ADR-0077](../05-decisions/0077-giu-phan-sua-tay-khi-go-bang-lai.md)). `WordStartsMs` (`bigint[]`, có thể null): mốc bắt đầu của từng từ do worker đo, để bản gỡ băng tô theo từng từ khi phát; xoá khi Thư ký sửa chữ. `WordConfidence` (`integer[]`, có thể null): độ chắc của máy nhận dạng với từng từ (0–100, lấy token kém chắc nhất của từ), để FE tô vàng nhạt từ máy không chắc; cùng quy tắc null như `WordStartsMs` (họp thử 21/11/2026). |
 | TranscriptSpeaker | Một giọng trong bản gỡ băng và người được gán tên (SCRUM-35) | IMPLEMENTED (migration `TranscriptSpeakerGuest`) | `TranscriptId`, `Label` (SPEAKER_00…), `SpeechMs`; máy gợi ý `SuggestedUserId` + `SuggestionScore`, và từ 03/11/2026 (ADR-0045) tự **điền** `AssignedUserId` khi điểm khớp đạt ngưỡng tự gán (mặc định 0,75) và người đó đã đồng ý thông báo 1.2; Thư ký gán hoặc đổi sang `AssignedUserId` **hoặc** `AssignedGuestId` (Khách còn lời mời). `AssignedById` rỗng nghĩa là máy điền, có người là Thư ký điền; cờ `autoAssigned` chỉ có trong phản hồi API, không lưu. Không lưu vector giọng. |
-| MeetingMinutes | Phiên bản biên bản | IMPLEMENTED (migration `MinutesApproval`) | Trạng thái `Draft`/`WaitingApproval`/`Rejected`/`Issued`/`Superseded` theo luồng SCRUM-33 đã chốt: Thư ký gửi duyệt, Chủ tọa duyệt là ban hành, trả lại kèm lý do (`RejectionReason`, tối đa 2.000 ký tự); `SubmittedById`, `ReturnedById`, `ReturnedAt` ghi ai gửi, ai trả lại. Không ghi đè bản đã ban hành: đính chính là revision mới trỏ `SupersedesId` về bản cũ, bản cũ thành `Superseded` khi bản mới ban hành. Không ký số theo PO 14/11/2026 (SCRUM-37 đóng); bảng `minutes_signatures` đã xoá (migration `DropMinutesSignature`). |
+| MeetingMinutes | Phiên bản biên bản | IMPLEMENTED (migration `MinutesApproval`) | Trạng thái `Draft`/`WaitingApproval`/`Rejected`/`Issued`/`Superseded` theo luồng SCRUM-33 đã chốt: Thư ký gửi duyệt, Chủ tọa duyệt là ban hành, trả lại kèm lý do (`RejectionReason`, tối đa 2.000 ký tự); `SubmittedById`, `ReturnedById`, `ReturnedAt` ghi ai gửi, ai trả lại; `LastEditedById` (migration `MinutesLastEditor`, 03/12/2026) ghi ai viết nội dung gần nhất — Chủ tọa tự sửa thì ban hành không cần Thư ký gửi trước. Không ghi đè bản đã ban hành: đính chính là revision mới trỏ `SupersedesId` về bản cũ, bản cũ thành `Superseded` khi bản mới ban hành. Không ký số theo PO 14/11/2026 (SCRUM-37 đóng); bảng `minutes_signatures` đã xoá (migration `DropMinutesSignature`). |
 | MeetingSummary | Dự thảo AI hiện hành của cuộc họp (SCRUM-36, [ADR-0054](../05-decisions/0054-ai-du-thao-bien-ban-chay-tai-cho.md)) | IMPLEMENTED (migration `AiMeetingSummaryJob`) | Tối đa một mỗi Meeting. `Content` là JSON 3 mục I–III và khoảng giờ lời thoại của từng phần. `Status` Queued/Running/Ready/Failed là hàng chờ của máy AI (`RequestedById`, `RequestedAt`, `ErrorMessage`). Duyệt = `ReviewedById`/`ReviewedAt`: trước đó chỉ Chủ toạ, Thư ký thấy; sửa (`EditedById`, `EditedAt`) thì bỏ duyệt. Duyệt và công bố gộp làm một bước, khác dự kiến cũ (Draft/Approved/Published). |
 | EmailMessage | Bản ghi gửi email/outbox | IMPLEMENTED | Giữ khóa chống trùng và thông tin thử gửi lại; id thư phía Resend và kết quả giao thư từ webhook ([ADR-0031](../05-decisions/0031-gui-email-qua-resend.md)). |
 | AuditLogEntry | Bằng chứng kiểm toán nghiệp vụ | IMPLEMENTED | Chỉ ghi thêm. |
@@ -251,7 +251,7 @@ erDiagram
         uuid Id PK
         string StorageKey "khoá object trên kho tệp: stored-files/{Id}"
         string OriginalFileName "tên lúc tải lên; còn lại khi dòng kho và dòng cuộc họp đã mất"
-        string ContentType "PDF|DOCX, xác định theo nội dung thật"
+        string ContentType "PDF|DOCX|XLSX, xác định theo nội dung thật"
         bigint ByteSize
         string ContentSha256
         int PageCount "nullable; chỉ PDF"
@@ -286,7 +286,7 @@ erDiagram
     }
 ```
 
-Tài liệu **không có phiên bản** ([ADR-0018](../05-decisions/0018-tai-lieu-khong-phien-ban-chi-giu-tham-chieu.md)). Mỗi lần tải lên tạo một `StoredFile` bất biến; dòng trong kho cá nhân (`Document`) và dòng trong cuộc họp (`MeetingDocument`) chỉ tham chiếu tới nó, gắn vào cuộc họp không chép byte. Muốn đổi nội dung thì tải file mới, gắn vào, gỡ file cũ. Xoá khỏi kho chỉ xoá dòng `Document`; cuộc họp vẫn đọc được vì giữ tham chiếu riêng. Job nền định kỳ xoá object của `StoredFile` không còn dòng `Document` nào và không còn `MeetingDocument` đang hiệu lực (`RemovedAt` null), rồi đánh dấu `PurgedAt`. Byte lưu trên kho tệp S3 tự host (SeaweedFS), một bucket private, mọi lượt tải lên và đọc đều đi qua backend ([deploy/README.md §9](../../deploy/README.md)); vì vậy ERD không cần cột bucket hay URL. Server không chuyển đổi file; trình duyệt dựng bản xem (PDF từng trang bằng pdf.js, DOCX liền một khối bằng `docx-preview`). Kho có thư mục như AI-eCabinet; tải thẳng từ máy vào cuộc họp thì dòng kho vào thư mục `<tên cuộc họp> - dd/mm/yyyy` của người tải (`Folder.MeetingId`). Comment trỏ vào MeetingDocument để giữ đúng meeting context.
+Tài liệu **không có phiên bản** ([ADR-0018](../05-decisions/0018-tai-lieu-khong-phien-ban-chi-giu-tham-chieu.md)). Mỗi lần tải lên tạo một `StoredFile` bất biến; dòng trong kho cá nhân (`Document`) và dòng trong cuộc họp (`MeetingDocument`) chỉ tham chiếu tới nó, gắn vào cuộc họp không chép byte. Muốn đổi nội dung thì tải file mới, gắn vào, gỡ file cũ. Xoá khỏi kho chỉ xoá dòng `Document`; cuộc họp vẫn đọc được vì giữ tham chiếu riêng. Job nền định kỳ xoá object của `StoredFile` không còn dòng `Document` nào và không còn `MeetingDocument` đang hiệu lực (`RemovedAt` null), rồi đánh dấu `PurgedAt`. Byte lưu trên kho tệp S3 tự host (SeaweedFS), một bucket private, mọi lượt tải lên và đọc đều đi qua backend ([deploy/README.md §9](../../deploy/README.md)); vì vậy ERD không cần cột bucket hay URL. Server không chuyển đổi file; trình duyệt dựng bản xem (PDF từng trang bằng pdf.js, DOCX liền một khối bằng `docx-preview`, XLSX thành bảng từng sheet bằng `jszip`, ADR-0102). Kho có thư mục như AI-eCabinet; tải thẳng từ máy vào cuộc họp thì dòng kho vào thư mục `<tên cuộc họp> - dd/mm/yyyy` của người tải (`Folder.MeetingId`). Comment trỏ vào MeetingDocument để giữ đúng meeting context.
 
 > **Cụm tài liệu đã khớp target từ SCRUM-107** (migration `MeetingDocumentsOnStoredFiles`): kho cá nhân
 > ([ADR-0006](../05-decisions/0006-kho-tai-lieu-ca-nhan-va-quyen-doc.md)), `MeetingDocument` gắn vào cuộc họp,
@@ -528,6 +528,7 @@ erDiagram
         timestamptz BuiltFromDraftAt "nullable; dự thảo AI dùng lúc tạo (SCRUM-32)"
         string Status "Draft|WaitingApproval|Rejected|Issued|Superseded"
         uuid CreatedById FK
+        uuid LastEditedById FK "nullable; người viết nội dung gần nhất — Chủ tọa sửa cuối thì ban hành thẳng (migration MinutesLastEditor, 03/12/2026)"
         uuid SubmittedById FK "nullable; Thư ký gửi duyệt (SCRUM-33)"
         timestamptz SubmittedAt "nullable"
         uuid ApprovedById FK "nullable; Chủ tọa duyệt là ban hành"

@@ -34,7 +34,7 @@ Bổ sung ngày 30/10/2026 (BA Final Review FE-09/FE-10): tổ chức lại theo
 
 Bổ sung ngày 13/11/2026 (BA Final Review SCRUM-152, ADR-0060): **UC-57** Collect Voice Samples for Attendees (UC-57a–UC-57d) — Thư ký thu giọng mẫu hộ bằng micro phòng họp cho người dự đã đồng ý Voice ID theo thông báo 1.3; mẫu thu hộ thuộc về người được thu, mỗi bộ (tự thu / thu hộ) tối đa 5 mẫu dưới một lần đồng ý.
 
-Bổ sung ngày 22/11/2026 (note 58, PR #466–#471, #473, #474, #476; ADR-0072–ADR-0076, chờ PO duyệt ADR-0074/0076): **UC-57** chuyển thành người có quyền "Thu giọng mẫu hộ" (mặc định Quản trị viên) thu ở màn Quản trị → Người dùng, cần đồng ý thường trực 1.4+ và xác nhận của người được thu cho từng lần thu (thiếu xác nhận → `400 MSG483`); bỏ đường Thư ký thu trong cuộc họp, bỏ giới hạn 5 mẫu mỗi người thu (giữ 50 mẫu mỗi người, `MSG476`; `MSG477` ngừng dùng). Thông báo Voice ID hiện tại 1.5. Ngưỡng tách người nói/gợi ý: 0,72/0,8 và 0,6/0,05/0,7/0,7/0,8, tự gán 0,6. Chỉ còn 3 vai trò hệ thống (Thành viên, Phê duyệt viên, Quản trị viên); Chủ toạ/Thư ký chỉ là vai trò trong cuộc họp; bỏ quyền "Soạn biên bản".
+Bổ sung ngày 22/11/2026 (note 58, PR #466–#471, #473, #474, #476; ADR-0072–ADR-0076, chờ PO duyệt ADR-0074/0076): **UC-57** chuyển thành người có quyền "Thu giọng mẫu hộ" (mặc định Quản trị viên) thu ở màn Quản trị → Người dùng, cần đồng ý thường trực 1.4+ và xác nhận của người được thu cho từng lần thu (thiếu xác nhận → `400 MSG483`); bỏ đường Thư ký thu trong cuộc họp, bỏ giới hạn 5 mẫu mỗi người thu (giữ 50 mẫu mỗi người, `MSG476`; `MSG477` ngừng dùng). Từ 23/11/2026 giới hạn chuyển thành 5 mẫu thu hộ cho mỗi người, tính riêng với bộ 5 mẫu tự thu. Thông báo Voice ID hiện tại 1.5. Ngưỡng tách người nói/gợi ý: 0,72/0,8 và 0,6/0,05/0,7/0,7/0,8, tự gán 0,6. Chỉ còn 3 vai trò hệ thống (Thành viên, Phê duyệt viên, Quản trị viên); Chủ toạ/Thư ký chỉ là vai trò trong cuộc họp; bỏ quyền "Soạn biên bản".
 
 ## Các quyết định đã áp dụng
 
@@ -187,15 +187,15 @@ Cột **Đặc tả**: *Đã đặc tả* = Report 3 có bảng đặc tả; *Pl
 
 | UC | Tên | Actor | Đặc tả | Quan hệ |
 |---|---|---|---|---|
-| UC-35 | Xem tài liệu cuộc họp *(View Meeting Documents)* — UC-35a Xem danh sách, UC-35b Xem trước/tải về; quyền đọc theo quyền xem Meeting. `Secret` không tải về; UC-32b cũ vẫn bỏ | Người có quyền xem Meeting, gồm Guest có lời mời đã xác minh còn hiệu lực | Đã đặc tả các UC con | Nối thẳng actor; Guest qua UC-04; nền của UC-38 |
-| UC-36 | Quản lý tài liệu cuộc họp *(Manage Meeting Documents)* — UC-36a Thêm một hoặc nhiều tài liệu cùng lần, UC-36b Gắn vào mục (tái cấp theo ADR-0020), UC-36c Gỡ khỏi cuộc họp, UC-36d Bỏ gắn một mục; khoá khi Meeting kết thúc. Nhóm tài liệu thêm cùng lần thành công toàn bộ hoặc không thêm tài liệu nào | Chair, Secretary hiện hành có quyền xem Meeting | Đã đặc tả bốn UC con | Nối thẳng actor |
+| UC-35 | Xem tài liệu cuộc họp *(View Meeting Documents)* — UC-35a Xem danh sách, UC-35b Xem trước/tải về; quyền đọc theo quyền xem Meeting. `Secret` không tải về; xem và bản tải về đều có watermark tên, email người đọc và giờ (SCRUM-286, ADR-0103); UC-32b cũ vẫn bỏ | Người có quyền xem Meeting, gồm Guest có lời mời đã xác minh còn hiệu lực | Đã đặc tả các UC con | Nối thẳng actor; Guest qua UC-04; nền của UC-38 |
+| UC-36 | Quản lý tài liệu cuộc họp *(Manage Meeting Documents)* — UC-36a Thêm một hoặc nhiều tài liệu cùng lần (PDF, DOCX hoặc XLSX — SCRUM-285, ADR-0102), UC-36b Gắn vào mục (tái cấp theo ADR-0020), UC-36c Gỡ khỏi cuộc họp, UC-36d Bỏ gắn một mục; khoá khi Meeting kết thúc. Nhóm tài liệu thêm cùng lần thành công toàn bộ hoặc không thêm tài liệu nào | Chair, Secretary hiện hành có quyền xem Meeting | Đã đặc tả bốn UC con | Nối thẳng actor |
 | UC-37 | Xem kho tài liệu cá nhân *(View Personal Document Library)* | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả | Nối thẳng actor |
 | UC-37a | Xem kho cá nhân của tài khoản đã vô hiệu hoá *(View a Deactivated Account’s Personal Library)* — Quản trị viên chỉ đọc, mỗi lần đọc ghi nhật ký kiểm toán (BR-085, BR-009–BR-011) | System Admin | Đã đặc tả | Nối thẳng actor |
 | UC-38 | Bình luận tài liệu cuộc họp *(Comment on Meeting Document)* — người có quyền đọc được bình luận trước khi Meeting kết thúc; sau đó chỉ đọc | System Admin, Member, Approver, Chair, Secretary, Participant, Guest có quyền xem Meeting | Đã đặc tả | `<<extend>>` UC-35 |
-| UC-39 | Tải tài liệu lên kho cá nhân *(Upload Document to Personal Library)* — một hoặc nhiều PDF/DOCX cùng lần (tối đa 10 tệp / 100 MB mỗi lần, 10 MB mỗi tệp — họp 19/11/2026; tổng kho cả hệ thống 250 GB — ADR-0084), vào thư mục đang chọn; cả nhóm thành công hoặc không thêm tài liệu nào | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả | Nối thẳng actor |
-| UC-40 | Quản lý tài liệu trong kho *(Manage Personal Documents)* — gồm UC-40a Xoá khỏi kho (tài liệu đã gắn vào cuộc họp vẫn giữ nguyên), UC-40b Đổi tên, UC-40c Chuyển thư mục | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả các UC con | Nối thẳng actor |
+| UC-39 | Tải tài liệu lên kho cá nhân *(Upload Document to Personal Library)* — một hoặc nhiều PDF/DOCX/XLSX cùng lần (tối đa 10 tệp / 100 MB mỗi lần, 10 MB mỗi tệp — họp 19/11/2026; tổng kho cả hệ thống 250 GB — ADR-0084), vào thư mục đang chọn; cả nhóm thành công hoặc không thêm tài liệu nào | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả | Nối thẳng actor |
+| UC-40 | Quản lý tài liệu trong kho *(Manage Personal Documents)* — gồm UC-40a Xoá khỏi kho (tài liệu đã gắn vào cuộc họp vẫn giữ nguyên), UC-40b Đổi tên (giữ đuôi .pdf/.docx/.xlsx), UC-40c Chuyển thư mục | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả các UC con | Nối thẳng actor |
 | UC-41 | Quản lý thư mục kho *(Manage Library Folders)* — gồm UC-41a Tạo, UC-41b Đổi tên, UC-41c Chuyển, UC-41d Xoá thư mục rỗng; lồng tối đa 5 cấp | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả các UC con | Nối thẳng actor |
-| UC-42 | Xác nhận đã đọc tài liệu biểu quyết *(Confirm Document Read)* — cuộn tới trang cuối rồi xác nhận; bắt buộc trước khi bỏ phiếu | Chair, Secretary, Participant, Guest có quyền bỏ phiếu | Đã đặc tả | Nối thẳng actor; điều kiện của UC-65 (PRE-5) |
+| UC-42 | Xác nhận đã đọc tài liệu biểu quyết *(Confirm Document Read)* — cuộn tới trang cuối (tệp XLSX: cuối trang tính đang xem, PO chốt 07/12/2026) rồi xác nhận; bắt buộc trước khi bỏ phiếu | Chair, Secretary, Participant, Guest có quyền bỏ phiếu | Đã đặc tả | Nối thẳng actor; điều kiện của UC-65 (PRE-5) |
 
 ## FE-08 — Phòng họp trực tuyến *(Online Meeting Room Management)*
 
@@ -208,7 +208,7 @@ Cột **Đặc tả**: *Đã đặc tả* = Report 3 có bảng đặc tả; *Pl
 | UC-47 | Điều phối phòng họp *(Moderate Meeting Room)* — chỉ tắt mic người khác, một chiều | Chair hiện hành | Đã đặc tả | Nối thẳng actor, khi đã kết nối |
 | UC-48 | Chat trong phòng *(Use In-room Chat)* | User đang trong phòng | Đã đặc tả | Nối thẳng actor, khi đã kết nối |
 | UC-49 | Giữ cuộc họp trong cửa sổ nổi *(Keep Meeting in a Floating Window)* | User đang trong phòng | Đã đặc tả | `<<extend>>` UC-43 |
-| UC-50 | Đăng ký phát biểu *(Register to Speak)* — giơ tay, Chủ toạ mời từng người, phát biểu theo lượt | Chair, Secretary, Participant, Guest trong phòng; Chair mời | Đã đặc tả (yêu cầu, chưa cài) | `<<extend>>` UC-43 |
+| UC-50 | Đăng ký phát biểu *(Register to Speak)* — giơ hoặc hạ tay, Chủ toạ sắp xếp hàng chờ, từ chối hoặc mời từng người phát biểu | Chair, Secretary, Participant, Guest trong phòng; Chair điều phối | Đã đặc tả và triển khai | `<<extend>>` UC-43 |
 
 ## FE-09 — Ghi âm cuộc họp *(Meeting Recording)*
 
@@ -229,7 +229,7 @@ Cột **Đặc tả**: *Đã đặc tả* = Report 3 có bảng đặc tả; *Pl
 | UC-60 | Chỉnh tóm tắt *(Edit Meeting Summary)* — lưu là mất dấu đã duyệt, phải duyệt lại | Chair, Secretary | Đã đặc tả | Nối thẳng actor |
 | UC-61 | Duyệt tóm tắt *(Approve Meeting Summary)* — từ đây người dự họp khác đọc được | Chair, Secretary | Đã đặc tả | Nối thẳng actor |
 | UC-51 cũ | Công bố tóm tắt *(Publish Meeting Summary)* — bước riêng sau khi duyệt | Secretary | Bỏ/retired (tạm giữ số, sau đánh số lại) | — (đã bỏ) |
-| UC-56 | Quản lý nhận diện giọng nói cá nhân *(Manage My Voice ID)* — gồm UC-56a Xem thông tin giọng nói (có tab "Người khác thu hộ"), UC-56b Xác nhận đồng ý Voice ID (thông báo 1.5; "cho phép người khác thu" = đồng ý ≥ 1.4), UC-56c Thu âm mẫu giọng (tối đa 5 mẫu tự thu, 6–60s; mẫu thu hộ tối đa 50, tính riêng), UC-56d Nghe lại mẫu giọng (cả hai bộ, chỉ chính chủ), UC-56e Xoá mẫu giọng, UC-56f Rút đồng ý Voice ID (xoá ngay cả hai bộ mẫu và mọi gợi ý) | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả các UC con | Nối thẳng actor |
+| UC-56 | Quản lý nhận diện giọng nói cá nhân *(Manage My Voice ID)* — gồm UC-56a Xem thông tin giọng nói (có tab "Người khác thu hộ"), UC-56b Xác nhận đồng ý Voice ID (thông báo 1.5; "cho phép người khác thu" = đồng ý ≥ 1.4), UC-56c Thu âm mẫu giọng (tối đa 5 mẫu tự thu, 6–60s; mẫu thu hộ tối đa 5, tính riêng), UC-56d Nghe lại mẫu giọng (cả hai bộ, chỉ chính chủ), UC-56e Xoá mẫu giọng, UC-56f Rút đồng ý Voice ID (xoá ngay cả hai bộ mẫu và mọi gợi ý) | System Admin, Member, Approver, Chair, Secretary, Participant | Đã đặc tả các UC con | Nối thẳng actor |
 | UC-57 | Thu giọng mẫu hộ *(Collect Voice Samples for Attendees)* — gồm UC-57a Xem danh sách thu hộ, UC-57b Thu mẫu giọng cho người khác (cần quyền Thu giọng mẫu hộ, ở màn Quản trị → Người dùng, cần đồng ý thường trực ≥ 1.4 và xác nhận từng lần thu, thiếu xác nhận → `400 MSG483`), UC-57c Nghe lại mẫu đã thu (ghi nhật ký), UC-57d Xoá mẫu đã thu | Voice sample collection permission holder (mặc định Administrator) | Đã đặc tả các UC con (SCRUM-152, sửa note 58) | Nối thẳng actor |
 
 ## FE-11 — Biểu quyết *(Voting Management)*
@@ -249,10 +249,10 @@ Cột **Đặc tả**: *Đã đặc tả* = Report 3 có bảng đặc tả; *Pl
 | UC | Tên | Actor | Đặc tả | Quan hệ |
 |---|---|---|---|---|
 | UC-69 | Xem biên bản *(View Meeting Minutes)* — bản nháp, chờ duyệt, bị trả lại chỉ Chủ tọa/Thư ký; bản đã ban hành (và bản cũ) cho mọi người đọc được cuộc họp, trừ Khách; tải Word/PDF trừ họp Mật (BR-139) | Chair, Secretary, Participant | Đã đặc tả | Nối thẳng actor |
-| UC-70 | Sinh bản nháp biên bản *(Generate Meeting Minutes)* — một mẫu cố định (Mẫu 1.4 NĐ30), điền từ hồ sơ cuộc họp + dự thảo đã duyệt | Chair, Secretary | Đã đặc tả | Nối thẳng actor |
+| UC-70 | Sinh bản nháp biên bản *(Generate Meeting Minutes)* — một mẫu cố định (Mẫu 1.4 NĐ30), điền từ hồ sơ cuộc họp và dùng dự thảo AI nếu có, kể cả khi chưa duyệt | Chair, Secretary | Đã đặc tả | Nối thẳng actor |
 | UC-71 | Chỉnh biên bản *(Edit Meeting Minutes)* — trình soạn HTML (UC-71, NFR) có xem trước, chống ghi đè, xuất Word (không tải được khi Mật) | Chair, Secretary | Đã đặc tả | Nối thẳng actor |
 | UC-72 | Gửi duyệt biên bản *(Submit Meeting Minutes for Approval)* — Thư ký gửi bản nháp hoặc bị trả lại cho Chủ tọa | Secretary; Chair nhận thông báo | Đã đặc tả | Nối thẳng actor |
-| UC-73 | Duyệt và ban hành biên bản *(Approve and Issue Meeting Minutes)* — duyệt là ban hành luôn, ghi nhật ký (BR-009–BR-011) | **Chair** | Đã đặc tả | Nối thẳng actor |
+| UC-73 | Duyệt và ban hành biên bản *(Approve and Issue Meeting Minutes)* — duyệt là ban hành luôn và ghi nhật ký (BR-009–BR-011). Khi họp đã kết thúc, Chủ toạ hiện tại có thể ban hành trực tiếp bản nháp hoặc bản bị trả lại do mình sửa cuối | **Chair** | Đã đặc tả | Nối thẳng actor |
 | UC-74 | Trả lại biên bản *(Return Meeting Minutes for Revision)* — kèm lý do, chỉ giữ lý do của lần trả cuối | **Chair** | Đã đặc tả | Nối thẳng actor |
 | UC-75 | Tạo bản đính chính biên bản *(Correct Issued Meeting Minutes)* — bản mới từ bản đã ban hành, bản cũ giữ nguyên | Chair, Secretary | Đã đặc tả | Nối thẳng actor |
 

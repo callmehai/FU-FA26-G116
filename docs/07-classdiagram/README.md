@@ -7,30 +7,43 @@ English; phần giải thích dùng tiếng Việt.
 ## 1. Mục lục và phạm vi
 
 Mỗi feature có một source `.drawio` và một ảnh `.drawio.png` cùng tên. Source là bản editable;
-PNG phải xuất từ đúng source đó. Các bản hiện có là **thiết kế theo feature**, không phải bản
-trích xuất nguyên trạng các class C# đã triển khai.
+PNG phải xuất từ đúng source đó. Các sơ đồ là **Design Class Diagram (DCD) theo feature**, được
+xây dựng ở bước thiết kế trước triển khai từ Use Case, Business Rules, Sequence Diagram và
+kiến trúc đã chốt.
 
 | Feature | Source / PNG | UC trong phạm vi |
 |---|---|---|
 | FE-01 Authentication | [drawio](feature-01-auth-class-diagram.drawio) · [PNG](feature-01-auth-class-diagram.drawio.png) | UC-01–UC-04 |
-| FE-02 User Management | [drawio](feature-02-user-management-class-diagram.drawio) · [PNG](feature-02-user-management-class-diagram.drawio.png) | UC-05, UC-06a/b/c, UC-07, UC-08 |
-| FE-03 Role Management | [drawio](feature-03-role-management-class-diagram.drawio) · [PNG](feature-03-role-management-class-diagram.drawio.png) | UC-10, UC-11, UC-12a/b/c, UC-13 |
-| FE-04 Meeting Management | [drawio](feature-04-meeting-management-class-diagram.drawio) · [PNG](feature-04-meeting-management-class-diagram.drawio.png) | UC-14–UC-22, UC-75 |
-| FE-05 Agenda Management | [drawio](feature-05-agenda-management-class-diagram.drawio) · [PNG](feature-05-agenda-management-class-diagram.drawio.png) | UC-23a/b/c/d, UC-24–UC-26, UC-77, UC-82 |
-| FE-06 Meeting Participant Management | [drawio](feature-06-meeting-participant-management-class-diagram.drawio) · [PNG](feature-06-meeting-participant-management-class-diagram.drawio.png) | UC-27, UC-28a/b/c, UC-29–UC-31, UC-73 |
-| FE-07 Meeting Document Management | [drawio](feature-07-document-management-class-diagram.drawio) · [PNG](feature-07-document-management-class-diagram.drawio.png) | UC-32a, UC-32c, UC-33a–UC-33d, UC-34, UC-34b, UC-35, UC-36, UC-71a/b/c, UC-72a/b/c/d, UC-74 (as-built, xem §6e) |
-| FE-08 Online Meeting Room | [drawio](feature-08-online-meeting-room-class-diagram.drawio) · [PNG](feature-08-online-meeting-room-class-diagram.drawio.png) | UC-37, UC-38, UC-39a–UC-39d, UC-40, UC-41, UC-42, UC-78, UC-79 |
-| FE-09 Meeting Recording | [drawio](feature-09-meeting-recording-class-diagram.drawio) · [PNG](feature-09-meeting-recording-class-diagram.drawio.png) | UC-43a–UC-43c, UC-44a–UC-44e, UC-80 (xem §6g) |
-| FE-10 Transcription & Speaker Identification | [drawio](feature-10-transcription-voice-id-class-diagram.drawio) · [PNG](feature-10-transcription-voice-id-class-diagram.drawio.png) | UC-45a–UC-45c, UC-46a–UC-46d, UC-47–UC-50, UC-81a–UC-81f, UC-86a–UC-86d (xem §6g) |
-| FE-11 Voting Management | [drawio](feature-11-voting-management-class-diagram.drawio) · [PNG](feature-11-voting-management-class-diagram.drawio.png) | UC-52a, UC-52b, UC-53–UC-57, UC-76a, UC-76b |
-| FE-12 Minutes Management | [drawio](feature-12-minutes-management-class-diagram.drawio) · [PNG](feature-12-minutes-management-class-diagram.drawio.png) | UC-58, UC-59, UC-60, UC-61, UC-64, UC-65, UC-83 |
-| FE-13 Notification | [drawio](feature-13-notification-management-class-diagram.drawio) · [PNG](feature-13-notification-management-class-diagram.drawio.png) | UC-66, UC-67a/b, UC-68 |
-| FE-14 Reporting | [drawio](feature-14-reporting-class-diagram.drawio) · [PNG](feature-14-reporting-class-diagram.drawio.png) | UC-70a, UC-70b |
-| FE-15 Calendar Sharing | [drawio](feature-15-calendar-sharing-class-diagram.drawio) · [PNG](feature-15-calendar-sharing-class-diagram.drawio.png) | UC-84 (UC-85a–c chưa vẽ trong sơ đồ này) |
+| FE-02 User Management | [drawio](feature-02-user-management-class-diagram.drawio) · [PNG](feature-02-user-management-class-diagram.drawio.png) | UC-05–UC-08, gồm UC-06a–c |
+| FE-03 Role Management | [drawio](feature-03-role-management-class-diagram.drawio) · [PNG](feature-03-role-management-class-diagram.drawio.png) | UC-09–UC-12, gồm UC-11a–c |
+| FE-04 Meeting Management | [drawio](feature-04-meeting-management-class-diagram.drawio) · [PNG](feature-04-meeting-management-class-diagram.drawio.png) | UC-13–UC-22 |
+| FE-05 Agenda Management | [drawio](feature-05-agenda-management-class-diagram.drawio) · [PNG](feature-05-agenda-management-class-diagram.drawio.png) | UC-23–UC-28, gồm UC-23a–d |
+| FE-06 Meeting Participant Management | [drawio](feature-06-meeting-participant-management-class-diagram.drawio) · [PNG](feature-06-meeting-participant-management-class-diagram.drawio.png) | UC-29–UC-34, gồm UC-30a–c |
+| FE-07 Personal Document Library & Meeting Document Management | [drawio](feature-07-document-management-class-diagram.drawio) · [PNG](feature-07-document-management-class-diagram.drawio.png) | UC-35–UC-42, gồm UC-35a–b, UC-36a–d, UC-37a, UC-40a–c và UC-41a–d |
+| FE-08 Online Meeting Room | [drawio](feature-08-online-meeting-room-class-diagram.drawio) · [PNG](feature-08-online-meeting-room-class-diagram.drawio.png) | UC-43–UC-50, gồm UC-45a–d |
+| FE-09 Meeting Recording | [drawio](feature-09-meeting-recording-class-diagram.drawio) · [PNG](feature-09-meeting-recording-class-diagram.drawio.png) | UC-51–UC-53, gồm UC-51a–c, UC-52a và UC-52c–e |
+| FE-10 Transcription, Speaker Identification & Meeting Summary | [drawio](feature-10-transcription-voice-id-class-diagram.drawio) · [PNG](feature-10-transcription-voice-id-class-diagram.drawio.png) | UC-54–UC-61, gồm UC-54a–b, UC-55a–d, UC-56a–f và UC-57a–d |
+| FE-11 Voting Management | [drawio](feature-11-voting-management-class-diagram.drawio) · [PNG](feature-11-voting-management-class-diagram.drawio.png) | UC-62–UC-68, gồm UC-62a–b và UC-68a–b |
+| FE-12 Meeting Minutes & Approval | [drawio](feature-12-minutes-management-class-diagram.drawio) · [PNG](feature-12-minutes-management-class-diagram.drawio.png) | UC-69–UC-75 |
+| FE-13 Email & In-App Notification | [drawio](feature-13-notification-management-class-diagram.drawio) · [PNG](feature-13-notification-management-class-diagram.drawio.png) | UC-76–UC-78, gồm UC-77a–b |
+| FE-14 Reporting & Statistics | [drawio](feature-14-reporting-class-diagram.drawio) · [PNG](feature-14-reporting-class-diagram.drawio.png) | UC-79a–b |
+| FE-15 Working Calendar & Meeting Time Search | [drawio](feature-15-calendar-sharing-class-diagram.drawio) · [PNG](feature-15-calendar-sharing-class-diagram.drawio.png) | UC-80a–f và UC-81a–c |
 
-FE-07 mới có phần đọc tài liệu cuộc họp và góp ý (UC-32a, UC-32c, UC-35 — SCRUM-21/22/23, 22/10/2026) và tải từ máy vào cuộc họp (UC-33a AF-1 — SCRUM-107, 23/10/2026): thêm `uploadDocuments` từ `MeetingDocumentsTab` xuống service, `FileStorage.write/delete` (kho tệp S3), `FolderRepository`, entity `Folder` và `Document` (dòng kho), `StoredFile.originalFileName`, và làn bên trái cho job dọn file mồ côi `OrphanFilePurgeJob` + `StoredFileRepository` (BR-213). Cùng đợt sửa `downloadDocument` của `DocumentViewer` thêm `meetingId` cho khớp controller. Sau đó (27/10/2026, PR 166): `DocumentRepository.sumStoredBytes` / `MeetingDocumentRepository.sumStoredBytes` (hạn mức cả hệ thống, BR-333, ADR-0034, nay 250 GB theo ADR-0084) và `viewLockedLibrary` + `findOwnerLibrary` trên `DocumentController`/`DocumentService`/`DocumentRepository` (UC-34b, BR-334, ADR-0035; code ở `PersonalLibraryService`); `User Repository` và `AuditLog` của UC-34b là lớp ngoài feature, chưa vẽ. Ảnh PNG xuất scale 1.2 với `--disable-gpu --disable-software-rasterizer` vì scale 2 bị cắt trên máy này. Luồng chọn từ kho, gỡ/gắn tài liệu, xem/quản lý kho (UC-33a luồng chính, UC-33b–d, UC-34, UC-36, UC-71, UC-72 — SCRUM-58/SCRUM-92) đã vẽ ngày 27/10/2026 và chuyển as-built ngày 28/10/2026 (§6e). Còn thiếu quan hệ tác giả `DocumentComment.authorId` → `User` (mới vẽ phía Guest); để lại cho SCRUM-23. FE-11 có class diagram thiết kế (25/10/2026, §6f); FE-09 và FE-10 có class diagram đối chiếu với code 30/10/2026 (§6g); FE-08, FE-12, FE-15 và FE-16 đã có class diagram trong đợt 20/11/2026 (§6j); FE-14 cũ bỏ theo UC-69 nên không vẽ. Ngày 25/11/2026 FE-15 Reporting và FE-16 Calendar Sharing đổi thành FE-14, FE-15 (đổi tên file `feature-15-…`, `feature-16-…` thành `feature-14-…`, `feature-15-…`; trên Drive giữ id, chỉ đổi tên); các mục lịch sử bên dưới giữ số cũ. FE-05 Meeting Session cũ
-đã bị bỏ theo [ADR-0013](../05-decisions/0013-mot-cuoc-hop-la-mot-buoi-hop.md); FE-05 hiện tại là Agenda.
-UC-07 hiện nằm trong FE-02, không còn một bản 02b độc lập.
+Mã UC trong bảng theo [danh mục hiện hành](../01-requirements/00-master-use-case-inventory.md#4-danh-mục-use-case-theo-feature).
+Sơ đồ trình bày các lớp, cổng và quan hệ cần để hiểu từng feature. Tên thao tác có thể lược
+`Async`, `CancellationToken` và kiểu bao `Task`. Các ghi chú ở §6–8 ghi lại từng đợt
+thiết kế trước đây, với mã UC tại thời điểm đó.
+
+Ở mục II của [Report 4](../08-reports/source/Report-4_Software%20Design%20Specification.docx),
+Figure 1.1–15.1 lần lượt dùng 15 ảnh cùng tên trong bảng. FE-07, FE-09, FE-10 và FE-11 có thêm
+ba trang chi tiết theo luồng trong mỗi source draw.io. Hình tổng quan giữ các lớp và cổng giải thích
+luồng chính, quyền truy cập và ranh giới chức năng. Hình chi tiết giữ các cổng như khóa phiên khách
+khi bình luận (7.1c), dựng lại bản ghi khi xoá nguồn (9.1c), xoá mẫu khi rút đồng ý Voice ID (10.1b),
+đọc nguồn tóm tắt (10.1c), cập nhật biểu quyết (11.1a) và đính kèm tài liệu (11.1c). Các thao tác
+phụ trợ như audit hoặc cập nhật sau giao dịch có thể hiện bằng trách nhiệm ở lớp điều phối.
+Report 4 đặt các hình chi tiết ngay sau
+hình tổng quan, ví dụ Figure 7.1a–7.1c. PNG cạnh source là bản xuất của trang đầu. Khi cập nhật
+hình chi tiết, dùng `--page-index` (đếm từ 1) để xuất đúng trang rồi thay hình tương ứng trong DOCX.
 
 ## 2. Nguồn và cách xử lý khác biệt
 
@@ -46,8 +59,8 @@ UC-07 hiện nằm trong FE-02, không còn một bản 02b độc lập.
 3. **Entity và kiến trúc:** dùng Entity Descriptions của Report 3,
    [ERD mục tiêu](../02-design/02-erd.md) và ADR đã chấp nhận còn phù hợp. ERD mục tiêu khác schema
    hiện tại; không tự đổi entity, enum, quyền hay lifecycle chỉ để khớp code.
-4. **Code hiện tại:** dùng để kiểm tra trạng thái triển khai; chỉ lấy chữ ký C# làm chuẩn bắt buộc
-   khi diagram được tuyên bố là **as-built**. Ghi rõ khác biệt design/code.
+4. **Đối chiếu khi review:** dùng code để phát hiện khác biệt giữa thiết kế và triển khai. DCD lấy
+   trách nhiệm và quan hệ từ yêu cầu và quyết định thiết kế. Ghi rõ khác biệt cần xác nhận.
 5. **Message:** nguồn chuẩn duy nhất là
    [catalogue MSG](../03-api/00-danh-muc-ma-thong-bao.md), kể cả khi Report 3 ghi khác.
 
@@ -59,8 +72,8 @@ phải ghi `PROPOSED / NEEDS APPROVAL`, không trình bày như thiết kế đ�
 
 ## 3. Quy trình tạo và sửa DCD
 
-Luồng mặc định: **UC + BR → Sequence → Class → đối chiếu hai chiều**; có thể quay lại sửa artifact
-trước khi thiết kế phát hiện mâu thuẫn. Duy trì một định nghĩa canonical cho mỗi logical type
+Luồng mặc định: **UC + BR → Sequence → Class → triển khai → đối chiếu khi review**. Giải quyết
+mâu thuẫn giữa các tài liệu trong bước thiết kế. Duy trì một định nghĩa canonical cho mỗi logical type
 trong feature, gộp operation từ tất cả UC. Domain diagram chỉ mô tả entity/value object; DCD theo
 feature có thể gồm Boundary, Controller, Service, Repository và các type liên quan.
 
@@ -70,7 +83,7 @@ feature có thể gồm Boundary, Controller, Service, Repository và các type 
 | P1 · Yêu cầu | Đọc actor, pre/postcondition, main/alternative/exception flow, BR và side effect | UC → hành vi/BR; audit, email, notification, kết thúc phiên nếu có |
 | P2 · Lifeline | Chuẩn hóa alias thành type, phân loại và gộp instance trùng type | Lifeline → class/interface hoặc lý do loại |
 | P3 · Operation | Ánh xạ lời gọi có ý nghĩa vào đúng class nhận message | Sequence/message → receiver → operation; chữ ký chưa biết phải ghi rõ |
-| P4 · Cấu trúc | Bổ sung field/type/quan hệ từ domain, BR, kiến trúc hoặc code có căn cứ | Catalogue type và nguồn cho từng bổ sung |
+| P4 · Cấu trúc | Bổ sung field/type/quan hệ từ domain, BR và kiến trúc đã chốt | Catalogue type và nguồn cho từng bổ sung |
 | P5 · Vẽ | Sửa cục bộ, giữ ID, nội dung không liên quan và bố cục thủ công | Source editable và PNG đồng bộ |
 | P6 · Đối chiếu | Chạy Gates A–F, ghi mâu thuẫn và kết luận có giới hạn | Traceability, discrepancy log, trạng thái review |
 
@@ -93,17 +106,43 @@ feature có thể gồm Boundary, Controller, Service, Repository và các type 
 
 - Type dùng `PascalCase`; field/operation dùng `camelCase`. Chữ ký:
   `+ getUser(userId: UUID): User?`. `+` public, `-` private, `#` protected, `~` package.
-  Attribute OO mặc định `- name: Type`; enum ghi literal đã có nguồn. Thống nhất type và nullability.
+  Ghi một attribute mỗi dòng, ví dụ `- folderId: UUID [0..1]`. Enum ghi từng literal đã có nguồn.
+  Dùng `«interface»` cho port. Viết ràng buộc giữa các thuộc tính trong dấu ngoặc nhọn ở lớp sở hữu.
 - Stereotype dùng `<<boundary>>`, `<<control>>`, `<<service>>`, `<<repository>>`, `<<entity>>`,
   `<<interface>>`, `<<enumeration>>`; đây là legend của dự án, không thay thế ngữ nghĩa UML.
 - Căn giữa stereotype/tên, căn trái member; tách rõ name/attribute/operation compartment. Chiều
   ngang vừa dòng dài nhất với lề nhỏ; không cắt chữ, chồng class/label hay để cạnh xuyên class.
 - Giữ style hiện có; FE-05/06 là mẫu bố cục và typography, **không phải bảo chứng đúng toàn bộ
   member/ngữ nghĩa**. Đường nối rõ đầu cuối, layer có khoảng cách; không thêm màu hoặc package dư.
-- Controller có thể biểu diễn vai trò của Minimal API endpoint, không bắt buộc class kế thừa
-  `ControllerBase`. Có thể bỏ hậu tố `Async`/`Task` khi diagram là design; không tạo interface chỉ
-  vì một framework thường dùng interface. Repository xác thực và quản trị là các abstraction
-  khác phạm vi, không gộp chỉ vì tên gần giống.
+- Dùng tên vai trò của lifeline trong sequence cho Controller, màn hình và Service. Ví dụ,
+  `:Meeting Controller` tương ứng `MeetingController`. Giữ `AuditLogEndpoints` theo lifeline UC-12.
+  Khi một Controller xuất hiện trong nhiều hình, mỗi hình có thể trình bày nhóm thao tác thuộc
+  luồng của hình đó. Các interface đã chốt mô tả hợp đồng dùng chung giữa các lớp.
+- Có thể lược hậu tố `Async` và kiểu bao `Task` khi viết thao tác thiết kế. Repository xác thực và
+  quản trị là các abstraction khác phạm vi.
+
+### Ánh xạ vai trò qua các hình
+
+- FE-02 dùng `SessionService` cho kết thúc phiên khi vô hiệu hóa tài khoản và cổng đọc vai trò riêng
+  khi gán vai trò hệ thống.
+- FE-04 dùng `AgendaItemRepository` và `OnlineMeetingRoom` theo sequence tự kết thúc cuộc họp.
+  DCD giữ thao tác hoàn tất nghị sự, đóng phòng, kết thúc hàng đợi phát biểu và xóa phiếu nháp.
+- FE-06 thể hiện riêng nhánh `InvitationController → InvitationService → InvitationRepository` theo UC-31.
+
+- FE-07 dùng `DocumentController` cho thao tác tài liệu và xác nhận đã đọc theo UC-37–UC-42.
+  `FolderController` và `FolderService` trình bày luồng thư mục UC-41a–d. Hình 7.1b tách hợp đồng
+  của `DocumentRepository` và `FolderRepository`. Hình 7.1c giao xác nhận đọc cho
+  `DocumentReadService`, gồm kiểm tra quyền họp, tài liệu gắn biểu quyết và người đọc đủ điều kiện.
+- FE-08 dùng `MeetingRoomController` cho cả thao tác phòng họp và đăng ký phát biểu theo UC-50.
+  `MeetingRoomService` điều phối đăng ký phát biểu và giao quản lý hàng đợi cho `SpeakingService`.
+- FE-10 tách `VoiceIdController` cho UC-56a–f và `VoiceCollectionController` cho UC-57a–d.
+  Voice ID và thu hộ tiếp tục dùng chung cổng `IVoiceIdRepository`. Hình 10.1c dùng
+  `TranscriptReader` cho lời thoại đã lọc và `AIClient` cho yêu cầu gửi đến `AIServer`.
+
+- FE-13 giữ `NotificationRepository` cho trạng thái đọc. Worker nhắc lịch và giao email thể hiện
+  phần xử lý nền của thiết kế thông báo.
+- FE-14 giữ cổng tổng hợp cuộc họp và cổng truy vấn dòng báo cáo. FE-15 dùng vai trò
+  `MeetingRepository` khi lưu cuộc họp nháp theo UC-81b.
 
 ## 4. Quan hệ UML
 
@@ -135,7 +174,7 @@ Quy trình, traceability và style ở đây là quy ước TrustCabinet, không
 | B · Traceability | Mọi lifeline nội bộ có mapping hoặc lý do loại; call quan trọng có receiver operation; không copy return/SQL thành method; type canonical thống nhất |
 | C · Domain/type | Field, enum, ID, nullability, tham số/return và quyền khớp nguồn; proposed type và nguồn mâu thuẫn được ghi rõ |
 | D · UML | Đúng kiểu/hướng arrow, ownership, stereotype; multiplicity có căn cứ và đặt đúng đầu; không nhầm actor role với class inheritance |
-| E · Source/ảnh | XML hợp lệ, ID duy nhất, reference tồn tại; render và xem ảnh; không cắt/chồng chữ; PNG mở được, model nhúng khớp source |
+| E · Source/ảnh | XML hợp lệ, ID duy nhất, reference tồn tại; render và xem ảnh; không cắt/chồng chữ; PNG mở được và khớp tab nguồn tương ứng |
 | F · Đối chiếu cuối | Class ↔ Sequence ↔ UC/BR ↔ ERD; code nếu as-built; log nguồn mâu thuẫn và giới hạn kiểm tra |
 
 Kết quả chỉ là `PASS` khi đủ bằng chứng cho tất cả gate; `NEEDS REVIEW` khi nguồn/chữ ký/phê duyệt
@@ -145,11 +184,9 @@ và kết luận. Không ghi “fully verified” khi chưa đọc đủ source.
 
 Khi sửa `.drawio`, dùng [drawio-skill](../../.agents/skills/drawio-skill/SKILL.md) và
 [DRAWIO_EDITING_RULES.md](../../DRAWIO_EDITING_RULES.md). Chạy validator của skill và `git diff --check`;
-render draft không nhúng XML để xem, rồi xuất PNG editable. Với draw.io 29.6.1 trên máy hiện tại,
-`-e` có thể sinh PNG thiếu IEND và metadata zTXt dùng raw DEFLATE/CRC sai: phải sửa container,
-kiểm tra giải mã PNG **và mở lại model bằng draw.io** trước khi bàn giao. Dạng nhúng đã kiểm tra
-được là chunk `tEXt`, keyword `mxfile`, nội dung XML qua `encodeURIComponent`, theo
-[file format của draw.io](https://github.com/jgraph/drawio/wiki/File-Format).
+xuất và xem PNG từ đúng tab. Tệp `.drawio` là nguồn chỉnh sửa. PNG trong repo và Report 4 là ảnh
+raster dùng để xem hoặc in, xuất không nhúng model. Nhúng XML chỉ khi có yêu cầu bàn giao PNG
+chỉnh sửa được và kiểm tra mở lại model bằng draw.io trước khi bàn giao.
 
 `scripts/export_class_diagram_png.sh` chạy bằng bash, cần draw.io desktop CLI và Python 3 có Pillow:
 mặc định script tìm `draw.io` tại `/c/Program Files/draw.io/draw.io.exe` (đường dẫn trên Windows khi
@@ -455,6 +492,35 @@ Sửa **cục bộ** source `feature-10-transcription-voice-id-class-diagram.dra
   chuyển sang giọng khác, để lần chuyển chữ lại mang câu đó theo (BR-467); hộp rộng 180 → 240, cao 227 → 260.
 - Validator draw.io 0 lỗi (10 cảnh báo cạnh giao nhau có sẵn, cùng họ với §6g); PNG xuất lại bằng draw.io desktop CLI
   scale 0.86 và đã mở xem: đủ hai dòng mới, không cắt chữ, không chồng hình.
+
+## 6l. Đối chiếu code sau 28/11/2026 · 09/12/2026 (review PR #619)
+
+Sửa **cục bộ** trên bố cục Huy đã chỉnh tay: giữ ID, quan hệ và vị trí các lớp có sẵn; lớp mới đặt vào
+khoảng trống, không dàn lại hình.
+
+- **Tên theo lifeline:** FE-01 `GuestSession` (bỏ chữ thường); FE-02 `UserRepository`, `VoiceIdErasure`
+  `+ end(userId, actorId, reason)`, `Role` thêm `- id`, `- name`; FE-05 `AgendaRepository`; FE-06
+  `ParticipantController`, `ParticipantService`, `ParticipantRepository`; FE-08 `OnlineMeetingRoomPage`,
+  `MeetingRoomController`, `MeetingRoomService`, `LiveKitGateway` (và sửa nhãn bội số `sessionPresence` bị lệch);
+  FE-15 `CalendarSharingPage`, `CalendarSharingController`, `CalendarSharingService`.
+- **FE-01:** đăng xuất gọi server (`POST /api/auth/logout` thu hồi refresh token) — `AuthController + refresh() /
+  signOut()`, `AuthService + refresh(refreshToken)`, `+ signOut(refreshToken)`, cạnh `sign out` từ trang.
+- **FE-07:** `DocumentFileRules` nhận PDF, DOCX và XLSX (BR-069); `MeetingDocumentsTab.switchGrouping` về một dòng;
+  `MeetingDocumentService` thêm `- stamp downloaded copy`, `- record view / download audit`; trang 7.1a thêm
+  `«interface» IDocumentWatermarker + stampAsync(original, contentType, text)` (ADR-0103, lifeline
+  `:Document Watermarker` của UC-35b). Giữ `DocumentRepository` cho kho cá nhân vì sáu sequence UC-37–UC-41 dùng
+  tên này (code là `IPersonalLibraryRepository`).
+- **FE-09:** `«interface» IPlaybackCopies + check(file) / makeNextAsync()` mà `RecordingService` dùng khi phát, và
+  `«control» PlaybackCopyWorker` (5 giây một lần) tạo bản nghe — vẽ ở trang 9.1a và ở hình tổng quan (đặt dưới cùng,
+  cạnh từ `IRecordingService` đi men lề trái).
+- **FE-10:** `SpeakerMatcher.suggest` đủ tham số `secondVoice`, `inherit`; trang 10.1b thêm `VoiceprintProtector`
+  và `SpeechRecognitionService` (tên lifeline UC-56c/d, UC-57b/c; code là `IVoiceprintProtector`, `IVoiceEmbedder`),
+  phụ thuộc từ `VoiceIdService` và `VoiceCollectionService`; `SummaryService` thêm thao tác riêng ghi audit khi
+  duyệt (`summary.reviewed`, UC-61).
+- **FE-12:** `AuditService + recordDownload(actor, revision)` (`minutes.downloaded`).
+- **FE-15:** tạo nháp từ khung giờ mang vai trò (một Chủ trì, các Thư ký — UC-81b, MSG277).
+- **Kiểm tra:** mọi source parse được, ID không trùng, `source/target/parent` đều trỏ tới cell có thật; đã render và
+  xem từng trang sửa: không cắt chữ, không chồng lớp, cạnh mới không xuyên lớp.
 
 ## 7. Rà soát hiện trạng · 14/10/2026
 

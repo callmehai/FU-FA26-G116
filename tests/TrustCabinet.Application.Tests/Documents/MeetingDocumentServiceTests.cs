@@ -23,6 +23,7 @@ public sealed class MeetingDocumentServiceTests
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly FakeAuditService _audit = new();
     private readonly FakeAgendaEffects _agenda;
+    private readonly FakeDocumentWatermarker _watermarker = new();
     private readonly Guid _secretary = Guid.CreateVersion7();
     private readonly Guid _meeting = Guid.CreateVersion7();
 
@@ -34,7 +35,7 @@ public sealed class MeetingDocumentServiceTests
     private MeetingDocumentService Service() => new(_meetings, _documents, _attacher,
         new StoredFileWriter(_storedFiles, _storage, _unitOfWork, new FixedClock(Now),
             Options.Create(new FileStorageOptions()), NullLogger<StoredFileWriter>.Instance),
-        _storage, _audit, _agenda, _unitOfWork, new FixedClock(Now),
+        _storage, _audit, _agenda, _watermarker, _unitOfWork, new FixedClock(Now),
         NullLogger<MeetingDocumentService>.Instance);
 
     private void SeedManagerMeeting(MeetingStatus status = MeetingStatus.InProgress)
@@ -135,5 +136,73 @@ public sealed class MeetingDocumentServiceTests
         Assert.Equal(DocumentUploadFailure.NotInMeeting, outcome.Failure);
         Assert.Equal(0, _unitOfWork.Saves);
         Assert.Equal(1, _unitOfWork.Commits);
+    }
+
+    private void SeedAttachedFile()
+    {
+        _documents.AttachedFile = new AttachedDocumentFile("Báo cáo.docx", "stored-files/m1", DocumentFileRules.DocxContentType, 3);
+        _storage.Objects["stored-files/m1"] = [1, 2, 3];
+    }
+
+    [Fact]
+    public async Task A_download_is_a_copy_stamped_with_the_reader_and_the_time_and_a_view_is_not()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        SeedAttachedFile();
+        _documents.ReaderIdentity = new("Trần Thị B", "b@trustcabinet.local");
+
+        var view = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), false);
+        Assert.Equal(3, view.Content!.ByteSize);
+        Assert.Empty(_watermarker.Stamps);
+
+        var download = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), true);
+
+        // 02:00 UTC is 09:00 in Hanoi, whatever the server's zone (ADR-0103).
+        const string line = "Trần Thị B · b@trustcabinet.local · 09:00 04/11/2026";
+        Assert.Equal([(DocumentFileRules.DocxContentType, line)], _watermarker.Stamps);
+        using var reader = new StreamReader(download.Content!.Content);
+        Assert.Equal(line, await reader.ReadLineAsync());
+        Assert.Equal(download.Content.Content.Length, download.Content.ByteSize);
+        // A Normal meeting's download is not audited (ADR-0089); the stamp names the reader instead.
+        Assert.Empty(_audit.Actions);
+    }
+
+    [Fact]
+    public async Task A_file_that_cannot_be_stamped_is_not_handed_over()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        SeedAttachedFile();
+        _watermarker.Refuse = true;
+
+        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), true);
+
+        Assert.Equal(DocumentReadFailure.WatermarkFailed, outcome.Failure);
+        Assert.Null(outcome.Content);
+    }
+
+    [Fact]
+    public async Task A_store_that_fails_while_the_copy_is_read_is_try_again_not_cannot_be_stamped()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        SeedAttachedFile();
+        _watermarker.Throw = new IOException("connection reset");
+
+        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), true);
+
+        Assert.Equal(DocumentReadFailure.ReadFailed, outcome.Failure);
+        Assert.Null(outcome.Content);
+    }
+
+    [Fact]
+    public async Task A_reader_with_no_name_to_stamp_is_refused_as_cannot_be_stamped_not_try_again()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        SeedAttachedFile();
+        _documents.ReaderIdentity = null;
+
+        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), true);
+
+        Assert.Equal(DocumentReadFailure.WatermarkFailed, outcome.Failure);
+        Assert.Empty(_watermarker.Stamps);
     }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PDFDocumentLoadingTask, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { loadPdfJs } from './pdf'
+import { columnName, MAX_COLUMNS, MAX_ROWS, readWorkbook, type Sheet } from './xlsx'
 
 /** The widest a page gets at 100%, the width of a comfortable line of text. */
 const MAX_WIDTH = 880
@@ -12,8 +13,8 @@ const GUTTER = 24
  */
 const MAX_CANVAS_PIXELS = 16_777_216
 /**
- * MSG383 (FE): the file arrived but pdf.js or docx-preview cannot draw it — damaged, or written in a way they do not
- * read. Unlike MSG158 it does not ask to try again: the same bytes would fail the same way.
+ * MSG383 (FE): the file arrived but pdf.js, docx-preview or the XLSX reader cannot draw it — damaged, or written in a
+ * way they do not read. Unlike MSG158 it does not ask to try again: the same bytes would fail the same way.
  */
 const CANNOT_DISPLAY = 'Trình duyệt không hiển thị được tệp này. Tệp có thể bị hỏng hoặc dùng định dạng chưa hỗ trợ.'
 
@@ -224,6 +225,103 @@ export function DocxView({ blob, zoom }: { blob: Blob; zoom: number }) {
       <div className="docx-sheet" style={{ width: fit > 0 ? fit : undefined, zoom }} hidden={failed}>
         <div ref={body} />
       </div>
+    </div>
+  )
+}
+
+/**
+ * An XLSX as Excel's grid, one sheet at a time, its tabs on top when there are several (SCRUM-285). Values only: what
+ * the file saved, as text, so no formula runs and nothing in the file becomes markup.
+ */
+export function XlsxView({ blob, zoom }: { blob: Blob; zoom: number }) {
+  // Kept with the file it was read from, so another file in the same viewer never shows the last one's grid or error.
+  const [read, setRead] = useState<{ blob: Blob; sheets: Sheet[] | null } | null>(null)
+  const [active, setActive] = useState(0)
+  const current = read?.blob === blob ? read : null
+  const sheets = current?.sheets ?? null
+  const failed = current !== null && current.sheets === null
+
+  useEffect(() => {
+    let cancelled = false
+    readWorkbook(blob).then(
+      (all) => {
+        if (cancelled) return
+        setRead({ blob, sheets: all })
+        setActive(0)
+      },
+      () => !cancelled && setRead({ blob, sheets: null }),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [blob])
+
+  const sheet = sheets?.[active]
+  return (
+    <div className="viewer-scroll">
+      {failed ? (
+        <div className="viewer-message">
+          <p className="alert alert-error">{CANNOT_DISPLAY}</p>
+        </div>
+      ) : (
+        sheets &&
+        sheet && (
+          <>
+            {sheets.length > 1 && (
+              <div className="tabs xlsx-tabs" role="tablist" aria-label="Trang tính">
+                {sheets.map((s, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === active}
+                    className={`tab${i === active ? ' tab-active' : ''}`}
+                    onClick={() => setActive(i)}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {sheet.truncated && (
+              <p className="alert-hint xlsx-note">
+                Trang tính lớn: chỉ hiện {MAX_ROWS.toLocaleString('vi-VN')} dòng và {MAX_COLUMNS} cột đầu.
+              </p>
+            )}
+            {/* CSS zoom scales the grid with its text, as Excel's zoom does. */}
+            <div className="xlsx-sheet" style={{ zoom }}>
+              {sheet.rows.length === 0 ? (
+                <p className="xlsx-empty">Trang tính trống.</p>
+              ) : (
+                <table className="xlsx-table" aria-label={sheet.name}>
+                  <thead>
+                    <tr>
+                      <th aria-hidden="true" />
+                      {sheet.columns.map((column) => (
+                        <th key={column} scope="col">
+                          {columnName(column)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sheet.rows.map((row, i) => (
+                      <tr key={i}>
+                        <th scope="row">{sheet.rowNumbers[i]}</th>
+                        {row.map((cell, j) => (
+                          <td key={j} className={cell?.numeric ? 'is-number' : undefined}>
+                            {cell?.text}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </>
+        )
+      )}
     </div>
   )
 }

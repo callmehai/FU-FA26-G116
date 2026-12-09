@@ -17,7 +17,7 @@ import { routes } from '../../lib/routes'
 import type { LibraryDocument, MeetingDocument } from '../../types/document'
 import type { Meeting } from '../../types/meeting'
 import { useAccessLost } from '../auth/useAccessLost'
-import { isPdf } from './documentFile'
+import { fileKind } from './documentFile'
 import { FileTypeTag } from './DocumentTags'
 import { FileUploadFields } from './FileUploadFields'
 import { useFileUpload } from './useFileUpload'
@@ -118,9 +118,9 @@ export function AddDocumentsDialog({
   }, [])
 
   const upload = useFileUpload({
-    toRequest: ({ file, pdf }) => ({
+    toRequest: ({ file, kind }) => ({
       name: file.name,
-      kind: pdf ? 'pdf' : 'docx',
+      kind,
       where: item ? `${meeting.title} · mục ${item.number}` : vote ? `${meeting.title} · biểu quyết` : meeting.title,
       href: `${routes.meeting(meeting.id)}?tab=${vote ? 'votes' : 'documents'}`,
       target: `meeting:${meeting.id}`,
@@ -275,7 +275,7 @@ export function AddDocumentsDialog({
                         })
                       }
                     />
-                    <FileTypeTag pdf={isPdf(doc)} />
+                    <FileTypeTag kind={fileKind(doc)} />
                     <span className="picker-name">
                       <strong>{doc.fileName}</strong>
                       {doc.pageCount ? <small>{doc.pageCount} trang</small> : null}

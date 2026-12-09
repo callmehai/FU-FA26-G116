@@ -13,7 +13,7 @@ import type { Meeting } from '../../types/meeting'
 import { useGuest } from '../guest/guestContext'
 import { DocumentLink } from './DocumentLink'
 import { AddDocumentsDialog } from './AddDocumentsDialog'
-import { documentFacts, isPdf } from './documentFile'
+import { documentFacts, fileKind } from './documentFile'
 import { FileTypeTag, OnlineOnly } from './DocumentTags'
 import { useUploadsSettled } from '../uploads/uploadsContext'
 import { useDocumentDownload } from './useDocumentDownload'
@@ -470,7 +470,7 @@ function DocumentRow({
     <li className="documents-row">
       {/* Opens over the page, the call room included: the call keeps running underneath (Hải 19/11/2026). */}
       <DocumentLink className="documents-row-link" meetingId={row.meetingId} documentId={doc.id} tooltip={added}>
-        <FileTypeTag pdf={isPdf(doc)} />
+        <FileTypeTag kind={fileKind(doc)} />
         <span className="documents-row-name">
           <strong>{doc.fileName}</strong>
           {facts && <small>{facts}</small>}

@@ -517,6 +517,27 @@
           "round1": "Passed",
           "date1": "2026-10-18",
           "tester1": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify starting a meeting emails every member except the one who started it.",
+          "procedure": [
+            "As the Chair click \"Bắt đầu họp\" on a Published meeting and confirm.",
+            "Open the inboxes of the Secretary, the Member and the Chair."
+          ],
+          "expected": [
+            "The meeting is \"Đang họp\" (200/MSG110).",
+            "The Secretary and the Member each receive \"Cuộc họp đã bắt đầu: <tên cuộc họp>\" with the start time and a button \"Vào phòng họp\" (Online/Hybrid in the TrustCabinet room) or \"Xem cuộc họp\" linking to /mgmt/meetings/<id>.",
+            "The Chair, who started it, receives no such email; starting does not wait for the mail."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Published meeting with a Chair, a Secretary and a Member; mailboxes supplied by QA lead; email transport enabled on the test build."
+          ],
+          "note": "UC-20 | Started email (Lộc 30/11/2026) | Automated: tests/TrustCabinet.Web.Tests/Meetings/MeetingLifecycleTests.cs (Starting_emails_each_member_but_whoever_started_it) · Round1 Passed (2026-12-07, local build 65a059e6): FE-13 AC13 + email_messages outbox: Secretary and Member only, \"Xem cuộc họp\"/\"Vào phòng họp\"",
+          "id": "NOTI_FT25",
+          "round1": "Passed",
+          "date1": "2026-12-07",
+          "tester1": "Nguyễn Trường Huy"
         }
       ]
     }

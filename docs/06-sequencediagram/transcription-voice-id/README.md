@@ -59,6 +59,8 @@ Quy ước riêng của nhóm này:
 
 ## Cập nhật theo kiến trúc
 
+- **09/12/2026 — UC-61:** duyệt dự thảo AI ghi thêm dòng audit `summary.reviewed` qua `:Audit Log Repository` trong cùng giao dịch; lưu không được thì báo `MSG393` (EX-5).
+
 - **17/11/2026 — CA-19 (SCRUM-184):** service không còn gọi thẳng `:Database` (backend bốn project, [ADR-0064](../../05-decisions/0064-backend-bon-project-clean-architecture.md)); chèn lifeline `:Meeting Summary Repository` (`IMeetingSummaryRepository`) ở UC-58 → UC-61: `findByMeeting`, `findWithPeople`, `findNextQueued`, `claim`, `storeDraft`, `markFailed`, `saveEdit`, `markReviewed`. Message tới `:Database` giữ nguyên nội dung; luồng, nhánh `MSG`/`BR` và actor không đổi.
 
 ## Xuất ảnh

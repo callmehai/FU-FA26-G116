@@ -7,12 +7,12 @@ control ":Meeting Time Service" as TimeService
 participant ":Meeting Repository" as MeetingRepository
 database ":Database" as Database
 
-Actor->FindPage: Choose a time slot
+Actor->FindPage: Choose a time slot and, optionally,\neach person's role (Chair, Secretary, Member)
 activate FindPage
 
 FindPage->TimeController: Create draft meeting from slot
 activate TimeController
-TimeController->TimeService: createDraftFromSlot(actorId, slot)
+TimeController->TimeService: createDraftFromSlot(actorId, slot, invitees, roles)
 activate TimeService
 
 alt Slot is no longer free - EX-1
@@ -24,8 +24,12 @@ else Slot is still free
         TimeService-->TimeController: MSG448 - Only a Member can do this.
         TimeController-->FindPage: MSG448 - Only a Member can do this.
         FindPage-->Actor: MSG448 - Only a Member can do this.
-    else Actor is a Member
-        TimeService->MeetingRepository: Create Draft meeting
+    else Roles or invitees are not valid - EX-3
+        TimeService-->TimeController: MSG277 - The meeting participant list is not valid.
+        TimeController-->FindPage: MSG277 - The meeting participant list is not valid.
+        FindPage-->Actor: MSG277 - The meeting participant list is not valid.
+    else Actor is a Member and exactly one Chair is chosen
+        TimeService->MeetingRepository: Create Draft meeting with the chosen roles\n(none chosen: first invitee Chair, actor Secretary)
         activate MeetingRepository
         MeetingRepository->Database: Insert meeting
         activate Database

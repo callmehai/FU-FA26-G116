@@ -26,7 +26,13 @@ export function useSearchBox(committed: string, commit: (value: string) => void)
 
   useEffect(() => {
     if (value.trim() === lastCommitted.current.trim()) return
+    // A click on a result inside the pause navigates away, but the old page stays mounted while the next one's
+    // code loads, so the timer can still fire: committing then would write the list's URL over the new page
+    // and bring the user back to the list. `<BrowserRouter>` writes the URL synchronously, so the pathname
+    // already shows the move.
+    const path = window.location.pathname
     const timer = setTimeout(() => {
+      if (window.location.pathname !== path) return
       lastCommitted.current = value.trim()
       commitRef.current(value)
     }, SEARCH_DELAY_MS)

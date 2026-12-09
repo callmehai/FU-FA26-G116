@@ -6,7 +6,7 @@ Precondition: Meeting in an editable status; organizer actor.
 
 ## MeetingService.UpdateAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Meetings/MeetingService.cs:207`
+Layer: Application · `backend/TrustCabinet.Application/Meetings/MeetingService.cs:209`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

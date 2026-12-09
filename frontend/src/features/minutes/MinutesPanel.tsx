@@ -690,8 +690,8 @@ function MinutesCard({
                 icon="download"
                 disabled={busy}
                 items={[
-                  { key: 'docx', lead: <FileTypeTag pdf={false} size={22} />, label: 'Word', onSelect: () => void download('docx') },
-                  { key: 'pdf', lead: <FileTypeTag pdf size={22} />, label: 'PDF', onSelect: () => void download('pdf') },
+                  { key: 'docx', lead: <FileTypeTag kind="docx" size={22} />, label: 'Word', onSelect: () => void download('docx') },
+                  { key: 'pdf', lead: <FileTypeTag kind="pdf" size={22} />, label: 'PDF', onSelect: () => void download('pdf') },
                 ]}
               />
             )}

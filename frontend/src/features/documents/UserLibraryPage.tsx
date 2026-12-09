@@ -12,7 +12,7 @@ import { useRefetchOnFocus } from '../../lib/useRefetchOnFocus'
 import type { LibraryDocument, LibraryView } from '../../types/document'
 import type { UserAccount } from '../../types/user'
 import { useAccessLost } from '../auth/useAccessLost'
-import { formatBytes, isPdf, saveBlob } from './documentFile'
+import { formatBytes, fileKind, saveBlob } from './documentFile'
 import { FileTypeTag } from './DocumentTags'
 import { childrenOf, trailOf } from './libraryTree'
 import { opensInPlace, useOpenDocument } from './viewerOverlay'
@@ -223,7 +223,7 @@ export function UserLibraryPage() {
                       <tr key={doc.id} className="row-link" onClick={view}>
                         <td className="cell-title">
                           <span className="library-name">
-                            <FileTypeTag pdf={isPdf(doc)} size={28} />
+                            <FileTypeTag kind={fileKind(doc)} size={28} />
                             <span className="library-name-col">
                               <Link
                                 to={open}

@@ -27,7 +27,10 @@
           "note": "UC-81c · BR-146, BR-147",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
@@ -45,7 +48,10 @@
           "note": "UC-81c · BR-142, BR-143 · MSG439",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -61,7 +67,10 @@
           "note": "UC-81c · BR-140, BR-141 · MSG448",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -77,7 +86,10 @@
           "note": "UC-81c",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Phạm Gia Khánh"
+          "tester1": "Phạm Gia Khánh",
+          "round2": "Passed",
+          "date2": "2026-12-07",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

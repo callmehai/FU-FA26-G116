@@ -25,11 +25,9 @@
     -->
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
     <!--
-      RDG002 is that fallback, for a handler passed in as a Delegate (the personal library maps its
-      changes through one helper): it still works, only it is built at runtime. A body record the
-      generator cannot see (RDG012) is not let through: make it internal, not private.
+      The fallback warns (RDG002 for a handler passed in as a Delegate, RDG012 for a body record the
+      generator cannot see) and CI fails on it: map lambdas or method groups, and keep body records internal.
     -->
-    <WarningsNotAsErrors>$(WarningsNotAsErrors);RDG002</WarningsNotAsErrors>
     <UserSecretsId>fef72953-37bf-4db0-94b5-883c71ad21bd</UserSecretsId>
   </PropertyGroup>
 

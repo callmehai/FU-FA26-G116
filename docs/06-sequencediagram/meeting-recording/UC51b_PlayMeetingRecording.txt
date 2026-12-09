@@ -10,6 +10,7 @@ participant ":Meeting Repository" as MeetingRepository
 participant ":Recording Repository" as RecordingRepository
 participant ":Speech Clip Repository" as ClipRepository
 participant ":Playback Link Signer" as Signer
+participant ":Playback Copies" as PlaybackCopies
 participant ":Recording Storage" as RecordingStorage
 database ":Database" as Database
 
@@ -47,7 +48,11 @@ alt Room recording selected
         activate Signer
         Signer-->RecordingService: Playback link
         deactivate Signer
-        RecordingService-->RecordingController: Playback link
+        RecordingService->PlaybackCopies: Check the light playback copy of a WAV recording
+        activate PlaybackCopies
+        PlaybackCopies-->RecordingService: Ready / Preparing (copy queued for the worker) / Not needed
+        deactivate PlaybackCopies
+        RecordingService-->RecordingController: Playback link (to the copy when Ready; marked Preparing otherwise)
         RecordingController-->RecordingsTab: Playback link
         RecordingsTab->RecordingStorage: Stream the recording audio through the playback link
         activate RecordingStorage

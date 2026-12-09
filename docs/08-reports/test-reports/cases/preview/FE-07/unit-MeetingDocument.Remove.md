@@ -6,7 +6,7 @@ Precondition: Meeting with documents; personal library documents.
 
 ## MeetingDocumentService.RemoveAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs:177`
+Layer: Application · `backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs:187`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

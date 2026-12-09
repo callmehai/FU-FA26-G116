@@ -122,7 +122,7 @@ function TrayRow({ job }: { job: UploadJob }) {
           <Icon name="mic" size={18} />
         </span>
       ) : (
-        <FileTypeTag pdf={job.kind === 'pdf'} size={28} />
+        <FileTypeTag kind={job.kind} size={28} />
       )}
       <span className="upload-tray-main">
         <strong data-tooltip={job.name}>{job.name}</strong>

@@ -732,6 +732,21 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         Assert.Null(f.Summaries.Rows[0].ReviewedById);
     }
 
+    [Fact(DisplayName = "SummaryService.ReviewAsync/UTC004: reviewing without the read confirmation is refused")]
+    [Trait("UTC", "SummaryService.ReviewAsync/UTC004")]
+    [Trait("Trait", "UTC")]
+    public async Task Review_without_the_read_confirmation_is_refused()
+    {
+        var f = SummarySvc();
+        var row = ReadyDraft(f, SummaryStatus.Ready, reviewed: false);
+
+        var outcome = await f.Service.ReviewAsync(f.Meeting.Id, f.Secretary, confirmed: false);
+
+        Assert.Equal(SummaryFailure.NotConfirmed, outcome.Failure);
+        Assert.Null(row.ReviewedById);
+        Assert.Null(row.ReviewedAt);
+    }
+
     [Fact(DisplayName = "SummaryService.ProcessNextAsync/UTC001: the worker writes the draft with the local model")]
     [Trait("UTC", "SummaryService.ProcessNextAsync/UTC001")]
     [Trait("Trait", "UTC")]

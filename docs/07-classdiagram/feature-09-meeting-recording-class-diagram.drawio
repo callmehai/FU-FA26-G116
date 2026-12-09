@@ -1,94 +1,750 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="drawio" version="29.6.1"><diagram id="fe-09-meeting-recording" name="FE-09 Meeting Recording"><mxGraphModel dx="3245" dy="2302" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3245" pageHeight="2302" math="0" shadow="0"><root>
-<mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="title" value="FE-09 · Meeting Recording — Class Diagram" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="336" height="38" as="geometry" /></mxCell>
-<mxCell id="recPanel" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;RecordingsPanel&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listRecordings(meetingId)&lt;br&gt;+ uploadRecording(meetingId, file, consentConfirmed, consentPurpose)&lt;br&gt;+ getRecordingPlayback(recordingId)&lt;br&gt;+ getRecordingDownload(recordingId)&lt;br&gt;+ deleteRoomTake(recordingId, take)&lt;br&gt;+ eraseRecording(recordingId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1045" y="80" width="410" height="152" as="geometry" /></mxCell>
-<mxCell id="recCard" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;RecorderCard&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ beginRoomTake(meetingId, consentConfirmed, consentPurpose)&lt;br&gt;+ sendRoomPart(recordingId, part, bytes, final)&lt;br&gt;+ completeRoomTake(recordingId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="555" y="80" width="390" height="107" as="geometry" /></mxCell>
-<mxCell id="speechPanel" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;SpeechPanel / SpeechTimeline&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listSpeechClips(meetingId, since?)&lt;br&gt;+ getSpeechClipPlayback(clipId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2550" y="80" width="220" height="92" as="geometry" /></mxCell>
-<mxCell id="myClips" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;MyClips&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listSpeechClips(meetingId, since?)&lt;br&gt;+ getSpeechClipPlayback(clipId)&lt;br&gt;+ deleteSpeechClip(clipId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2230" y="80" width="220" height="107" as="geometry" /></mxCell>
-<mxCell id="roomPage" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;OnlineMeetingRoomPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ sendSpeechClip(meetingId, clientClipId, audio, startedAt, durationMs)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1715" y="80" width="410" height="77" as="geometry" /></mxCell>
-<mxCell id="recCtl" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;RecordingController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list(meetingId)&lt;br&gt;+ upload(meetingId, form)&lt;br&gt;+ beginTake(meetingId, consentConfirmed, consentPurpose)&lt;br&gt;+ appendPart(recordingId, part, final)&lt;br&gt;+ completeTake(recordingId)&lt;br&gt;+ deleteTake(recordingId, take)&lt;br&gt;+ playback(recordingId)&lt;br&gt;+ download(recordingId)&lt;br&gt;+ erase(recordingId)&lt;br&gt;+ audio(recordingId, expires, signature, download)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="830" y="350" width="360" height="212" as="geometry" /></mxCell>
-<mxCell id="worker" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;RecordingRetentionWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ execute()  (every 15 minutes)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1395" y="350" width="190" height="77" as="geometry" /></mxCell>
-<mxCell id="clipCtl" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;SpeechClipController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list(meetingId, since?)&lt;br&gt;+ sendClip(meetingId, clientClipId, startedAt, durationMs, audio)&lt;br&gt;+ export(meetingId)&lt;br&gt;+ editText(clipId, text)&lt;br&gt;+ delete(clipId)&lt;br&gt;+ setExclusion(clipId, excluded, reason)&lt;br&gt;+ playback(clipId)&lt;br&gt;+ audio(clipId, expires, signature)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2165" y="350" width="370" height="182" as="geometry" /></mxCell>
-<mxCell id="recSvc" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list(meetingId, actorId): RecordingOutcome&lt;br&gt;+ canUpload(meetingId, actorId): RecordingOutcome&lt;br&gt;+ add(meetingId, actorId, upload: RecordingUpload): RecordingOutcome&lt;br&gt;+ playback(recordingId, actorId): RecordingOutcome&lt;br&gt;+ download(recordingId, actorId): RecordingOutcome&lt;br&gt;+ findPlayable(recordingId): StoredRecordingFile?&lt;br&gt;+ erase(recordingId, actorId): RecordingOutcome&lt;br&gt;+ eraseExpired(): int&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="550" y="680" width="420" height="182" as="geometry" /></mxCell>
-<mxCell id="takeSvc" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IRoomTakeService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ begin(meetingId, actorId, start: RoomTakeStart): RecordingOutcome&lt;br&gt;+ append(recordingId, actorId, part: int, content: Stream,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;length: long?, final: bool): RecordingOutcome&lt;br&gt;+ complete(recordingId, actorId): RecordingOutcome&lt;br&gt;+ completeIdle(): int&lt;br&gt;+ deleteTake(recordingId, take: int, actorId): RecordingOutcome&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1070" y="680" width="400" height="152" as="geometry" /></mxCell>
-<mxCell id="clipSvc" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;ISpeechClipService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list(meetingId, actorId, since: DateTimeOffset?): SpeechClipOutcome&lt;br&gt;+ canCapture(meetingId, actorId): SpeechClipOutcome&lt;br&gt;+ add(meetingId, actorId, upload: SpeechClipUpload): SpeechClipOutcome&lt;br&gt;+ edit(clipId, actorId, text: string?): SpeechClipOutcome&lt;br&gt;+ delete(clipId, actorId): SpeechClipOutcome&lt;br&gt;+ setExclusion(clipId, actorId, excluded: bool, reason: string?): SpeechClipOutcome&lt;br&gt;+ export(meetingId, actorId): SpeechClipOutcome&lt;br&gt;+ eraseExpired(): int&lt;br&gt;+ playback(clipId, actorId): SpeechClipOutcome&lt;br&gt;+ findAudio(clipId): SpeechClipAudio?&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2240" y="680" width="480" height="212" as="geometry" /></mxCell>
-<mxCell id="storage" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IRecordingStorage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ save(content: Stream, extension: string, maxBytes: long): (string, long)&lt;br&gt;+ create(extension: string): string&lt;br&gt;+ writeAt(storagePath, offset: long, content: Stream, maxBytes: long): long&lt;br&gt;+ truncate(storagePath, length: long)&lt;br&gt;+ concat(first, second, skip: long): string&lt;br&gt;+ cut(source, from: long, length: long): string&lt;br&gt;+ sealWav(storagePath)&lt;br&gt;+ openRead(storagePath): Stream&lt;br&gt;+ delete(storagePath)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1460" y="1020" width="420" height="197" as="geometry" /></mxCell>
-<mxCell id="engine" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;ISpeechEngine&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ isConfigured: bool&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ transcribe(audio: Stream, contentType, diarize: bool, clip: bool): SpeechTranscription&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2715" y="1020" width="490" height="92" as="geometry" /></mxCell>
-<mxCell id="recSigner" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IRecordingPlaybackSigner&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ sign(recordingId, now, download: bool = false): RecordingPlayback&lt;br&gt;+ verify(recordingId, expires: long, signature: string, now,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;download: bool = false): bool&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="30" y="680" width="400" height="107" as="geometry" /></mxCell>
-<mxCell id="clipSigner" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;ISpeechClipAudioSigner&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ sign(clipId, now): RecordingPlayback&lt;br&gt;+ verify(clipId, expires: long, signature: string, now): bool&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1975" y="1020" width="330" height="92" as="geometry" /></mxCell>
-<mxCell id="publisher" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;ISpeechChangePublisher&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ publish(change: SpeechChange)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1570" y="680" width="220" height="77" as="geometry" /></mxCell>
-<mxCell id="audit" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IAuditService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ record(action, objectType, objectId: Guid?, actorId: Guid?, details: object?)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="925" y="1020" width="430" height="77" as="geometry" /></mxCell>
-<mxCell id="meetRepo" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;IMeetingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ findWorkflow(id, forUpdate: bool = false): Meeting?&lt;br&gt;+ isUserActive(userId): bool&lt;br&gt;+ inTransaction&amp;lt;T&amp;gt;(operation): T&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="425" y="1330" width="310" height="107" as="geometry" /></mxCell>
-<mxCell id="recRepo" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;IRecordingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list(meetingId): Recording[0..*]&lt;br&gt;+ find(recordingId, forUpdate: bool): Recording?&lt;br&gt;+ listExpired(now, take: int): Guid[0..*]&lt;br&gt;+ findRoomRecording(meetingId, forUpdate: bool): Recording?&lt;br&gt;+ listIdleTakes(before, take: int): Guid[0..*]&lt;br&gt;+ add(recording: Recording)&lt;br&gt;+ remove(recording: Recording)&lt;br&gt;+ deleteTranscript(recordingId)&lt;br&gt;+ saveChanges()&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="835" y="1330" width="370" height="197" as="geometry" /></mxCell>
-<mxCell id="trRepo" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;ITranscriptRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ findByRecording(recordingId, tracked: bool): Transcript?&lt;br&gt;+ add(transcript: Transcript)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1310" y="1330" width="340" height="92" as="geometry" /></mxCell>
-<mxCell id="clipStore" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;ISpeechClipRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listRows(meetingId): ClipRow[0..*]&lt;br&gt;+ listRowsChangedSince(meetingId, after): ClipRow[0..*]&lt;br&gt;+ findRowByClientId(meetingId, speakerId?, guestInvitationId?,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;clientClipId): ClipRow?&lt;br&gt;+ find(clipId): SpeechClip?&lt;br&gt;+ findPlayback(clipId): ClipPlayback?&lt;br&gt;+ findAudio(clipId): SpeechClipAudio?&lt;br&gt;+ listAudioCreatedBefore(cutoff): string[0..*]&lt;br&gt;+ deleteCreatedBefore(cutoff): int&lt;br&gt;+ add(clip: SpeechClip)&lt;br&gt;+ remove(clip: SpeechClip)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2075" y="1330" width="370" height="230" as="geometry" /></mxCell>
-<mxCell id="recRules" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«utility»&lt;br&gt;RecordingRules&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ RoomBytesPerSecond: int = 32000&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ canListen(meeting, actor): bool&lt;br&gt;+ isSecretary(meeting, actor): bool&lt;br&gt;+ hasRoom(mode): bool&lt;br&gt;+ canRecord(meeting, actor): bool&lt;br&gt;+ uploadAllowed(status): bool&lt;br&gt;+ export(meeting, actor): RecordingFailure&lt;br&gt;+ validate(upload): errors&lt;br&gt;+ isRoomMic(recording): bool&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1885" y="680" width="250" height="197" as="geometry" /></mxCell>
-<mxCell id="clipRules" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«utility»&lt;br&gt;SpeechClipRules&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ MaxDurationMs: long = 60000&lt;br&gt;+ LateUpload: TimeSpan = 7 days&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ perMic(mode): bool&lt;br&gt;+ capturing(meeting): bool&lt;br&gt;+ accepts(meeting, now): bool&lt;br&gt;+ runsRecord(meeting, actor): bool&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2405" y="1020" width="210" height="152" as="geometry" /></mxCell>
-<mxCell id="meeting" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;Meeting&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- id: Guid&lt;br&gt;- title: string&lt;br&gt;- status: MeetingStatus&lt;br&gt;- mode: MeetingMode&lt;br&gt;- sensitivity: Sensitivity&lt;br&gt;- actualStartedAt: DateTimeOffset?&lt;br&gt;- actualEndedAt: DateTimeOffset?&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1605" y="1680" width="210" height="167" as="geometry" /></mxCell>
-<mxCell id="recording" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;Recording&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- id: Guid&lt;br&gt;- meetingId: Guid&lt;br&gt;- source: RecordingSource&lt;br&gt;- status: RecordingStatus&lt;br&gt;- fileName: string&lt;br&gt;- storagePath: string&lt;br&gt;- contentType: string&lt;br&gt;- byteSize: long&lt;br&gt;- durationMs: long&lt;br&gt;- consentObtainedAt: DateTimeOffset?&lt;br&gt;- consentPurpose: string&lt;br&gt;- retainUntil: DateTimeOffset?&lt;br&gt;- deletedAt: DateTimeOffset?&lt;br&gt;- takes: RecordingTake[0..*]?&lt;br&gt;- createdById: Guid&lt;br&gt;- createdAt: DateTimeOffset&lt;br&gt;- updatedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1055" y="1680" width="230" height="317" as="geometry" /></mxCell>
-<mxCell id="take" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«value object»&lt;br&gt;RecordingTake&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- offsetMs: long&lt;br&gt;- durationMs: long&lt;br&gt;- startedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="925" y="2140" width="170" height="107" as="geometry" /></mxCell>
-<mxCell id="transcript" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;Transcript&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- id: Guid&lt;br&gt;- recordingId: Guid&lt;br&gt;- status: TranscriptStatus&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="800" y="1680" width="160" height="107" as="geometry" /></mxCell>
-<mxCell id="user" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- id: Guid&lt;br&gt;- fullName: string&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1390" y="1680" width="120" height="92" as="geometry" /></mxCell>
-<mxCell id="clip" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;SpeechClip&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- id: Guid&lt;br&gt;- meetingId: Guid&lt;br&gt;- speakerId: Guid&lt;br&gt;- clientClipId: Guid&lt;br&gt;- startedAt: DateTimeOffset&lt;br&gt;- durationMs: long&lt;br&gt;- text: string&lt;br&gt;- editedById: Guid?&lt;br&gt;- editedAt: DateTimeOffset?&lt;br&gt;- segments: SpeechClipSegment[0..*]?&lt;br&gt;- excludedAt: DateTimeOffset?&lt;br&gt;- excludedById: Guid?&lt;br&gt;- exclusionReason: SpeechClipExclusion?&lt;br&gt;- audioPath: string?&lt;br&gt;- audioContentType: string?&lt;br&gt;- peaks: byte[]?&lt;br&gt;- createdAt: DateTimeOffset&lt;br&gt;- updatedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1920" y="1680" width="260" height="332" as="geometry" /></mxCell>
-<mxCell id="segment" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«value object»&lt;br&gt;SpeechClipSegment&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- startMs: long&lt;br&gt;- endMs: long&lt;br&gt;- words: int&lt;br&gt;- levelDbfs: double?&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1410" y="2140" width="140" height="122" as="geometry" /></mxCell>
-<mxCell id="eSource" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«enumeration»&lt;br&gt;RecordingSource&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;BrowserCapture&lt;br&gt;Upload&lt;br&gt;CallRoom  (no longer written, ADR-0040)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1655" y="2140" width="250" height="96" as="geometry" /></mxCell>
-<mxCell id="eStatus" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«enumeration»&lt;br&gt;RecordingStatus&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;Pending&lt;br&gt;Available&lt;br&gt;Failed  (never set)&lt;br&gt;Deleted&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="1190" y="2140" width="120" height="111" as="geometry" /></mxCell>
-<mxCell id="eExcl" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«enumeration»&lt;br&gt;SpeechClipExclusion&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;Leak&lt;br&gt;Other&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="2005" y="2140" width="150" height="81" as="geometry" /></mxCell>
-<mxCell id="e0_recPanel_recCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.85;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recPanel" target="recCtl"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1025" y="156" /><mxPoint x="1025" y="320" /><mxPoint x="1136" y="320" /></Array></mxGeometry></mxCell>
-<mxCell id="e1_recCard_recCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.15;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recCard" target="recCtl"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="965" y="133.5" /><mxPoint x="965" y="207" /><mxPoint x="884" y="207" /></Array></mxGeometry></mxCell>
-<mxCell id="e2_speechPanel_clipCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="speechPanel" target="clipCtl"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2660" y="441" /></Array></mxGeometry></mxCell>
-<mxCell id="e3_myClips_clipCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.472973;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="myClips" target="clipCtl"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e4_roomPage_clipCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="roomPage" target="clipCtl"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1920" y="441" /></Array></mxGeometry></mxCell>
-<mxCell id="e5_recCtl_recSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recCtl" target="recSvc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="456" /></Array></mxGeometry></mxCell>
-<mxCell id="e6_recCtl_takeSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="recCtl" target="takeSvc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="702.8" /></Array></mxGeometry></mxCell>
-<mxCell id="e7_clipCtl_clipSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.662162;exitY=1;exitDx=0;exitDy=0;entryX=0.354167;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipCtl" target="clipSvc"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e8_worker_recSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="worker" target="recSvc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1490" y="640" /><mxPoint x="1000" y="640" /><mxPoint x="1000" y="707.3" /></Array></mxGeometry></mxCell>
-<mxCell id="e9_worker_clipSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="worker" target="clipSvc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2155" y="388.5" /><mxPoint x="2155" y="711.8" /></Array></mxGeometry></mxCell>
-<mxCell id="e10_worker_takeSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="worker" target="takeSvc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1270" y="388.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e11_recSvc_recSigner" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.384615;exitDx=0;exitDy=0;entryX=1;entryY=0.654206;entryDx=0;entryDy=0;" edge="1" parent="1" source="recSvc" target="recSigner"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e12_recSvc_meetRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.119048;exitY=1;exitDx=0;exitDy=0;entryX=0.564516;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recSvc" target="meetRepo"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e13_takeSvc_recRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="takeSvc" target="recRepo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="980" y="809.2" /><mxPoint x="980" y="1010" /><mxPoint x="910" y="1010" /><mxPoint x="910" y="1300" /><mxPoint x="1020" y="1300" /></Array></mxGeometry></mxCell>
-<mxCell id="e14_recSvc_recRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="recSvc" target="recRepo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="1428.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e15_takeSvc_trRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.925;exitY=1;exitDx=0;exitDy=0;entryX=0.382353;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="takeSvc" target="trRepo"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e16_recSvc_storage" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="recSvc" target="storage"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1060" y="834.7" /><mxPoint x="1060" y="970" /><mxPoint x="1430" y="970" /><mxPoint x="1430" y="1118.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e17_recSvc_audit" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="recSvc" target="audit"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="907" y="1050" /><mxPoint x="900" y="1050" /><mxPoint x="900" y="1058.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e18_recSvc_publisher" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recSvc" target="publisher"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1060" y="771" /><mxPoint x="1060" y="650" /><mxPoint x="1680" y="650" /></Array></mxGeometry></mxCell>
-<mxCell id="e19_takeSvc_audit" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.476744;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="takeSvc" target="audit"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e20_takeSvc_publisher" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.197368;exitDx=0;exitDy=0;entryX=0;entryY=0.38961;entryDx=0;entryDy=0;" edge="1" parent="1" source="takeSvc" target="publisher"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e21_takeSvc_storage" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="takeSvc" target="storage"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1670" y="809.2" /></Array></mxGeometry></mxCell>
-<mxCell id="e22_clipSvc_storage" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="storage"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2155" y="860.2" /><mxPoint x="2155" y="1010" /><mxPoint x="1910" y="1010" /><mxPoint x="1910" y="1118.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e23_clipSvc_audit" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.57;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="audit"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2145" y="800.84" /><mxPoint x="2145" y="910" /><mxPoint x="1380" y="910" /><mxPoint x="1380" y="1058.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e24_clipSvc_publisher" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.235849;exitDx=0;exitDy=0;entryX=1;entryY=0.649351;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="publisher"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2150" y="730" /><mxPoint x="2150" y="670" /><mxPoint x="1815" y="670" /><mxPoint x="1815" y="730" /></Array></mxGeometry></mxCell>
-<mxCell id="e25_clipSvc_engine" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="engine"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2960" y="786" /></Array></mxGeometry></mxCell>
-<mxCell id="e26_clipSvc_clipSigner" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.71;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="clipSigner"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2150" y="830.52" /><mxPoint x="2150" y="912" /><mxPoint x="2140" y="912" /></Array></mxGeometry></mxCell>
-<mxCell id="e27_clipSvc_clipStore" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.104167;exitY=1;exitDx=0;exitDy=0;entryX=0.581081;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="clipStore"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2290" y="1010" /><mxPoint x="2320" y="1010" /><mxPoint x="2320" y="1300" /><mxPoint x="2290" y="1300" /></Array></mxGeometry></mxCell>
-<mxCell id="e28_clipSvc_recRules" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.424528;exitDx=0;exitDy=0;entryX=1;entryY=0.456853;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="recRules"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e29_clipSvc_clipRules" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.708333;exitY=1;exitDx=0;exitDy=0;entryX=0.833333;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipSvc" target="clipRules"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e30_recRepo_recording" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.689189;exitY=1;exitDx=0;exitDy=0;entryX=0.152174;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recRepo" target="recording"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e31_clipStore_clip" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.85;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clipStore" target="clip"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2055" y="1445" /><mxPoint x="2055" y="1650" /><mxPoint x="2141" y="1650" /></Array></mxGeometry></mxCell>
-<mxCell id="e32_meeting_recording" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" edge="1" parent="1" source="meeting" target="recording"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1710" y="1949.45" /></Array></mxGeometry></mxCell>
-<mxCell id="e32_meeting_recording_l0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e32_meeting_recording"><mxGeometry x="-0.8" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e32_meeting_recording_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e32_meeting_recording"><mxGeometry x="0.8" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e33_recording_take" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.0652174;exitY=1;exitDx=0;exitDy=0;entryX=0.852941;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recording" target="take"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e33_recording_take_l0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e33_recording_take"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e33_recording_take_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e33_recording_take"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e34_recording_transcript" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="recording" target="transcript"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="880" y="1838.5" /></Array></mxGeometry></mxCell>
-<mxCell id="e34_recording_transcript_l0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e34_recording_transcript"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e34_recording_transcript_l1" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e34_recording_transcript"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e35_meeting_clip" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.718563;exitDx=0;exitDy=0;entryX=0;entryY=0.361446;entryDx=0;entryDy=0;" edge="1" parent="1" source="meeting" target="clip"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e35_meeting_clip_l0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e35_meeting_clip"><mxGeometry x="-0.97" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e35_meeting_clip_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e35_meeting_clip"><mxGeometry x="0.97" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e36_clip_segment" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clip" target="segment"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1959" y="2110" /><mxPoint x="1480" y="2110" /></Array></mxGeometry></mxCell>
-<mxCell id="e36_clip_segment_l0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e36_clip_segment"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e36_clip_segment_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e36_clip_segment"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e37_user_clip" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.15;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="user" target="clip"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1450" y="1650" /><mxPoint x="1959" y="1650" /></Array></mxGeometry></mxCell>
-<mxCell id="e37_user_clip_l0" value="1 speaker" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e37_user_clip"><mxGeometry x="-0.8" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e37_user_clip_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e37_user_clip"><mxGeometry x="0.85" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e38_user_recording" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="user" target="recording"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1450" y="1792" /><mxPoint x="1310" y="1792" /><mxPoint x="1310" y="1727.55" /></Array></mxGeometry></mxCell>
-<mxCell id="e38_user_recording_l0" value="1 createdBy" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e38_user_recording"><mxGeometry x="-0.8" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e38_user_recording_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e38_user_recording"><mxGeometry x="0.85" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
-<mxCell id="e39_recording_eSource" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recording" target="eSource"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1250.5" y="2100" /><mxPoint x="1780" y="2100" /></Array></mxGeometry></mxCell>
-<mxCell id="e40_recording_eStatus" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.673913;exitY=1;exitDx=0;exitDy=0;entryX=0.166667;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="recording" target="eStatus"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-<mxCell id="e41_clip_eExcl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.730769;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="clip" target="eExcl"><mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry></mxCell>
-</root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron" pages="4">
+  <diagram id="fe-09-meeting-recording" name="FE-09 Meeting Recording">
+    <mxGraphModel dx="2056" dy="1575" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="811" pageHeight="692" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="FE-09 · Recording overview" vertex="1">
+          <mxGeometry height="24" width="216" x="29" y="-20" as="geometry" />
+        </mxCell>
+        <mxCell id="recPanel" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;RecordingsPanel&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ viewRecordings()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="166" x="125" y="43" as="geometry" />
+        </mxCell>
+        <mxCell id="recCard" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;RecorderCard&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ captureRoomAudio()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="161" x="321" y="43" as="geometry" />
+        </mxCell>
+        <mxCell id="roomPage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;OnlineMeetingRoomPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ recordSpeechClip()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="179" x="512" y="43" as="geometry" />
+        </mxCell>
+        <mxCell id="recCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;RecordingController&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="152" x="146" y="163" as="geometry" />
+        </mxCell>
+        <mxCell id="worker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;RecordingRetentionWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ enforceRetention()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="190" x="506.5" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="clipCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;SpeechClipController&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="159" x="321" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="recSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list / play back / download MP3&lt;br&gt;+ upload recording / erase recording&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="220" x="135" y="249" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IRoomTakeService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ begin / append / complete take&lt;br&gt;+ delete room take&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="200" x="676" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="clipSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;ISpeechClipService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ capture / play / delete clip&lt;br&gt;+ canGuestCapture(guest, meetingId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="230" x="496" y="362" as="geometry" />
+        </mxCell>
+        <mxCell id="recording" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Recording&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- source: RecordingSource&lt;br&gt;- takes: RecordingTake [0..*]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="192" x="29" y="360.5" as="geometry" />
+        </mxCell>
+        <mxCell id="take" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«value object»&lt;br&gt;RecordingTake&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- durationMs: long&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="133" x="85" y="491" as="geometry" />
+        </mxCell>
+        <mxCell id="clip" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;SpeechClip&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- segments: SpeechClipSegment [0..*]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="249" x="500" y="494" as="geometry" />
+        </mxCell>
+        <mxCell id="segment" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«value object»&lt;br&gt;SpeechClipSegment&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- startMs: long&lt;br&gt;- endMs: long&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="152" x="548.5" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedWorker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;CombinedRecordingWorker&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="284" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="playbackCopyWorker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;PlaybackCopyWorker&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="284" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedPort" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;ICombinedRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ build from eligible sources&lt;br&gt;+ rebuild after source removal&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="190" x="257" y="362" as="geometry" />
+        </mxCell>
+        <mxCell id="playbackCopies" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IPlaybackCopies&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ check / queue light copy&lt;br&gt;+ make next copy&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="190" x="30" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="e0_recPanel_recCtl" edge="1" parent="1" source="recPanel" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="130" />
+              <mxPoint x="180" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1_recCard_recCtl" edge="1" parent="1" source="recCard" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="recCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="401" y="131" />
+              <mxPoint x="280" y="131" />
+              <mxPoint x="280" y="167" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4_roomPage_clipCtl" edge="1" parent="1" source="roomPage" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="clipCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="601" y="131" />
+              <mxPoint x="457" y="131" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5_recCtl_recSvc" edge="1" parent="1" source="recCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="229" y="227" />
+              <mxPoint x="230" y="227" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6_recCtl_takeSvc" edge="1" parent="1" source="recCtl" style="orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;" target="takeSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="50" y="173" />
+              <mxPoint x="50" y="20" />
+              <mxPoint x="790" y="20" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7_clipCtl_clipSvc" edge="1" parent="1" source="clipCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="442" y="250" />
+              <mxPoint x="520" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8_worker_recSvc" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9_worker_clipSvc" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="300" />
+              <mxPoint x="590" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10_worker_takeSvc" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="takeSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="212" />
+              <mxPoint x="620" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="combinedQueue" edge="1" parent="1" source="combinedWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="combinedPort" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="370" y="480" />
+              <mxPoint x="370" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recSvcPlaybackCopies" edge="1" parent="1" source="recSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.493827;entryDx=0;entryDy=0;" target="playbackCopies" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="4" y="290" />
+              <mxPoint x="4" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="playbackCopyWorkerMakes" edge="1" parent="1" source="playbackCopyWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.506173;entryDx=0;entryDy=0;" target="playbackCopies" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="recordingTotake" edge="1" parent="1" source="recording" style="html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;" target="take" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="126" y="478" />
+              <mxPoint x="126" y="478" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recordingTotake-m0" connectable="0" parent="recordingTotake" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.64" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="recordingTotake-m1" connectable="0" parent="recordingTotake" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.64" y="8" as="geometry">
+            <mxPoint x="4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipTosegment" edge="1" parent="1" source="clip" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="segment" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipTosegment-m0" connectable="0" parent="clipTosegment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.64" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="clipTosegment-m1" connectable="0" parent="clipTosegment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.64" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="recordingData" edge="1" parent="1" source="recSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.2;exitY=1;entryX=0.776;entryY=0;" target="recording" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="speechClipData" edge="1" parent="1" source="clipSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clip" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="625" y="454" />
+              <mxPoint x="625" y="454" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roomSourceRemoved" edge="1" parent="1" source="recSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.88;exitY=1;entryX=0.361;entryY=0;" target="combinedPort" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSourceRemoved" edge="1" parent="1" source="takeSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="combinedPort" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="402" y="311" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipSourceRemoved" edge="1" parent="1" source="clipSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.55;" target="combinedPort" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="459" y="407" />
+              <mxPoint x="459" y="407" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fe-09-meeting-recording-detail-1" name="Room audio and playback">
+    <mxGraphModel dx="1168" dy="1617" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="854" pageHeight="789" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="Room audio and playback" vertex="1">
+          <mxGeometry height="24" width="203" x="25" y="-11" as="geometry" />
+        </mxCell>
+        <mxCell id="recPanel" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;RecordingsPanel&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listRecordings()&lt;br&gt;+ playRecording()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="166" x="47.5" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="recCard" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;RecorderCard&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ beginRoomTake()&lt;br&gt;+ sendRoomPart()&lt;br&gt;+ completeRoomTake()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="165" x="593.5" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="recCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;RecordingController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId)&lt;br&gt;+ beginTake(meetingId, input)&lt;br&gt;+ appendPart(recordingId, part)&lt;br&gt;+ completeTake(recordingId)&lt;br&gt;+ playback(recordingId)&lt;br&gt;+ audio(recordingId, signature)&lt;br&gt;+ downloadMp3(recordingId)&lt;br&gt;+ upload(meetingId, file)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="180" width="211" x="291" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="playbackCopyWorker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;PlaybackCopyWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;# execute(stoppingToken)&lt;br&gt;{Runs every 5 seconds}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="190" x="315" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="recSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId, actorId)&lt;br&gt;+ playback(recordingId, actorId)&lt;br&gt;+ downloadMp3(recordingId, actorId)&lt;br&gt;+ upload(meetingId, actorId, file)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="116" width="230" x="15.5" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRoomTakeService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ begin(meetingId, actorId, start)&lt;br&gt;+ append(recordingId, part, content, …)&lt;br&gt;+ complete(recordingId, actorId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="257" x="557" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="recSigner" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingPlaybackSigner&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ sign(recordingId, now, download)&lt;br&gt;+ verify(recordingId, signature, …)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="234" x="279.5" y="246" as="geometry" />
+        </mxCell>
+        <mxCell id="playbackCopies" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IPlaybackCopies&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ check(file): PlaybackCopyState&lt;br&gt;+ makeNextAsync(): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="240" x="15.5" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="recRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId)&lt;br&gt;+ findRoomRecording(meetingId)&lt;br&gt;+ find(recordingId, forUpdate)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="223" x="332.5" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="recording" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Recording&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- meetingId: Guid&lt;br&gt;- source: RecordingSource&lt;br&gt;- status: RecordingStatus&lt;br&gt;- takes: RecordingTake [0..*]&lt;br&gt;- retainUntil: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="132" width="223" x="71.5" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="take" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«value object»&lt;br&gt;RecordingTake&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- offsetMs: long&lt;br&gt;- durationMs: long&lt;br&gt;- startedAt: DateTimeOffset&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="183" x="594" y="517" as="geometry" />
+        </mxCell>
+        <mxCell id="eSource" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;RecordingSource&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;BrowserCapture&lt;br&gt;Upload&lt;br&gt;CallRoom&lt;br&gt;Combined&lt;br&gt;{CallRoom is legacy}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="132" width="140" x="356.5" y="617" as="geometry" />
+        </mxCell>
+        <mxCell id="recSvcImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;RecordingService&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="138" x="174" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSvcImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;RoomTakeService&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="141" x="605.5" y="443" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingStorage&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="142" x="382" y="374" as="geometry" />
+        </mxCell>
+        <mxCell id="e0_recPanel_recCtl" edge="1" parent="1" source="recPanel" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="130" />
+              <mxPoint x="260" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1_recCard_recCtl" edge="1" parent="1" source="recCard" style="orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.35;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;" target="recCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="105" />
+              <mxPoint x="540" y="105" />
+            </Array>
+            <mxPoint x="514" y="145" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5_recCtl_recSvc" edge="1" parent="1" source="recCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="recSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="131" y="186" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6_recCtl_takeSvc" edge="1" parent="1" source="recCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="takeSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="187" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e30_recRepo_recording" edge="1" parent="1" source="recRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.8;exitDx=0;exitDy=0;" target="recording" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="332" y="532" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e33_recording_take" edge="1" parent="1" source="recording" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="take">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="600" />
+              <mxPoint x="510" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e33_recording_take_l0" connectable="0" parent="e33_recording_take" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
+            <mxPoint x="-30" y="-2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e33_recording_take_l1" connectable="0" parent="e33_recording_take" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.74" y="10" as="geometry">
+            <mxPoint x="25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e39_recording_eSource" edge="1" parent="1" source="recording" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;" target="eSource" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="617" />
+              <mxPoint x="190" y="683" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recordAudioAuth" edge="1" parent="1" source="recCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recSigner" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="230" />
+              <mxPoint x="390" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recSvcRealizes" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="recSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="108" y="394" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="takeSvcRealizes" edge="1" parent="1" source="takeSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="takeSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="686" y="420" />
+              <mxPoint x="686" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recSignerPort" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recSigner" value="sign playback link">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="294" y="354" />
+              <mxPoint x="296" y="354" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recordingRepository" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0;entryY=0.15;entryDx=0;entryDy=0;" target="recRepo" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="251" y="465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roomTakeRepository" edge="1" parent="1" source="takeSvcImpl" style="html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;" target="recRepo" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="582" y="466" />
+              <mxPoint x="582" y="466" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recordingStorage" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="storage" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="341" y="397" />
+              <mxPoint x="341" y="397" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="playbackCopyWorkerMakes" edge="1" parent="1" source="playbackCopyWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="playbackCopies" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="playbackCopiesPort" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="playbackCopies" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="413" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roomTakeStorage" edge="1" parent="1" source="takeSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="storage" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="443" />
+              <mxPoint x="620" y="394" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fe-09-meeting-recording-detail-2" name="Guest and internal speech clips">
+    <mxGraphModel dx="1168" dy="828" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1196" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="Guest and internal speech clips" vertex="1">
+          <mxGeometry height="24" width="243" x="29" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="speechPanel" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;SpeechPanel / SpeechTimeline&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listSpeechClips()&lt;br&gt;+ playSpeechClip()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="216" x="118" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="myClips" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MyClips&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ deleteSpeechClip()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="183" x="585" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="roomPage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;OnlineMeetingRoomPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ recordSpeechClip()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="179" x="350" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="clipCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;SpeechClipController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId)&lt;br&gt;+ sendClip(meetingId, audio)&lt;br&gt;+ playback(clipId)&lt;br&gt;+ delete(clipId)&lt;br&gt;+ audio(clipId, signature)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="132" width="197" x="350" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="clipSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ISpeechClipService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId, actorId, since)&lt;br&gt;+ canCapture(meetingId, actorId)&lt;br&gt;+ add(meetingId, actorId, upload)&lt;br&gt;+ playback(clipId, actorId)&lt;br&gt;+ delete(clipId, actorId)&lt;br&gt;+ listForGuest(guest, meetingId, since)&lt;br&gt;+ canGuestCapture(guest, meetingId)&lt;br&gt;+ addForGuest(guest, meetingId, upload)&lt;br&gt;+ playbackForGuest(guest, clipId)&lt;br&gt;+ deleteForGuest(guest, clipId)&lt;br&gt;{Guest capture requires a valid session&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;and recording notice acknowledgment}&lt;br&gt;{Guests may play or delete only their&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;own clips}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="276" width="268" x="140" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="clipSigner" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ISpeechClipAudioSigner&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ sign(clipId, now)&lt;br&gt;+ verify(clipId, expires, signature, now)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="251" x="0.5" y="301" as="geometry" />
+        </mxCell>
+        <mxCell id="clipStore" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ISpeechClipRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listRows(meetingId)&lt;br&gt;+ listGuestRows(meetingId, invitationId, …)&lt;br&gt;+ findGuestClip(clipId, meetingId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;invitationId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="116" width="278" x="11.5" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="130" x="61" y="948" as="geometry" />
+        </mxCell>
+        <mxCell id="clip" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;SpeechClip&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- meetingId: Guid&lt;br&gt;- speakerId: Guid [0..1]&lt;br&gt;- guestInvitationId: Guid [0..1]&lt;br&gt;- segments: SpeechClipSegment [0..*]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of speakerId or guestInvitationId&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is set}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="158" width="289" x="312" y="903" as="geometry" />
+        </mxCell>
+        <mxCell id="segment" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«value object»&lt;br&gt;SpeechClipSegment&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- startMs: long&lt;br&gt;- endMs: long&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="152" x="738" y="864" as="geometry" />
+        </mxCell>
+        <mxCell id="guest" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingGuestInvitation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="168" x="730" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="clipSvcImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;SpeechClipService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ canGuestCapture(guest, meetingId)&lt;br&gt;+ addForGuest(guest, meetingId, upload)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="268" x="500" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="engine" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ISpeechEngine&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="130" x="638" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingStorage&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="142" x="480" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_speechPanel_clipCtl" edge="1" parent="1" source="speechPanel" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="clipCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="226" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3_myClips_clipCtl" edge="1" parent="1" source="myClips" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4_roomPage_clipCtl" edge="1" parent="1" source="roomPage" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipCtl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="187" />
+              <mxPoint x="449" y="187" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7_clipCtl_clipSvc" edge="1" parent="1" source="clipCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSvc" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;check capture eligibility&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.3152" as="geometry">
+            <mxPoint y="-1" as="offset" />
+            <Array as="points">
+              <mxPoint x="490" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e31_clipStore_clip" edge="1" parent="1" source="clipStore" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clip" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="920" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e36_clip_segment" edge="1" parent="1" source="clip" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.15;exitDx=0;exitDy=0;" target="segment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="810" y="927" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e36_clip_segment_l0" connectable="0" parent="e36_clip_segment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
+            <mxPoint x="-8" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e36_clip_segment_l1" connectable="0" parent="e36_clip_segment" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.74" y="10" as="geometry">
+            <mxPoint y="-7" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e37_user_clip" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clip" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;speaker&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e37_user_clip-m0" connectable="0" parent="e37_user_clip" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e37_user_clip-m1" connectable="0" parent="e37_user_clip" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="guestSpeaker" edge="1" parent="1" source="guest" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" target="clip" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;speaker&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="601" y="1020" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="guestSpeaker-m0" connectable="0" parent="guestSpeaker" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="-0.68" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="guestSpeaker-m1" connectable="0" parent="guestSpeaker" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.68" y="-15" as="geometry">
+            <mxPoint x="6" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipAudioAuth" edge="1" parent="1" source="clipCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSigner" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="340" />
+              <mxPoint x="290" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipSvcRealizes" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="343" y="782" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speechClipRepository" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipStore" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="395" y="844" />
+              <mxPoint x="395" y="845" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speechClipStorage" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="storage" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="680" />
+              <mxPoint x="560" y="680" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speechClipSpeechEngine" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="engine" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="720" />
+              <mxPoint x="710" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speechClipSigner" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSigner" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;sign playback link&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.0909" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="320" y="816" />
+              <mxPoint x="320" y="740" />
+              <mxPoint x="70" y="740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fe-09-meeting-recording-detail-3" name="Combined recording and source removal">
+    <mxGraphModel dx="1334" dy="946" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="1115" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="Combined recording and source removal" vertex="1">
+          <mxGeometry height="24" width="311" x="29" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="worker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;RecordingRetentionWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;# execute(stoppingToken)&lt;br&gt;{Runs every 15 minutes}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="195" x="369.5" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingStorage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ save(content: Stream, extension: string,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;maxBytes: long): (string, long)&lt;br&gt;+ create(extension: string): string&lt;br&gt;+ writeAt(storagePath, offset: long, content:&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Stream, maxBytes: long): long&lt;br&gt;+ truncate(storagePath, length: long)&lt;br&gt;+ concat(first, second, skip: long): string&lt;br&gt;+ cut(source, from: long, length: long):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;string&lt;br&gt;+ sealWav(storagePath)&lt;br&gt;+ openRead(storagePath): Stream&lt;br&gt;+ delete(storagePath)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="244" width="276" x="624" y="664" as="geometry" />
+        </mxCell>
+        <mxCell id="recRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listCombinableMeetings()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="189" x="112.5" y="664" as="geometry" />
+        </mxCell>
+        <mxCell id="clipStore" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ISpeechClipRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listMixable(meetingId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="168" x="340" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="recording" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Recording&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- source: RecordingSource&lt;br&gt;- retainUntil: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="223" x="108.5" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="eSource" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;RecordingSource&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;BrowserCapture&lt;br&gt;Upload&lt;br&gt;CallRoom&lt;br&gt;Combined&lt;br&gt;{CallRoom is legacy}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="132" width="140" x="400" y="776" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedWorker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;CombinedRecordingWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;# execute(stoppingToken)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="198" x="40" y="496" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;CombinedRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ buildNext(): bool&lt;br&gt;+ sourceRemoved(meetingId, rebuild, actorId)&lt;br&gt;{Ended Hybrid or Online meetings only}&lt;br&gt;{Mix included sentences with audio and,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;for Hybrid only, room takes}&lt;br&gt;{Remove stale mix on source deletion,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;rebuild from remaining eligible sources}&lt;br&gt;{Delete audio and transcript, 180 days&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;from the first take}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="196" width="296" x="604" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedPort" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ICombinedRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ buildNext(): bool&lt;br&gt;+ sourceRemoved(meetingId, rebuild, actorId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="296" x="250" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="recSvcImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;RecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ eraseExpired(): int&lt;br&gt;+ erase(recordingId, actorId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="193" x="100.5" y="277" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSvcImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;RoomTakeService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ completeIdle(): int&lt;br&gt;+ deleteTake(recordingId, take, actorId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="257" x="331.5" y="277" as="geometry" />
+        </mxCell>
+        <mxCell id="clipSvcImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;SpeechClipService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ eraseExpired(): int&lt;br&gt;+ delete(clipId, actorId)&lt;br&gt;+ deleteForGuest(guest, clipId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="207" x="693" y="277" as="geometry" />
+        </mxCell>
+        <mxCell id="recSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRecordingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ eraseExpired(): int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="146" x="210" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IRoomTakeService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ completeIdle(): int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="144" x="394" y="174" as="geometry" />
+        </mxCell>
+        <mxCell id="clipSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;ISpeechClipService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ eraseExpired(): int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="148" x="580" y="139" as="geometry" />
+        </mxCell>
+        <mxCell id="e30_recRepo_recording" edge="1" parent="1" source="recRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recording" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="770" />
+              <mxPoint x="220" y="770" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e39_recording_eSource" edge="1" parent="1" source="recording" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;" target="eSource" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedRecordings" edge="1" parent="1" source="combinedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="recRepo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="combinedClips" edge="1" parent="1" source="combinedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipStore" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="550" />
+              <mxPoint x="550" y="550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="combinedStorage" edge="1" parent="1" source="combinedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.560811;exitY=1;exitDx=0;exitDy=0;" target="storage" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="762" y="608" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="combinedQueue" edge="1" parent="1" source="combinedWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="combinedPort" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="combinedImplementation" edge="1" parent="1" source="combinedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="combinedPort" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="480" />
+              <mxPoint x="590" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recSvcRemovesSource" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="combinedPort" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;handle source removal&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="387" />
+              <mxPoint x="294" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="takeSvcRemovesSource" edge="1" parent="1" source="takeSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="combinedPort" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;handle source removal&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="400" />
+              <mxPoint x="460" y="400" />
+            </Array>
+            <mxPoint x="470" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipSvcRemovesSource" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" target="combinedPort" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;handle source removal&lt;/font&gt;">
+          <mxGeometry relative="1" x="0.0702" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="730" y="400" />
+              <mxPoint x="590" y="400" />
+              <mxPoint x="590" y="424.6" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="workerCallsrecSvc" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="recSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="283" y="97" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recSvcImplRealizes" edge="1" parent="1" source="recSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="recSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="workerCallstakeSvc" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.515385;exitY=1;exitDx=0;exitDy=0;entryX=0.527778;entryY=0;entryDx=0;entryDy=0;" target="takeSvc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="takeSvcImplRealizes" edge="1" parent="1" source="takeSvcImpl" style="html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;" target="takeSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="466" y="270" />
+              <mxPoint x="466" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="workerCallsclipSvc" edge="1" parent="1" source="worker" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="clipSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="650" y="97" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clipSvcImplRealizes" edge="1" parent="1" source="clipSvcImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=block;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="clipSvc" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="173" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

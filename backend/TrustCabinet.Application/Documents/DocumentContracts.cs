@@ -31,7 +31,8 @@ public interface IFileStorage
 /// <see cref="DownloadForbidden"/>: a Secret meeting's document (MSG159); <see cref="GuestDownloadForbidden"/>: a Guest
 /// asking for an Internal meeting's document (MSG485, ADR-0089).
 /// </summary>
-public enum DocumentReadFailure { None, NotFound, DownloadForbidden, ReadFailed, FileMissing, GuestDownloadForbidden }
+/// <summary><see cref="WatermarkFailed"/>: the downloaded copy could not be stamped (ADR-0103), so it is not handed over.</summary>
+public enum DocumentReadFailure { None, NotFound, DownloadForbidden, ReadFailed, FileMissing, GuestDownloadForbidden, WatermarkFailed }
 
 /// <summary>One row of the Documents tab (UC-35a). <see cref="Id"/> is the MeetingDocument ID.</summary>
 public sealed record MeetingDocumentRow(Guid Id, string FileName, string ContentType, long ByteSize, int? PageCount,
@@ -68,7 +69,10 @@ public sealed record MeetingDocumentListOutcome(DocumentReadFailure Failure = Do
 /// <summary>An attached document's stored file, enough to stream it.</summary>
 public sealed record AttachedDocumentFile(string FileName, string StorageKey, string ContentType, long ByteSize);
 
-/// <summary>The opened file, unchanged (BR-068). The caller disposes <see cref="Content"/>.</summary>
+/// <summary>
+/// The opened file: unchanged to view (BR-068), a stamped copy to download from a meeting (ADR-0103). The caller disposes
+/// <see cref="Content"/>.
+/// </summary>
 public sealed record MeetingDocumentContent(Stream Content, string FileName, string ContentType, long ByteSize);
 
 public sealed record MeetingDocumentContentOutcome(DocumentReadFailure Failure = DocumentReadFailure.None,
@@ -123,6 +127,23 @@ public interface IMeetingDocumentService
         CancellationToken ct = default);
 }
 
+/// <summary>Who a downloaded copy is stamped for (ADR-0103).</summary>
+public sealed record DocumentReaderIdentity(string Name, string Email);
+
+/// <summary>
+/// Stamps a downloaded meeting document with the reader's identity (SCRUM-286, ADR-0103): a diagonal line on every PDF
+/// page, a Word watermark in every DOCX header, the page header of every XLSX sheet. Works on a copy; the stored
+/// original is never written.
+/// </summary>
+public interface IDocumentWatermarker
+{
+    /// <summary>
+    /// The stamped copy, readable from its start with a known length, which the caller disposes; null when the file
+    /// cannot be stamped (an encrypted or damaged PDF, a part too large to rewrite) or its type is not one of ours.
+    /// </summary>
+    Task<Stream?> StampAsync(Stream original, string contentType, string text, CancellationToken ct);
+}
+
 /// <summary>Where UC-36b takes the documents from: the meeting itself, or the actor's library (AF-2).</summary>
 public enum DocumentAttachSource { Meeting, Library }
 
@@ -160,6 +181,12 @@ public interface IMeetingDocumentRepository
     /// </summary>
     Task<AttachedDocumentFile?> FindAttachedFileAsync(Guid meetingId, Guid meetingDocumentId, bool includeDrafts,
         CancellationToken ct);
+
+    /// <summary>
+    /// The name and email a download is stamped with (ADR-0103): the user's, or the guest invitation's; null when
+    /// neither is found.
+    /// </summary>
+    Task<DocumentReaderIdentity?> FindReaderIdentityAsync(Guid? userId, Guid? guestInvitationId, CancellationToken ct);
 
     /// <summary>
     /// The meeting document still in the meeting, tracked with its agenda links, for a removal that keeps the

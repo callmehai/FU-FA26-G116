@@ -27,7 +27,7 @@ Server cũng nhận tên `files[]`. Part tệp mang tên khác bị bỏ qua, pa
    xem được cuộc họp, đang là Chủ toạ hoặc Thư ký hiện tại, cuộc họp chưa `Ended` và chưa `Cancelled`.
 3. `Content-Length` > 201 MB → `MSG288` ngay, không đọc body.
 4. Số tệp ≤ 10, tổng ≤ 100 MB (UC-36a, UC-36b, UC-39; họp 19/11/2026, trước là 200 MB).
-5. Từng tệp: tên hợp lệ có đuôi `.pdf` hoặc `.docx`, không rỗng, ≤ 10 MB (UC-36a, UC-39, NFR; họp 19/11/2026, trước là 50 MB), và **nội dung** đúng loại mà đuôi
+5. Từng tệp: tên hợp lệ có đuôi `.pdf`, `.docx` hoặc `.xlsx` (`.xlsx` thêm theo góp ý hội đồng 03/12/2026, SCRUM-285), không rỗng, ≤ 10 MB (UC-36a, UC-39, NFR; họp 19/11/2026, trước là 50 MB), và **nội dung** đúng loại mà đuôi
    khai (BR-069, UC-36a, UC-39, NFR). Đuôi phải khớp nội dung vì tệp sẽ được tải về dưới chính tên đó (SCRUM-21):
    một trang HTML không được quay về từ origin của mình dưới tên `x.html`. PDF còn phải **đọc được cấu trúc** và có ít
    nhất một trang; số trang lưu vào `StoredFile.PageCount` là số server đếm (ADR-0044).
@@ -42,8 +42,9 @@ Server cũng nhận tên `files[]`. Part tệp mang tên khác bị bỏ qua, pa
 |---|---|---|
 | PDF | Tệp **bắt đầu** bằng `%PDF-` (offset 0; không chấp nhận rác phía trước dù đặc tả PDF cho phép), 1 KB cuối có `startxref` và `%%EOF`, rồi PdfPig mở được ở chế độ nghiêm (không vá) và đếm được ≥ 1 trang. PdfPig chạy trong **tiến trình con** có trần heap 384 MB và giới hạn 15 giây, nên tệp dựng để tràn stack hay "bom nén" chỉ làm chết tiến trình con và bị coi là không hợp lệ (ADR-0044). Tệp cần mật khẩu mới mở được cũng bị từ chối (trình xem không mở được) | `application/pdf` |
 | DOCX | zip có central directory ≤ 5.000 entry và ≤ 1 MB; main part là part mà quan hệ `officeDocument` trong `_rels/.rels` trỏ tới (kiểu Transitional, hoặc Strict như Word lưu "Strict Open XML Document"; thường là `word/document.xml`) và có trong zip; trong `[Content_Types].xml`, `Override` của chính part đó — không có thì `Default` theo đuôi của nó — khai `…wordprocessingml.document.main+xml`. Hai part XML này được đọc theo byte nên có BOM vẫn đọc được (Open XML SDK, `System.IO.Packaging` đều ghi BOM và chỉ dùng `Default`); không chấp nhận DTD | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` |
+| XLSX | Như DOCX (cùng chuẩn gói OPC), main part thường là `xl/workbook.xml` và khai `…spreadsheetml.sheet.main+xml` (SCRUM-285) | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
 
-DOCM (có macro), DOTX (mẫu), ảnh đổi đuôi, HTML có chuỗi `%PDF-` trong comment, PDF chỉ có header (`%PDF-…%%EOF`,
+DOCM, XLSM, XLSB (có macro), DOTX, XLTX (mẫu), `.xls` (Excel 97–2003: tệp nhị phân có thể mang macro VBA/XLM mà server không loại trừ được rẻ, và trình duyệt không xem được), ảnh đổi đuôi, HTML có chuỗi `%PDF-` trong comment, PDF chỉ có header (`%PDF-…%%EOF`,
 không có trang — lỗi tìm thấy khi test E2E 26/10 và 02/11), PDF có rác sau `%%EOF` (bộ đọc phải dò `startxref` từng byte,
 51 MB mất ~3 phút, nên bị chặn ở bước kiểm 1 KB cuối), zip hỏng, zip có central directory quá lớn (để `ZipArchive`
 không phải nạp hàng trăm MB vào RAM), ZIP64 → không hợp lệ. Server không chuyển đổi tệp, lưu
@@ -79,7 +80,7 @@ dung vẫn là tài liệu mới (BR-068).
 
 | HTTP | Mã | Khi nào |
 |---|---|---|
-| 400 | `MSG164` | Không có tệp, body không phải multipart, multipart hỏng (kể cả quá 64 part), hoặc ≥ 1 tệp không hợp lệ (đuôi khác `.pdf`/`.docx`, nội dung không khớp đuôi, rỗng, quá 10 MB). `errors` chỉ rõ tệp nào |
+| 400 | `MSG164` | Không có tệp, body không phải multipart, multipart hỏng (kể cả quá 64 part), hoặc ≥ 1 tệp không hợp lệ (đuôi khác `.pdf`/`.docx`/`.xlsx`, nội dung không khớp đuôi, rỗng, quá 10 MB). `errors` chỉ rõ tệp nào |
 | 400 | `MSG288` | Quá 10 tệp, tổng quá 100 MB, hoặc `Content-Length` quá 101 MB |
 | 403 | `MSG162` | Xem được cuộc họp nhưng không còn là Chủ toạ/Thư ký hiện tại (kể cả Người tổ chức không giữ hai vai trò đó) |
 | 404 | `MSG174` | Không xem được cuộc họp hoặc cuộc họp không tồn tại — **cùng một body**, không lộ cuộc họp có tồn tại |
@@ -91,7 +92,7 @@ dung vẫn là tài liệu mới (BR-068).
 `errors` của `MSG164`:
 
 ```json
-{ "code": "MSG164", "message": "…", "errors": { "files[1]": ["anh.pdf: không phải tệp PDF hoặc DOCX hợp lệ."] } }
+{ "code": "MSG164", "message": "…", "errors": { "files[1]": ["anh.pdf: không phải tệp PDF, DOCX hoặc XLSX hợp lệ."] } }
 ```
 
 Khoá là `files[i]` theo thứ tự part tệp; key `files` dùng cho lỗi cả request (chưa chọn tệp, sai content type).
@@ -101,7 +102,7 @@ Khoá là `files[i]` theo thứ tự part tệp; key `files` dùng cho lỗi c�
 - Gửi `FormData`: với mỗi tệp `append('files', file)`. FE không gửi `pageCounts` nữa (server tự đếm trang); client cũ
   còn gửi cũng không sao. Không đặt header `Content-Type` tay — trình duyệt tự thêm boundary.
 - **Bắt buộc** kiểm giới hạn ở FE trước khi gửi: ≤ 10 MB mỗi tệp, ≤ 10 tệp, ≤ 100 MB tổng, đuôi
-  `.pdf`/`.docx`. Body quá lớn bị server từ chối ngay khi trình duyệt còn đang gửi, nên trình duyệt thường chỉ
+  `.pdf`/`.docx`/`.xlsx`. Body quá lớn bị server từ chối ngay khi trình duyệt còn đang gửi, nên trình duyệt thường chỉ
   thấy lỗi mạng, không đọc được `MSG288`. Vẫn xử lý `MSG164`/`MSG288` từ server: server kiểm theo nội dung, FE
   chỉ thấy đuôi.
 - Đọc `errors["files[i]"]` để đánh dấu đúng tệp. FE hiện gửi mỗi tệp một request (ADR-0033), nên chỉ có `files[0]`.
@@ -163,7 +164,7 @@ tài khoản đang hoạt động, **hoặc token Khách** của UC-04 — xem [
 - `currentAgendaItemId`: mục đang `InProgress`, hoặc `null`. Panel trong phòng họp dùng nó để đưa mục đang bàn
   lên đầu (UC-35a) — server **không** đổi thứ tự theo nơi gọi.
 - `id` là **MeetingDocument ID**, cùng loại với `documents[].id` khi tải lên và `documentIds` của Agenda.
-- `pageCount` chỉ có ở PDF (server đếm lúc tải lên, ADR-0044); DOCX luôn `null`. `commentCount` đếm mọi góp ý và trả lời.
+- `pageCount` chỉ có ở PDF (server đếm lúc tải lên, ADR-0044); DOCX, XLSX luôn `null`. `commentCount` đếm mọi góp ý và trả lời.
 - `votes` (UC-35a AF-1, thêm 02/11/2026): các biểu quyết **có tài liệu** mà người gọi xem được — `Draft` chỉ Chủ toạ / Thư ký
   hiện tại thấy (BR-086, BR-087), như `GET …/votes` — xếp theo lúc tạo, mỗi biểu quyết kèm tài liệu còn trong cuộc họp (cũ trước).
   Mỗi tài liệu như một dòng của `general` cộng `readConfirmedAt`: lúc **chính người gọi** (người dùng hoặc Khách) xác nhận
@@ -180,13 +181,29 @@ tài khoản đang hoạt động, **hoặc token Khách** của UC-04 — xem [
 
 ### `GET /api/meetings/{meetingId}/documents/{meetingDocumentId}/content[?download=true]` — UC-35b
 
-Trả **đúng byte đã tải lên**, đọc theo luồng từ kho tệp qua backend, không chuyển đổi (BR-068). Trình duyệt
-tự dựng bản xem: PDF bằng pdf.js, DOCX bằng `docx-preview`.
+Lần **xem** trả **đúng byte đã tải lên**, đọc theo luồng từ kho tệp qua backend, không chuyển đổi (BR-068). Trình
+duyệt tự dựng bản xem: PDF bằng pdf.js, DOCX bằng `docx-preview`, XLSX bằng bộ đọc của FE (`features/documents/xlsx.ts`),
+và FE phủ lên trên các dòng chéo tên, email người đang xem và giờ mở (watermark,
+[ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md), SCRUM-286).
+
+Lần **tải về** trả **một bản sao có watermark**, tệp gốc trong kho không đổi
+([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)). Dòng watermark là
+`{họ tên} · {email} · {HH:mm dd/MM/yyyy}` theo giờ Việt Nam; người dùng nội bộ lấy họ tên và email tài khoản, Khách lấy
+tên và email trên lời mời (`InvitedName`, không phải tên tự khai). Mỗi loại tệp gắn một cách:
+
+| Loại | Cách gắn |
+|---|---|
+| PDF | Bảy dòng chữ xám mờ xoay 35° trên một trang vuông, phủ lên **mọi trang** (QuestPDF vẽ, qpdf của QuestPDF chồng lớp). Số trang và nội dung giữ nguyên |
+| DOCX | Watermark kiểu Word (Design → Watermark: hình chữ VML bạc, mờ 50%, chéo 45°, sau chữ) chèn vào **mọi header** tệp đang dùng; section đầu chưa có header loại nào cần (mặc định, trang đầu khi một section bất kỳ có `titlePg`, trang chẵn khi bật `evenAndOddHeaders`) thì được thêm header riêng chỉ có watermark |
+| XLSX | Excel không có watermark: dòng đặt ở giữa **header trang** của mọi worksheet và chartsheet (`oddHeader`, cả `evenHeader`/`firstHeader` khi sheet dùng). Hiện khi in hoặc xem Page Layout; phần giữa cũ bị thay, phần trái và phải (`&L`, `&R`) giữ nguyên trừ khi dài tới mức dòng không còn chỗ trong 255 ký tự |
+
+Không gắn được (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB, hay không tìm được tên người đọc) thì **không** trả bản chưa gắn:
+`422/MSG487`. Lần xem vẫn được. Kho tệp lỗi giữa lúc đọc để gắn thì vẫn là `503/MSG160` (thử lại), không phải `MSG487`.
 
 | Header | Giá trị |
 |---|---|
 | `Content-Type` | `contentType` đã lưu lúc tải lên (nhận diện theo nội dung) |
-| `Content-Length` | `byteSize` |
+| `Content-Length` | `byteSize` khi xem; độ dài bản sao có watermark khi tải về |
 | `Content-Disposition` | luôn `attachment; filename=…; filename*=UTF-8''…` — origin của mình không bao giờ render tệp tải lên thành trang |
 | `Cache-Control` | `private, no-store` |
 | `X-Content-Type-Options` | `nosniff` |
@@ -200,8 +217,9 @@ ASP.NET Core trả `400` không có `code`.
 duyệt. Với cuộc họp `Secret`, server chặn `download=true` và FE ẩn nút Tải về, nhưng người xem được vẫn có thể lưu
 blob đó (hoặc gọi `content` không có `download`); lần đó được ghi kiểm toán là `document.viewed`, vì server không
 phân biệt được. Đây là rủi ro đã biết khi không chuyển đổi tệp trên server (ADR-0018), không phải lỗ hổng sửa được ở
-endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server, không đóng dấu tên người
-xem). Cùng giới hạn đó áp cho Khách ở cuộc họp `Internal` (ADR-0089): `download=true` bị `MSG485` và nút Tải về bị ẩn,
+endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server). Từ SCRUM-286 trình xem phủ
+watermark tên người xem lên màn hình, nên ảnh chụp màn hình có tên; blob lưu từ lần xem thì vẫn là tệp gốc không có
+watermark ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)). Cùng giới hạn đó áp cho Khách ở cuộc họp `Internal` (ADR-0089): `download=true` bị `MSG485` và nút Tải về bị ẩn,
 nhưng lần xem vẫn đưa đúng byte gốc; khác `Secret`, lần xem `Internal` **không** ghi kiểm toán (bảng ở ADR-0089), nên
 Khách lưu blob của lần xem thì không để lại dấu vết. Muốn có dấu vết thì phải ghi kiểm toán lần xem của Khách ở mức
 `Internal` — việc của PO quyết định, chưa làm trong SCRUM-282 (review PR #573).
@@ -210,7 +228,8 @@ Khách lưu blob của lần xem thì không để lại dấu vết. Muốn có
 xem thành công — `action` `document.viewed` (tài liệu Mật không tải được); cuộc họp `Internal` ghi một dòng cho mỗi lần
 thành viên nội bộ **tải về** — `action` `document.downloaded` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282; xem tài liệu `Internal` không ghi).
 Cả hai dòng có `objectType` `MeetingDocument`,
-`objectId` là MeetingDocument ID, `details` có `meetingId`, `fileName`, `sensitivity`; Khách đọc thì `actorId` là `null`
+`objectId` là MeetingDocument ID, `details` có `meetingId`, `fileName`, `sensitivity` và `watermark` (dòng đã gắn
+vào bản tải về, `null` với lần xem; ADR-0103); Khách đọc thì `actorId` là `null`
 và `details` có thêm `guestInvitationId`. **Lưu ý cho màn nhật ký (SCRUM-16):** `actorId = null` vốn nghĩa là
 hệ thống tự làm (BR-029); dòng có `details.guestInvitationId` là Khách, phải hiện là Khách (tên mời / email của lời
 mời), không phải "Hệ thống". Dòng được ghi sau khi mở được
@@ -228,6 +247,7 @@ cuộc họp `Internal` chỉ ghi lần tải về. Object đã mất (`MSG382`)
 | 403 | `MSG485` | `content?download=true` | Khách tải tài liệu của cuộc họp `Internal` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)); xem vẫn được, không ghi kiểm toán |
 | 503 | `MSG158` | `content` | Không đưa được tệp, lỗi tạm thời: kho chưa cấu hình hoặc lỗi, DB lỗi, không ghi được nhật ký kiểm toán |
 | 410 | `MSG382` | `content` (xem và tải về) | Dòng tài liệu còn nhưng object đã mất hẳn khỏi kho (`NoSuchKey`, ví dụ ai đó xoá thẳng trong bucket). Trước 02/11/2026 trả `MSG158` "Vui lòng thử lại", thử lại không bao giờ được |
+| 422 | `MSG487` | `content?download=true` | Không gắn được watermark vào bản tải về (PDF hỏng hay có mật khẩu, part XML quá lớn); không trả bản chưa gắn, xem vẫn được ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)) |
 | 503 | `MSG160` | `content?download=true` | Như `MSG158`. Riêng lỗi DB ở bước kiểm tài khoản đang hoạt động (trước khi đọc tham số) luôn trả `MSG158` |
 
 ### Khách đọc tài liệu (SCRUM-123)
@@ -291,7 +311,7 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
   họp và panel "Tài liệu" trong phòng họp. Số thứ tự mục lấy theo thứ tự trong danh sách, không theo `position`
   (có thể nhảy số sau khi sắp xếp lại).
 - Trình xem ở route `/mgmt/meetings/{id}/documents/{meetingDocumentId}`, ngoài khung ứng dụng: PDF bằng pdf.js
-  (bản `legacy`, worker cùng origin, CSP không đổi), DOCX bằng `docx-preview`. Bấm tài liệu thì màn xem này mở trong
+  (bản `legacy`, worker cùng origin, CSP không đổi), DOCX bằng `docx-preview`, XLSX thành bảng như Excel (dưới đây). Bấm tài liệu thì màn xem này mở trong
   khung phủ trên trang (`DocumentOverlay`, ADR-0066), trong phòng họp cũng vậy; ✕, Esc hay Back đóng. Route toàn màn
   hình còn cho Ctrl/⌘-click và link cũ: "‹ Tài liệu" về `?tab=documents` của cuộc họp.
 - Tải lên đi qua hàng đợi ở trình duyệt ([ADR-0033](../05-decisions/0033-hang-doi-tai-len-o-trinh-duyet.md)): hộp thoại
@@ -300,7 +320,15 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
 - Kiểm trước khi gửi dùng lại câu của `MSG164` (sai đuôi, rỗng, quá 10 MB) và `MSG288` (quá 10 tệp / 100 MB), không
   cấp mã mới. Hộp thoại ghi "lưu vào … thư mục của cuộc họp này", không ghi tên thư mục: chủ kho có thể đã đổi tên hay
   chuyển nó, và lần tải sau vẫn vào đúng thư mục đó (UC-36a).
-- pdf.js / docx-preview không vẽ được tệp đã nhận (hỏng, định dạng chưa hỗ trợ): trình xem báo `MSG383` (FE), không có
+- XLSX (SCRUM-285): `jszip` mở gói, đọc workbook theo quan hệ `officeDocument`, shared strings, number format và từng sheet
+  hiện (sheet, dòng, cột ẩn và chart sheet bỏ qua); mỗi sheet một tab, bảng có tiêu đề cột A, B, … và số dòng. Chỉ hiện **giá trị
+  Excel đã lưu** dưới dạng chữ (không chạy công thức, không màu/viền/ô gộp); số theo kiểu Việt Nam (`1.234,5`), ngày
+  `dd/mm/yyyy`, giờ `HH:mm`, phần trăm. Mỗi sheet tối đa 1.000 dòng × 52 cột (quá thì ghi chú "chỉ hiện … đầu"); part
+  XML nở ra quá 32 MB, hay cả workbook quá 48 MB (kiểm trước khi đọc sheet nào), thì không vẽ (`MSG383`), để tệp 10 MB
+  nén cao không treo tab. Giới hạn đếm byte thật trong lúc giải nén và dừng ngay khi vượt, không tin cỡ tệp zip tự khai.
+  Định dạng số có sẵn của Excel mà `styles.xml` không ghi ra (tiền tệ 5–8, kế toán/Comma Style 37–44) vẫn có phân cách hàng nghìn. Mọi ô là text React tự escape, nên
+  tệp không chèn được HTML. Xác nhận đã đọc (UC-42) tính khi cuộn tới cuối sheet đang xem, không bắt xem hết mọi sheet (PO chốt 07/12/2026).
+- pdf.js / docx-preview / bộ đọc XLSX không vẽ được tệp đã nhận (hỏng, định dạng chưa hỗ trợ): trình xem báo `MSG383` (FE), không có
   nút Thử lại.
 - DOCX có font nhúng: docx-preview nạp font qua URL `blob:`, nên `font-src` của CSP server test có `blob:` (02/11/2026);
   trước đó mỗi tệp như vậy ghi 14–19 lỗi CSP trên console và chữ hiện bằng font thay thế.
@@ -562,8 +590,8 @@ mục chỉ đổi liên kết của mục đó. UC-36b, UC-36d (SCRUM-58) có e
 
 `tests/TrustCabinet.Web.Tests/Documents/`:
 
-- `MeetingDocumentEndpointsTests` (PostgreSQL thật, kho tệp trong bộ nhớ): 3 PDF + 1 DOCX; Chủ toạ;
-  ảnh đổi đuôi, DOCM, zip thiếu `word/document.xml`; 11 tệp; body khai > 100 MB; tổng hai tệp quá 100 MB; tệp quá 10 MB; không
+- `MeetingDocumentEndpointsTests` (PostgreSQL thật, kho tệp trong bộ nhớ): 3 PDF + 1 DOCX; 1 XLSX tải lên rồi đọc lại nguyên byte (SCRUM-285); Chủ toạ;
+  ảnh đổi đuôi, DOCM, XLSM, `.xls`, zip thiếu `word/document.xml`; 11 tệp; body khai > 100 MB; tổng hai tệp quá 100 MB; tệp quá 10 MB; không
   tệp / không multipart; Thành viên, Người tổ chức, người ngoài, cuộc họp không tồn tại; Thư ký đã bị
   gỡ, tài khoản bị khoá; cuộc họp đã kết thúc và kết thúc giữa lúc tải; kho tệp lỗi ở tệp thứ hai; DB lỗi
   sau khi object đã lên; xoá dọn cũng lỗi (object còn lại có dòng `StoredFile` cho job dọn); dòng `StoredFile`
@@ -571,7 +599,8 @@ mục chỉ đổi liên kết của mục đó. UC-36b, UC-36d (SCRUM-58) có e
   và PDF có rác sau `%%EOF` → `MSG164`, quá 64 part, part lạ 1 MB bị bỏ qua; chưa cấu hình
   kho; dùng lại thư mục sau khi đổi tên/chuyển,
   tạo lại sau khi xoá; Agenda liệt kê tài liệu vừa tải.
-- `DocumentFileRulesTests`: nhận diện theo nội dung (HTML giả PDF, DOCM giả DOCX, central directory quá lớn;
+- `DocumentFileRulesTests`: nhận diện theo nội dung (HTML giả PDF, DOCM giả DOCX, XLSX và XLSM/XLTX/XLSB bị từ
+  chối, `.xls` bị từ chối, XLSX đặt tên `.docx` và ngược lại, central directory quá lớn;
   DOCX có BOM và chỉ khai `Default` như `System.IO.Packaging` ghi, main part tên khác, DOCX Strict, thiếu
   `_rels/.rels`),
   tên tệp có ký tự định dạng (U+202E, U+200B),

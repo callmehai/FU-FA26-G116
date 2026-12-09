@@ -569,7 +569,7 @@ const MSG = {
   197: 'Đã xoá thư mục.',
   238: 'Đã gắn tài liệu vào mục nghị sự.',
   239: 'Đã gỡ tài liệu khỏi mục nghị sự.',
-  164: 'Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB.',
+  164: 'Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.',
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -746,7 +746,7 @@ export default {
         'API: tải vào thư mục của người khác; không đăng nhập',
       ],
       expected:
-        'Hộp thoại báo "Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB." và nêu tên tệp, nút Tải lên khoá; chọn 11 tệp: báo "Mỗi lần tải tối đa 10 tệp…" + "Đang chọn 11 tệp", nút Tải lên khoá; khay báo "1 tệp chưa tải lên được" với lỗi nội dung cụ thể, không có nút thử lại (UC-39 EX-1: người dùng sửa lựa chọn); API: 400 MSG164, 400 MSG288, 404 MSG179, 401; kho không thêm gì',
+        'Hộp thoại báo "Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB." và nêu tên tệp, nút Tải lên khoá; chọn 11 tệp: báo "Mỗi lần tải tối đa 10 tệp…" + "Đang chọn 11 tệp", nút Tải lên khoá; khay báo "1 tệp chưa tải lên được" với lỗi nội dung cụ thể, không có nút thử lại (UC-39 EX-1: người dùng sửa lựa chọn); API: 400 MSG164, 400 MSG288, 404 MSG179, 401; kho không thêm gì',
       async run(qa) {
         const bad = textFile(qa.name(`FE-07 Ghi chú ${rand()}.txt`))
         const before = (await library(qa, 'member')).documents.length
@@ -779,7 +779,7 @@ export default {
         await badForm.getByRole('button', { name: /^Tải lên/ }).click()
         const tray = qa.page.getByRole('region', { name: 'Tải lên' })
         await qa.expect(tray.getByText(/1 tệp chưa tải lên được/)).toBeVisible({ timeout: 30_000 })
-        await qa.expect(tray.getByText(/không phải tệp PDF hoặc DOCX hợp lệ/)).toBeVisible()
+        await qa.expect(tray.getByText(/không phải tệp PDF, DOCX hoặc XLSX hợp lệ/)).toBeVisible()
         await qa.expect(tray.getByRole('button', { name: /Thử lại/ })).toHaveCount(0)
         await settled(qa)
         await qa.shot('khay-bao-loi-noi-dung')
@@ -1225,7 +1225,7 @@ export default {
         'Mở lại hộp, chọn một tệp .txt',
       ],
       expected:
-        'Hộp thoại ghi tệp cũng được lưu vào kho; khay "Đã tải lên 2 tệp"; nhóm "Tài liệu chung" hiện 2 tệp, PDF "3 trang"; tệp .txt: báo "Hãy chọn tệp PDF hoặc DOCX hợp lệ, mỗi tệp không quá 10 MB." và nút Thêm khoá; API: 2 tài liệu chung, addedBy là Thư ký; kho Thư ký có thư mục gắn cuộc họp (meetingId) tên "<tên cuộc họp> – dd/mm/yyyy" chứa 2 tệp (UC-36a)',
+        'Hộp thoại ghi tệp cũng được lưu vào kho; khay "Đã tải lên 2 tệp"; nhóm "Tài liệu chung" hiện 2 tệp, PDF "3 trang"; tệp .txt: báo "Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB." và nút Thêm khoá; API: 2 tài liệu chung, addedBy là Thư ký; kho Thư ký có thư mục gắn cuộc họp (meetingId) tên "<tên cuộc họp> – dd/mm/yyyy" chứa 2 tệp (UC-36a)',
       async run(qa) {
         const m = await reused(qa, 'Draft')
         const u = await users(qa)

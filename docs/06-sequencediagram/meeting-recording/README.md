@@ -51,6 +51,8 @@ Quy ước riêng của nhóm này:
 
 ## Cập nhật theo kiến trúc
 
+- **09/12/2026 — UC-51b:** bản ghi WAV phát từ bản nghe MP3 nhẹ làm sẵn ([ADR-0094](../../05-decisions/0094-ban-nghe-nhe-cho-ban-ghi-wav.md)): thêm lifeline `:Playback Copies` — `Ready` thì link trỏ tới bản nhẹ, `Preparing` thì phát từ tệp gốc và xếp bản nhẹ cho `PlaybackCopyWorker`.
+
 - **17/11/2026 — CA-19 (SCRUM-184):** service không còn gọi thẳng `:Database` (backend bốn project, [ADR-0064](../../05-decisions/0064-backend-bon-project-clean-architecture.md)); chèn lifeline `:Audit Log Repository` giữa `:Audit Service` và `:Database` ở UC-51c. Message tới `:Database` giữ nguyên nội dung; luồng, nhánh `MSG`/`BR` và actor không đổi.
 
 ## Xuất ảnh

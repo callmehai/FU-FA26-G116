@@ -73,7 +73,13 @@ public sealed class GuestDocumentAccessTests(GuestAccessFixture f) : IClassFixtu
             Assert.Equal(SampleFiles.Pdf("Tờ trình.pdf"), await view.Content.ReadAsByteArrayAsync());
             Assert.True(view.Headers.CacheControl!.NoStore);
         }
-        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync(Content(s.MeetingId, general) + "?download=true")).StatusCode);
+        using (var download = await guest.GetAsync(Content(s.MeetingId, general) + "?download=true"))
+        {
+            Assert.Equal(HttpStatusCode.OK, download.StatusCode);
+            // The guest has no user row: the copy is stamped with the invitation's name and email (ADR-0103).
+            using var pdf = UglyToad.PdfPig.PdfDocument.Open(await download.Content.ReadAsByteArrayAsync());
+            Assert.Contains($"Kháchmời·{s.Email}", pdf.GetPage(1).Text.Replace(" ", ""));
+        }
         await Expect(await guest.GetAsync(Content(s.MeetingId, removed)), 404, "MSG156");
 
         // A Secret meeting: still viewable, every view audited, never downloadable (BR-011, BR-081).

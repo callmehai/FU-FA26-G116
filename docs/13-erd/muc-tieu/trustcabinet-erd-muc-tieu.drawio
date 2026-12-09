@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="ERD" id="0">
-    <mxGraphModel dx="3433" dy="2407" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2146" dy="1504" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -152,7 +152,7 @@
           <mxGeometry height="19" width="230" y="199" as="geometry" />
         </mxCell>
         <mxCell id="MeetingSummary" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="MeetingSummary" vertex="1">
-          <mxGeometry height="275" width="234" x="52" y="322" as="geometry" />
+          <mxGeometry height="275" width="234" x="450" y="412" as="geometry" />
         </mxCell>
         <mxCell id="MeetingSummary_0" parent="MeetingSummary" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:222px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:50px;padding:0&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:94px;padding:0&quot;&gt;Id&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
           <mxGeometry height="19" width="234" y="28" as="geometry" />
@@ -194,7 +194,7 @@
           <mxGeometry height="19" width="234" y="256" as="geometry" />
         </mxCell>
         <mxCell id="EmailMessage" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="EmailMessage" vertex="1">
-          <mxGeometry height="389" width="243" x="338" y="322" as="geometry" />
+          <mxGeometry height="389" width="243" x="719" y="312" as="geometry" />
         </mxCell>
         <mxCell id="EmailMessage_0" parent="EmailMessage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:231px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:117px;padding:0&quot;&gt;Id&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
           <mxGeometry height="19" width="243" y="28" as="geometry" />
@@ -252,54 +252,6 @@
         </mxCell>
         <mxCell id="EmailMessage_18" parent="EmailMessage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:231px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:117px;padding:0&quot;&gt;MeetingId&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid?&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
           <mxGeometry height="19" width="243" y="370" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="MeetingInvitationDispatch" vertex="1">
-          <mxGeometry height="313" width="271" x="633" y="322" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_0" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;Id&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="28" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_1" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;EventId&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="47" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_2" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;MeetingId&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="66" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_3" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;ParticipantId&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid?&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="85" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_4" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;GuestInvitationId&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid?&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="104" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_5" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;EventKind&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;enum&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="123" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_6" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;UK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;DeduplicationKey&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;string&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="142" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_7" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;PayloadVersion&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;int&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="161" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_8" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;PayloadJson&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;json&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="180" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_9" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;State&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;enum&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="199" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_10" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;DependencyAttemptCount&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;int&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="218" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_11" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;AttemptCount&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;int&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="237" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_12" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;NextAttemptAt&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;timestamptz?&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="256" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_13" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;LastError&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;string&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="275" as="geometry" />
-        </mxCell>
-        <mxCell id="MeetingInvitationDispatch_14" parent="MeetingInvitationDispatch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:259px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:145px;padding:0&quot;&gt;EmailMessageId&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid?&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
-          <mxGeometry height="19" width="271" y="294" as="geometry" />
         </mxCell>
         <mxCell id="Recording" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="Recording" vertex="1">
           <mxGeometry height="313" width="237" x="997" y="322" as="geometry" />
@@ -422,7 +374,7 @@
           <mxGeometry height="19" width="219" y="123" as="geometry" />
         </mxCell>
         <mxCell id="MeetingMinutes" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="MeetingMinutes" vertex="1">
-          <mxGeometry height="332" width="228" x="338" y="783" as="geometry" />
+          <mxGeometry height="332" width="228" x="338" y="805" as="geometry" />
         </mxCell>
         <mxCell id="MeetingMinutes_0" parent="MeetingMinutes" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:216px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:102px;padding:0&quot;&gt;Id&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
           <mxGeometry height="19" width="228" y="28" as="geometry" />
@@ -721,6 +673,16 @@
         <mxCell id="DocumentComment_7" parent="DocumentComment" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:191px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;/td&gt;&lt;td style=&quot;width:118px;padding:0&quot;&gt;IsResolved&lt;/td&gt;&lt;td style=&quot;width:37px;padding:0;text-align:left;color:#000000&quot;&gt;bool&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
           <mxGeometry height="19" width="203" y="161" as="geometry" />
         </mxCell>
+        <mxCell id="r24" edge="1" parent="DocumentComment" source="DocumentComment" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;innerLoopWaypoints=1;entryX=1.0000;entryY=0.4986;entryDx=0;entryDy=0;exitX=1.0000;exitY=0.2347;exitDx=0;exitDy=0;exitPerimeter=0;entryPerimeter=0;" target="DocumentComment" value="">
+          <mxGeometry relative="1" x="0.0264" as="geometry">
+            <Array as="points">
+              <mxPoint x="240.9" y="42.3" />
+              <mxPoint x="240.9" y="89.8" />
+            </Array>
+            <mxPoint x="325.3899999999999" y="40" as="sourcePoint" />
+            <mxPoint x="246.4699999999998" y="88.41999999999996" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="CalendarShare" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="CalendarShare" vertex="1">
           <mxGeometry height="294" width="245" x="338" y="1250" as="geometry" />
         </mxCell>
@@ -765,16 +727,6 @@
         </mxCell>
         <mxCell id="CalendarShare_13" parent="CalendarShare" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;overflow=hidden;fontSize=11;" value="&lt;table style=&quot;width:233px;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:nowrap&quot;&gt;&lt;tr&gt;&lt;td style=&quot;width:36px;padding:0&quot;&gt;&lt;b&gt;FK&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;width:119px;padding:0&quot;&gt;ClosedById&lt;/td&gt;&lt;td style=&quot;width:78px;padding:0;text-align:left;color:#000000&quot;&gt;uuid?&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
           <mxGeometry height="19" width="245" y="275" as="geometry" />
-        </mxCell>
-        <mxCell id="r24" edge="1" parent="DocumentComment" source="DocumentComment" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;innerLoopWaypoints=1;entryX=1.0000;entryY=0.4986;entryDx=0;entryDy=0;exitX=1.0000;exitY=0.2347;exitDx=0;exitDy=0;exitPerimeter=0;entryPerimeter=0;" target="DocumentComment" value="">
-          <mxGeometry relative="1" x="0.0264" as="geometry">
-            <Array as="points">
-              <mxPoint x="240.9" y="42.3" />
-              <mxPoint x="240.9" y="89.8" />
-            </Array>
-            <mxPoint x="325.3899999999999" y="40" as="sourcePoint" />
-            <mxPoint x="246.4699999999998" y="88.41999999999996" as="targetPoint" />
-          </mxGeometry>
         </mxCell>
         <mxCell id="MeetingDocumentAgendaItem" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=13;swimlaneFillColor=#ffffff;" value="MeetingDocumentAgendaItem" vertex="1">
           <mxGeometry height="66" width="224" x="2594" y="1146" as="geometry" />
@@ -1335,8 +1287,8 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1157.8" y="744" />
-              <mxPoint x="1362" y="744" />
-              <mxPoint x="1362" y="296" />
+              <mxPoint x="1292.1" y="744" />
+              <mxPoint x="1292.1" y="296" />
               <mxPoint x="1550" y="296" />
             </Array>
           </mxGeometry>
@@ -1373,7 +1325,7 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="r12" source="MeetingDocument" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;entryX=0.5123;entryY=1.0000;entryDx=0;entryDy=0;exitX=0.6103;exitY=0;" target="DocumentComment" value="">
+        <mxCell id="r12" edge="1" parent="1" source="MeetingDocument" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;entryX=0.5123;entryY=1.0000;entryDx=0;entryDy=0;exitX=0.6103;exitY=0;" target="DocumentComment" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points" />
             <mxPoint x="2525" y="1248.61" as="sourcePoint" />
@@ -1398,12 +1350,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="r33" edge="1" parent="1" source="Meeting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.2089;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;" target="EmailMessage" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="r33" edge="1" parent="1" source="Meeting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.2089;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="EmailMessage_18" value="">
+          <mxGeometry relative="1" x="0.0006" as="geometry">
             <Array as="points">
               <mxPoint x="971" y="864.3" />
-              <mxPoint x="971" y="731" />
-              <mxPoint x="459.5" y="731" />
+              <mxPoint x="971" y="733.2" />
+              <mxPoint x="840.5" y="733.2" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1501,37 +1453,9 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1349" y="844.7" />
-              <mxPoint x="1349" y="757" />
-              <mxPoint x="2104.8" y="757" />
+              <mxPoint x="1349" y="720.1" />
+              <mxPoint x="2104.8" y="720.1" />
             </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r_EmailMessage_MeetingInvitationDispatch" edge="1" parent="1" source="EmailMessage" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=1.0000;exitY=0.4698;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5839;entryDx=0;entryDy=0;" target="MeetingInvitationDispatch" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r_MeetingGuestInvitation_MeetingInvitationDispatch" edge="1" parent="1" source="MeetingGuestInvitation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.2640;exitDx=0;exitDy=0;entryX=0.7963;entryY=1.0000;entryDx=0;entryDy=0;" target="MeetingInvitationDispatch" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2018" y="875.6" />
-              <mxPoint x="2018" y="718" />
-              <mxPoint x="848.8" y="718" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r_Meeting_MeetingInvitationDispatch" edge="1" parent="1" source="Meeting" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.2139;exitY=0.0000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.7875;entryDx=0;entryDy=0;entryPerimeter=0;" target="MeetingInvitationDispatch" value="">
-          <mxGeometry relative="1" x="0.0596" as="geometry">
-            <Array as="points">
-              <mxPoint x="1052.61" y="757.62" />
-              <mxPoint x="981.64" y="757.62" />
-              <mxPoint x="981.64" y="568.5" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r_MeetingParticipant_MeetingInvitationDispatch" edge="1" parent="1" source="MeetingParticipant" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.3684;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.3888;entryY=1.0000;entryDx=0;entryDy=0;" target="MeetingInvitationDispatch" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r22" edge="1" parent="1" source="Meeting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.4827;exitDx=0;exitDy=0;entryX=0.4956;entryY=0.0000;entryDx=0;entryDy=0;" target="MeetingMinutes" value="">
@@ -1544,10 +1468,10 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r23" edge="1" parent="1" source="MeetingMinutes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=1.0000;exitY=0.3092;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.5341;entryDx=0;entryDy=0;innerLoopWaypoints=1;" target="MeetingMinutes" value="">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry relative="1" x="-0.3117" as="geometry">
             <Array as="points">
-              <mxPoint x="598.5" y="885.7" />
-              <mxPoint x="598.5" y="960.3" />
+              <mxPoint x="598.5" y="907.7" />
+              <mxPoint x="598.5" y="982.3" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1571,7 +1495,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="r5" edge="1" parent="1" source="Meeting" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.6197;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.7701;entryDx=0;entryDy=0;" target="MeetingParticipant" value="">
+        <mxCell id="r5" edge="1" parent="1" source="Meeting" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.6197;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" target="MeetingParticipant_12" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points" />
           </mxGeometry>
@@ -1591,7 +1515,7 @@
             <Array as="points">
               <mxPoint x="958" y="917.5" />
               <mxPoint x="958" y="744" />
-              <mxPoint x="169" y="744" />
+              <mxPoint x="567" y="744" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -1672,7 +1596,7 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="r20" edge="1" parent="1" source="Transcript" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.6194;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.4295;entryDx=0;entryDy=0;" target="TranscriptSegment" value="">
+        <mxCell id="r20" edge="1" parent="1" source="Transcript_4" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0;exitY=0;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.4295;entryDx=0;entryDy=0;" target="TranscriptSegment" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points" />
           </mxGeometry>
@@ -1814,7 +1738,7 @@
             <mxPoint x="805" y="1878" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="r_User_CalendarShare" edge="1" parent="1" source="User" target="CalendarShare" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0656;exitY=0.0000;entryX=0.5000;entryY=1.0000;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+        <mxCell id="r_User_CalendarShare" edge="1" parent="1" source="User" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0656;exitY=0.0000;entryX=0.5000;entryY=1.0000;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="CalendarShare" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1016.8" y="1577.5" />
@@ -1822,14 +1746,14 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="r_MeetingGuestInvitation_SpeakingRequest" edge="1" parent="1" source="MeetingGuestInvitation" target="SpeakingRequest" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.2483;exitY=0.0000;entryX=1.0000;entryY=0.5401;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+        <mxCell id="r_MeetingGuestInvitation_SpeakingRequest" edge="1" parent="1" source="MeetingGuestInvitation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.2483;exitY=0.0000;entryX=1.0000;entryY=0.5401;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="SpeakingRequest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="2128" y="450" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="r_Meeting_VoiceSample" edge="1" parent="1" source="Meeting" target="VoiceSample" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.7892;entryX=1.0000;entryY=0.4908;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+        <mxCell id="r_Meeting_VoiceSample" edge="1" parent="1" source="Meeting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=12;startSize=12;strokeColor=#000000;fontSize=10;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;exitX=0.0000;exitY=0.7892;entryX=1.0000;entryY=0.4908;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="VoiceSample" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="975" y="1090" />

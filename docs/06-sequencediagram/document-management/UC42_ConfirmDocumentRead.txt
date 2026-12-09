@@ -18,7 +18,7 @@ else Last page reached
     DocumentViewer->DocumentController: Confirm document read
     activate DocumentController
 
-    DocumentController->ReadService: confirmDocumentRead(meetingId, meetingDocumentId, actorId)
+    DocumentController->ReadService: confirmDocumentRead(meetingId, meetingDocumentId, actorId, lastPageReached)
     activate ReadService
 
     ReadService->MeetingAccessPolicy: Check the actor can view the Meeting
@@ -57,10 +57,14 @@ else Last page reached
             ReadService-->DocumentController: MSG224 - You are not eligible to cast a ballot in this vote.
             DocumentController-->DocumentViewer: MSG224 - You are not eligible to cast a ballot in this vote.
             DocumentViewer-->User: MSG224 - You are not eligible to cast a ballot in this vote.
-        else No Open Vote remains - EX-3
+        else No Open Vote remains or the Meeting is not InProgress - EX-3
             ReadService-->DocumentController: MSG225 - This vote is no longer accepting ballots.
             DocumentController-->DocumentViewer: MSG225 - This vote is no longer accepting ballots.
             DocumentViewer-->User: MSG225 - This vote is no longer accepting ballots.
+        else First confirmation and last-page flag is missing or false - EX-1
+            ReadService-->DocumentController: MSG254
+            DocumentController-->DocumentViewer: MSG254
+            DocumentViewer-->User: MSG254 - Scroll to the last page before confirming.
         else Eligible voter of an Open Vote
             ReadService->ReadConfirmationRepository: Save the confirmation (kept if already confirmed - AF-1)
             activate ReadConfirmationRepository

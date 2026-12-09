@@ -6,7 +6,7 @@ Precondition: Transcript with segments; editor actor.
 
 ## TranscriptionService.AssignSegmentSpeakerAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Transcription/TranscriptionService.cs:244`
+Layer: Application · `backend/TrustCabinet.Application/Transcription/TranscriptionService.cs:248`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

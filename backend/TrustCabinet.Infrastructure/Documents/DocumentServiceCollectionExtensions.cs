@@ -16,6 +16,7 @@ public static class DocumentServiceCollectionExtensions
         services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
         services.AddSingleton<IFileStorage, S3FileStorage>();
         services.AddScoped<IMeetingDocumentRepository, MeetingDocumentRepository>();
+        services.AddSingleton<IDocumentWatermarker, DocumentWatermarker>();
         services.AddScoped<IPersonalLibraryRepository, PersonalLibraryRepository>();
         services.AddScoped<IStoredFileRepository, StoredFileRepository>();
         services.AddScoped<IDocumentCommentRepository, DocumentCommentRepository>();

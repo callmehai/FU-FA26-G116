@@ -30,12 +30,20 @@
         "type": "M",
         "description": "Internal meeting rules (+3 UTCs, 607/607 Passed); rewrote 8 mis-copied UTCs; aligned FE/UC/BR IDs and iteration test dates to Reports 2 & 3; cleared template comments.",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "07/12/2026",
+        "version": "2.3",
+        "item": "All sheets",
+        "type": "M",
+        "description": "Round 2 run on app 65a059e6, 626/626 Passed; added Minutes.Approve UTC005 (Chair issues their own draft, ADR-0101), Minutes.Approve UTC006 and Summary.Review UTC004 (read confirmation missing, MSG486).",
+        "reference": "Report 5.0 Test Documentation"
       }
     ],
     "creator": "Phạm Gia Khánh",
     "reviewer": "Nguyễn Trường Huy",
-    "issueDate": "2026-11-27",
-    "version": "2.2"
+    "issueDate": "2026-12-07",
+    "version": "2.3"
   },
   "inventory": {
     "infrastructure": [
@@ -398,7 +406,7 @@
           "decides": "Chair starts a Published meeting and ends a running one; non-chair, wrong status and broken roster are refused; end fans out to agenda, speaking, vote drafts and room closure.",
           "file": "backend/TrustCabinet.Application/Meetings/MeetingLifecycleService.cs",
           "gap": "Partial direct coverage (invalid-command rejection and cancellation-after-commit); roster and auth branches are HTTP-only.",
-          "line": 34,
+          "line": 38,
           "method": "MeetingLifecycleService.TransitionAsync",
           "layer": "Application"
         }
@@ -864,7 +872,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 158,
+          "line": 168,
           "method": "MeetingDocumentService.UploadAsync",
           "layer": "Application"
         }
@@ -880,7 +888,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 172,
+          "line": 182,
           "method": "MeetingDocumentService.AddFromLibraryAsync",
           "layer": "Application"
         }
@@ -896,7 +904,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 177,
+          "line": 187,
           "method": "MeetingDocumentService.RemoveAsync",
           "layer": "Application"
         }
@@ -912,7 +920,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 192,
+          "line": 202,
           "method": "MeetingDocumentService.AttachAsync",
           "layer": "Application"
         }
@@ -1216,7 +1224,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingContracts.cs",
-          "line": 296,
+          "line": 336,
           "method": "RecordingRules.Export",
           "layer": "Application"
         }
@@ -1232,7 +1240,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 63,
+          "line": 64,
           "method": "RecordingService.AddAsync",
           "layer": "Application"
         }
@@ -1248,7 +1256,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 115,
+          "line": 116,
           "method": "RecordingService.PlaybackAsync",
           "layer": "Application"
         }
@@ -1264,7 +1272,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 133,
+          "line": 141,
           "method": "RecordingService.DownloadAsync",
           "layer": "Application"
         }
@@ -1280,7 +1288,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 165,
+          "line": 173,
           "method": "RecordingService.EraseAsync",
           "layer": "Application"
         }
@@ -1296,7 +1304,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RoomTakeService.cs",
-          "line": 32,
+          "line": 33,
           "method": "RoomTakeService.BeginAsync",
           "layer": "Application"
         }
@@ -1312,7 +1320,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RoomTakeService.cs",
-          "line": 96,
+          "line": 100,
           "method": "RoomTakeService.AppendAsync",
           "layer": "Application"
         }
@@ -1328,7 +1336,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RoomTakeService.cs",
-          "line": 136,
+          "line": 140,
           "method": "RoomTakeService.CompleteAsync",
           "layer": "Application"
         }
@@ -1344,7 +1352,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RoomTakeService.cs",
-          "line": 264,
+          "line": 269,
           "method": "RoomTakeService.DeleteTakeAsync",
           "layer": "Application"
         }
@@ -1376,7 +1384,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 199,
+          "line": 223,
           "method": "SpeechClipService.EditAsync",
           "layer": "Application"
         }
@@ -1392,7 +1400,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 233,
+          "line": 257,
           "method": "SpeechClipService.DeleteAsync",
           "layer": "Application"
         }
@@ -1408,7 +1416,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 265,
+          "line": 289,
           "method": "SpeechClipService.SetExclusionAsync",
           "layer": "Application"
         }
@@ -1424,7 +1432,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 352,
+          "line": 376,
           "method": "SpeechClipService.AddForGuestAsync",
           "layer": "Application"
         }
@@ -1440,7 +1448,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 361,
+          "line": 385,
           "method": "SpeechClipService.DeleteForGuestAsync",
           "layer": "Application"
         }
@@ -1456,7 +1464,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 393,
+          "line": 417,
           "method": "SpeechClipService.PlaybackForGuestAsync",
           "layer": "Application"
         }
@@ -1472,7 +1480,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/SpeechClipService.cs",
-          "line": 439,
+          "line": 463,
           "method": "SpeechClipService.PlaybackAsync",
           "layer": "Application"
         }
@@ -1520,7 +1528,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Transcription/TranscriptionService.cs",
-          "line": 374,
+          "line": 380,
           "method": "TranscriptionService.ProcessNextAsync",
           "layer": "Application"
         }
@@ -1536,7 +1544,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Transcription/TranscriptionService.cs",
-          "line": 154,
+          "line": 158,
           "method": "TranscriptionService.EditSegmentAsync",
           "layer": "Application"
         }
@@ -1552,7 +1560,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Transcription/TranscriptionService.cs",
-          "line": 197,
+          "line": 201,
           "method": "TranscriptionService.AssignSpeakerAsync",
           "layer": "Application"
         }
@@ -1568,7 +1576,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Transcription/TranscriptionService.cs",
-          "line": 244,
+          "line": 248,
           "method": "TranscriptionService.AssignSegmentSpeakerAsync",
           "layer": "Application"
         }
@@ -1584,7 +1592,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Transcription/TranscriptionService.cs",
-          "line": 113,
+          "line": 116,
           "method": "TranscriptionService.ExportAsync",
           "layer": "Application"
         }
@@ -1728,7 +1736,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 81,
+          "line": 79,
           "method": "SummaryService.RequestAsync",
           "layer": "Application"
         }
@@ -1744,7 +1752,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 125,
+          "line": 123,
           "method": "SummaryService.EditAsync",
           "layer": "Application"
         }
@@ -1760,7 +1768,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 161,
+          "line": 159,
           "method": "SummaryService.ReviewAsync",
           "layer": "Application"
         }
@@ -1776,7 +1784,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 187,
+          "line": 205,
           "method": "SummaryService.ProcessNextAsync",
           "layer": "Application"
         }
@@ -1920,7 +1928,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 107,
+          "line": 108,
           "method": "MinutesService.SaveAsync",
           "layer": "Application"
         }
@@ -1936,7 +1944,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 206,
+          "line": 214,
           "method": "MinutesService.SubmitAsync",
           "layer": "Application"
         }
@@ -1952,7 +1960,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 225,
+          "line": 233,
           "method": "MinutesService.ApproveAsync",
           "layer": "Application"
         }
@@ -1968,7 +1976,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 265,
+          "line": 279,
           "method": "MinutesService.ReturnAsync",
           "layer": "Application"
         }
@@ -1984,7 +1992,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 286,
+          "line": 300,
           "method": "MinutesService.CorrectAsync",
           "layer": "Application"
         }
@@ -2000,7 +2008,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 154,
+          "line": 155,
           "method": "MinutesService.ExportAsync",
           "layer": "Application"
         }
@@ -2016,7 +2024,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 184,
+          "line": 192,
           "method": "MinutesService.GetRevisionAsync",
           "layer": "Application"
         }
@@ -2256,7 +2264,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Reports/ReportService.cs",
-          "line": 19,
+          "line": 22,
           "method": "ReportService.GetMeetingReportAsync",
           "layer": "Application"
         }
@@ -2272,7 +2280,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Reports/ReportService.cs",
-          "line": 35,
+          "line": 38,
           "method": "ReportService.ExportMeetingReportAsync",
           "layer": "Application"
         }
@@ -2521,10 +2529,6 @@
       "reason": "Read-only query or projection with no business rule of its own: it delegates to a repository and maps the rows; what a caller may see is decided by the read policy tested under FE-04."
     },
     {
-      "method": "AiSettingsService.GetAsync",
-      "reason": "Read-only query or projection with no business rule of its own: it delegates to a repository and maps the rows; what a caller may see is decided by the read policy tested under FE-04."
-    },
-    {
       "method": "AttendanceService.ReadAsync",
       "reason": "Read-only query or projection with no business rule of its own: it delegates to a repository and maps the rows; what a caller may see is decided by the read policy tested under FE-04."
     },
@@ -2640,24 +2644,6 @@
       "class": "AuditActions",
       "file": "backend/TrustCabinet.Domain/Audit/AuditRuleTypes.cs",
       "reason": "Builds a fixed audit action name from a constant; data, not logic."
-    },
-    {
-      "file": "backend/TrustCabinet.Application/Ai/AiSettingsService.cs",
-      "class": "AiSettingsService",
-      "method": "AiSettingsService.UpdateAsync",
-      "reason": "Covered indirectly via Summary.Request; Cấu hình AI của quản trị (MSG408/MSG411), không phải CRUD gỡ băng/dự thảo của người dùng; cấu hình này được dùng gián tiếp qua Request/ProcessNext."
-    },
-    {
-      "file": "backend/TrustCabinet.Application/Ai/AiSettingsService.cs",
-      "class": "AiSettingsService",
-      "method": "AiSettingsService.TestAsync",
-      "reason": "Covered indirectly via Summary.Request; Nút test kết nối máy AI (MSG412/MSG413); thao tác vận hành, không phải luồng Trans/Summary cốt lõi."
-    },
-    {
-      "file": "backend/TrustCabinet.Application/Ai/LanguageModelProvider.cs",
-      "class": "LanguageModelProvider",
-      "method": "LanguageModelProvider.ForAsync",
-      "reason": "Covered indirectly via Summary.ProcessNext; Provider lookup: chọn local/API theo cấu hình (BR-381); routing nội bộ của ProcessNext."
     },
     {
       "file": "backend/TrustCabinet.Application/Audit/AuditLogQueryService.cs",
@@ -3198,12 +3184,6 @@
       "class": "SummaryService",
       "method": "SummaryService.RequeueInterruptedAsync",
       "reason": "Covered indirectly via Summary.ProcessNext; Requeue/retry plumbing phía Summary; đã bao phủ qua Summary.ProcessNext."
-    },
-    {
-      "file": "backend/TrustCabinet.Application/Summaries/SummaryWriter.Api.cs",
-      "class": "SummaryWriter",
-      "method": "SummaryWriter.WritePartsAsync",
-      "reason": "Covered indirectly via Summary.ProcessNext; Writer plumbing (ghi 3 mục I/II/III); đã bao phủ qua ProcessNext."
     },
     {
       "file": "backend/TrustCabinet.Application/Summaries/SummaryWriter.cs",
@@ -4110,10 +4090,148 @@
       "class": "VoiceIdRules",
       "method": "VoiceIdRules.ProxyFull",
       "reason": "Added after the round-1 plan (pin 7286680a); no sheet yet, planned for the next round."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Recordings/PlaybackCopies.cs",
+      "class": "PlaybackCopies",
+      "method": "PlaybackCopies.Check",
+      "reason": "Plumbing of the light MP3 playback copy (ADR-0094): queues and makes a smaller copy of a WAV; no business rule and no message code; what the listener gets is covered by Recording.Playback."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Recordings/PlaybackCopies.cs",
+      "class": "PlaybackCopies",
+      "method": "PlaybackCopies.MakeNextAsync",
+      "reason": "Plumbing of the light MP3 playback copy (ADR-0094): queues and makes a smaller copy of a WAV; no business rule and no message code; what the listener gets is covered by Recording.Playback."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Recordings/RecordingContracts.cs",
+      "class": "RecordingRules",
+      "method": "RecordingRules.NeedsPlaybackCopy",
+      "reason": "Plumbing of the light MP3 playback copy (ADR-0094): queues and makes a smaller copy of a WAV; no business rule and no message code; what the listener gets is covered by Recording.Playback."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportCatalog.cs",
+      "class": "ReportDefinition",
+      "method": "ReportDefinition.Parse",
+      "reason": "Report query builder (UC-79a/b, MSG463, MSG464, MSG465, MSG484): covered through the 5.2.2 cases of GET /api/reports/query and /api/reports/query/export; no unit sheet of its own (gap)."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportCatalog.cs",
+      "class": "ReportDefinition",
+      "method": "ReportDefinition.Run",
+      "reason": "Report query builder (UC-79a/b, MSG463, MSG464, MSG465, MSG484): covered through the 5.2.2 cases of GET /api/reports/query and /api/reports/query/export; no unit sheet of its own (gap)."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportCatalog.cs",
+      "class": "ReportCatalog",
+      "method": "ReportCatalog.RecordedHours",
+      "reason": "Report query builder (UC-79a/b, MSG463, MSG464, MSG465, MSG484): covered through the 5.2.2 cases of GET /api/reports/query and /api/reports/query/export; no unit sheet of its own (gap)."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportCatalog.cs",
+      "class": "ReportCatalog",
+      "method": "ReportCatalog.TranscribedHours",
+      "reason": "Report query builder (UC-79a/b, MSG463, MSG464, MSG465, MSG484): covered through the 5.2.2 cases of GET /api/reports/query and /api/reports/query/export; no unit sheet of its own (gap)."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportLabels.cs",
+      "class": "ReportLabels",
+      "method": "ReportLabels.Month",
+      "reason": "Label formatting of a report column (month name); no rule of its own; covered through the report query API cases."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportService.cs",
+      "class": "ReportService",
+      "method": "ReportService.QueryAsync",
+      "reason": "Report query builder (UC-79a/b, MSG463, MSG464, MSG465, MSG484): covered through the 5.2.2 cases of GET /api/reports/query and /api/reports/query/export; no unit sheet of its own (gap)."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Reports/ReportService.cs",
+      "class": "ReportService",
+      "method": "ReportService.ExportQueryAsync",
+      "reason": "Report query builder (UC-79a/b, MSG463, MSG464, MSG465, MSG484): covered through the 5.2.2 cases of GET /api/reports/query and /api/reports/query/export; no unit sheet of its own (gap)."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Summaries/DeadlineGrounding.cs",
+      "class": "DeadlineGrounding",
+      "method": "DeadlineGrounding.Apply",
+      "reason": "Code check of the AI draft (ADR-0098, ADR-0100): keeps only conclusions and tasks the record supports; covered indirectly via Summary.ProcessNext."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Summaries/TaskGrounding.cs",
+      "class": "TaskGrounding",
+      "method": "TaskGrounding.Apply",
+      "reason": "Code check of the AI draft (ADR-0098, ADR-0100): keeps only conclusions and tasks the record supports; covered indirectly via Summary.ProcessNext."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Summaries/TaskGrounding.cs",
+      "class": "TaskGrounding",
+      "method": "TaskGrounding.HandOutLines",
+      "reason": "Code check of the AI draft (ADR-0098, ADR-0100): keeps only conclusions and tasks the record supports; covered indirectly via Summary.ProcessNext."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Summaries/TaskGrounding.cs",
+      "class": "Assignment",
+      "method": "Assignment.About",
+      "reason": "Code check of the AI draft (ADR-0098, ADR-0100): keeps only conclusions and tasks the record supports; covered indirectly via Summary.ProcessNext."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Summaries/TaskGrounding.cs",
+      "class": "Assignment",
+      "method": "Assignment.Gives",
+      "reason": "Code check of the AI draft (ADR-0098, ADR-0100): keeps only conclusions and tasks the record supports; covered indirectly via Summary.ProcessNext."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/Summaries/TaskGrounding.cs",
+      "class": "TaskGrounding",
+      "method": "TaskGrounding.Conclusions",
+      "reason": "Code check of the AI draft (ADR-0098, ADR-0100): keeps only conclusions and tasks the record supports; covered indirectly via Summary.ProcessNext."
+    },
+    {
+      "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdContracts.cs",
+      "class": "SpeakerMatcher",
+      "method": "SpeakerMatcher.Scores",
+      "reason": "Covered indirectly via Transcription.AssignSpeaker; scoring step of SpeakerMatcher.Suggest (second voice of one person suggested, not assigned: ADR-0093)."
+    },
+    {
+      "file": "backend/TrustCabinet.Domain/CalendarSharing/MeetingSlotRules.cs",
+      "class": "MeetingSlotRules",
+      "method": "MeetingSlotRules.Roster",
+      "reason": "Covered indirectly via MeetingSlot.CreateDraft; builds the roster from the chosen roles (one Chair, MSG277 otherwise)."
+    },
+    {
+      "file": "backend/TrustCabinet.Domain/Transcription/TranscriptCarry.cs",
+      "class": "TranscriptCarry",
+      "method": "TranscriptCarry.Voices",
+      "reason": "Covered indirectly via Transcription.ProcessNext; carries names to a transcript made again."
+    },
+    {
+      "file": "backend/TrustCabinet.Domain/Transcription/TranscriptCarry.cs",
+      "class": "TranscriptCarry",
+      "method": "TranscriptCarry.Lines",
+      "reason": "Covered indirectly via Transcription.ProcessNext; carries corrected lines to a transcript made again."
+    },
+    {
+      "file": "backend/TrustCabinet.Domain/Transcription/TranscriptText.cs",
+      "class": "TranscriptText",
+      "method": "TranscriptText.LineTime",
+      "reason": "Pure formatting of a line time; covered indirectly via Transcription.Export."
+    },
+    {
+      "file": "backend/TrustCabinet.Domain/Transcription/WordTimings.cs",
+      "class": "WordTimings",
+      "method": "WordTimings.Within",
+      "reason": "Covered indirectly via RoomTake.DeleteTake and Transcription.ProcessNext; clamps word times to a line on reading."
+    },
+    {
+      "file": "backend/TrustCabinet.Domain/Transcription/WordTimings.cs",
+      "class": "WordTimings",
+      "method": "WordTimings.SaidIn",
+      "reason": "Covered indirectly via RoomTake.DeleteTake (UTC005-UTC020, SCRUM-284): which words were said in an erased take."
     }
   ],
   "source": {
     "note": "The four-project backend (ADR-0065); read with git show, never from the working tree.",
-    "ref": "8c59d3cdbb2c447b82aa9d07592db9c446c155fe"
+    "ref": "65a059e6e4ba0bcc22ad6094f5190ce4bb23c50f"
   }
 }

@@ -13,12 +13,13 @@ import { CommentsPanel } from './CommentsPanel'
 import { SensitivityBadge } from '../meetings/StatusBadge'
 import { useMeeting } from '../meetings/useMeeting'
 import { ReadConfirmButton, type ReadProgress } from '../votes/ReadConfirmButton'
-import { isPdf } from './documentFile'
+import { fileKind } from './documentFile'
 import { FileTypeTag, OnlineOnly } from './DocumentTags'
-import { DocxView, PdfView } from './renderers'
+import { DocxView, PdfView, XlsxView } from './renderers'
 import { ViewerZoom } from './ViewerZoom'
 import { ZOOMS } from './zoom'
 import { useDocumentDownload } from './useDocumentDownload'
+import { ViewerWatermark, WatermarkTip } from './ViewerWatermark'
 import { everyDocument, useMeetingDocuments } from './useMeetingDocuments'
 
 type Content =
@@ -32,8 +33,8 @@ type Content =
 /**
  * UC-35b Preview Meeting Document (SCRUM-21, wireframe 7.5 / 7.5b), full screen. The server sends
  * the original bytes (BR-068) and the browser draws them: a PDF page by page with pdf.js, a
- * DOCX as one flowing text with docx-preview. Every open of a Secret meeting's
- * document is audited by the server (BR-011).
+ * DOCX as one flowing text with docx-preview, an XLSX as a grid (SCRUM-285). Every open of a Secret meeting's
+ * document is audited by the server (BR-011). The reader's name, email and the time lie across it (ADR-0103).
  *
  * A click in the app opens it over the page instead (`MeetingDocumentViewer` in DocumentOverlay, Hải 19/11/2026), so
  * the call room keeps its call; this route is what a link opened in a new tab lands on, and "‹ Tài liệu" closes a tab
@@ -201,7 +202,8 @@ function Viewer({
     setCommentCount(doc.commentCount)
   }
   const { download, busyId } = useDocumentDownload(meeting.id, onStale)
-  const pdf = isPdf(doc)
+  const kind = fileKind(doc)
+  const pdf = kind === 'pdf'
   // A guest is not told the sensitivity (UC-04); their session says whether downloading is allowed (MSG159, MSG485).
   const sensitivity = 'sensitivity' in meeting ? meeting.sensitivity : null
   const guestScope = useGuest()
@@ -213,7 +215,7 @@ function Viewer({
     <>
       <header className="viewer-head">
         {!onClose && <BackToDocuments meetingId={meeting.id} reading={reading} />}
-        <FileTypeTag pdf={pdf} />
+        <FileTypeTag kind={kind} />
         <h1 className="viewer-title" data-tooltip={doc.fileName}>
           {doc.fileName}
         </h1>
@@ -240,6 +242,7 @@ function Viewer({
           <span className="viewer-download-label">Góp ý</span>
           {commentCount > 0 && <span className="viewer-count">{commentCount}</span>}
         </button>
+        <WatermarkTip canDownload={canDownload} />
         {canDownload ? (
           <button
             type="button"
@@ -257,6 +260,8 @@ function Viewer({
 
       <div className="viewer-body">
         <main className="viewer-stage" ref={stage}>
+          {/* ADR-0103: every meeting document shows who is reading it; a downloaded copy is stamped by the server. */}
+          {content.state.kind === 'loaded' && <ViewerWatermark />}
           {content.state.kind === 'error' ? (
             <div className="viewer-message">
               <div className="alert alert-error" role="alert">
@@ -272,6 +277,8 @@ function Viewer({
           ) : content.state.kind === 'loaded' ? (
             pdf ? (
               <PdfView blob={content.state.blob} zoom={ZOOMS[zoom]} onPage={setPage} />
+            ) : kind === 'xlsx' ? (
+              <XlsxView blob={content.state.blob} zoom={ZOOMS[zoom]} />
             ) : (
               <DocxView blob={content.state.blob} zoom={ZOOMS[zoom]} />
             )
@@ -341,7 +348,7 @@ export function ViewerGone({
 
 /**
  * `reached` once the reader has scrolled to the end of what is drawn (UC-42) — the last PDF page or the
- * end of a DOCX — or the whole document fits on screen. Nothing drawn yet is never the end. `unreadable`
+ * end of a DOCX, the bottom of an XLSX sheet — or the whole document fits on screen. Nothing drawn yet is never the end. `unreadable`
  * when the renderer could not draw the file, so the reader is told instead of waiting on a locked button.
  * Either one stays. Checked on scroll and every second, since pages keep drawing after the file loads.
  */
@@ -353,7 +360,7 @@ function useReachedEnd(stage: RefObject<HTMLElement | null>, active: boolean) {
     const check = () => {
       const scroller = el.querySelector<HTMLElement>('.viewer-scroll')
       if (scroller?.querySelector('.viewer-message .alert-error')) return setProgress('unreadable')
-      if (!scroller?.querySelector('.pdf-page, .docx-sheet [data-drawn]')) return
+      if (!scroller?.querySelector('.pdf-page, .docx-sheet [data-drawn], .xlsx-sheet')) return
       if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 8) setProgress('reached')
     }
     // Scroll does not bubble: listen in the capture phase for the renderer's own scroll box.
