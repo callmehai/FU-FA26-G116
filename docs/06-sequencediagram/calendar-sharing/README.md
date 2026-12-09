@@ -34,6 +34,8 @@ danh sách người, nên phần tải này không dồn sang đó. Chi tiết x
 
 ## Cập nhật theo kiến trúc
 
+- **09/12/2026 — UC-81b:** người tạo chọn vai trò từng người (đúng một Chủ toạ, Thư ký tuỳ ý; không chọn thì người đầu danh sách là Chủ toạ, người tạo là Thư ký); vai trò hoặc danh sách sai báo `MSG277` (EX-3).
+
 - **17/11/2026 — CA-19 (SCRUM-184):** service không còn gọi thẳng `:Database` (backend bốn project, [ADR-0064](../../05-decisions/0064-backend-bon-project-clean-architecture.md)); chèn lifeline `:Notification Repository` (`INotificationRepository.add`) giữa `:Notification Service` và `:Database` ở UC-80a → UC-80e. Message tới `:Database` giữ nguyên nội dung; luồng, nhánh `MSG`/`BR` và actor không đổi.
 
 ## Xuất ảnh

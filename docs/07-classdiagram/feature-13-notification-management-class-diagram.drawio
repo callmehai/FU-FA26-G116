@@ -1,44 +1,105 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" agent="ChatGPT" scale="1" border="0">
+<mxfile host="Electron" agent="ChatGPT" scale="1" border="0">
   <diagram id="FE-13-Notification" name="FE-13 Notification Management">
-    <mxGraphModel dx="595" dy="1402" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="595" pageHeight="1402" math="0" shadow="0">
+    <mxGraphModel dx="890" dy="630" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="854" pageHeight="919" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="FE-13 · Notification Management — Class Diagram" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="20" y="25" width="380" height="35" as="geometry" /></mxCell><mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;NotificationPanel&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ viewNotifications(): void&lt;br&gt;+ markNotificationAsRead(notificationId: UUID): void&lt;br&gt;+ markAllNotificationsAsRead(): void&lt;br&gt;+ openNotificationTarget(notificationId: UUID): void&lt;br&gt;+ displayNotifications(notifications: List&amp;lt;Notification&amp;gt;, unreadCount: int): void&lt;br&gt;+ showError(message: string): void&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="152" width="440" x="90" y="80" as="geometry" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="FE-13 · Notifications" vertex="1">
+          <mxGeometry height="24" width="163" x="29" y="1" as="geometry" />
         </mxCell>
-        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;NotificationController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ getNotifications(): List&amp;lt;Notification&amp;gt;&lt;br&gt;+ getUnreadCount(): int&lt;br&gt;+ markAsRead(notificationId: UUID): Notification&lt;br&gt;+ markAllAsRead(): void&lt;br&gt;+ openTarget(notificationId: UUID): string&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="137" width="290" x="175" y="350" as="geometry" />
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«boundary»&lt;br&gt;NotificationPanel&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ view notifications and count unread&lt;br&gt;+ mark one / all read&lt;br&gt;+ open target&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="230" x="63" y="55" as="geometry" />
         </mxCell>
-        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;NotificationService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ getNotifications(userId: UUID): List&amp;lt;Notification&amp;gt;&lt;br&gt;+ getUnreadCount(userId: UUID): int&lt;br&gt;+ markAsRead(userId: UUID, notificationId: UUID): Notification&lt;br&gt;+ markAllAsRead(userId: UUID): void&lt;br&gt;+ openTarget(userId: UUID, notificationId: UUID): string&lt;br&gt;- validateOwnership(notification: Notification, userId: UUID): bool&lt;br&gt;- canOpenTarget(userId: UUID, notification: Notification): bool&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="167" width="370" x="155" y="610" as="geometry" />
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;NotificationController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ getNotifications() / getUnreadCount()&lt;br&gt;+ markAsRead(id) / markAllAsRead()&lt;br&gt;+ openTarget(id)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="230" x="63" y="193" as="geometry" />
         </mxCell>
-        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;NotificationRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ findByRecipient(userId: UUID): List&amp;lt;Notification&amp;gt;&lt;br&gt;+ findByIdAndRecipient(notificationId: UUID, userId: UUID): Notification&lt;br&gt;+ countUnread(userId: UUID): int&lt;br&gt;+ markAsRead(notificationId: UUID): void&lt;br&gt;+ markAllUnreadAsRead(userId: UUID): void&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="137" width="410" x="145" y="900" as="geometry" />
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;NotificationService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list / count unread / mark read&lt;br&gt;+ resolve notification target&lt;br&gt;+ queueStartingSoon()&lt;br&gt;{Published, starts within 15 minutes}&lt;br&gt;{Once per start time and recipient}&lt;br&gt;{In-app reminder for active internal participants}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="141" width="280" x="38" y="329" as="geometry" />
         </mxCell>
-        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;Notification&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- notificationId: UUID&lt;br&gt;- recipientUserId: UUID&lt;br&gt;- kind: string&lt;br&gt;- targetType: string&lt;br&gt;- targetId: UUID&lt;br&gt;- actionUrl: string&lt;br&gt;- readAt: DateTime?&lt;br&gt;- createdAt: DateTime&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ isRead(): bool&lt;br&gt;+ markAsRead(): void&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="212" width="150" x="285" y="1150" as="geometry" />
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Notification&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- userId: Guid&lt;br&gt;- type: NotificationType&lt;br&gt;- title: string&lt;br&gt;- body: string&lt;br&gt;- meetingId: Guid [0..1]&lt;br&gt;- targetType: string [0..1]&lt;br&gt;- targetId: Guid [0..1]&lt;br&gt;- readAt: DateTimeOffset [0..1]&lt;br&gt;- pushedAt: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="212" width="219" x="235" y="667" as="geometry" />
         </mxCell>
-        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- userId: UUID&lt;br&gt;- username: string&lt;br&gt;- email: string&lt;br&gt;- status: AccountStatus&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ isActive(): bool&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="137" width="150" x="25" y="1150" as="geometry" />
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- email: string&lt;br&gt;- fullName: string&lt;br&gt;- isActive: bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="116" width="130" x="36" y="678" as="geometry" />
         </mxCell>
-        <mxCell id="e101" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=3 3;endArrow=open;endFill=0;strokeColor=#000000;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.465517;entryY=0;entryDx=0;entryDy=0;" target="c3" value="uses">
-          <mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry>
+        <mxCell id="notifyWorker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;NotificationWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ queue due reminders&lt;br&gt;+ push pending in-app notifications&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="220" x="542" y="200.5" as="geometry" />
         </mxCell>
-        <mxCell id="e102" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=3 3;endArrow=open;endFill=0;strokeColor=#000000;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.534483;exitY=1;exitDx=0;exitDy=0;entryX=0.472973;entryY=0;entryDx=0;entryDy=0;" target="c4" value="uses">
-          <mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry>
+        <mxCell id="emailReminderImpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;MeetingEmailService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ queueMeetingInvitations()&lt;br&gt;+ queueDueReminderEmails()&lt;br&gt;{Published, starts within 15 minutes}&lt;br&gt;{Once per start time and recipient}&lt;br&gt;{Reschedule allows a new reminder}&lt;br&gt;{Skip reminder email for invitations&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;queued within the 15-minute window}&lt;br&gt;{Active internal participants and valid guests}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="171" width="270" x="492" y="329" as="geometry" />
         </mxCell>
-        <mxCell id="e103" edge="1" parent="1" source="c4" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=3 3;endArrow=open;endFill=0;strokeColor=#000000;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.47561;entryY=0;entryDx=0;entryDy=0;" target="c5" value="uses">
-          <mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry>
+        <mxCell id="e105" edge="1" parent="1" source="c7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.62069;exitDx=0;exitDy=0;entryX=0;entryY=0.391509;entryDx=0;entryDy=0;" target="c6" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e104" edge="1" parent="1" source="c5" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=3 3;endArrow=open;endFill=0;strokeColor=#000000;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.433333;entryY=0;entryDx=0;entryDy=0;" target="c6" value="loads / updates">
-          <mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry>
+        <mxCell id="e105-m0" connectable="0" parent="e105" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="e105" edge="1" parent="1" source="c7" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;endArrow=none;endFill=0;strokeColor=#000000;startArrow=none;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.656934;exitDx=0;exitDy=0;entryX=0;entryY=0.424528;entryDx=0;entryDy=0;" target="c6" value="receives">
-          <mxGeometry relative="1" as="geometry"><Array as="points" /></mxGeometry>
+        <mxCell id="e105-m1" connectable="0" parent="e105" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.74" y="-10" as="geometry" />
         </mxCell>
-        <mxCell id="e105_l0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e105"><mxGeometry x="-0.8" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="e105_l1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e105"><mxGeometry x="0.8" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell></root>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;NotificationRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list by recipient / count unread&lt;br&gt;+ save read state&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="200" x="78" y="519" as="geometry" />
+        </mxCell>
+        <mxCell id="notificationRepositoryAccess" edge="1" parent="1" source="c4" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.507143;exitY=1;exitDx=0;exitDy=0;entryX=0.51;entryY=0;entryDx=0;entryDy=0;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="notificationReadState" edge="1" parent="1" source="c5" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="c6" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="264" y="618" />
+              <mxPoint x="264" y="618" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="panelController" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.508696;exitY=1;exitDx=0;exitDy=0;entryX=0.508696;entryY=0;entryDx=0;entryDy=0;" target="c3" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controllerService" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.508696;exitY=1;exitDx=0;exitDy=0;entryX=0.507143;entryY=0;entryDx=0;entryDy=0;" target="c4" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="workerInApp" edge="1" parent="1" source="notifyWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="c4" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="542" y="245" />
+              <mxPoint x="427" y="245" />
+              <mxPoint x="427" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="workerEmail" edge="1" parent="1" source="notifyWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="emailReminderImpl" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="627" y="305" />
+              <mxPoint x="627" y="305" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="emailMessage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«entity»&lt;br&gt;EmailMessage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- status: EmailStatus = Queued&lt;br&gt;- deduplicationKey: string&lt;br&gt;- sentAt: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="96" width="190" x="532" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="emailDeliveryWorker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;EmailDeliveryWorker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ deliverNextQueuedEmail()&lt;br&gt;{Set sentAt after successful delivery}&lt;/div&gt;" vertex="1">
+          <mxGeometry height="81" width="220" x="517" y="713" as="geometry" />
+        </mxCell>
+        <mxCell id="queueReminderEmail" edge="1" parent="1" source="emailReminderImpl" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.511111;exitY=1;exitDx=0;exitDy=0;entryX=0.515789;entryY=0;entryDx=0;entryDy=0;" target="emailMessage" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;queue reminder email&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="deliverQueuedEmail" edge="1" parent="1" source="emailDeliveryWorker" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.513636;exitY=0;exitDx=0;exitDy=0;entryX=0.515789;entryY=1;entryDx=0;entryDy=0;" target="emailMessage" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;deliver queued email&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

@@ -6,15 +6,16 @@ control ":Summary Controller" as SummaryController
 control ":Summary Service" as SummaryService
 participant ":Meeting Repository" as MeetingRepository
 participant ":Meeting Summary Repository" as MeetingSummaryRepository
+participant ":Audit Log Repository" as AuditLogRepository
 database ":Database" as Database
 
-Actor->DraftCard: Select Approve on a finished draft
+Actor->DraftCard: Confirm reading and select Approve on a finished draft
 activate DraftCard
 
-DraftCard->SummaryController: review(meetingId)
+DraftCard->SummaryController: review(meetingId, confirmed)
 activate SummaryController
 
-SummaryController->SummaryService: reviewAsync(meetingId, actorId)
+SummaryController->SummaryService: review(meetingId, actorId, confirmed)
 activate SummaryService
 
 SummaryService->MeetingRepository: Get the Meeting
@@ -36,18 +37,22 @@ MeetingSummaryRepository-->SummaryService: Draft / None
 deactivate MeetingSummaryRepository
 
 alt Actor is not the current Chair or Secretary - EX-1
-    SummaryService-->SummaryController: MSG385 - Only the Chair or Secretary may review the draft.
-    SummaryController-->DraftCard: MSG385 - Only the Chair or Secretary may review the draft.
-    DraftCard-->Actor: MSG385 - Only the Chair or Secretary may review the draft.
+    SummaryService-->SummaryController: MSG385
+    SummaryController-->DraftCard: MSG385
+    DraftCard-->Actor: MSG385 - Only the Chair or Secretary may create,\nedit and review the draft.
 else No finished draft - EX-2
-    SummaryService-->SummaryController: MSG390 - There is no draft to correct or review.
-    SummaryController-->DraftCard: MSG390 - There is no draft to correct or review.
+    SummaryService-->SummaryController: MSG390
+    SummaryController-->DraftCard: MSG390
     DraftCard-->Actor: MSG390 - There is no draft to correct or review.
 else The AI is writing the draft again - EX-3
-    SummaryService-->SummaryController: MSG387 - The AI is writing the draft, please wait.
-    SummaryController-->DraftCard: MSG387 - The AI is writing the draft, please wait.
+    SummaryService-->SummaryController: MSG387
+    SummaryController-->DraftCard: MSG387
     DraftCard-->Actor: MSG387 - The AI is writing the draft, please wait.
-else Draft exists
+else Reviewer has not confirmed reading - EX-4
+    SummaryService-->SummaryController: MSG486
+    SummaryController-->DraftCard: MSG486
+    DraftCard-->Actor: MSG486 - Confirm that you have read the content before approving.
+else Finished draft and reading confirmed
     SummaryService->MeetingSummaryRepository: Mark the draft reviewed
     activate MeetingSummaryRepository
     MeetingSummaryRepository->Database: Record the reviewer and the time
@@ -57,9 +62,24 @@ else Draft exists
     MeetingSummaryRepository-->SummaryService: Saved
     deactivate MeetingSummaryRepository
 
-    SummaryService-->SummaryController: State
-    SummaryController-->DraftCard: MSG391 - Draft approved.
-    DraftCard-->Actor: MSG391 - Draft approved.
+    SummaryService->AuditLogRepository: Add audit entry "summary.reviewed"\n(reviewer, reading confirmed)
+    activate AuditLogRepository
+    AuditLogRepository->Database: Insert the audit entry\nin the same transaction
+    activate Database
+    Database-->AuditLogRepository: Saved / Failed
+    deactivate Database
+    AuditLogRepository-->SummaryService: Saved / Failed
+    deactivate AuditLogRepository
+
+    alt The review or its audit entry cannot be saved - EX-5
+        SummaryService-->SummaryController: MSG393
+        SummaryController-->DraftCard: MSG393
+        DraftCard-->Actor: MSG393 - Unable to save the draft. Please try again.
+    else Saved
+        SummaryService-->SummaryController: State
+        SummaryController-->DraftCard: MSG391 - Draft approved.
+        DraftCard-->Actor: MSG391 - Draft approved.
+    end
 end
 
 deactivate SummaryService

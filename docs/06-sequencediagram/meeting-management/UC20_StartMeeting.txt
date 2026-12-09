@@ -34,14 +34,14 @@ alt Meeting cannot be started - EX-1
 else Eligible
     MeetingService->MeetingRepository: Change status to InProgress, record start time (BR-022–BR-024)
     activate MeetingRepository
-    MeetingRepository->Database: Save status and history
+    MeetingRepository->Database: Save status, history and one "Meeting started"\nemail per member in one transaction
     activate Database
     Database-->MeetingRepository: Started
     deactivate Database
     MeetingRepository-->MeetingService: Started
     deactivate MeetingRepository
 
-    MeetingService->NotificationService: Notify participants (BR-035)
+    MeetingService->NotificationService: Notify participants after commit (BR-035)
     activate NotificationService
     NotificationService-->MeetingService: Notified
     deactivate NotificationService
