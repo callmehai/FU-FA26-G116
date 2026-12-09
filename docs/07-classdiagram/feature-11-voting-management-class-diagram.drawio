@@ -1,6 +1,6 @@
 <mxfile host="Electron" pages="4">
   <diagram name="FE-11 Voting Management" id="0">
-    <mxGraphModel dx="1437" dy="1018" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1584" pageHeight="1500" math="0" shadow="0">
+    <mxGraphModel dx="492" dy="348" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1584" pageHeight="1500" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -50,7 +50,7 @@
           <mxGeometry height="196" width="227" x="70" y="880" as="geometry" />
         </mxCell>
         <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- fullName: string&lt;br&gt;- isActive: bool&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="130" x="970" y="1320" as="geometry" />
+          <mxGeometry height="100" width="130" x="971" y="1278" as="geometry" />
         </mxCell>
         <mxCell id="guest" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingGuestInvitation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- invitedName: string&lt;br&gt;- revokedAt: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
           <mxGeometry height="116" width="222" x="380" y="1320" as="geometry" />
@@ -82,11 +82,10 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="r_vote" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" target="vote" value="">
+        <mxCell id="r_vote" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="vote" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="870" y="526" />
-              <mxPoint x="870" y="682" />
+              <mxPoint x="907" y="662" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -121,7 +120,7 @@
         <mxCell id="a_v_receipt" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1063" y="917" />
+              <mxPoint x="1063" y="905" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -132,13 +131,13 @@
         </mxCell>
         <mxCell id="a_v_receipt_t" connectable="0" parent="a_v_receipt" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint y="23" as="offset" />
+            <mxPoint x="-2" y="23" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_choice" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" target="choice" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1503" y="882" />
+              <mxPoint x="1503" y="879" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -149,7 +148,7 @@
         </mxCell>
         <mxCell id="a_v_choice_t" connectable="0" parent="a_v_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint x="27" y="-90" as="offset" />
+            <mxPoint x="79" y="-24" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_option" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.452055;exitDx=0;exitDy=0;entryX=0;entryY=0.586207;entryDx=0;entryDy=0;" target="option" value="">
@@ -168,8 +167,8 @@
         <mxCell id="a_v_voteDoc" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="voteDoc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="480" y="760" />
-              <mxPoint x="480" y="762" />
+              <mxPoint x="543" y="761" />
+              <mxPoint x="543" y="761" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -192,7 +191,9 @@
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a_option_choice_t" connectable="0" parent="a_option_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.74" y="-10" as="geometry" />
+          <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
+            <mxPoint x="-4" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_voteDoc_md" edge="1" parent="1" source="voteDoc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="md" value="">
           <mxGeometry relative="1" as="geometry">
@@ -216,10 +217,14 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="a_read_md_s" connectable="0" parent="a_read_md" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
+            <mxPoint x="21" y="-5" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_read_md_t" connectable="0" parent="a_read_md" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
-          <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="0.74" y="10" as="geometry">
+            <mxPoint x="-1" y="2" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="d_status" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.178082;exitDx=0;exitDy=0;entryX=1;entryY=0.45;entryDx=0;entryDy=0;" target="eStatus" value="">
           <mxGeometry relative="1" as="geometry">
@@ -236,22 +241,21 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_choice_user" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="user" value="">
+        <mxCell id="a_choice_user" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="user" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1230" y="828.9" />
-              <mxPoint x="1230" y="1370" />
+              <mxPoint x="1305" y="1370" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_user-m0" connectable="0" parent="a_choice_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="20" y="-59" as="offset" />
+            <mxPoint x="5" y="-86" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_user-m1" connectable="0" parent="a_choice_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint x="-83" y="20" as="offset" />
+            <mxPoint x="-45" y="-3" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_user" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.564576;exitY=1;exitDx=0;exitDy=0;entryX=0.846154;entryY=0;entryDx=0;entryDy=0;" target="user" value="">
@@ -278,12 +282,12 @@
         </mxCell>
         <mxCell id="a_eligible_user-m0" connectable="0" parent="a_eligible_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint y="-36" as="offset" />
+            <mxPoint x="3" y="-43" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_user-m1" connectable="0" parent="a_eligible_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="31" y="-10" as="offset" />
+            <mxPoint y="-6" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_guest" edge="1" parent="1" source="eligible" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="guest" value="">
@@ -303,61 +307,59 @@
             <mxPoint x="29" y="25" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_receipt_guest" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="guest" value="">
+        <mxCell id="a_receipt_guest" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="968" y="1250" />
-              <mxPoint x="630" y="1250" />
-              <mxPoint x="630" y="1378" />
+              <mxPoint x="582" y="1250" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_guest-m0" connectable="0" parent="a_receipt_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint y="-68" as="offset" />
+            <mxPoint x="-2" y="-65" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_guest-m1" connectable="0" parent="a_receipt_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="-20" y="62" as="offset" />
+            <mxPoint x="9" y="42" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_choice_guest" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="guest" value="">
+        <mxCell id="a_choice_guest" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1385" y="1460" />
-              <mxPoint x="491" y="1460" />
+              <mxPoint x="1385" y="1427" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_guest-m0" connectable="0" parent="a_choice_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint y="-183" as="offset" />
+            <mxPoint x="2" y="-166" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_guest-m1" connectable="0" parent="a_choice_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="-146" y="-20" as="offset" />
+            <mxPoint x="-163" y="-26" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="r_choice" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="choice" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1036" y="590" />
-              <mxPoint x="1408" y="590" />
+              <mxPoint x="1408" y="498" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="r_receipt" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1560" y="526" />
+              <mxPoint x="1560" y="453" />
               <mxPoint x="1560" y="1052" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="readConfTouser" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="user" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;reader&lt;/font&gt;">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="readConfTouser" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="user" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;reader&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.0051" as="geometry">
+            <mxPoint x="1" as="offset" />
             <Array as="points">
               <mxPoint x="120" y="1480" />
               <mxPoint x="1035" y="1480" />
@@ -366,15 +368,15 @@
         </mxCell>
         <mxCell id="readConfTouser-m0" connectable="0" parent="readConfTouser" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint x="-10" y="-134" as="offset" />
+            <mxPoint x="-6" y="-142" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="readConfTouser-m1" connectable="0" parent="readConfTouser" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="103" y="-40" as="offset" />
+            <mxPoint x="68" y="-83" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="readConfToguest" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="guest" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;guest reader&lt;/font&gt;">
+        <mxCell id="readConfToguest" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="guest" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;guest reader&lt;/font&gt;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="185.5" y="1378" />
@@ -393,7 +395,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="None-detail-1" name="Vote lifecycle and permissions">
-    <mxGraphModel dx="934" dy="662" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="930" pageHeight="672" math="0" shadow="0">
+    <mxGraphModel dx="934" dy="662" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="930" pageHeight="672" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -432,11 +434,10 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_partRepo" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="partRepo" value="">
+        <mxCell id="s_partRepo" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="partRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="670" y="509.85" />
-              <mxPoint x="670" y="577" />
+              <mxPoint x="539" y="577" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -454,7 +455,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="None-detail-2" name="Ballots and result data">
-    <mxGraphModel dx="1099" dy="779" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1226" pageHeight="874" math="0" shadow="0">
+    <mxGraphModel dx="406" dy="288" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1226" pageHeight="874" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -497,7 +498,9 @@
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a_v_eligible_t" connectable="0" parent="a_v_eligible" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.74" y="-10" as="geometry" />
+          <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
+            <mxPoint x="-3" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_v_receipt" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry">
@@ -510,10 +513,14 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_receipt_s" connectable="0" parent="a_v_receipt" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
+            <mxPoint x="-11" y="22" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_v_receipt_t" connectable="0" parent="a_v_receipt" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="0.74" y="10" as="geometry">
+            <mxPoint x="4" y="13" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_v_choice" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.743151;exitDx=0;exitDy=0;entryX=0;entryY=0.316092;entryDx=0;entryDy=0;" target="choice" value="">
           <mxGeometry relative="1" as="geometry">
@@ -552,12 +559,12 @@
         </mxCell>
         <mxCell id="a_option_choice_s" connectable="0" parent="a_option_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="-30" as="offset" />
+            <mxPoint x="-23" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_option_choice_t" connectable="0" parent="a_option_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint x="-10" y="24" as="offset" />
+            <mxPoint x="-5" y="18" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="d_status" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;" target="eStatus" value="">
@@ -587,7 +594,7 @@
         </mxCell>
         <mxCell id="a_choice_user-m1" connectable="0" parent="a_choice_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="-60" y="34" as="offset" />
+            <mxPoint x="-24" y="84" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_user" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="user" value="">
@@ -599,7 +606,7 @@
         </mxCell>
         <mxCell id="a_receipt_user-m0" connectable="0" parent="a_receipt_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint y="-20" as="offset" />
+            <mxPoint x="2" y="-30" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_user-m1" connectable="0" parent="a_receipt_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
@@ -615,7 +622,9 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_user-m0" connectable="0" parent="a_eligible_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
+            <mxPoint x="3" y="-22" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_user-m1" connectable="0" parent="a_eligible_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
@@ -630,11 +639,13 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_guest-m0" connectable="0" parent="a_eligible_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="-0.74" y="-10" as="geometry" />
+          <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
+            <mxPoint x="-8" y="-83" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_guest-m1" connectable="0" parent="a_eligible_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="110" y="10" as="offset" />
+            <mxPoint x="83" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_guest" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="guest" value="">
@@ -654,29 +665,29 @@
             <mxPoint x="-9" y="18" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a_choice_guest" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="guest" value="">
+        <mxCell id="a_choice_guest" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1000" y="419" />
-              <mxPoint x="1000" y="776" />
+              <mxPoint x="922" y="593" />
+              <mxPoint x="922" y="593" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_guest-m0" connectable="0" parent="a_choice_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.89" y="10" as="geometry">
-            <mxPoint x="10" y="12" as="offset" />
+            <mxPoint x="7" y="-5" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_guest-m1" connectable="0" parent="a_choice_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="-40" y="21" as="offset" />
+            <mxPoint x="-31" y="21" as="offset" />
           </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="None-detail-3" name="Documents and read confirmation">
-    <mxGraphModel dx="2076" dy="1471" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1138" pageHeight="788" math="0" shadow="0">
+    <mxGraphModel dx="1334" dy="946" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1138" pageHeight="788" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -716,8 +727,9 @@
         <mxCell id="e2" edge="1" parent="1" source="controller" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.498282;exitY=1;entryX=0.5;entryY=0;" target="service" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s_voteRepo" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.614583;exitDx=0;exitDy=0;entryX=0;entryY=0.353448;entryDx=0;entryDy=0;" target="voteRepo" value="read confirmations before casting">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="s_voteRepo" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.614583;exitDx=0;exitDy=0;entryX=0;entryY=0.353448;entryDx=0;entryDy=0;" target="voteRepo" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;read confirmations before casting&lt;/font&gt;">
+          <mxGeometry relative="1" x="0.0021" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points" />
           </mxGeometry>
         </mxCell>
@@ -759,7 +771,9 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="a_read_md_s" connectable="0" parent="a_read_md" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="-0.74" y="-10" as="geometry" />
+          <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
+            <mxPoint x="6" y="10" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a_read_md_t" connectable="0" parent="a_read_md" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
@@ -769,8 +783,9 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="readConfTouser" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.15;exitDx=0;exitDy=0;" target="user" value="reader">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="readConfTouser" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.15;exitDx=0;exitDy=0;" target="user" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;reader&lt;/font&gt;">
+          <mxGeometry relative="1" x="0.0044" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="470" y="542" />
               <mxPoint x="470" y="542" />
@@ -783,8 +798,9 @@
         <mxCell id="readConfTouser-m1" connectable="0" parent="readConfTouser" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="readConfToguest" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.85;exitDx=0;exitDy=0;" target="guest" value="guest reader">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="readConfToguest" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.85;exitDx=0;exitDy=0;" target="guest" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;guest reader&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.0006" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points" />
           </mxGeometry>
         </mxCell>

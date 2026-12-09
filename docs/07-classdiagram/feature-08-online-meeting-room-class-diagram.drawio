@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="FE-08 Online Meeting Room" id="0">
-    <mxGraphModel dx="778" dy="552" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1061" pageHeight="1409" math="0" shadow="0">
+    <mxGraphModel dx="445" dy="315" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1061" pageHeight="1409" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -54,7 +54,11 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="e2" edge="1" parent="1" source="roomCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.464286;exitY=1;exitDx=0;exitDy=0;" target="roomSvc" value="">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="587" y="531" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="e5" edge="1" parent="1" source="roomSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.423423;exitDx=0;exitDy=0;entryX=1;entryY=0.580247;entryDx=0;entryDy=0;" target="roomProvider" value="">
           <mxGeometry relative="1" as="geometry">
@@ -117,7 +121,7 @@
         <mxCell id="speakingApi" edge="1" parent="1" source="roomSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="speakingSvc" value="&lt;font style=&quot;font-size: 13px;&quot;&gt;delegate speaking requests&lt;/font&gt;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="945" y="626" />
+              <mxPoint x="967" y="626" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -146,18 +150,18 @@
         </mxCell>
         <mxCell id="speakingMeeting-m0" connectable="0" parent="speakingMeeting" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="-40" as="offset" />
+            <mxPoint x="-30" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="speakingMeeting-m1" connectable="0" parent="speakingMeeting" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint x="20" y="33" as="offset" />
+            <mxPoint x="22" y="2" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="webhookVerification" edge="1" parent="1" source="roomCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="roomProvider" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="230" y="450" />
+              <mxPoint x="230" y="486" />
             </Array>
           </mxGeometry>
         </mxCell>

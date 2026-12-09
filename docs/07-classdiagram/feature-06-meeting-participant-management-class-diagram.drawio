@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="FE-06 Meeting Participant Management" id="0">
-    <mxGraphModel dx="3113" dy="2207" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1442" pageHeight="1731" math="0" shadow="0">
+    <mxGraphModel dx="425" dy="301" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1442" pageHeight="1731" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -20,7 +20,7 @@
           <mxGeometry height="68" width="152" x="680" y="923" as="geometry" />
         </mxCell>
         <mxCell id="participantRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;ParticipantRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list current assignments and invitations&lt;br&gt;+ add / change role / remove participant&lt;br&gt;+ add / revoke guest invitation&lt;/div&gt;" vertex="1">
-          <mxGeometry height="96" width="240" x="340" y="960" as="geometry" />
+          <mxGeometry height="96" width="242" x="340" y="960" as="geometry" />
         </mxCell>
         <mxCell id="meeting" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Meeting&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- title: string&lt;br&gt;- status: MeetingStatus&lt;/div&gt;" vertex="1">
           <mxGeometry height="100" width="160" x="680" y="1250" as="geometry" />
@@ -41,7 +41,7 @@
           <mxGeometry height="100" width="146" x="700" y="1443" as="geometry" />
         </mxCell>
         <mxCell id="attendanceStatus" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;AttendanceStatus&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;Present&lt;br&gt;Absent&lt;/div&gt;" vertex="1">
-          <mxGeometry height="132" width="138" x="42" y="1543" as="geometry" />
+          <mxGeometry height="93" width="138" x="42" y="1543" as="geometry" />
         </mxCell>
         <mxCell id="attendanceCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;AttendanceController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ get(meetingId)&lt;br&gt;+ record(meetingId, changes)&lt;/div&gt;" vertex="1">
           <mxGeometry height="84" width="200" x="892" y="440" as="geometry" />
@@ -65,9 +65,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="p4" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.459839;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="meetingRepo" value="">
+        <mxCell id="p4" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.459839;exitY=1;exitDx=0;exitDy=0;" target="meetingRepo" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
+            <Array as="points">
+              <mxPoint x="607" y="823" />
+              <mxPoint x="607" y="940" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="p5" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="participantRepo" value="">
@@ -107,23 +110,30 @@
         </mxCell>
         <mxCell id="p13" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.20614;exitDx=0;exitDy=0;entryX=1;entryY=0.405172;entryDx=0;entryDy=0;" target="user" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
+            <Array as="points">
+              <mxPoint x="330" y="1273" />
+              <mxPoint x="180" y="1273" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="p13-m0" connectable="0" parent="p13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry" />
         </mxCell>
         <mxCell id="p13-m1" connectable="0" parent="p13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
-          <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="0.74" y="10" as="geometry">
+            <mxPoint x="18" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="p14" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.568562;exitY=1;exitDx=0;exitDy=0;" target="meetingRole" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="p15" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.867893;exitY=1;exitDx=0;exitDy=0;entryX=0.431507;entryY=0;entryDx=0;entryDy=0;" target="invitationResponse" value="">
+        <mxCell id="p15" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.867893;exitY=1;exitDx=0;exitDy=0;" target="invitationResponse" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
+            <Array as="points">
+              <mxPoint x="590" y="1464" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="p16" edge="1" parent="1" source="participant" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;" target="attendanceStatus" value="">
@@ -143,7 +153,7 @@
         <mxCell id="attAction" edge="1" parent="1" source="attendanceCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.65;exitY=1;entryX=0.448;entryY=0;" target="attendanceSvc" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="attStatusGuest" edge="1" parent="1" source="guest" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.686;exitY=1;entryX=1;entryY=0.42424;" target="attendanceStatus" value="">
+        <mxCell id="attStatusGuest" edge="1" parent="1" source="guest" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.686;exitY=1;" target="attendanceStatus" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1130" y="1599" />
@@ -232,15 +242,14 @@
         <mxCell id="invitationResponseTarget" edge="1" parent="1" source="invitationRepo" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="participant" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="200" y="1120" />
-              <mxPoint x="350" y="1120" />
+              <mxPoint x="200" y="1193" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="attendanceRepository" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IAttendanceRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ lock meeting and attendance targets&lt;/div&gt;" vertex="1">
           <mxGeometry height="66" width="242" x="1084" y="891" as="geometry" />
         </mxCell>
-        <mxCell id="attendanceStorage" edge="1" parent="1" source="attendanceSvc" target="attendanceRepository" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;exitX=1;exitY=0.5;entryX=0.5;entryY=0;">
+        <mxCell id="attendanceStorage" edge="1" parent="1" source="attendanceSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="attendanceRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
