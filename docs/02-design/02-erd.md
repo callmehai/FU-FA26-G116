@@ -12,9 +12,9 @@ Tài liệu này mô tả **mô hình dữ liệu khái niệm/logic mục tiêu
 [ảnh toàn bộ mô hình](../13-erd/chen/trustcabinet-erd-chen.drawio.png). Một ảnh chứa toàn bộ
 35 thực thể hình chữ nhật và 59 quan hệ hình thoi; action trong hình thoi dùng tiếng Anh.
 Bản dạng bảng ở [13-erd/muc-tieu](../13-erd/muc-tieu/README.md) vẽ lại theo code ngày 15/11/2026
-(sinh từ EF model snapshot bằng `scripts/draw_erd.py`): đủ 43 bảng lúc đó — 37 thực thể (kể cả `AiProviderSetting`, nay đã bỏ), bốn bảng nối
-`MeetingDocumentAgendaItem`, `VoteEligibleVoter`, `VoteDocument`, `DocumentReadConfirmation`, và hai bảng
-kỹ thuật `MeetingInvitationDispatch`, `GuestVerificationChallenge`.
+(sinh từ EF model snapshot bằng `scripts/draw_erd.py`): 42 bảng lúc đó — 37 thực thể (kể cả `AiProviderSetting`, nay đã bỏ), bốn bảng nối
+`MeetingDocumentAgendaItem`, `VoteEligibleVoter`, `VoteDocument`, `DocumentReadConfirmation`, và bảng
+kỹ thuật `GuestVerificationChallenge`.
 Bội số thể hiện bằng đầu nối crow’s foot, không ghi số trên đường nối. Sơ đồ bỏ thuộc tính
 để tập trung vào thực thể và quan hệ, bố trí quanh Meeting và User theo DB design hiện có.
 [Bản dạng bảng](../13-erd/muc-tieu/README.md) được giữ để đối chiếu các thuộc tính và thiết kế dữ liệu.
