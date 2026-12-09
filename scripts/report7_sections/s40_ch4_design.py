@@ -161,8 +161,9 @@ def fill_database(r: Report):
         r.text("The database is PostgreSQL 17 through EF Core 10, code-first: the model is C# code and the schema comes "
                "from migrations; nobody edits the schema by hand. The target model has 36 business entities (AiProviderSetting "
                "was removed in ADR-0088), four join tables (MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, "
-               "DocumentReadConfirmation) and technical tables such as GuestVerificationChallenge and MeetingInvitationDispatch "
-               "(42 tables in the current ERD). The full per-table description with columns is in Report 4, section I.3; "
+               "DocumentReadConfirmation) and technical tables such as GuestVerificationChallenge "
+               "(40 tables in the table-format ERD, with 35 entities and 4 join tables; MeetingInvitationDispatch was "
+               "removed from the diagram in PR #625). The full per-table description with columns is in Report 4, section I.3; "
                "this section states the conventions that apply across the model, then describes each core table in detail."),
         r.text("General conventions", bold=True),
         r.table(
@@ -211,7 +212,7 @@ def fill_database(r: Report):
                  "(max 2,000 chars), ActualStartedAt/EndedAt."),
                 ("stored_files, documents, folders",
                  "Immutable file objects + personal library. StoredFile: StorageKey (SeaweedFS S3 object), OriginalFileName, "
-                 "ContentType (from content, PDF/DOCX), ByteSize, ContentSha256, PageCount (PDF only), UploadedById/At, "
+                 "ContentType (from content, PDF/DOCX/XLSX), ByteSize, ContentSha256, PageCount (PDF only), UploadedById/At, "
                  "PurgedAt. Document: OwnerId, FolderId (null = library root), StoredFileId, FileName. Folder: OwnerId, "
                  "ParentId (max 5 levels), MeetingId for auto-created upload folders. No versioning (ADR-0018); "
                  "an orphan-file job purges unreferenced objects; total system quota 250 GB (ADR-0084)."),
@@ -416,7 +417,8 @@ def fill_nfr(r: Report):
                  "the invited meeting."),
                 ("Row-level access", "List endpoints filter rows on the server by participation, sensitivity and meeting role "
                  "(MeetingAudience, read policies); a record the caller may not see never reaches the browser. Documents follow "
-                 "the right to view the meeting (ADR-0020); Internal sensitivity blocks Guest downloads and Secret blocks all downloads (ADR-0089)."),
+                 "the right to view the meeting (ADR-0020); Internal sensitivity blocks Guest downloads and Secret blocks all downloads (ADR-0089). "
+                 "Meeting document previews carry a reader-name overlay and downloaded copies embed the reader's name and timestamp watermark (ADR-0103)."),
                 ("403 or 404", "401 when not signed in; 403 for a missing capability on a fixed endpoint; 404 for one specific "
                  "resource the caller may not read, so its existence is not confirmed; a restricted UI route renders the same "
                  "404 as an unknown URL."),
@@ -438,7 +440,7 @@ def fill_nfr(r: Report):
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
                  "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account ends "
                  "Voice ID (ADR-0049). Recordings and speech clips are erased after the retention period.", "-"),
-                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX).", "Streamed through the API after the access check; Secret documents are view-only and Internal downloads are audited."),
+                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX).", "Streamed through the API after the access check; Secret documents are view-only, Internal downloads are audited, and meeting document views/downloads carry a reader watermark (ADR-0103)."),
                 ("Media", "Recordings and lightweight MP3 playback copies (ADR-0094) on a server volume.", "WebRTC (DTLS-SRTP) between browser and LiveKit."),
             ],
             [1.4, 3.1, 1.8]),

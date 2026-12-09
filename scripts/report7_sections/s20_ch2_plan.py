@@ -97,6 +97,7 @@ def scope(r: Report):
             "25/11/2026: Reporting & Statistics renumbered FE-14 and Working Calendar & Meeting Time Search renumbered FE-15, removing the numbering gap (Report 1/2/3 Change Logs).",
             "27/11/2026: external AI provider configuration removed; all AI summary drafts run on the team's self-hosted AI server (ADR-0088).",
             "29/11/2026 - 03/12/2026: Internal sensitivity document rules added (Guest download blocked, downloads logged; ADR-0089), and Chair self-edited minutes approve immediately without waiting for Secretary submission (ADR-0101).",
+            "07-08/12/2026: following council review (03/12), meeting and library documents accept XLSX with in-browser sheet preview (ADR-0102, PR #614) and apply a reader-name watermark on view and download (ADR-0103, PR #615).",
         ]),
         r.text("Out of scope (Report 1, LI-01 to LI-12): automatic server-side recording; real-time transcription "
                "or in-meeting AI; video processing; translation and other languages; bridges to external "
@@ -230,13 +231,13 @@ def schedule(r: Report):
         ["Second council review & Round 1 test suites", "W12", "W12-W13",
          "Supervisor on 04/11: last gate before defense. Round 1 UT/IT/ST/NFRs executed and recorded 21-27/11 (Reports 5.0-5.4); 2 reviewer feedback responses collected 27/11 (Report 5.5).", "Team; HuyNT (QA)"],
         ["Deployment: acceptance, stabilisation, Reports 5.5, 6, 7, presentation (14-27/12)",
-         "W15-W16", "In progress", "Full live demo rehearsed on seeded data (20/11); First Defense 1.1 build released 03/12/2026 (65a059e6); UAT-01..UAT-08 Passed (team-verified, Report 5.5 workbook sync pending); Reports 1-6 updated to 08/12.",
+         "W15-W16", "In progress", "Full live demo rehearsed on seeded data (20/11); First Defense 1.1 build released 03/12/2026 (git tag v1.0.0 at 65a059e6); Round 2 tests executed 07/12 (Reports 5.1-5.3); UAT-01..UAT-08 Passed 09/12/2026 and PO signed off Accepted (Report 5.5 v1.3); W13 minutes (MOM-17) and Reports 1-6 updated.",
          "HuyNT (acceptance); KhanhPG (reports); team"],
     ]
     els = [
         r.text("Table 2.1: milestones, planned against actual. Weeks are course weeks (W1 = 07/09/2026); Report 2 "
                "numbers the same weeks one lower. Actuals are taken from the weekly report, the minutes, Report 5.x "
-               "and the merge history of `app`, as of 08/12/2026 (W14).", italic=True),
+               "and the merge history of `app`, as of 09/12/2026 (W14).", italic=True),
         r.table(["Milestone", "Planned", "Actual", "Evidence / note", "Owner(s)"], rows,
                 widths_in=[1.6, 0.8, 0.6, 2.6, 0.9], size=8),
         r.text("Slip 1 - Iteration 2 ran about two weeks late. The Meeting Session plan of W5 was abandoned (the "

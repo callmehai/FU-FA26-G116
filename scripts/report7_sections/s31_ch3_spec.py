@@ -467,8 +467,8 @@ def sec_appendix(r: Report, d3: R3Doc):
         c = msgs[m]
         msg_rows.append([str(n), m, c[2], clip(c[3], 70), clip(c[4].replace("\n", " "), 160)])
     els = [
-        r.text("This appendix keeps what applies across the whole system. The complete lists (156 consolidated "
-               "business rules and 448 system messages) are in Report 3, Part V."),
+        r.text("This appendix keeps what applies across the whole system. The complete lists (157 consolidated "
+               "business rules and 450 system messages) are in Report 3, Part V."),
         r.heading("5.1 Business Rules", 3),
         r.text(f"{len(BRS)} cross-cutting rules are listed: access and authentication, the meeting and minutes "
                "lifecycles, guests, documents, recordings and audit. The full consolidated table is in Report 3, Part V, Section 1."),
