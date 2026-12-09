@@ -56,6 +56,8 @@ export type MeetingEvent =
 interface Listener {
   events: readonly MeetingEvent[];
   notify: () => void;
+  /** False for a listener that announces an event rather than re-reading: a gap is not that event happening. */
+  onGap: boolean;
 }
 
 interface Channel {
@@ -90,7 +92,8 @@ function open(meetingId: string): Channel {
   let retryTimer: number | undefined;
   const notify = (event?: MeetingEvent) =>
     listeners.forEach(
-      (listener) => (!event || listener.events.includes(event)) && listener.notify(),
+      (listener) =>
+        (event ? listener.events.includes(event) : listener.onGap) && listener.notify(),
     );
 
   // A meeting the caller can no longer read refuses the join; the next re-read shows why.
@@ -236,12 +239,15 @@ const ROSTER_EVENTS: readonly MeetingEvent[] = ["participantsChanged"];
 /**
  * Calls `onChange` whenever one of `events` arrives — by default the roster changing (SCRUM-20) —
  * or the connection recovers from a gap. The caller re-reads what it shows; it never trusts an
- * event's payload as data.
+ * event's payload as data. A caller that announces the event itself (a toast saying "the room mic
+ * is on") passes `onGap: false`: joining or reconnecting is a reason to re-read, not proof the
+ * event happened.
  */
 export function useMeetingEvents(
   meetingId: string,
   onChange: () => void,
   events: readonly MeetingEvent[] = ROSTER_EVENTS,
+  { onGap = true }: { onGap?: boolean } = {},
 ) {
   const onChangeRef = useRef(onChange);
   useEffect(() => {
@@ -253,7 +259,8 @@ export function useMeetingEvents(
       subscribe(meetingId, {
         events: key.split(",") as MeetingEvent[],
         notify: () => onChangeRef.current(),
+        onGap,
       }),
-    [meetingId, key],
+    [meetingId, key, onGap],
   );
 }
