@@ -23,3 +23,5 @@ nghiệp vụ không có Meeting Session; lịch và vòng đời thuộc trực
 
 Sau khi sửa source, xuất lại ảnh bằng `node scripts/export-diagrams.js docs/06-sequencediagram/meeting-management`.
 Cập nhật đúng tab UC trong file draw.io gộp theo hướng dẫn ở README chung.
+
+**09/12/2026 — UC-20:** lưu trạng thái `InProgress` ghi luôn mỗi thành viên một email "Cuộc họp đã bắt đầu" trong cùng giao dịch (PR #600); thông báo trong ứng dụng gửi sau khi commit.

@@ -2,10 +2,39 @@ title UC-03 - Sign Out
 
 actor "User" as User
 boundary "Authenticated Page" as AuthenticatedPage
+control ":Auth Controller" as AuthController
+participant ":Authentication Service" as AuthService
+participant ":Refresh Token Store" as RefreshTokenStore
+database "Database" as Database
 
 User->AuthenticatedPage: Select "Sign Out"
 activate AuthenticatedPage
 AuthenticatedPage-->User: Display confirmation message
 User->AuthenticatedPage: Confirm sign out
-AuthenticatedPage-->User: Redirect to login page
+
+AuthenticatedPage->AuthController: signOut(refreshToken)
+activate AuthController
+
+alt Sign-out request cannot be completed - EX-1
+    AuthController-->AuthenticatedPage: No response
+    AuthenticatedPage-->User: MSG06 - Unable to sign out. Please try again.
+else Request received
+    AuthController->AuthService: signOut(refreshToken)
+    activate AuthService
+    AuthService->RefreshTokenStore: Revoke the refresh token
+    activate RefreshTokenStore
+    RefreshTokenStore->Database: Mark the token revoked
+    activate Database
+    Database-->RefreshTokenStore: Revoked / No live token
+    deactivate Database
+    RefreshTokenStore-->AuthService: Account / None
+    deactivate RefreshTokenStore
+    AuthService-->AuthController: Signed out
+    deactivate AuthService
+    AuthController-->AuthenticatedPage: Signed out, session cookie cleared
+    AuthenticatedPage->AuthenticatedPage: Discard the access token
+    AuthenticatedPage-->User: Redirect to login page
+end
+
+deactivate AuthController
 deactivate AuthenticatedPage

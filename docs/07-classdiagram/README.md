@@ -493,6 +493,34 @@ Sửa **cục bộ** source `feature-10-transcription-voice-id-class-diagram.dra
 - Validator draw.io 0 lỗi (10 cảnh báo cạnh giao nhau có sẵn, cùng họ với §6g); PNG xuất lại bằng draw.io desktop CLI
   scale 0.86 và đã mở xem: đủ hai dòng mới, không cắt chữ, không chồng hình.
 
+## 6l. Đối chiếu code sau 28/11/2026 · 09/12/2026 (review PR #619)
+
+Sửa **cục bộ** trên bố cục Huy đã chỉnh tay: giữ ID, quan hệ và vị trí các lớp có sẵn; lớp mới đặt vào
+khoảng trống, không dàn lại hình.
+
+- **Tên theo lifeline:** FE-01 `GuestSession` (bỏ chữ thường); FE-02 `UserRepository`, `VoiceIdErasure`
+  `+ end(userId, actorId, reason)`, `Role` thêm `- id`, `- name`; FE-05 `AgendaRepository`; FE-06
+  `ParticipantController`, `ParticipantService`, `ParticipantRepository`; FE-08 `OnlineMeetingRoomPage`,
+  `MeetingRoomController`, `MeetingRoomService`, `LiveKitGateway` (và sửa nhãn bội số `sessionPresence` bị lệch);
+  FE-15 `CalendarSharingPage`, `CalendarSharingController`, `CalendarSharingService`.
+- **FE-01:** đăng xuất gọi server (`POST /api/auth/logout` thu hồi refresh token) — `AuthController + refresh() /
+  signOut()`, `AuthService + refresh(refreshToken)`, `+ signOut(refreshToken)`, cạnh `sign out` từ trang.
+- **FE-07:** `DocumentFileRules` nhận PDF, DOCX và XLSX (BR-069); `MeetingDocumentsTab.switchGrouping` về một dòng;
+  `MeetingDocumentService` thêm `- stamp downloaded copy`, `- record view / download audit`; trang 7.1a thêm
+  `«interface» IDocumentWatermarker + stampAsync(original, contentType, text)` (ADR-0103, lifeline
+  `:Document Watermarker` của UC-35b). Giữ `DocumentRepository` cho kho cá nhân vì sáu sequence UC-37–UC-41 dùng
+  tên này (code là `IPersonalLibraryRepository`).
+- **FE-09 (trang 9.1a):** `«interface» IPlaybackCopies + check(file) / makeNextAsync()` mà `RecordingService` dùng
+  khi phát, và `«control» PlaybackCopyWorker` (5 giây một lần) tạo bản nghe.
+- **FE-10:** `SpeakerMatcher.suggest` đủ tham số `secondVoice`, `inherit`; trang 10.1b thêm `VoiceprintProtector`
+  và `SpeechRecognitionService` (tên lifeline UC-56c/d, UC-57b/c; code là `IVoiceprintProtector`, `IVoiceEmbedder`),
+  phụ thuộc từ `VoiceIdService` và `VoiceCollectionService`; `SummaryService` thêm thao tác riêng ghi audit khi
+  duyệt (`summary.reviewed`, UC-61).
+- **FE-12:** `AuditService + recordDownload(actor, revision)` (`minutes.downloaded`).
+- **FE-15:** tạo nháp từ khung giờ mang vai trò (một Chủ trì, các Thư ký — UC-81b, MSG277).
+- **Kiểm tra:** mọi source parse được, ID không trùng, `source/target/parent` đều trỏ tới cell có thật; đã render và
+  xem từng trang sửa: không cắt chữ, không chồng lớp, cạnh mới không xuyên lớp.
+
 ## 7. Rà soát hiện trạng · 14/10/2026
 
 Đã đọc 7 source DCD, 44 sequence `.txt` theo feature, các README tương ứng, UC/BR/Entity Descriptions
