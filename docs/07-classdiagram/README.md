@@ -510,8 +510,9 @@ khoảng trống, không dàn lại hình.
   `«interface» IDocumentWatermarker + stampAsync(original, contentType, text)` (ADR-0103, lifeline
   `:Document Watermarker` của UC-35b). Giữ `DocumentRepository` cho kho cá nhân vì sáu sequence UC-37–UC-41 dùng
   tên này (code là `IPersonalLibraryRepository`).
-- **FE-09 (trang 9.1a):** `«interface» IPlaybackCopies + check(file) / makeNextAsync()` mà `RecordingService` dùng
-  khi phát, và `«control» PlaybackCopyWorker` (5 giây một lần) tạo bản nghe.
+- **FE-09:** `«interface» IPlaybackCopies + check(file) / makeNextAsync()` mà `RecordingService` dùng khi phát, và
+  `«control» PlaybackCopyWorker` (5 giây một lần) tạo bản nghe — vẽ ở trang 9.1a và ở hình tổng quan (đặt dưới cùng,
+  cạnh từ `IRecordingService` đi men lề trái).
 - **FE-10:** `SpeakerMatcher.suggest` đủ tham số `secondVoice`, `inherit`; trang 10.1b thêm `VoiceprintProtector`
   và `SpeechRecognitionService` (tên lifeline UC-56c/d, UC-57b/c; code là `IVoiceprintProtector`, `IVoiceEmbedder`),
   phụ thuộc từ `VoiceIdService` và `VoiceCollectionService`; `SummaryService` thêm thao tác riêng ghi audit khi
