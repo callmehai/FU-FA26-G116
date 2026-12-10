@@ -198,8 +198,11 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         => WatermarkDocument(text, sizes).GeneratePdf();
 
     /// <summary>The pages of <see cref="WatermarkPages"/>, to render as a PDF or as pictures.</summary>
-    private static QuestPDF.Fluent.Document WatermarkDocument(string text, IReadOnlyList<(float Width, float Height)> sizes)
+    /// <param name="fontSize">The largest font size; lines are spaced in proportion to it.</param>
+    private static QuestPDF.Fluent.Document WatermarkDocument(string text, IReadOnlyList<(float Width, float Height)> sizes,
+        float fontSize = FontSize)
     {
+        var gap = LineGap * fontSize / FontSize;
         // Also registers the embedded Liberation Serif, which covers Vietnamese, and turns system fonts off.
         var line = MinutesPdf.Clean(text);
         return QuestPDF.Fluent.Document.Create(document =>
@@ -216,18 +219,22 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                         var diagonal = MathF.Sqrt(width * width + height * height);
                         // The longest stretch of the middle line inside the page.
                         var across = MathF.Min(width / MathF.Cos(35 * MathF.PI / 180), height / MathF.Sin(35 * MathF.PI / 180));
-                        var size = Fit(line, across, PdfEm);
+                        var size = Fit(line, across, PdfEm, fontSize);
                         var unit = (line.Length + Gap) * size * PdfEm;
-                        var band = (Copies(diagonal, unit, odd: true) + 2) * unit * 2;
-                        var rows = (int)MathF.Ceiling(diagonal / 2 / LineGap);
+                        var rows = (int)MathF.Ceiling(diagonal / 2 / gap);
                         for (var k = -rows; k <= rows; k++)
                         {
                             var copies = Copies(diagonal, unit, odd: k % 2 == 0);
+                            // Room for copies up to 0.7 of the size per character. QuestPDF draws nothing in a box
+                            // wider than 14,400 points (PDF's limit), so a page so large that its rows need more is
+                            // left with bare corners (fine below about 7,000 points a side).
+                            while (copies > 2 && copies * unit * 1.4f > 14_000) copies -= 2;
+                            var band = copies * unit * 1.4f;
                             // Each copy at its own measured width, the row centred on the page by its real width: an
                             // odd count puts one copy on the centre, an even count the gap between two.
                             layers.Layer()
                                 .OffsetX(width / 2).OffsetY(height / 2).Rotate(-35)
-                                .OffsetX(-band / 2).OffsetY(k * LineGap - size / 2)
+                                .OffsetX(-band / 2).OffsetY(k * gap - size / 2)
                                 .Unconstrained().Width(band).AlignCenter()
                                 .Row(row =>
                                 {
@@ -255,8 +262,8 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     /// <see cref="FontSize"/>, or smaller when a line of <paramref name="text"/> at <paramref name="em"/> of the size per
     /// character would not fit whole in nine tenths of <paramref name="across"/> points; never below <see cref="MinFontSize"/>.
     /// </summary>
-    internal static float Fit(string text, double across, float em)
-        => (float)Math.Clamp(across * 0.9 / (Math.Max(1, text.Length) * em), MinFontSize, FontSize);
+    internal static float Fit(string text, double across, float em, float largest = FontSize)
+        => (float)Math.Clamp(across * 0.9 / (Math.Max(1, text.Length) * em), MinFontSize, largest);
 
     /// <summary>
     /// How many copies, <paramref name="unit"/> points each, a line needs to run past both ends of a page
@@ -632,33 +639,13 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     private static readonly string[] AfterPicture = ["oleObjects", "controls", "webPublishItems", "tableParts", "extLst"];
 
     /// <summary>
-    /// A white PNG with the line once, turned 25° and centred, and room around it: Excel repeats it across the sheet behind
-    /// the cells, at its pixel size, so the lines come out parallel and evenly spaced. Sized for 0.7 of the font size per
-    /// character, so a line of capitals or wide letters still fits; most lines are narrower and get more room.
+    /// A white PNG of the PDF's diagonal lines, four times as large (a sheet on screen is read at 100% zoom and more),
+    /// about a screen in size: Excel repeats it across the sheet behind the cells, at its pixel size, so a seam with
+    /// lines cut short comes only once a screen or so.
     /// </summary>
     internal static byte[] BackgroundTile(string text)
-    {
-        var line = MinutesPdf.Clean(text);
-        const float size = 16;
-        var length = line.Length * size * 0.7f;
-        var angle = 25 * MathF.PI / 180;
-        var width = length * MathF.Cos(angle) + 40;
-        var height = length * MathF.Sin(angle) + 70;
-        return QuestPDF.Fluent.Document.Create(document => document.Page(page =>
-        {
-            page.Size(new PageSize(width, height));
-            page.Margin(0);
-            page.PageColor(Colors.White);
-            page.Content().Layers(layers =>
-            {
-                layers.PrimaryLayer();
-                // Centred by its measured width inside a band twice the estimate, so it never wraps.
-                layers.Layer().OffsetX(width / 2).OffsetY(height / 2).Rotate(-25).OffsetX(-length).OffsetY(-size / 2)
-                    .Unconstrained().Width(length * 2).AlignCenter().Text(line).FontFamily("Liberation Serif").FontSize(size)
-                    .FontColor(Color.FromHex("#4D808080"));
-            });
-        })).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();
-    }
+        => WatermarkDocument(text, [(1800, 1200)], FontSize * 4)
+            .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();
 
     /// <summary>
     /// A header with <paramref name="text"/> as its centre section: the left and right sections of <paramref name="header"/>

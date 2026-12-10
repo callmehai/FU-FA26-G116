@@ -48,7 +48,8 @@ nhật ký nằm trên server, không đi theo tệp.
      trừ lề trái, phải, lề header và lề dưới), Excel in nó sau các ô nên phủ cả trang. Bản đầu chỉ đặt dòng chữ vào
      header: nó chỉ là một dòng trên đầu trang, và đè lên tiêu đề khi lề header bằng lề trên (người dùng báo
      10/12/2026). (b) **Khi xem ở Normal:** mọi worksheet có ảnh nền (`<picture>`, như Page Layout → Background), một
-     ô PNG chữ chéo mờ Excel lát kín vùng ô, không in. Chartsheet và worksheet đã có ảnh trong header giữ cách cũ:
+     ảnh PNG cỡ khoảng một màn hình, các hàng chữ chéo mờ như PDF nhưng to gấp bốn để đọc được ở zoom 100%, Excel
+     lát kín vùng ô, không in. Chartsheet và worksheet đã có ảnh trong header giữ cách cũ:
      dòng chữ ở giữa header. Phần trái và phải của header cũ (số trang, tên đơn vị) được giữ, trừ khi chúng dài tới
      mức dòng watermark không còn chỗ trong 255 ký tự Excel cho phép.
 5. Không gắn được watermark (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không trả bản chưa
