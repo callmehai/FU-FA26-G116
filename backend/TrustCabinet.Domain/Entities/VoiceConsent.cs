@@ -8,7 +8,9 @@ namespace TrustCabinet.Domain.Entities;
 ///
 /// A voice used to recognise someone is biometric data — sensitive personal data under Luật BVDLCN 91/2025/QH15
 /// and Nghị định 356/2025/NĐ-CP. So the consent is its own record, separate from consent to being recorded,
-/// given by the person themself, with the notice they read and the purpose they agreed to stored next to it.
+/// given by the person themself, with the notice they read and the purpose they agreed to stored next to it. One exception
+/// (ADR-0104): for a person who never had a consent, a holder of "Thu giọng mẫu hộ" who asked them records it with a take;
+/// the audit row names that collector (<c>onBehalf</c>).
 /// Withdrawing it is final for that row and erases every sample taken under it; agreeing again creates a new row.
 ///
 /// One consent covers both sets of samples a person can hold (ADR-0060): the ones they record themself and the ones the

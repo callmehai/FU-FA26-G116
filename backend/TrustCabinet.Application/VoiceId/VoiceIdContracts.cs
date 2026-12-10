@@ -54,10 +54,13 @@ public interface IVoiceIdService
 
 /// <summary>ADR-0071 — one person as a holder of "Thu giọng mẫu hộ" sees them, outside any meeting.</summary>
 /// <param name="Consented">Their consent is to notice 1.4 or later, which names recording outside a meeting.</param>
-/// <param name="CanCollect">Consented, and the person's limit of proxy samples is not reached.</param>
+/// <param name="CanCollect">Consented, or never had a consent (the collector agrees for them with the take, ADR-0104), and
+/// the person's limit of proxy samples is not reached.</param>
 /// <param name="Samples">Every sample anyone took for them, in a meeting or not, with who took it.</param>
+/// <param name="Purpose">The notice in force, read to a person who has not consented before the collector agrees for them
+/// (ADR-0104), with <paramref name="Controller"/>.</param>
 public sealed record PersonVoiceCollectionView(Guid UserId, string FullName, bool Consented, bool CanCollect, int MaxSamples,
-    IReadOnlyList<ProxySampleView> Samples);
+    string Purpose, string Controller, IReadOnlyList<ProxySampleView> Samples);
 
 /// <summary>
 /// ADR-0071, ADR-0075 — a holder of <see cref="Capability.VoiceCollector"/> (checked by the endpoint) records one person at
@@ -94,6 +97,13 @@ public interface IVoiceIdErasure
 public interface IVoiceIdRepository
 {
     Task<VoiceConsent?> FindActiveConsentAsync(Guid userId, bool forUpdate, CancellationToken ct);
+    /// <summary>ADR-0104: the person has or once had a consent, so they were asked already and nobody agrees for them.</summary>
+    Task<bool> HasAnyConsentAsync(Guid userId, CancellationToken ct);
+    /// <summary>
+    /// Share-locks the person's account row until the transaction ends, so a deactivation (which updates it, then ends the
+    /// consent) waits for a proxy take, or the take sees it deactivated. False when the account is missing or inactive.
+    /// </summary>
+    Task<bool> LockActivePersonAsync(Guid userId, CancellationToken ct);
     /// <summary>Every sample of the person, both sets, oldest first.</summary>
     Task<IReadOnlyList<VoiceSample>> ListSamplesAsync(Guid userId, CancellationToken ct);
     /// <summary>The person's samples someone else took, with the meeting (samples from before ADR-0075) and the collector.</summary>

@@ -157,7 +157,7 @@ public static class VoiceIdEndpoints
             var (status, code, message) = result.Failure switch
             {
                 VoiceFailure.NoConsent when collection => (409, Msg475NoProxyConsent,
-                    "Người này chưa đồng ý dùng Voice ID theo điều khoản mới. Họ bật ở trang Giọng nói của tôi."),
+                    "Người này đã từng dùng Voice ID nên cần tự đồng ý điều khoản mới ở trang Giọng nói của tôi."),
                 VoiceFailure.LimitReached when collection => (409, Msg476ProxySampleLimit,
                     $"Đã đủ {VoiceIdRules.MaxProxySamples} giọng mẫu thu hộ cho người này. Xoá bớt rồi thu lại."),
                 VoiceFailure.NotConfirmed => (400, Msg483NotConfirmed,

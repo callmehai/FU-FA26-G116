@@ -20,6 +20,40 @@ import { openMic, type RecordedTake, useRecorder } from '../recordings/useRecord
 const MIN_SAMPLE_MS = 8000
 const MAX_SAMPLE_MS = 30000
 
+/**
+ * The Voice ID notice, in the first person as the purpose the server sends is: read by the person before agreeing, or read
+ * to them by a collector who agrees for them (ADR-0104).
+ */
+function VoiceNotice({ purpose, controller }: { purpose: string; controller: string }) {
+  return (
+    <ul className="voice-notice">
+      <li>
+        <strong>Mục đích:</strong> {purpose}
+      </li>
+      <li>
+        <strong>Ai thu:</strong> tôi tự thu trên máy mình, hoặc người được quản trị viên giao quyền "Thu giọng mẫu hộ"
+        thu, thường bằng micro phòng họp. Người thu hỏi ý tôi trước mỗi lần thu, và tôi nhận một thông báo sau đó.
+      </li>
+      <li>
+        <strong>Lưu gì:</strong> bản ghi giọng mẫu và đặc trưng giọng (một dãy số), cả hai đã mã hoá. Chỉ tôi nghe lại
+        được mọi mẫu; người có quyền "Thu giọng mẫu hộ" nghe được mẫu thu hộ, mỗi lần nghe đều ghi nhật ký.
+      </li>
+      <li>
+        <strong>Dùng ở đâu:</strong> chỉ so với giọng trong bản ghi các cuộc họp tôi tham dự. Máy gợi ý tên người nói,
+        và tự điền tên tôi khi giọng khớp rõ; Thư ký xem và sửa được.
+      </li>
+      <li>
+        <strong>Quyền của tôi:</strong> xem, nghe và xoá từng giọng mẫu, rút lại đồng ý bất cứ lúc nào ở trang "Giọng
+        nói của tôi"; rút lại thì mọi giọng mẫu (cả mẫu thu hộ), gợi ý và tên máy đã điền bị xoá ngay.
+      </li>
+      <li>
+        <strong>Bên kiểm soát dữ liệu:</strong> {controller}
+        {/[.!?]$/.test(controller) ? '' : '.'}
+      </li>
+    </ul>
+  )
+}
+
 /** What is kept, where it is used and how to take it back, then the box to tick. */
 export function ConsentForm({
   profile,
@@ -52,31 +86,7 @@ export function ConsentForm({
   return (
     <>
       {/* In the first person throughout, as the purpose the server sends and the box ticked under it are. */}
-      <ul className="voice-notice">
-        <li>
-          <strong>Mục đích:</strong> {profile.purpose}
-        </li>
-        <li>
-          <strong>Ai thu:</strong> tôi tự thu trên máy mình, hoặc người được quản trị viên giao quyền "Thu giọng mẫu hộ"
-          thu, thường bằng micro phòng họp. Người thu hỏi ý tôi trước mỗi lần thu, và tôi nhận một thông báo sau đó.
-        </li>
-        <li>
-          <strong>Lưu gì:</strong> bản ghi giọng mẫu và đặc trưng giọng (một dãy số), cả hai đã mã hoá. Chỉ tôi nghe lại
-          được mọi mẫu; người có quyền "Thu giọng mẫu hộ" nghe được mẫu thu hộ, mỗi lần nghe đều ghi nhật ký.
-        </li>
-        <li>
-          <strong>Dùng ở đâu:</strong> chỉ so với giọng trong bản ghi các cuộc họp tôi tham dự. Máy gợi ý tên người nói,
-          và tự điền tên tôi khi giọng khớp rõ; Thư ký xem và sửa được.
-        </li>
-        <li>
-          <strong>Quyền của tôi:</strong> xem, nghe và xoá từng giọng mẫu, rút lại đồng ý bất cứ lúc nào ở trang "Giọng
-          nói của tôi"; rút lại thì mọi giọng mẫu (cả mẫu thu hộ), gợi ý và tên máy đã điền bị xoá ngay.
-        </li>
-        <li>
-          <strong>Bên kiểm soát dữ liệu:</strong> {profile.controller}
-          {/[.!?]$/.test(profile.controller) ? '' : '.'}
-        </li>
-      </ul>
+      <VoiceNotice purpose={profile.purpose} controller={profile.controller} />
       <p className="field-hint">
         Giọng nói dùng để nhận ra bạn là dữ liệu sinh trắc học, thuộc dữ liệu cá nhân nhạy cảm (Luật Bảo vệ dữ liệu cá
         nhân 2025). Không bật thì bạn vẫn dùng được mọi chức năng khác.
@@ -112,6 +122,7 @@ export function RecordSampleDialog({
   hint = 'Ngồi ở nơi yên tĩnh, nói tự nhiên như khi phát biểu, đọc đoạn văn sau:',
   upload = addVoiceSample,
   askConsentOf,
+  noticeFor,
 }: {
   passage: string
   onClose: () => void
@@ -129,6 +140,11 @@ export function RecordSampleDialog({
    * there and then, agreed to this take; the tick goes with the upload and the server refuses a sample without it.
    */
   askConsentOf?: string
+  /**
+   * ADR-0104 — the person never agreed to Voice ID: the notice the collector reads to them, and the tick becomes their
+   * consent to it as well as to this take.
+   */
+  noticeFor?: { purpose: string; controller: string }
 }) {
   const recorder = useRecorder()
   // The mic the meetings are recorded with: a sample from another one matches their voices less well.
@@ -235,6 +251,12 @@ export function RecordSampleDialog({
         )
       }
     >
+      {askConsentOf !== undefined && noticeFor && (
+        <>
+          <p className="field-hint">Đọc cho {askConsentOf} nghe điều khoản Voice ID:</p>
+          <VoiceNotice purpose={noticeFor.purpose} controller={noticeFor.controller} />
+        </>
+      )}
       {askConsentOf !== undefined && (
         <label className="consent-check voice-ask">
           <input
@@ -243,10 +265,17 @@ export function RecordSampleDialog({
             disabled={active || saving}
             onChange={(event) => setAgreed(event.target.checked)}
           />
-          <span>
-            Đã hỏi, {askConsentOf} đồng ý cho thu giọng mẫu lần này
-            <InfoTip text="Hỏi ý người được thu ngay trước khi ghi. Họ nhận thông báo sau mỗi lần thu, nghe lại và xoá được mẫu ở trang Giọng nói của tôi." />
-          </span>
+          {noticeFor ? (
+            <span>
+              Đã đọc điều khoản, {askConsentOf} đồng ý dùng Voice ID và cho thu giọng mẫu lần này
+              <InfoTip text="Bạn xác nhận đồng ý thay họ. Họ nhận thông báo, và rút đồng ý được bất cứ lúc nào ở trang Giọng nói của tôi; rút thì mọi giọng mẫu bị xoá." />
+            </span>
+          ) : (
+            <span>
+              Đã hỏi, {askConsentOf} đồng ý cho thu giọng mẫu lần này
+              <InfoTip text="Hỏi ý người được thu ngay trước khi ghi. Họ nhận thông báo sau mỗi lần thu, nghe lại và xoá được mẫu ở trang Giọng nói của tôi." />
+            </span>
+          )}
         </label>
       )}
       <MicSelect choice={mic} disabled={active || saving} />

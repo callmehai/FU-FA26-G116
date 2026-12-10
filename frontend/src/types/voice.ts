@@ -49,9 +49,12 @@ export interface PersonVoiceCollection {
   fullName: string
   /** Their consent is to notice 1.4 or later, which names recording outside a meeting. */
   consented: boolean
-  /** Consented, and their limit of proxy samples is not reached. */
+  /** Consented, or never had a consent (the collector agrees for them, ADR-0104), and under their limit of proxy samples. */
   canCollect: boolean
   maxSamples: number
+  /** The notice in force, read to a person who has not consented before the collector agrees for them. */
+  purpose: string
+  controller: string
   /** Every sample anyone took for them, in a meeting or not. */
   samples: ProxySample[]
 }

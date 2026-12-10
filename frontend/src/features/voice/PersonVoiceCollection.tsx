@@ -21,8 +21,9 @@ type State = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 
 
 /**
  * ADR-0071 — a holder of "Thu giọng mẫu hộ" records one person's Voice ID samples at any time, with no meeting, and sees,
- * hears and deletes every sample anyone took for them. Only for a person whose own consent is to notice 1.4 or later;
- * the server rechecks the capability and the consent on every call.
+ * hears and deletes every sample anyone took for them. For a person whose consent is to notice 1.4 or later, or who never
+ * had one: the collector then reads them the notice and agrees for them with the take (ADR-0104). The server rechecks the
+ * capability and the consent on every call.
  */
 export function PersonVoiceCollection({ userId }: { userId: string }) {
   const toast = useToast()
@@ -84,7 +85,9 @@ export function PersonVoiceCollection({ userId }: { userId: string }) {
       </div>
       {!data.consented && (
         <p className="alert alert-info">
-          Người này chưa đồng ý điều khoản Voice ID mới. Họ bật ở trang Giọng nói của tôi.
+          {data.canCollect
+            ? 'Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác nhận họ đồng ý.'
+            : 'Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi.'}
         </p>
       )}
       {data.samples.length > 0 && (
@@ -135,6 +138,7 @@ export function PersonVoiceCollection({ userId }: { userId: string }) {
           hint="Nên dùng micro phòng họp. Mời người này ngồi chỗ quen thuộc, nói tự nhiên như khi phát biểu, đọc đoạn văn sau:"
           passage={PASSAGES[data.samples.length % PASSAGES.length]}
           askConsentOf={data.fullName}
+          noticeFor={data.consented ? undefined : { purpose: data.purpose, controller: data.controller }}
           upload={(audio, fileName, personAgreed) => collectPersonVoiceSample(userId, audio, fileName, personAgreed)}
           onClose={() => setRecording(false)}
           onSaved={async (message) => {

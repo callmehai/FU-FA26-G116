@@ -4571,6 +4571,8 @@ audio.recording-player { height: 40px; }
 .consent-check input { margin-top: 2px; flex: none; }
 /* ADR-0073: the collector ticks that the person agreed to this take, first thing in the recording dialog. */
 .voice-ask { margin-top: 0; }
+/* ADR-0104: the notice read to the person sits above the tick; keep the tick its own line. */
+.voice-notice + .voice-ask { margin-top: 14px; }
 @media (max-width: 560px) {
   .recording-row { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; }
   .recording-icon { display: none; }
