@@ -15,11 +15,12 @@ namespace TrustCabinet.Infrastructure.Documents;
 /// <summary>
 /// Stamps a downloaded copy with who took it (SCRUM-286, ADR-0103), from libraries the backend already has:
 /// <list type="bullet">
-/// <item>PDF: QuestPDF draws one page of diagonal lines, and its qpdf (<see cref="DocumentOperation"/>) lays that page
-/// over every page of the file, scaled to fit.</item>
-/// <item>DOCX: Word's own kind of watermark, a VML text shape behind the page, in every header the file uses, plus a
-/// header of its own for the first section when that section has none.</item>
-/// <item>XLSX: Excel has no watermark, so the line goes in the page header of every sheet, where it prints.</item>
+/// <item>PDF: QuestPDF draws, for every page of the file, a page of the same size tiled with diagonal lines, and its qpdf
+/// (<see cref="DocumentOperation"/>) lays each over its page, so the whole page is covered whatever its size.</item>
+/// <item>DOCX: Word's own kind of watermark, VML text shapes behind the page, as diagonal lines across the whole page, in
+/// every header the file uses, plus a header of its own for the first section when that section has none.</item>
+/// <item>XLSX: Excel has no watermark. The sheet background (Page Layout → Background) is a tile of diagonal lines, shown
+/// on screen behind the cells; it does not print, so the line also goes in the page header of every sheet.</item>
 /// </list>
 /// The stored original is copied to a temporary file first and never written.
 /// </summary>
@@ -71,18 +72,27 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
 
     // ---- PDF ----
 
-    /// <summary>The side of the square watermark page; square, so a portrait and a landscape page get the same size.</summary>
-    private const float Side = 600;
+    /// <summary>The watermark's font size, in points, on a PDF page and on a Word page alike, unless the line is too long.</summary>
+    internal const float FontSize = 28;
+
+    /// <summary>The distance between two diagonal lines, in points.</summary>
+    internal const float LineGap = 150;
 
     private static bool StampPdf(string input, string output, string text)
     {
+        // The size each page is shown at (PdfPig turns it by the page's rotation): qpdf scales a layer page to fit and
+        // turns it upright, so one of the same proportions fills the page.
+        List<(float Width, float Height)> sizes;
+        using (var pdf = UglyToad.PdfPig.PdfDocument.Open(input))
+            sizes = [.. pdf.GetPages().Select(p => ((float)p.Width, (float)p.Height))];
+        if (sizes.Count == 0) return false;
         var layer = Path.GetTempFileName();
         try
         {
-            File.WriteAllBytes(layer, WatermarkPage(text));
+            File.WriteAllBytes(layer, WatermarkPages(text, sizes));
             DocumentOperation.LoadFile(input)
-                // Page 1 only: a very long name wraps and can spill onto a second page of the layer.
-                .OverlayFile(new DocumentOperation.LayerConfiguration { FilePath = layer, SourcePages = "1", RepeatSourcePages = "1" })
+                // Layer page n over page n: no repeat.
+                .OverlayFile(new DocumentOperation.LayerConfiguration { FilePath = layer, SourcePages = $"1-{sizes.Count}" })
                 .Save(output);
             return true;
         }
@@ -92,30 +102,76 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         }
     }
 
-    /// <summary>Seven lines of <paramref name="text"/> across a transparent square, turned 35° about its centre.</summary>
-    internal static byte[] WatermarkPage(string text)
+    /// <summary>
+    /// One transparent page per size, tiled edge to edge with lines of <paramref name="text"/> turned 35°: each line
+    /// repeats the text past both edges, a line every <see cref="LineGap"/> points. The middle line has one whole copy
+    /// centred on the page, and the lines next to it are offset by half a copy.
+    /// </summary>
+    internal static byte[] WatermarkPages(string text, IReadOnlyList<(float Width, float Height)> sizes)
     {
         // Also registers the embedded Liberation Serif, which covers Vietnamese, and turns system fonts off.
         var line = MinutesPdf.Clean(text);
-        const float band = 900;
-        return QuestPDF.Fluent.Document.Create(document => document.Page(page =>
+        return QuestPDF.Fluent.Document.Create(document =>
         {
-            page.Size(new PageSize(Side, Side));
-            page.Margin(0);
-            page.PageColor(Colors.Transparent);
-            page.Content()
-                .OffsetX(Side / 2).OffsetY(Side / 2).Rotate(-35)
-                .OffsetX(-band / 2).OffsetY(-band / 2)
-                .Unconstrained().Width(band).Height(band)
-                .AlignMiddle()
-                .Column(column =>
+            foreach (var (width, height) in sizes)
+                document.Page(page =>
                 {
-                    column.Spacing(90);
-                    for (var i = 0; i < 7; i++)
-                        column.Item().AlignCenter().Text(line).FontFamily("Liberation Serif").FontSize(18)
-                            .FontColor(Color.FromHex("#4D808080"));
+                    page.Size(new PageSize(width, height));
+                    page.Margin(0);
+                    page.PageColor(Colors.Transparent);
+                    page.Content().Layers(layers =>
+                    {
+                        layers.PrimaryLayer();
+                        var diagonal = MathF.Sqrt(width * width + height * height);
+                        // The longest stretch of the middle line inside the page.
+                        var across = MathF.Min(width / MathF.Cos(35 * MathF.PI / 180), height / MathF.Sin(35 * MathF.PI / 180));
+                        var size = Fit(line, across, PdfEm);
+                        var unit = (line.Length + Gap) * size * PdfEm;
+                        var band = (Copies(diagonal, unit, odd: true) + 2) * unit * 2;
+                        var rows = (int)MathF.Ceiling(diagonal / 2 / LineGap);
+                        for (var k = -rows; k <= rows; k++)
+                        {
+                            var copies = Copies(diagonal, unit, odd: k % 2 == 0);
+                            // Each copy at its own measured width, the row centred on the page by its real width: an
+                            // odd count puts one copy on the centre, an even count the gap between two.
+                            layers.Layer()
+                                .OffsetX(width / 2).OffsetY(height / 2).Rotate(-35)
+                                .OffsetX(-band / 2).OffsetY(k * LineGap - size / 2)
+                                .Unconstrained().Width(band).AlignCenter()
+                                .Row(row =>
+                                {
+                                    row.Spacing(Gap * size * PdfEm);
+                                    for (var i = 0; i < copies; i++)
+                                        row.AutoItem().Text(line).FontFamily("Liberation Serif").FontSize(size)
+                                            .FontColor(Color.FromHex("#4D808080"));
+                                });
+                        }
+                    });
                 });
-        })).GeneratePdf();
+        }).GeneratePdf();
+    }
+
+    /// <summary>The space between two copies of the line, in characters.</summary>
+    private const int Gap = 10;
+
+    /// <summary>Liberation Serif's average character width, as a share of the font size (measured: 0.47).</summary>
+    private const float PdfEm = 0.5f;
+
+    /// <summary>
+    /// <see cref="FontSize"/>, or smaller when a line of <paramref name="text"/> at <paramref name="em"/> of the size per
+    /// character would not fit whole in nine tenths of <paramref name="across"/> points.
+    /// </summary>
+    internal static float Fit(string text, double across, float em)
+        => (float)Math.Min(FontSize, across * 0.9 / (Math.Max(1, text.Length) * em));
+
+    /// <summary>
+    /// How many copies, <paramref name="unit"/> points each, a line needs to run past both ends of a page
+    /// <paramref name="length"/> points across from its centre, with one to spare at each end; odd or even as asked.
+    /// </summary>
+    internal static int Copies(double length, double unit, bool odd)
+    {
+        var copies = (int)Math.Ceiling(length / unit) + 2;
+        return copies % 2 == 1 == odd ? copies : copies + 1;
     }
 
     // ---- OOXML packages ----
@@ -157,6 +213,11 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             sections.Add(added);
         }
 
+        // The first section's page size; a later section of another size gets the same lines (ponytail: tiled for the
+        // first size only, a landscape section after a portrait one may show a corner bare).
+        var size = sections[0].Element(w + "pgSz");
+        var pageWidth = Twips(size?.Attribute(w + "w"), 11906);
+        var pageHeight = Twips(size?.Attribute(w + "h"), 16838);
         var shapes = 0;
         var headerIds = sections.SelectMany(s => s.Elements(w + "headerReference"))
             .Select(h => (string?)h.Attribute(r + "id")).OfType<string>().Distinct();
@@ -165,10 +226,10 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             if (Relationship(rels, id) is not { } target || Load(zip, Resolve(main, target)) is not { Root: { } header } part)
                 continue;
             var paragraph = header.Elements(w + "p").FirstOrDefault();
-            var shape = WordWatermark(w, text, ++shapes);
-            if (paragraph is null) header.AddFirst(new XElement(w + "p", shape));
-            else if (paragraph.Element(w + "pPr") is { } properties) properties.AddAfterSelf(shape);
-            else paragraph.AddFirst(shape);
+            var runs = WordWatermark(w, text, pageWidth, pageHeight, ref shapes);
+            if (paragraph is null) header.AddFirst(new XElement(w + "p", runs));
+            else if (paragraph.Element(w + "pPr") is { } properties) properties.AddAfterSelf(runs);
+            else paragraph.AddFirst(runs);
             Save(zip, Resolve(main, target), part);
         }
 
@@ -189,7 +250,7 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                 new XAttribute(XNamespace.Xmlns + "w", w), new XAttribute(XNamespace.Xmlns + "r", r),
                 new XAttribute(XNamespace.Xmlns + "v", V), new XAttribute(XNamespace.Xmlns + "o", O),
                 new XAttribute(XNamespace.Xmlns + "w10", W10),
-                new XElement(w + "p", WordWatermark(w, text, ++shapes)))));
+                new XElement(w + "p", WordWatermark(w, text, pageWidth, pageHeight, ref shapes)))));
             rels.Root!.Add(new XElement(PackageRels + "Relationship", new XAttribute("Id", id),
                 new XAttribute("Type", r.NamespaceName + "/header"), new XAttribute("Target", name)));
             AddOverride(zip, "/" + directory + name,
@@ -203,44 +264,67 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     }
 
     /// <summary>
-    /// The run Word writes for a text watermark (Design → Watermark): a VML WordArt shape, half-transparent silver, turned
-    /// 45° and centred on the page, behind the text. Its box keeps the line's proportions, since the text is stretched to fit.
+    /// The runs Word writes for a text watermark (Design → Watermark): VML WordArt shapes, half-transparent silver, turned 45°
+    /// and behind the text; here several, as parallel lines across the whole page like the PDF's. Each line repeats the text
+    /// past both edges of the page and is cut by it. A shape's box keeps the text's proportions, since the text is
+    /// stretched to fit: <see cref="FontSize"/> points high, less for a line too long to fit whole across the page.
     /// </summary>
-    private static XElement WordWatermark(XNamespace w, string text, int number)
+    private static List<XElement> WordWatermark(XNamespace w, string text, double pageWidth, double pageHeight, ref int number)
     {
-        const double width = 560;
-        var height = Math.Clamp(width / Math.Max(1, text.Length * 0.55), 12, 60);
-        var style = string.Create(CultureInfo.InvariantCulture,
-            $"position:absolute;margin-left:0;margin-top:0;width:{width}pt;height:{height:0.#}pt;rotation:315;z-index:-251651072;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin");
-        return new XElement(w + "r",
-            new XElement(w + "rPr", new XElement(w + "noProof")),
-            new XElement(w + "pict",
-                XElement.Parse($"""
-                    <v:shapetype xmlns:v="{V}" xmlns:o="{O}" id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e">
-                      <v:formulas>
-                        <v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/><v:f eqn="sum 0 0 @2"/>
-                        <v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/><v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/>
-                        <v:f eqn="if @0 @4 21600"/><v:f eqn="mid @5 @6"/><v:f eqn="mid @8 @5"/><v:f eqn="mid @7 @8"/>
-                        <v:f eqn="mid @6 @7"/><v:f eqn="sum @6 0 @5"/>
-                      </v:formulas>
-                      <v:path textpathok="t" o:connecttype="custom" o:connectlocs="@9,0;@10,10800;@11,21600;@12,10800" o:connectangles="270,180,90,0"/>
-                      <v:textpath on="t" fitshape="t"/>
-                      <v:handles><v:h position="#0,bottom" xrange="6629,14971"/></v:handles>
-                      <o:lock v:ext="edit" text="t" shapetype="t"/>
-                    </v:shapetype>
-                    """),
-                new XElement(V + "shape",
-                    // Declared here so an existing header that lacks them still gets Word's usual prefixes.
-                    new XAttribute(XNamespace.Xmlns + "v", V), new XAttribute(XNamespace.Xmlns + "o", O),
-                    new XAttribute(XNamespace.Xmlns + "w10", W10),
-                    new XAttribute("id", $"TrustCabinetWatermark{number}"), new XAttribute("type", "#_x0000_t136"),
-                    new XAttribute("style", style), new XAttribute(O + "allowincell", "f"),
-                    new XAttribute("fillcolor", "silver"), new XAttribute("stroked", "f"),
-                    new XElement(V + "fill", new XAttribute("opacity", ".5")),
-                    new XElement(V + "textpath", new XAttribute("style", "font-family:\"Arial\";font-size:1pt"),
-                        new XAttribute("string", text)),
-                    new XElement(W10 + "wrap", new XAttribute("anchorx", "margin"), new XAttribute("anchory", "margin")))));
+        var diagonal = Math.Sqrt(pageWidth * pageWidth + pageHeight * pageHeight);
+        // Arial's letters are wider than half the font size on average: 0.55, as Word's own watermark box is.
+        const float em = 0.55f;
+        var height = (double)Fit(text, Math.Min(pageWidth, pageHeight) * Math.Sqrt(2), em);
+        var unit = (text.Length + Gap) * height * em;
+        var lines = (int)Math.Ceiling(diagonal / 2 / LineGap);
+        var runs = new List<XElement>();
+        for (var k = -lines; k <= lines; k++)
+        {
+            // The text is stretched to fill the box, so the row is centred on the box: an odd count of copies puts one
+            // whole on the centre line, and the lines next to it are offset by half a copy.
+            var row = string.Join(new string(' ', Gap), Enumerable.Repeat(text, Copies(diagonal, unit, odd: k % 2 == 0)));
+            var width = row.Length * height * em;
+            // Line k is centred k gaps from the page's centre, across the lines' direction (down and right).
+            var centreX = pageWidth / 2 + k * LineGap / Math.Sqrt(2);
+            var centreY = pageHeight / 2 + k * LineGap / Math.Sqrt(2);
+            var style = string.Create(CultureInfo.InvariantCulture,
+                $"position:absolute;margin-left:{centreX - width / 2:0.#}pt;margin-top:{centreY - height / 2:0.#}pt;width:{width:0.#}pt;height:{height:0.#}pt;rotation:315;z-index:-251651072;mso-position-horizontal:absolute;mso-position-horizontal-relative:page;mso-position-vertical:absolute;mso-position-vertical-relative:page");
+            var pict = new XElement(w + "pict");
+            // The shape type once per header part, before its first shape.
+            if (runs.Count == 0) pict.Add(XElement.Parse($"""
+                <v:shapetype xmlns:v="{V}" xmlns:o="{O}" id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e">
+                  <v:formulas>
+                    <v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/><v:f eqn="sum 0 0 @2"/>
+                    <v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/><v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/>
+                    <v:f eqn="if @0 @4 21600"/><v:f eqn="mid @5 @6"/><v:f eqn="mid @8 @5"/><v:f eqn="mid @7 @8"/>
+                    <v:f eqn="mid @6 @7"/><v:f eqn="sum @6 0 @5"/>
+                  </v:formulas>
+                  <v:path textpathok="t" o:connecttype="custom" o:connectlocs="@9,0;@10,10800;@11,21600;@12,10800" o:connectangles="270,180,90,0"/>
+                  <v:textpath on="t" fitshape="t"/>
+                  <v:handles><v:h position="#0,bottom" xrange="6629,14971"/></v:handles>
+                  <o:lock v:ext="edit" text="t" shapetype="t"/>
+                </v:shapetype>
+                """));
+            pict.Add(new XElement(V + "shape",
+                // Declared here so an existing header that lacks them still gets Word's usual prefixes.
+                new XAttribute(XNamespace.Xmlns + "v", V), new XAttribute(XNamespace.Xmlns + "o", O),
+                new XAttribute(XNamespace.Xmlns + "w10", W10),
+                new XAttribute("id", $"TrustCabinetWatermark{++number}"), new XAttribute("type", "#_x0000_t136"),
+                new XAttribute("style", style), new XAttribute(O + "allowincell", "f"),
+                new XAttribute("fillcolor", "silver"), new XAttribute("stroked", "f"),
+                new XElement(V + "fill", new XAttribute("opacity", ".5")),
+                new XElement(V + "textpath", new XAttribute("style", "font-family:\"Arial\";font-size:1pt"),
+                    new XAttribute("string", row)),
+                new XElement(W10 + "wrap", new XAttribute("anchorx", "page"), new XAttribute("anchory", "page"))));
+            runs.Add(new XElement(w + "r", new XElement(w + "rPr", new XElement(w + "noProof")), pict));
+        }
+        return runs;
     }
+
+    /// <summary>A page dimension in twentieths of a point, as points; the fallback when the file does not say.</summary>
+    private static double Twips(XAttribute? value, int fallback)
+        => (double.TryParse(value?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var twips) && twips > 0
+            ? twips : fallback) / 20;
 
     private static bool EvenAndOddHeaders(ZipArchive zip, string main, XDocument rels, XNamespace w)
     {
@@ -252,7 +336,8 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
 
     /// <summary>
     /// The line is the centre of the page header of every worksheet and chartsheet (and of the even and first-page headers
-    /// it uses); the header's left and right sections stay.
+    /// it uses); the header's left and right sections stay. Every worksheet's background is a tile of the line, so it shows
+    /// on screen too; a background the file had is replaced in the copy.
     /// </summary>
     private static bool StampXlsx(ZipArchive zip, string text)
     {
@@ -263,6 +348,7 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             .Where(x => (string?)x.Attribute("TargetMode") != "External")
             .Select(x => Resolve(main, (string)x.Attribute("Target")!)).ToList();
         var stamped = 0;
+        string? background = null;
         foreach (var path in sheets)
         {
             if (Load(zip, path) is not { Root: { } sheet } part) continue;
@@ -279,10 +365,86 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             SetHeader(headerFooter, "oddHeader", text);
             if (IsOn(headerFooter.Attribute("differentOddEven"))) SetHeader(headerFooter, "evenHeader", text);
             if (IsOn(headerFooter.Attribute("differentFirst"))) SetHeader(headerFooter, "firstHeader", text);
+            if (sheet.Name.LocalName == "worksheet") SetBackground(zip, main, path, sheet, ref background, text);
             Save(zip, path, part);
             stamped++;
         }
         return stamped > 0;
+    }
+
+    /// <summary>
+    /// Points the worksheet's background picture at the watermark tile, written once into the package beside the
+    /// workbook the first time a sheet needs it.
+    /// </summary>
+    private static void SetBackground(ZipArchive zip, string main, string sheetPath, XElement sheet, ref string? image,
+        string text)
+    {
+        var s = sheet.Name.Namespace;
+        var r = s.NamespaceName.StartsWith("http://purl.oclc.org/", StringComparison.Ordinal) ? StrictR : TransitionalR;
+        if (image is null)
+        {
+            var directory = main.Contains('/') ? main[..main.LastIndexOf('/')] + "/media/" : "media/";
+            image = directory + Unique(n => Find(zip, directory + n) is null, n => $"trustcabinet-watermark{n}.png");
+            using (var stream = zip.CreateEntry(image, CompressionLevel.NoCompression).Open())
+                stream.Write(BackgroundTile(text));
+            var types = Load(zip, "[Content_Types].xml") ?? throw new InvalidDataException("The package lists no content types.");
+            if (!types.Root!.Elements(ContentTypes + "Default")
+                    .Any(d => string.Equals((string?)d.Attribute("Extension"), "png", StringComparison.OrdinalIgnoreCase)))
+            {
+                types.Root.AddFirst(new XElement(ContentTypes + "Default", new XAttribute("Extension", "png"),
+                    new XAttribute("ContentType", "image/png")));
+                Save(zip, "[Content_Types].xml", types);
+            }
+        }
+        var relsPath = RelsOf(sheetPath);
+        var rels = Load(zip, relsPath) ?? new XDocument(new XElement(PackageRels + "Relationships"));
+        var id = Unique(n => rels.Root!.Elements().All(x => (string?)x.Attribute("Id") != n), n => $"rIdTrustCabinetWatermark{n}");
+        var up = string.Concat(Enumerable.Repeat("../", sheetPath.Count(c => c == '/')));
+        rels.Root!.Add(new XElement(PackageRels + "Relationship", new XAttribute("Id", id),
+            new XAttribute("Type", r.NamespaceName + "/image"), new XAttribute("Target", up + image)));
+        Save(zip, relsPath, rels);
+
+        if (sheet.Attributes().All(a => !a.IsNamespaceDeclaration || a.Value != r.NamespaceName))
+            sheet.SetAttributeValue(XNamespace.Xmlns + "r", r.NamespaceName);
+        if (sheet.Element(s + "picture") is { } picture)
+        {
+            picture.SetAttributeValue(r + "id", id);
+            return;
+        }
+        // CT_Worksheet is a sequence: picture comes before these, and before Excel's mc:AlternateContent around controls.
+        picture = new XElement(s + "picture", new XAttribute(r + "id", id));
+        var after = sheet.Elements().FirstOrDefault(e => e.Name.Namespace != s || AfterPicture.Contains(e.Name.LocalName));
+        if (after is null) sheet.Add(picture);
+        else after.AddBeforeSelf(picture);
+    }
+
+    private static readonly string[] AfterPicture = ["oleObjects", "controls", "webPublishItems", "tableParts", "extLst"];
+
+    /// <summary>
+    /// A transparent PNG with the line once, turned 25°, and room around it: Excel repeats it across the sheet behind the
+    /// cells, at its pixel size, so the lines come out parallel and evenly spaced.
+    /// </summary>
+    internal static byte[] BackgroundTile(string text)
+    {
+        var line = MinutesPdf.Clean(text);
+        const float size = 16;
+        var length = line.Length * size * 0.5f;
+        var angle = 25 * MathF.PI / 180;
+        var width = length * MathF.Cos(angle) + 40;
+        var height = length * MathF.Sin(angle) + 70;
+        return QuestPDF.Fluent.Document.Create(document => document.Page(page =>
+        {
+            page.Size(new PageSize(width, height));
+            page.Margin(0);
+            page.PageColor(Colors.Transparent);
+            page.Content().Layers(layers =>
+            {
+                layers.PrimaryLayer();
+                layers.Layer().OffsetX(width / 2).OffsetY(height / 2).Rotate(-25).OffsetX(-length / 2).OffsetY(-size / 2)
+                    .Unconstrained().Text(line).FontFamily("Liberation Serif").FontSize(size)
+                    .FontColor(Color.FromHex("#4D808080"));
+            });
+        })).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();
     }
 
     /// <summary>

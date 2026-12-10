@@ -26,12 +26,21 @@ nhật ký nằm trên server, không đi theo tệp.
    cũ, vì trình duyệt cần tệp gốc để dựng bản xem (ADR-0018).
 4. **Khi tải về:** server gắn watermark vào **một bản sao**. Tệp gốc trong kho không đổi. Chỉ dùng thư viện đã có,
    không thêm gói:
-   - PDF: QuestPDF vẽ một trang vuông có bảy dòng chữ xám mờ xoay 35°. Sau đó `DocumentOperation` của QuestPDF (dùng
-     qpdf đi kèm gói) chồng trang này lên mọi trang của tệp.
+   - PDF: QuestPDF vẽ cho mỗi trang một trang lớp đúng khổ trang đó như khi hiển thị (trang ngang, trang xoay đều
+     đúng hướng): các hàng chữ xám mờ xoay 35°, cách nhau 150pt, mỗi hàng lặp dòng watermark tràn qua hai mép nên phủ
+     kín trang. Hàng giữa có trọn một bản ở tâm trang. Cỡ chữ 28pt, nhỏ lại khi dòng (tên, email của Khách) dài tới
+     mức bản ở hàng giữa không còn nằm trọn trong trang. Sau đó `DocumentOperation` của QuestPDF (dùng qpdf đi kèm gói) chồng trang lớp thứ n lên trang
+     thứ n. Bản đầu dùng một trang vuông bảy dòng cho mọi trang; qpdf thu trang vuông cho vừa nên trang dọc và ngang
+     đều hở hai dải, chữ bị cắt giữa trang (người dùng báo 10/12/2026).
    - DOCX: chèn watermark kiểu của Word (Design → Watermark) vào mọi header tệp đang dùng: một hình chữ VML màu bạc,
-     mờ 50%, chéo 45°, nằm sau chữ. Nếu section đầu thiếu header loại nào cần dùng thì thêm cho nó một header chỉ có
-     watermark. Không chuyển DOCX sang PDF, vì server không có bộ chuyển.
-   - XLSX: Excel không có watermark, nên dòng này nằm ở giữa header trang của mọi worksheet và chartsheet. Nó hiện
+     mờ 50%, chéo 45°, nằm sau chữ. Khác Word (chỉ một dòng), ở đây là nhiều hàng song song cao 28pt (thấp hơn khi
+     dòng quá dài, như PDF), cách nhau 150pt, mỗi hàng lặp dòng watermark, đặt theo trang và tính theo khổ giấy của
+     section đầu, để giống bản PDF. Nếu
+     section đầu thiếu header loại nào cần dùng thì thêm cho nó một header chỉ có watermark. Không chuyển DOCX sang
+     PDF, vì server không có bộ chuyển.
+   - XLSX: Excel không có watermark, nên dùng hai chỗ thay thế. (a) Mọi worksheet có ảnh nền (`<picture>`, như
+     Page Layout → Background): một ô PNG chữ chéo mờ do QuestPDF vẽ, Excel lát kín vùng ô khi xem trên màn hình
+     nhưng không in; chartsheet không có. (b) Dòng này nằm ở giữa header trang của mọi worksheet và chartsheet, hiện
      khi in hoặc khi xem Page Layout. Phần trái và phải của header cũ (số trang, tên đơn vị) được giữ, trừ khi chúng
      dài tới mức dòng watermark không còn chỗ trong 255 ký tự Excel cho phép.
 5. Không gắn được watermark (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không trả bản chưa
@@ -47,7 +56,7 @@ nhật ký nằm trên server, không đi theo tệp.
 | Chỉ gắn cho mức Nội bộ và Mật | Ít việc hơn | Tài liệu Thường lọt ra cũng không truy được nguồn; hội đồng không giới hạn theo mức | Bỏ |
 | Server chuyển mọi tệp thành PDF có watermark rồi mới cho xem | Cả bản xem lẫn tệp lưu từ trình duyệt đều có watermark | Cần bộ chuyển DOCX/XLSX sang PDF (LibreOffice trong image) và mất bản xem hiện có; PO đã từ chối chuyển tệp trên server ngày 25/10/2026 | Bỏ |
 | Thư viện PDF mới (iText, PDFsharp) | API đóng dấu trực tiếp | iText là AGPL; còn QuestPDF và qpdf đã có sẵn trong dự án | Bỏ |
-| Lớp phủ trên trình xem và bản sao có watermark khi tải về | Thấy được ở cả hai đường, không đổi tệp gốc, không thêm gói | Blob mà trình duyệt nhận ở lần xem vẫn là tệp gốc; watermark XLSX chỉ hiện khi in | **Chọn** |
+| Lớp phủ trên trình xem và bản sao có watermark khi tải về | Thấy được ở cả hai đường, không đổi tệp gốc, không thêm gói | Blob mà trình duyệt nhận ở lần xem vẫn là tệp gốc; XLSX chỉ có ảnh nền (màn hình) và header (khi in), không có lớp chữ trên ô như PDF | **Chọn** |
 
 ## Hệ quả
 
@@ -65,5 +74,7 @@ nhật ký nằm trên server, không đi theo tệp.
   cuộc họp) như vậy là đủ; nếu tải thật cao thì thêm giới hạn đồng thời. qpdf của QuestPDF chỉ cần zlib, libstdc++,
   libgcc và glibc ≥ 2.14, đều có sẵn trong image `aspnet:10.0` (Debian) mà server chạy
   (`ldd` trong image đó không thiếu thư viện nào; test gắn watermark PDF/DOCX/XLSX chạy qua trong `sdk:10.0` Debian).
+- Watermark DOCX tính theo khổ giấy của section đầu. Một section khác khổ (trang ngang giữa tệp dọc) dùng chung
+  header nên vẫn có các hàng đó, nhưng có thể hở góc. Ảnh nền XLSX xoá được bằng Page Layout → Delete Background.
 - Biên bản tải về (UC-69, UC-71) không có watermark trong ticket này. Nếu cần thì làm theo cùng cách, vì PDF và DOCX
   của biên bản đều do server dựng.

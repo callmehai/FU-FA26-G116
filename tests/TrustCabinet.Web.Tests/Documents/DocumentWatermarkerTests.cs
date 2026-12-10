@@ -40,8 +40,30 @@ public sealed class DocumentWatermarkerTests
         foreach (var page in pdf.GetPages())
         {
             Assert.Equal(595, page.Width, 1);
-            // Seven diagonal lines per page; spacing between words is the reader's guess, so compare without it.
+            // Rows of the line repeated; spacing between words is the reader's guess, so compare without it.
             Assert.Contains(Line.Replace(" ", ""), page.Text.Replace(" ", ""));
+        }
+    }
+
+    [Fact]
+    public async Task The_pdf_watermark_reaches_every_edge_of_pages_of_any_size_and_turn()
+    {
+        // Portrait shown landscape, landscape, and portrait turned the other way: each gets a layer of its own shape.
+        var stamped = await Stamp(SampleFiles.Pdf((595, 842, 90), (842, 595, 0), (595, 842, 270)), DocumentFileRules.PdfContentType);
+
+        using var pdf = PdfDocument.Open(stamped!);
+        Assert.Equal(3, pdf.NumberOfPages);
+        foreach (var page in pdf.GetPages())
+        {
+            // PdfPig gives the page and its letters as shown, rotation applied.
+            Assert.Equal(842, page.Width, 1);
+            var shown = page.Letters.Select(l => l.StartBaseLine)
+                .Where(p => p.X >= 0 && p.X <= page.Width && p.Y >= 0 && p.Y <= page.Height).ToList();
+            // A square layer scaled to fit left a tenth of the page bare at two of its sides.
+            Assert.Contains(shown, p => p.X < page.Width / 10);
+            Assert.Contains(shown, p => p.X > page.Width * 9 / 10);
+            Assert.Contains(shown, p => p.Y < page.Height / 10);
+            Assert.Contains(shown, p => p.Y > page.Height * 9 / 10);
         }
     }
 
@@ -67,7 +89,7 @@ public sealed class DocumentWatermarkerTests
         var id = (string)reference.Attribute(R + "id")!;
         var target = Part(zip, "word/_rels/document.xml.rels").Root!.Elements()
             .Single(r => (string?)r.Attribute("Id") == id).Attribute("Target")!.Value;
-        Assert.Equal(Line, Watermark(Part(zip, "word/" + target)));
+        Assert.All(Watermark(Part(zip, "word/" + target)), row => Assert.Contains(Line, row));
         Assert.Contains(Part(zip, "[Content_Types].xml").Root!.Elements(),
             o => (string?)o.Attribute("PartName") == "/word/" + target
                 && ((string?)o.Attribute("ContentType"))!.EndsWith("header+xml", StringComparison.Ordinal));
@@ -88,7 +110,7 @@ public sealed class DocumentWatermarkerTests
 
         using var zip = new ZipArchive(new MemoryStream(stamped!));
         var header = Part(zip, "word/header1.xml");
-        Assert.Equal(Line, Watermark(header));
+        Assert.All(Watermark(header), row => Assert.Contains(Line, row));
         // The file's header declared only w: the shape brings Word's own prefixes for what it adds.
         Assert.Contains("<v:shape xmlns:v=", Encoding.UTF8.GetString(Bytes(zip, "word/header1.xml")));
         // Same paragraph, after its properties, so the header gains no empty line.
@@ -104,8 +126,28 @@ public sealed class DocumentWatermarkerTests
         Assert.Empty(sections[1].Elements(W + "headerReference"));
     }
 
+    [Theory]
+    // A4 portrait, and A3 landscape: more page, more lines.
+    [InlineData(11906, 16838, 9)]
+    [InlineData(23811, 16838, 11)]
+    public async Task A_docx_watermark_is_diagonal_rows_across_the_whole_page(int width, int height, int atLeast)
+    {
+        var stamped = await Stamp(Docx(sections: [$"<w:sectPr><w:pgSz w:w=\"{width}\" w:h=\"{height}\"/></w:sectPr>"]),
+            DocumentFileRules.DocxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var header = zip.Entries.Single(e => e.FullName.StartsWith("word/trustcabinet-watermark", StringComparison.Ordinal)).FullName;
+        var shapes = Part(zip, header).Descendants(V + "shape").ToList();
+        Assert.True(shapes.Count >= atLeast, $"{shapes.Count} lines");
+        // Placed on the page, not in the margins, each a row of the line repeated past both edges of the page.
+        Assert.All(shapes, shape => Assert.Contains("mso-position-horizontal-relative:page", (string?)shape.Attribute("style")));
+        Assert.All(shapes.Select(s => s.Element(V + "textpath")!.Attribute("string")!.Value),
+            row => Assert.True(row.Split(Line).Length > 3, row));
+        Assert.Equal(shapes.Count, shapes.Select(s => (string?)s.Attribute("id")).Distinct().Count());
+    }
+
     [Fact]
-    public async Task Every_xlsx_worksheet_prints_the_line_in_its_header_where_the_schema_wants_it()
+    public async Task Every_xlsx_works_prints_the_line_in_its_header_where_the_schema_wants_it()
     {
         var stamped = await Stamp(Xlsx(
             "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><tableParts count=\"0\"/></worksheet>",
@@ -114,7 +156,7 @@ public sealed class DocumentWatermarkerTests
 
         using var zip = new ZipArchive(new MemoryStream(stamped!));
         var first = Part(zip, "xl/worksheets/sheet1.xml").Root!;
-        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "tableParts"], first.Elements().Select(e => e.Name.LocalName));
+        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "picture", "tableParts"], first.Elements().Select(e => e.Name.LocalName));
         Assert.Equal("&C" + Line, first.Element(S + "headerFooter")!.Element(S + "oddHeader")!.Value);
 
         var second = Part(zip, "xl/worksheets/sheet2.xml").Root!.Element(S + "headerFooter")!;
@@ -122,6 +164,32 @@ public sealed class DocumentWatermarkerTests
         Assert.Equal("Trang &P", second.Element(S + "oddFooter")!.Value);
         Assert.Equal("&LSở Tài chính&C" + Line, second.Element(S + "oddHeader")!.Value);
         Assert.Equal("&C" + Line, second.Element(S + "firstHeader")!.Value);
+    }
+
+    [Fact]
+    public async Task Every_xlsx_worksheet_shows_the_line_as_its_background_on_screen()
+    {
+        var stamped = await Stamp(Xlsx(
+            $"<worksheet xmlns=\"{S}\"><sheetData/></worksheet>",
+            $"<worksheet xmlns=\"{S}\" xmlns:r=\"{R}\"><sheetData/><picture r:id=\"rId9\"/></worksheet>"),
+            DocumentFileRules.XlsxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var images = new List<string>();
+        foreach (var sheet in new[] { "sheet1", "sheet2" })
+        {
+            var id = (string)Assert.Single(Part(zip, $"xl/worksheets/{sheet}.xml").Root!.Elements(S + "picture")).Attribute(R + "id")!;
+            var relationship = Part(zip, $"xl/worksheets/_rels/{sheet}.xml.rels").Root!.Elements()
+                .Single(r => (string?)r.Attribute("Id") == id);
+            Assert.Equal(R.NamespaceName + "/image", (string?)relationship.Attribute("Type"));
+            images.Add(relationship.Attribute("Target")!.Value);
+        }
+        // One picture for the whole workbook, a PNG the package declares.
+        var image = new Uri(new Uri("pack://package/xl/worksheets/sheet1.xml"), Assert.Single(images.Distinct())).AbsolutePath[1..];
+        Assert.Equal("xl/media/trustcabinet-watermark.png", image);
+        Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], Bytes(zip, image)[..4]);
+        Assert.Contains(Part(zip, "[Content_Types].xml").Root!.Elements(),
+            d => (string?)d.Attribute("Extension") == "png" && (string?)d.Attribute("ContentType") == "image/png");
     }
 
     [Fact]
@@ -166,7 +234,7 @@ public sealed class DocumentWatermarkerTests
             DocumentFileRules.XlsxContentType);
 
         using var zip = new ZipArchive(new MemoryStream(stamped!));
-        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "AlternateContent"],
+        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "picture", "AlternateContent"],
             Part(zip, "xl/worksheets/sheet1.xml").Root!.Elements().Select(e => e.Name.LocalName));
         var chart = Part(zip, "xl/worksheets/sheet2.xml").Root!;
         Assert.Equal(["sheetViews", "headerFooter", "drawing"], chart.Elements().Select(e => e.Name.LocalName));
@@ -219,8 +287,13 @@ public sealed class DocumentWatermarkerTests
         Assert.Null(await Stamp(buffer.ToArray(), DocumentFileRules.DocxContentType));
     }
 
-    private static string Watermark(XDocument header)
-        => header.Descendants(V + "textpath").Single(t => t.Attribute("string") is not null).Attribute("string")!.Value;
+    /// <summary>The rows of the watermark: several, each the line repeated.</summary>
+    private static List<string> Watermark(XDocument header)
+    {
+        var rows = header.Descendants(V + "textpath").Select(t => (string?)t.Attribute("string")).OfType<string>().ToList();
+        Assert.True(rows.Count > 1, $"{rows.Count} rows");
+        return rows;
+    }
 
     private static byte[] Bytes(ZipArchive zip, string name)
     {
