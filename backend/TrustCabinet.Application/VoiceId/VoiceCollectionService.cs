@@ -20,9 +20,11 @@ namespace TrustCabinet.Application.VoiceId;
 /// Three locks keep this to people who trust the collector with their voice:
 /// <list type="bullet">
 /// <item>the capability, granted by an administrator and re-read from the database on every call (the endpoint's gate);</item>
-/// <item>the person's own standing consent, to notice 1.4 or later, which only they can give (ADR-0071, ADR-0073);</item>
+/// <item>the person's standing consent, to notice 1.4 or later (ADR-0071, ADR-0073). ADR-0104: when they have none yet (a new
+/// account that never signed in) or only one to an older notice, the collector's confirmation below also records their
+/// agreement to the current notice, on their behalf; a person who withdrew is never consented for again by anyone else;</item>
 /// <item>the person agreed to this very take: the collector confirms it with each upload (<c>personAgreed</c>), the audit
-/// row keeps the confirmation, and the person's notice says so, with the way to delete the sample (ADR-0073).</item>
+/// row keeps the confirmation, and the person's notice says so, with the way to delete the sample or withdraw (ADR-0073).</item>
 /// </list>
 /// A sample is bound to the person and encrypted exactly as one they took themself; the collector sees, hears and deletes
 /// every proxy sample of the person, each play is audited, and the person is told each time one is taken. Samples a
@@ -42,6 +44,10 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
     private const string AskedNote = "Người thu đã xác nhận bạn đồng ý cho lần thu này. Nếu bạn không đồng ý, hãy xoá mẫu ở trang "
         + "Giọng nói của tôi.";
 
+    /// <summary>ADR-0104: added when this take also recorded the person's consent to the Voice ID notice on their behalf.</summary>
+    private const string ConsentedForNote = " Người thu cũng đã xác nhận bạn đồng ý điều khoản Voice ID. Bạn rút đồng ý bất cứ lúc "
+        + "nào ở trang Giọng nói của tôi; rút thì mọi giọng mẫu của bạn bị xoá.";
+
     public async Task<VoiceOutcome> GetPersonAsync(Guid actorId, Guid userId, CancellationToken ct = default)
     {
         try
@@ -51,9 +57,11 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
                 if (await PersonAsync(userId, token) is not { } person) return new VoiceOutcome(VoiceFailure.NotFound);
                 var consent = await repository.FindActiveConsentAsync(userId, false, token);
                 var consented = consent is not null && VoiceIdRules.AllowsProxyCollection(consent.NoticeVersion);
+                // ADR-0104: without a usable consent the collector may still record, agreeing for the person with the take.
+                var mayConsentFor = consent is not null || !await repository.HasWithdrawnConsentAsync(userId, token);
                 var samples = await repository.ListProxySamplesAsync(userId, token);
                 return new(Data: new PersonVoiceCollectionView(userId, person.FullName, consented,
-                    consented && !VoiceIdRules.ProxyFull(samples), VoiceIdRules.MaxProxySamples,
+                    mayConsentFor && !VoiceIdRules.ProxyFull(samples), VoiceIdRules.MaxProxySamples,
                     [.. samples.Select(s => new ProxySampleView(s.Id, s.CreatedAt, s.SpeechMs, s.AudioCiphertext is not null,
                         s.MeetingId, s.Meeting?.Title, s.CollectedBy?.FullName ?? ""))]));
             }, ct);
@@ -71,11 +79,12 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
         try
         {
             if (await ReadAsync(token => PersonAsync(userId, token), ct) is null) return new(VoiceFailure.NotFound);
-            // Checked before the audio goes to the worker, then again under the lock before anything is kept.
-            if (await ReadAsync(token => repository.FindActiveConsentAsync(userId, false, token), ct) is not { } given
-                || !VoiceIdRules.AllowsProxyCollection(given.NoticeVersion))
+            // Checked before the audio goes to the worker, then again under the lock before anything is kept. ADR-0104: only a
+            // person who withdrew stops the collector here; one with no consent yet, or an older one, is agreed for below.
+            if (await ReadAsync(async token => await repository.FindActiveConsentAsync(userId, false, token) is null
+                    && await repository.HasWithdrawnConsentAsync(userId, token), ct))
                 return new(VoiceFailure.NoConsent);
-            // The standing consent says who may record them; this take is recorded only when they said yes to it, now.
+            // This take is recorded only when they said yes to it, now; the same yes is their consent when they had none.
             if (!personAgreed) return new(VoiceFailure.NotConfirmed);
             if (VoiceIdRules.ProxyFull(await ReadAsync(token => repository.ListProxySamplesAsync(userId, token), ct)))
                 return new(VoiceFailure.LimitReached);
@@ -114,16 +123,18 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
             {
                 // The same row lock a withdrawal takes: a sample is never kept after the person said no.
                 var consent = await repository.FindActiveConsentAsync(userId, true, token);
-                if (consent is null || !VoiceIdRules.AllowsProxyCollection(consent.NoticeVersion))
+                if (consent is null && await repository.HasWithdrawnConsentAsync(userId, token))
                     return new VoiceOutcome(VoiceFailure.NoConsent);
                 if (await PersonAsync(userId, token) is null) return new(VoiceFailure.NotFound);
                 if (VoiceIdRules.ProxyFull(await repository.ListProxySamplesAsync(userId, token)))
                     return new(VoiceFailure.LimitReached);
                 var now = clock.GetUtcNow();
+                var consentedFor = consent is null || !VoiceIdRules.AllowsProxyCollection(consent.NoticeVersion);
+                var standing = consentedFor ? await ConsentForAsync(actorId, userId, consent, now, token) : consent!;
                 var id = Guid.CreateVersion7();
                 repository.Add(new VoiceSample
                 {
-                    Id = id, UserId = userId, ConsentId = consent.Id, EmbeddingModel = embedding.Model,
+                    Id = id, UserId = userId, ConsentId = standing.Id, EmbeddingModel = embedding.Model,
                     Ciphertext = protector.Protect(embedding.Embedding, userId, id, embedding.Model),
                     SpeechMs = embedding.SpeechMs,
                     AudioCiphertext = protector.ProtectAudio(recorded, userId, id), AudioContentType = contentType,
@@ -135,11 +146,12 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
                     Id = Guid.CreateVersion7(), UserId = userId, Type = NotificationType.VoiceSampleCollected,
                     Title = "Quản trị viên đã thu giọng mẫu của bạn",
                     Body = Clip($"{collector} đã thu giọng mẫu Voice ID của bạn. "
-                        + AskedNote),
+                        + AskedNote + (consentedFor ? ConsentedForNote : "")),
                     TargetType = NotificationTargetType, TargetId = id, CreatedAt = now, UpdatedAt = now,
                 });
                 await audit.RecordAsync(AuditActions.VoiceSampleAdded, AuditActions.VoiceSampleObjectType, id, actorId,
-                    new { scope = "proxy", userId, meetingId = (Guid?)null, embedding.Model, embedding.SpeechMs, personAgreed }, token);
+                    new { scope = "proxy", userId, meetingId = (Guid?)null, embedding.Model, embedding.SpeechMs, personAgreed,
+                        consentedFor }, token);
                 await unitOfWork.SaveChangesAsync(token);
                 return new VoiceOutcome(Data: new ProxySampleView(id, now, embedding.SpeechMs, true, null, null, collector));
             }, TransactionMode.ReadCommitted, ct);
@@ -195,6 +207,35 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
             logger.LogError(ex.InnerException ?? ex, "Failed to delete voice sample {SampleId}", sampleId);
             return new(VoiceFailure.SaveFailed);
         }
+    }
+
+    /// <summary>
+    /// ADR-0104 — the collector, having asked the person, records their agreement to the current notice for them: a new
+    /// consent when they had none, or their older one renewed in place, as their own "agree" would. Audited under the
+    /// collector, with <c>onBehalf</c>, so the record shows who confirmed it; the person can withdraw it at any time.
+    /// </summary>
+    private async Task<VoiceConsent> ConsentForAsync(Guid actorId, Guid userId, VoiceConsent? active, DateTimeOffset now,
+        CancellationToken ct)
+    {
+        if (active is not null)
+        {
+            var from = active.NoticeVersion;
+            active.NoticeVersion = VoiceIdRules.NoticeVersion;
+            active.Purpose = VoiceIdRules.Purpose;
+            active.UpdatedAt = now;
+            await audit.RecordAsync(AuditActions.VoiceConsentRenewed, AuditActions.VoiceConsentObjectType, active.Id, actorId,
+                new { userId, from, to = active.NoticeVersion, active.Purpose, onBehalf = true }, ct);
+            return active;
+        }
+        var consent = new VoiceConsent
+        {
+            UserId = userId, GrantedAt = now, NoticeVersion = VoiceIdRules.NoticeVersion, Purpose = VoiceIdRules.Purpose,
+            CreatedAt = now, UpdatedAt = now,
+        };
+        repository.Add(consent);
+        await audit.RecordAsync(AuditActions.VoiceConsentGranted, AuditActions.VoiceConsentObjectType, consent.Id, actorId,
+            new { userId, consent.NoticeVersion, consent.Purpose, onBehalf = true }, ct);
+        return consent;
     }
 
     /// <summary>The person, when their account exists and is active; a deactivated one has no Voice ID left (ADR-0049).</summary>

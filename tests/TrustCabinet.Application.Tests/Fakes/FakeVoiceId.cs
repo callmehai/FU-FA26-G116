@@ -21,6 +21,9 @@ public sealed class FakeVoiceIdRepository : IVoiceIdRepository
         return Task.FromResult(Consents.SingleOrDefault(c => c.UserId == userId && c.WithdrawnAt == null));
     }
 
+    public Task<bool> HasWithdrawnConsentAsync(Guid userId, CancellationToken ct)
+        => Task.FromResult(Consents.Any(c => c.UserId == userId && c.WithdrawnAt != null));
+
     public Task<IReadOnlyList<VoiceSample>> ListSamplesAsync(Guid userId, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<VoiceSample>>([.. Samples.Where(s => s.UserId == userId).OrderBy(s => s.CreatedAt)]);
 

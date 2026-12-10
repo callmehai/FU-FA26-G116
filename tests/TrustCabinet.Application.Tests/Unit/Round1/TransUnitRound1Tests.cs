@@ -1184,12 +1184,14 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         Assert.Equal((1, 1), (f.Uow.Commits, f.Uow.Saves));
     }
 
-    [Fact(DisplayName = "VoiceCollectionService.AddForPersonAsync/UTC002: without consent no audio reaches the worker")]
+    [Fact(DisplayName = "VoiceCollectionService.AddForPersonAsync/UTC002: after a withdrawal no audio reaches the worker")]
     [Trait("UTC", "VoiceCollectionService.AddForPersonAsync/UTC002")]
     [Trait("Trait", "UTC")]
     public async Task Collect_without_consent_no_audio_reaches_the_worker()
     {
+        // ADR-0104: a person with no consent yet is agreed for by the collector; one who withdrew is not.
         var f = CollectionSvc();
+        CollectionConsent(f).WithdrawnAt = DateTimeOffset.UtcNow;
 
         var outcome = await Collect(f);
 

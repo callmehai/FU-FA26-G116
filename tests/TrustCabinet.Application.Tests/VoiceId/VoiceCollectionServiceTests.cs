@@ -83,16 +83,21 @@ public sealed class VoiceCollectionServiceTests
     [Theory]
     [InlineData(VoiceIdRules.AutoAssignNoticeVersion)]
     [InlineData(VoiceIdRules.CollectionNoticeVersion)]
-    public async Task ADR_0073_a_consent_to_a_notice_before_1_4_lets_nobody_record(string notice)
+    public async Task ADR_0104_a_consent_to_a_notice_before_1_4_is_renewed_in_place_by_the_collector_with_the_take(string notice)
     {
-        Consented(notice);
-
-        Assert.Equal(VoiceFailure.NoConsent, (await Collect()).Failure);
-        Assert.Equal(0, _embedder.Calls);
-        Assert.Empty(_repository.Samples);
+        var consent = Consented(notice);
         var view = Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data);
         Assert.False(view.Consented);
-        Assert.False(view.CanCollect);
+        Assert.True(view.CanCollect);
+
+        Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
+
+        Assert.Same(consent, Assert.Single(_repository.Consents));
+        Assert.Equal((VoiceIdRules.NoticeVersion, VoiceIdRules.Purpose, Now), (consent.NoticeVersion, consent.Purpose, consent.UpdatedAt));
+        Assert.Equal(consent.Id, Assert.Single(_repository.Samples).ConsentId);
+        Assert.Equal([AuditActions.VoiceConsentRenewed, AuditActions.VoiceSampleAdded], _audit.Actions);
+        Assert.Contains($"from = {notice}", _audit.Details[0]?.ToString());
+        Assert.Contains("onBehalf = True", _audit.Details[0]?.ToString());
     }
 
     [Fact]
@@ -129,10 +134,57 @@ public sealed class VoiceCollectionServiceTests
     }
 
     [Fact]
-    public async Task ADR_0073_without_a_standing_consent_the_answer_is_no_consent_even_when_the_take_was_confirmed()
+    public async Task ADR_0104_a_person_who_never_agreed_is_agreed_for_with_the_confirmed_take_under_the_lock()
     {
+        Assert.True(Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data).CanCollect);
+
+        Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
+
+        var consent = Assert.Single(_repository.Consents);
+        Assert.Equal((_person, VoiceIdRules.NoticeVersion, VoiceIdRules.Purpose, Now, (DateTimeOffset?)null),
+            (consent.UserId, consent.NoticeVersion, consent.Purpose, consent.GrantedAt, consent.WithdrawnAt));
+        Assert.Equal(consent.Id, Assert.Single(_repository.Samples).ConsentId);
+        Assert.Equal([$"lock consent {_person}"], _repository.Steps);
+        Assert.Equal((1, 1), (_unitOfWork.Commits, _unitOfWork.Saves));
+        Assert.Equal([AuditActions.VoiceConsentGranted, AuditActions.VoiceSampleAdded], _audit.Actions);
+        Assert.Contains("onBehalf = True", _audit.Details[0]?.ToString());
+        Assert.Contains("consentedFor = True", _audit.Details[1]?.ToString());
+        Assert.Contains("đồng ý điều khoản Voice ID", Assert.Single(_notifications.Added).Body);
+    }
+
+    [Fact]
+    public async Task ADR_0104_without_the_tick_no_consent_is_recorded_for_the_person()
+    {
+        Assert.Equal(VoiceFailure.NotConfirmed, (await Collect(personAgreed: false)).Failure);
+        Assert.Empty(_repository.Consents);
+        Assert.Equal(0, _embedder.Calls);
+        Assert.Empty(_audit.Actions);
+    }
+
+    [Fact]
+    public async Task ADR_0104_a_person_who_withdrew_is_never_agreed_for_again_by_a_collector()
+    {
+        Consented().WithdrawnAt = Now.AddHours(-1);
+
         Assert.Equal(VoiceFailure.NoConsent, (await Collect()).Failure);
         Assert.Equal(0, _embedder.Calls);
+        Assert.Single(_repository.Consents);
+        Assert.Empty(_repository.Samples);
+        var view = Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data);
+        Assert.False(view.Consented);
+        Assert.False(view.CanCollect);
+    }
+
+    [Fact]
+    public async Task A_sample_under_a_standing_consent_records_no_second_agreement()
+    {
+        Consented();
+
+        Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
+
+        Assert.Equal([AuditActions.VoiceSampleAdded], _audit.Actions);
+        Assert.Contains("consentedFor = False", Assert.Single(_audit.Details)?.ToString());
+        Assert.DoesNotContain("điều khoản", Assert.Single(_notifications.Added).Body);
     }
 
     [Fact]

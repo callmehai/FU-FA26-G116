@@ -16,6 +16,9 @@ public sealed class VoiceIdRepository(TrustCabinetDbContext db) : IVoiceIdReposi
         return await db.VoiceConsents.SingleOrDefaultAsync(c => c.UserId == userId && c.WithdrawnAt == null, ct);
     }
 
+    public Task<bool> HasWithdrawnConsentAsync(Guid userId, CancellationToken ct)
+        => db.VoiceConsents.AnyAsync(c => c.UserId == userId && c.WithdrawnAt != null, ct);
+
     public async Task<IReadOnlyList<VoiceSample>> ListSamplesAsync(Guid userId, CancellationToken ct)
         => await db.VoiceSamples.Where(s => s.UserId == userId).OrderBy(s => s.CreatedAt).ThenBy(s => s.Id).ToListAsync(ct);
 
