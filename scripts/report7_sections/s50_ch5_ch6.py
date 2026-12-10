@@ -6,9 +6,10 @@ ADRs and git history of `app`. Where the repo holds no measured number, a TODO l
 
 from __future__ import annotations
 
-from report7_lib import Report
+from report7_lib import DOCS, Report
 
 REPO = "https://github.com/callmehai/FU-FA26-G116.git"
+FIG_R5 = DOCS / "08-reports" / "source" / "figures" / "report5"  # scripts/render_report5_figures.py
 
 
 def _fill(r: Report, heading: str, elements):
@@ -117,6 +118,13 @@ def fill_ch5(r: Report):
                  "UAT-01..UAT-08 Passed on staging 09/12/2026; 2 reviewer feedbacks 27/11 (Business fit 5/5, Ease 4.5/5, Overall 5.0/5); Criterion 15 Accepted by PO (09/12/2026)."],
             ],
             widths_in=[1.35, 0.4, 1.15, 0.5, 0.45, 0.75, 1.7], size=8),
+        r.text("The statistics sheet of each workbook, as recorded after its latest round:"),
+        *r.figure(5, FIG_R5 / "fig5_1.png", "Unit Test Statistics (Report 5.1 v2.3, Round 2: 626/626 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_2.png", "UI Integration Test Statistics (Report 5.2 v2.4, Round 2: 560/561 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_2_2.png", "API Integration Test Statistics (Report 5.2.2 v2.6, Round 2: 831/831 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_3.png", "System Test Statistics, Functional Requirements (Report 5.3 v1.3, Round 2: 57/57 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_3_2.png", "System Test Statistics, Non-Functional Requirements (Report 5.4 v1.1, Round 1: 32 Pass, 1 Fail, 4 Blocked, 4 Skip)"),
+        *r.figure(5, FIG_R5 / "fig5_4.png", "Acceptance Test Statistics (Report 5.5 v1.3: UAT-01 to UAT-08 Passed, Accepted on 09/12/2026)"),
     ])
 
     # 1.2 / 1.3 defects -----------------------------------------------------
