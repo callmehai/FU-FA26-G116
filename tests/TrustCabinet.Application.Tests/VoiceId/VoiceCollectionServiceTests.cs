@@ -74,7 +74,7 @@ public sealed class VoiceCollectionServiceTests
         var notice = Assert.Single(_notifications.Added);
         Assert.Equal((_person, NotificationType.VoiceSampleCollected, sample.Id), (notice.UserId, notice.Type, notice.TargetId));
         Assert.Contains("Người thu", notice.Body);
-        Assert.Equal([$"lock consent {_person}"], _repository.Steps);
+        Assert.Equal([$"lock person {_person}", $"lock consent {_person}"], _repository.Steps);
         Assert.Equal(TransactionMode.ReadCommitted, _unitOfWork.Modes[^1]);
         Assert.Equal((1, 1), (_unitOfWork.Commits, _unitOfWork.Saves));
         Assert.Equal([AuditActions.VoiceSampleAdded], _audit.Actions);
@@ -83,21 +83,18 @@ public sealed class VoiceCollectionServiceTests
     [Theory]
     [InlineData(VoiceIdRules.AutoAssignNoticeVersion)]
     [InlineData(VoiceIdRules.CollectionNoticeVersion)]
-    public async Task ADR_0104_a_consent_to_a_notice_before_1_4_is_renewed_in_place_by_the_collector_with_the_take(string notice)
+    public async Task ADR_0073_a_consent_to_a_notice_before_1_4_lets_nobody_record_nor_renew_it_for_them(string notice)
     {
+        // ADR-0104 agrees only for a person who never had a consent: this one was asked and renews themself.
         var consent = Consented(notice);
+
+        Assert.Equal(VoiceFailure.NoConsent, (await Collect()).Failure);
+        Assert.Equal(0, _embedder.Calls);
+        Assert.Empty(_repository.Samples);
+        Assert.Equal(notice, consent.NoticeVersion);
         var view = Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data);
         Assert.False(view.Consented);
-        Assert.True(view.CanCollect);
-
-        Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
-
-        Assert.Same(consent, Assert.Single(_repository.Consents));
-        Assert.Equal((VoiceIdRules.NoticeVersion, VoiceIdRules.Purpose, Now), (consent.NoticeVersion, consent.Purpose, consent.UpdatedAt));
-        Assert.Equal(consent.Id, Assert.Single(_repository.Samples).ConsentId);
-        Assert.Equal([AuditActions.VoiceConsentRenewed, AuditActions.VoiceSampleAdded], _audit.Actions);
-        Assert.Contains($"from = {notice}", _audit.Details[0]?.ToString());
-        Assert.Contains("onBehalf = True", _audit.Details[0]?.ToString());
+        Assert.False(view.CanCollect);
     }
 
     [Fact]
@@ -144,12 +141,46 @@ public sealed class VoiceCollectionServiceTests
         Assert.Equal((_person, VoiceIdRules.NoticeVersion, VoiceIdRules.Purpose, Now, (DateTimeOffset?)null),
             (consent.UserId, consent.NoticeVersion, consent.Purpose, consent.GrantedAt, consent.WithdrawnAt));
         Assert.Equal(consent.Id, Assert.Single(_repository.Samples).ConsentId);
-        Assert.Equal([$"lock consent {_person}"], _repository.Steps);
+        Assert.Equal([$"lock person {_person}", $"lock consent {_person}"], _repository.Steps);
         Assert.Equal((1, 1), (_unitOfWork.Commits, _unitOfWork.Saves));
         Assert.Equal([AuditActions.VoiceConsentGranted, AuditActions.VoiceSampleAdded], _audit.Actions);
         Assert.Contains("onBehalf = True", _audit.Details[0]?.ToString());
         Assert.Contains("consentedFor = True", _audit.Details[1]?.ToString());
         Assert.Contains("đồng ý điều khoản Voice ID", Assert.Single(_notifications.Added).Body);
+    }
+
+    [Fact]
+    public async Task ADR_0104_when_the_person_agrees_during_the_take_it_is_stored_under_their_consent()
+    {
+        // The consent insert lost to one the person (or another collector) made meanwhile: the take is stored again,
+        // under the consent that won, instead of being lost.
+        _unitOfWork.FailNextSave = new UniqueConflictException(UniqueConflict.Unknown);
+        VoiceConsent? theirs = null;
+        _unitOfWork.OnDiscard = () =>
+        {
+            // What rolled back is gone; what the person committed meanwhile is there.
+            _repository.Consents.Clear();
+            _repository.Samples.Clear();
+            theirs = Consented();
+        };
+
+        Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
+
+        Assert.Equal((1, 1, 1), (_unitOfWork.Commits, _unitOfWork.Rollbacks, _unitOfWork.Discards));
+        Assert.Equal(1, _embedder.Calls);
+        Assert.Same(theirs, Assert.Single(_repository.Consents));
+        Assert.Equal(theirs!.Id, Assert.Single(_repository.Samples).ConsentId);
+        Assert.Contains("consentedFor = False", _audit.Details[^1]?.ToString());
+    }
+
+    [Fact]
+    public async Task A_person_deactivated_while_the_take_was_embedded_is_not_found_under_the_lock()
+    {
+        _repository.Inactive.Add(_person);
+
+        Assert.Equal(VoiceFailure.NotFound, (await Collect()).Failure);
+        Assert.Empty(_repository.Consents);
+        Assert.Empty(_repository.Samples);
     }
 
     [Fact]

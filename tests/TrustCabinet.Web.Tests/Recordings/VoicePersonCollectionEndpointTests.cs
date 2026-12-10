@@ -18,7 +18,8 @@ public sealed class VoicePersonCollectionEndpointTests(RecordingFixture fixture)
 {
     private const string Msg473Added = "MSG473";
     private const string Msg474Deleted = "MSG474";
-    private const string Msg475Withdrawn = "MSG475";
+    private const string Msg475NoConsent = "MSG475";
+    private const string Msg306Withdrawn = "MSG306";
     private const string Msg476Limit = "MSG476";
     private const string Msg483NotConfirmed = "MSG483";
 
@@ -148,18 +149,15 @@ public sealed class VoicePersonCollectionEndpointTests(RecordingFixture fixture)
     }
 
     [Fact]
-    public async Task ADR_0104_a_consent_to_1_3_is_renewed_for_the_person_with_the_take()
+    public async Task ADR_0104_a_consent_to_1_3_is_not_renewed_by_the_collector()
     {
         var (s, collector) = await Arrange();
         await AgreeTo(s.Member, VoiceIdRules.CollectionNoticeVersion);
 
-        await Collect(collector, s.Member);
-
+        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475NoConsent);
+        Assert.False((await collector.GetFromJsonAsync<JsonElement>(Url(s.Member))).GetProperty("canCollect").GetBoolean());
         await using var db = fixture.Db();
-        var consent = await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member);
-        Assert.Equal(VoiceIdRules.NoticeVersion, consent.NoticeVersion);
-        Assert.True(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.VoiceConsentRenewed && a.ObjectId == consent.Id
-            && a.ActorId == s.Outsider));
+        Assert.Equal(VoiceIdRules.CollectionNoticeVersion, (await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member)).NoticeVersion);
     }
 
     [Fact]
@@ -168,9 +166,9 @@ public sealed class VoicePersonCollectionEndpointTests(RecordingFixture fixture)
         var (s, collector) = await Arrange();
         await VoiceCollection.Agree(fixture, s.Member);
         using (var member = fixture.Client(s.Member))
-            await VoiceCollection.AssertCode(await member.DeleteAsync("/api/me/voice/consent"), 200, "MSG306");
+            await VoiceCollection.AssertCode(await member.DeleteAsync("/api/me/voice/consent"), 200, Msg306Withdrawn);
         var embedded = fixture.Speech.EmbedCalls;
-        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475Withdrawn);
+        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475NoConsent);
         Assert.Equal(embedded, fixture.Speech.EmbedCalls);
         var view = await collector.GetFromJsonAsync<JsonElement>(Url(s.Member));
         Assert.False(view.GetProperty("consented").GetBoolean());

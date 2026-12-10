@@ -23,7 +23,7 @@ public sealed class VoiceIdOneConsentTests(RecordingFixture fixture) : IClassFix
 {
     private const string Msg305Granted = "MSG305";
     private const string Msg306Withdrawn = "MSG306";
-    private const string Msg475Withdrawn = "MSG475";
+    private const string Msg475NoConsent = "MSG475";
 
     /// <summary>The collector is in no meeting with the person: proxy collection is by capability alone (ADR-0075).</summary>
     private async Task<(RecordingFixture.Scenario S, HttpClient Collector)> Arrange()
@@ -75,35 +75,27 @@ public sealed class VoiceIdOneConsentTests(RecordingFixture fixture) : IClassFix
     }
 
     [Fact]
-    public async Task A_consent_to_an_older_notice_is_renewed_in_place_by_the_person_or_by_a_collector_for_them()
+    public async Task A_consent_to_an_older_notice_lets_nobody_record_until_renewed()
     {
+        // ADR-0104 agrees for a person who never had a consent; one who agreed to an older notice renews themself.
         var (s, collector) = await Arrange();
         await VoiceCollection.AgreeToOldNotice(fixture, s.Member);
-        await VoiceCollection.AgreeToOldNotice(fixture, s.Chair);
         using var member = fixture.Client(s.Member);
         Assert.False((await member.GetFromJsonAsync<JsonElement>("/api/me/voice")).GetProperty("proxy").GetProperty("allowed").GetBoolean());
         var person = await collector.GetFromJsonAsync<JsonElement>(VoiceCollection.Url(s.Member));
         Assert.False(person.GetProperty("consented").GetBoolean());
-        Assert.True(person.GetProperty("canCollect").GetBoolean());
+        Assert.False(person.GetProperty("canCollect").GetBoolean());
+        await VoiceCollection.AssertCode(await collector.PostAsync($"{VoiceCollection.Url(s.Member)}/samples",
+            VoiceCollection.Sample()), 409, Msg475NoConsent);
 
-        // The person agrees to the current notice themself: the same consent renewed in place.
+        // Agreeing to the current notice renews the same consent in place, and now covers the collector.
         var renewed = await VoiceCollection.AssertCode(await VoiceCollection.Agree(member), 200, Msg305Granted);
         Assert.True(renewed.GetProperty("data").GetProperty("proxy").GetProperty("allowed").GetBoolean());
         await VoiceCollection.Collect(fixture, collector, s.Member);
-        // ADR-0104: the collector, who asked, renews the other person's the same way with the take.
-        await VoiceCollection.Collect(fixture, collector, s.Chair);
-
         await using var db = fixture.Db();
-        foreach (var (user, actor) in new[] { (s.Member, s.Member), (s.Chair, s.Outsider) })
-        {
-            var consent = await db.VoiceConsents.SingleAsync(c => c.UserId == user);
-            Assert.Equal(VoiceIdRules.NoticeVersion, consent.NoticeVersion);
-            var audit = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.VoiceConsentRenewed && a.ObjectId == consent.Id);
-            Assert.Equal(actor, audit.ActorId);
-            Assert.Contains("\"from\":\"1.2\"", audit.Details.Replace(" ", ""));
-        }
-        var onBehalf = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.VoiceConsentRenewed && a.ActorId == s.Outsider);
-        Assert.Contains("\"onBehalf\":true", onBehalf.Details.Replace(" ", ""));
+        Assert.Equal(1, await db.VoiceConsents.CountAsync(c => c.UserId == s.Member));
+        var audit = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.VoiceConsentRenewed && a.ActorId == s.Member);
+        Assert.Contains("\"from\":\"1.2\"", audit.Details.Replace(" ", ""));
     }
 
     [Fact]
@@ -144,7 +136,7 @@ public sealed class VoiceIdOneConsentTests(RecordingFixture fixture) : IClassFix
         // The collector can take nothing more, nor agree again for them (ADR-0104), and the withdrawn row stays as evidence.
         Assert.False((await collector.GetFromJsonAsync<JsonElement>(VoiceCollection.Url(s.Member))).GetProperty("canCollect").GetBoolean());
         await VoiceCollection.AssertCode(await collector.PostAsync($"{VoiceCollection.Url(s.Member)}/samples",
-            VoiceCollection.Sample()), 409, Msg475Withdrawn);
+            VoiceCollection.Sample()), 409, Msg475NoConsent);
         Assert.NotNull((await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member)).WithdrawnAt);
     }
 
