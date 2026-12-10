@@ -639,13 +639,62 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     private static readonly string[] AfterPicture = ["oleObjects", "controls", "webPublishItems", "tableParts", "extLst"];
 
     /// <summary>
-    /// A white PNG of the PDF's diagonal lines, four times as large (a sheet on screen is read at 100% zoom and more),
-    /// about a screen in size: Excel repeats it across the sheet behind the cells, at its pixel size, so a seam with
-    /// lines cut short comes only once a screen or so.
+    /// A white PNG that Excel repeats across the sheet behind the cells, at its pixel size, drawn to repeat without a
+    /// seam: lines of the text at about four times the PDF's size (a sheet on screen is read at 100% zoom), parallel to
+    /// the tile's diagonal, <see cref="TileLines"/> to a tile. A line leaving the tile at one edge goes on in the next
+    /// tile from the opposite edge, so each line runs at the diagonal's slope and repeats its text a whole number of times
+    /// along the diagonal; the copies are placed by position, not by measured width, so the joins match. Each line is
+    /// drawn again one tile to the left and right, for the letters that cross an edge.
     /// </summary>
     internal static byte[] BackgroundTile(string text)
-        => WatermarkDocument(text, [(1800, 1200)], FontSize * 4)
-            .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();
+    {
+        var line = MinutesPdf.Clean(text);
+        const float width = 2160, height = 1440;
+        var diagonal = MathF.Sqrt(width * width + height * height);
+        var angle = MathF.Atan2(height, width);
+        // Room per copy: up to 0.6 of the size per character, plus a gap.
+        var size = MathF.Min(FontSize * 2.2f, diagonal * 0.9f / (Math.Max(1, line.Length) * 0.6f));
+        var copies = Math.Max(1, (int)(diagonal / ((line.Length * 0.6f + Gap) * size)));
+        var slot = diagonal / copies;
+        var (dx, dy) = (MathF.Cos(angle), -MathF.Sin(angle));
+        return QuestPDF.Fluent.Document.Create(document => document.Page(page =>
+        {
+            page.Size(new PageSize(width, height));
+            page.Margin(0);
+            page.PageColor(Colors.White);
+            page.Content().Layers(layers =>
+            {
+                layers.PrimaryLayer();
+                for (var k = 0; k < TileLines; k++)
+                    for (var shift = -1; shift <= 1; shift++)
+                    {
+                        // The line through (x, height) going up and right, staggered by half a copy from its neighbour.
+                        var x = (k * width / TileLines) + shift * width;
+                        var stagger = k % 2 * slot / 2;
+                        for (var j = -1; j <= copies; j++)
+                        {
+                            var along = (j + 0.5f) * slot + stagger;
+                            // The copy's centre, from the tile's centre, along the line (u) and across it (w).
+                            var (cx, cy) = (x + along * dx - width / 2, height + along * dy - height / 2);
+                            var u = cx * dx + cy * dy;
+                            var w = cx * -dy + cy * dx;
+                            layers.Layer()
+                                .OffsetX(width / 2).OffsetY(height / 2)
+                                .Rotate(-angle * 180 / MathF.PI)
+                                .OffsetX(u - slot / 2).OffsetY(w - size / 2)
+                                .Unconstrained().Width(slot).AlignCenter()
+                                .Text(line).FontFamily("Liberation Serif").FontSize(size).FontColor(Color.FromHex("#4D808080"));
+                        }
+                    }
+            });
+        })).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();
+    }
+
+    /// <summary>
+    /// How many parallel lines one background tile holds; at 2,160 × 1,440 points, about 300 points apart. Even, so every
+    /// line, the last of a tile and the first of the next included, is staggered against both its neighbours.
+    /// </summary>
+    private const int TileLines = 4;
 
     /// <summary>
     /// A header with <paramref name="text"/> as its centre section: the left and right sections of <paramref name="header"/>
