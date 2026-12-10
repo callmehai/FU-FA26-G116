@@ -16,6 +16,7 @@ public sealed class DocumentWatermarkerTests
     private static readonly XNamespace W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     private static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static readonly XNamespace V = "urn:schemas-microsoft-com:vml";
+    private static readonly XNamespace O = "urn:schemas-microsoft-com:office:office";
     private static readonly XNamespace S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 
     private readonly DocumentWatermarker _watermarker = new(NullLogger<DocumentWatermarker>.Instance);
@@ -192,7 +193,7 @@ public sealed class DocumentWatermarkerTests
     public void Pages_become_qpdf_ranges(int[] pages, string expected) => Assert.Equal(expected, DocumentWatermarker.Ranges(pages));
 
     [Fact]
-    public async Task Every_xlsx_worksheet_prints_the_line_in_its_header_where_the_schema_wants_it()
+    public async Task Every_xlsx_worksheet_prints_a_header_picture_where_the_schema_wants_it()
     {
         var stamped = await Stamp(Xlsx(
             "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><tableParts count=\"0\"/></worksheet>",
@@ -201,14 +202,54 @@ public sealed class DocumentWatermarkerTests
 
         using var zip = new ZipArchive(new MemoryStream(stamped!));
         var first = Part(zip, "xl/worksheets/sheet1.xml").Root!;
-        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "picture", "tableParts"], first.Elements().Select(e => e.Name.LocalName));
-        Assert.Equal("&C" + Line, first.Element(S + "headerFooter")!.Element(S + "oddHeader")!.Value);
+        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "legacyDrawingHF", "picture", "tableParts"],
+            first.Elements().Select(e => e.Name.LocalName));
+        // "&G" prints the header's picture: the watermark, behind the cells.
+        Assert.Equal("&C&G", first.Element(S + "headerFooter")!.Element(S + "oddHeader")!.Value);
+        Assert.Equal(["CH"], HeaderShapes(zip, "sheet1").Select(s => (string?)s.Attribute("id")));
 
         var second = Part(zip, "xl/worksheets/sheet2.xml").Root!.Element(S + "headerFooter")!;
         Assert.Equal(["oddHeader", "oddFooter", "firstHeader"], second.Elements().Select(e => e.Name.LocalName));
         Assert.Equal("Trang &P", second.Element(S + "oddFooter")!.Value);
-        Assert.Equal("&LSở Tài chính&C" + Line, second.Element(S + "oddHeader")!.Value);
-        Assert.Equal("&C" + Line, second.Element(S + "firstHeader")!.Value);
+        Assert.Equal("&LSở Tài chính&C&G", second.Element(S + "oddHeader")!.Value);
+        Assert.Equal("&C&G", second.Element(S + "firstHeader")!.Value);
+        // A first-page header has a picture shape of its own.
+        Assert.Equal(["CH", "CHFIRST"], HeaderShapes(zip, "sheet2").Select(s => (string?)s.Attribute("id")));
+    }
+
+    [Fact]
+    public async Task The_xlsx_header_picture_is_the_printed_area_and_one_png_per_size()
+    {
+        // Sheets 1 and 2 print on A4 portrait with Excel's default margins; sheet 3 on A4 landscape with narrow ones.
+        var stamped = await Stamp(Xlsx(
+            $"<worksheet xmlns=\"{S}\"><sheetData/></worksheet>",
+            $"<worksheet xmlns=\"{S}\"><sheetData/></worksheet>",
+            $"<worksheet xmlns=\"{S}\"><sheetData/><pageMargins left=\"0.25\" right=\"0.25\" top=\"0.75\" bottom=\"0.5\" header=\"0.5\" footer=\"0.3\"/><pageSetup paperSize=\"9\" orientation=\"landscape\"/></worksheet>"),
+            DocumentFileRules.XlsxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var styles = new[] { "sheet1", "sheet2", "sheet3" }.Select(sheet => (string)HeaderShapes(zip, sheet).Single().Attribute("style")!).ToList();
+        Assert.Contains("width:494pt;height:766pt", styles[0]);
+        Assert.Contains("width:806pt;height:523pt", styles[2]);
+        var images = zip.Entries.Where(e => e.FullName.StartsWith("xl/media/trustcabinet-print", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, images.Count);
+        Assert.All(images, image => Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], Bytes(zip, image.FullName)[..4]));
+        Assert.Contains(Part(zip, "[Content_Types].xml").Root!.Elements(),
+            d => (string?)d.Attribute("Extension") == "vml" && ((string?)d.Attribute("ContentType"))!.EndsWith("vmlDrawing", StringComparison.Ordinal));
+        // Each sheet's drawing numbers its shapes apart from the others'.
+        Assert.Equal(3, new[] { "sheet1", "sheet2", "sheet3" }.Select(sheet => (string?)HeaderShapes(zip, sheet).Single().Attribute(O + "spid")).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task A_worksheet_with_header_pictures_of_its_own_gets_the_line_in_its_header()
+    {
+        var stamped = await Stamp(Xlsx($"<worksheet xmlns=\"{S}\" xmlns:r=\"{R}\"><sheetData/><legacyDrawingHF r:id=\"rId5\"/></worksheet>"),
+            DocumentFileRules.XlsxContentType);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var sheet = Part(zip, "xl/worksheets/sheet1.xml").Root!;
+        Assert.Equal("&C" + Line, sheet.Element(S + "headerFooter")!.Element(S + "oddHeader")!.Value);
+        Assert.Equal("rId5", (string?)Assert.Single(sheet.Elements(S + "legacyDrawingHF")).Attribute(R + "id"));
     }
 
     [Fact]
@@ -279,7 +320,7 @@ public sealed class DocumentWatermarkerTests
             DocumentFileRules.XlsxContentType);
 
         using var zip = new ZipArchive(new MemoryStream(stamped!));
-        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "picture", "AlternateContent"],
+        Assert.Equal(["sheetData", "pageMargins", "headerFooter", "legacyDrawingHF", "picture", "AlternateContent"],
             Part(zip, "xl/worksheets/sheet1.xml").Root!.Elements().Select(e => e.Name.LocalName));
         var chart = Part(zip, "xl/worksheets/sheet2.xml").Root!;
         Assert.Equal(["sheetViews", "headerFooter", "drawing"], chart.Elements().Select(e => e.Name.LocalName));
@@ -330,6 +371,20 @@ public sealed class DocumentWatermarkerTests
         }
 
         Assert.Null(await Stamp(buffer.ToArray(), DocumentFileRules.DocxContentType));
+    }
+
+    /// <summary>The picture shapes of a worksheet's header drawing, through its relationship.</summary>
+    private static List<XElement> HeaderShapes(ZipArchive zip, string sheet)
+    {
+        var id = (string)Part(zip, $"xl/worksheets/{sheet}.xml").Root!.Element(S + "legacyDrawingHF")!.Attribute(R + "id")!;
+        var relationship = Part(zip, $"xl/worksheets/_rels/{sheet}.xml.rels").Root!.Elements().Single(r => (string?)r.Attribute("Id") == id);
+        Assert.Equal(R.NamespaceName + "/vmlDrawing", (string?)relationship.Attribute("Type"));
+        var drawing = new Uri(new Uri($"pack://package/xl/worksheets/{sheet}.xml"), relationship.Attribute("Target")!.Value).AbsolutePath[1..];
+        var image = Part(zip, drawing[..drawing.LastIndexOf('/')] + "/_rels" + drawing[drawing.LastIndexOf('/')..] + ".rels").Root!.Elements().Single();
+        Assert.NotNull(zip.GetEntry(new Uri(new Uri("pack://package/" + drawing), image.Attribute("Target")!.Value).AbsolutePath[1..]));
+        var shapes = Part(zip, drawing).Descendants(V + "shape").ToList();
+        Assert.All(shapes, s => Assert.Equal((string?)image.Attribute("Id"), (string?)s.Element(V + "imagedata")!.Attribute(O + "relid")));
+        return shapes;
     }
 
     /// <summary>The rows of the watermark: several, each the line repeated.</summary>

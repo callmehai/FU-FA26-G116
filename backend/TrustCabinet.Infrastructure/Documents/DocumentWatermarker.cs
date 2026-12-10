@@ -195,6 +195,10 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     /// centred on the page, and the lines next to it are offset by half a copy.
     /// </summary>
     internal static byte[] WatermarkPages(string text, IReadOnlyList<(float Width, float Height)> sizes)
+        => WatermarkDocument(text, sizes).GeneratePdf();
+
+    /// <summary>The pages of <see cref="WatermarkPages"/>, to render as a PDF or as pictures.</summary>
+    private static QuestPDF.Fluent.Document WatermarkDocument(string text, IReadOnlyList<(float Width, float Height)> sizes)
     {
         // Also registers the embedded Liberation Serif, which covers Vietnamese, and turns system fonts off.
         var line = MinutesPdf.Clean(text);
@@ -235,7 +239,7 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                         }
                     });
                 });
-        }).GeneratePdf();
+        });
     }
 
     /// <summary>The space between two copies of the line, in characters.</summary>
@@ -433,9 +437,12 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     }
 
     /// <summary>
-    /// The line is the centre of the page header of every worksheet and chartsheet (and of the even and first-page headers
-    /// it uses); the header's left and right sections stay. Every worksheet's background is a tile of the line, so it shows
-    /// on screen too; a background the file had is replaced in the copy.
+    /// Excel has no watermark; what it prints behind the cells is a picture in the page header, Microsoft's own advice for
+    /// one. So the centre of every worksheet's page header (and of the even and first-page headers it uses) becomes a picture
+    /// of the PDF's diagonal lines, the size of the printed area. It prints, and shows in Page Layout view; the background,
+    /// a tile of the line, shows it on screen in Normal view, where nothing of the header does. A chartsheet, or a worksheet
+    /// that already has header pictures, gets the line itself as the header's centre. The header's left and right sections
+    /// stay; a background the file had is replaced in the copy.
     /// </summary>
     private static bool StampXlsx(ZipArchive zip, string text)
     {
@@ -447,6 +454,7 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             .Select(x => Resolve(main, (string)x.Attribute("Target")!)).ToList();
         var stamped = 0;
         string? background = null;
+        var pictures = new Dictionary<(int Width, int Height), string>();
         foreach (var path in sheets)
         {
             if (Load(zip, path) is not { Root: { } sheet } part) continue;
@@ -460,14 +468,134 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                 if (after is null) sheet.Add(headerFooter);
                 else after.AddBeforeSelf(headerFooter);
             }
-            SetHeader(headerFooter, "oddHeader", text);
-            if (IsOn(headerFooter.Attribute("differentOddEven"))) SetHeader(headerFooter, "evenHeader", text);
-            if (IsOn(headerFooter.Attribute("differentFirst"))) SetHeader(headerFooter, "firstHeader", text);
+            // Excel's names for a header picture's shape: centre header, and its even- and first-page versions.
+            var headers = new List<(string Name, string Shape)> { ("oddHeader", "CH") };
+            if (IsOn(headerFooter.Attribute("differentOddEven"))) headers.Add(("evenHeader", "CHEVEN"));
+            if (IsOn(headerFooter.Attribute("differentFirst"))) headers.Add(("firstHeader", "CHFIRST"));
+            var picture = sheet.Name.LocalName == "worksheet" && sheet.Element(s + "legacyDrawingHF") is null;
+            if (picture) HeaderPicture(zip, main, path, sheet, [.. headers.Select(h => h.Shape)], pictures, text, 1000 + stamped);
+            // "&G" is the code for the header's picture.
+            foreach (var (name, _) in headers) SetHeader(headerFooter, name, picture ? "&G" : Escape(text));
             if (sheet.Name.LocalName == "worksheet") SetBackground(zip, main, path, sheet, ref background, text);
             Save(zip, path, part);
             stamped++;
         }
         return stamped > 0;
+    }
+
+    /// <summary>
+    /// Gives the worksheet a header drawing (<c>legacyDrawingHF</c>): a VML part with one picture shape per header that
+    /// shows it, all of one PNG the size of the printed area, written once per size. <paramref name="block"/> numbers the
+    /// drawing's shapes apart from the workbook's other drawings.
+    /// </summary>
+    private static void HeaderPicture(ZipArchive zip, string main, string sheetPath, XElement sheet, string[] shapes,
+        Dictionary<(int Width, int Height), string> pictures, string text, int block)
+    {
+        var s = sheet.Name.Namespace;
+        var r = s.NamespaceName.StartsWith("http://purl.oclc.org/", StringComparison.Ordinal) ? StrictR : TransitionalR;
+        var directory = main.Contains('/') ? main[..(main.LastIndexOf('/') + 1)] : "";
+        var (width, height) = PrintedArea(sheet);
+        if (!pictures.TryGetValue((width, height), out var image))
+        {
+            image = directory + "media/" + Unique(n => Find(zip, directory + "media/" + n) is null, n => $"trustcabinet-print{n}.png");
+            using (var stream = zip.CreateEntry(image, CompressionLevel.NoCompression).Open())
+                stream.Write(WatermarkDocument(text, [(width, height)])
+                    .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 150 }).First());
+            AddDefault(zip, "png", "image/png");
+            pictures[(width, height)] = image;
+        }
+
+        var drawing = directory + "drawings/" + Unique(n => Find(zip, directory + "drawings/" + n) is null,
+            n => $"trustcabinet-watermark{n}.vml");
+        var shapeXml = string.Concat(shapes.Select((shape, i) => string.Create(CultureInfo.InvariantCulture, $"""
+             <v:shape id="{shape}" o:spid="_x0000_s{block * 1024 + i + 1}" type="#_x0000_t75" style="position:absolute;margin-left:0;margin-top:0;width:{width}pt;height:{height}pt;z-index:{i + 1}">
+              <v:imagedata o:relid="rId1" o:title="TrustCabinet"/>
+              <o:lock v:ext="edit" rotation="t"/>
+             </v:shape>
+            """)));
+        using (var writer = new StreamWriter(zip.CreateEntry(drawing).Open(), new System.Text.UTF8Encoding(false)))
+            writer.Write($"""
+                <xml xmlns:v="{V}" xmlns:o="{O}" xmlns:x="urn:schemas-microsoft-com:office:excel">
+                 <o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="{block}"/></o:shapelayout>
+                 <v:shapetype id="_x0000_t75" coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe" filled="f" stroked="f">
+                  <v:stroke joinstyle="miter"/>
+                  <v:formulas>
+                   <v:f eqn="if lineDrawn pixelLineWidth 0"/><v:f eqn="sum @0 1 0"/><v:f eqn="sum 0 0 @1"/><v:f eqn="prod @2 1 2"/>
+                   <v:f eqn="prod @3 21600 pixelWidth"/><v:f eqn="prod @3 21600 pixelHeight"/><v:f eqn="sum @0 0 1"/><v:f eqn="prod @6 1 2"/>
+                   <v:f eqn="prod @7 21600 pixelWidth"/><v:f eqn="sum @8 21600 0"/><v:f eqn="prod @7 21600 pixelHeight"/><v:f eqn="sum @10 21600 0"/>
+                  </v:formulas>
+                  <v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/>
+                  <o:lock v:ext="edit" aspectratio="t"/>
+                 </v:shapetype>
+                {shapeXml} </xml>
+                """);
+        Save(zip, RelsOf(drawing), new XDocument(new XElement(PackageRels + "Relationships",
+            new XElement(PackageRels + "Relationship", new XAttribute("Id", "rId1"), new XAttribute("Type", r.NamespaceName + "/image"),
+                new XAttribute("Target", Up(drawing) + image)))));
+        AddDefault(zip, "vml", "application/vnd.openxmlformats-officedocument.vmlDrawing");
+
+        var id = AddRelationship(zip, sheetPath, r.NamespaceName + "/vmlDrawing", Up(sheetPath) + drawing);
+        DeclareR(sheet, r);
+        // CT_Worksheet is a sequence: legacyDrawingHF comes before these, and before Excel's mc:AlternateContent.
+        var element = new XElement(s + "legacyDrawingHF", new XAttribute(r + "id", id));
+        var after = sheet.Elements().FirstOrDefault(e => e.Name.Namespace != s || AfterLegacyDrawingHF.Contains(e.Name.LocalName));
+        if (after is null) sheet.Add(element);
+        else after.AddBeforeSelf(element);
+    }
+
+    private static readonly string[] AfterLegacyDrawingHF =
+        ["drawingHF", "picture", "oleObjects", "controls", "webPublishItems", "tableParts", "extLst"];
+
+    /// <summary>
+    /// The part of the sheet's paper inside its left and right margins, from the header down to the bottom margin, in
+    /// points: where a header picture prints. Excel's defaults when the sheet does not say; A4 for a paper size not listed.
+    /// </summary>
+    internal static (int Width, int Height) PrintedArea(XElement sheet)
+    {
+        var s = sheet.Name.Namespace;
+        var setup = sheet.Element(s + "pageSetup");
+        var margins = sheet.Element(s + "pageMargins");
+        double Margin(string name, double fallback)
+            => double.TryParse((string?)margins?.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var inches)
+                && inches is >= 0 and < 10 ? inches * 72 : fallback * 72;
+        var (width, height) = (string?)setup?.Attribute("paperSize") switch
+        {
+            "1" => (612, 792), "5" => (612, 1008), "8" => (842, 1191), "11" => (420, 595), _ => (595, 842),
+        };
+        if ((string?)setup?.Attribute("orientation") == "landscape") (width, height) = (height, width);
+        return ((int)Math.Max(72, width - Margin("left", 0.7) - Margin("right", 0.7)),
+            (int)Math.Max(72, height - Margin("header", 0.3) - Margin("bottom", 0.75)));
+    }
+
+    /// <summary>"../" for every folder of <paramref name="part"/>: from beside it back to the package root.</summary>
+    private static string Up(string part) => string.Concat(Enumerable.Repeat("../", part.Count(c => c == '/')));
+
+    private static void AddDefault(ZipArchive zip, string extension, string contentType)
+    {
+        var types = Load(zip, "[Content_Types].xml") ?? throw new InvalidDataException("The package lists no content types.");
+        if (types.Root!.Elements(ContentTypes + "Default")
+            .Any(d => string.Equals((string?)d.Attribute("Extension"), extension, StringComparison.OrdinalIgnoreCase))) return;
+        types.Root.AddFirst(new XElement(ContentTypes + "Default", new XAttribute("Extension", extension),
+            new XAttribute("ContentType", contentType)));
+        Save(zip, "[Content_Types].xml", types);
+    }
+
+    /// <summary>Adds a relationship from <paramref name="source"/> and returns its id.</summary>
+    private static string AddRelationship(ZipArchive zip, string source, string type, string target)
+    {
+        var relsPath = RelsOf(source);
+        var rels = Load(zip, relsPath) ?? new XDocument(new XElement(PackageRels + "Relationships"));
+        var id = Unique(n => rels.Root!.Elements().All(x => (string?)x.Attribute("Id") != n), n => $"rIdTrustCabinetWatermark{n}");
+        rels.Root!.Add(new XElement(PackageRels + "Relationship", new XAttribute("Id", id), new XAttribute("Type", type),
+            new XAttribute("Target", target)));
+        Save(zip, relsPath, rels);
+        return id;
+    }
+
+    private static void DeclareR(XElement sheet, XNamespace r)
+    {
+        if (sheet.Attributes().All(a => !a.IsNamespaceDeclaration || a.Value != r.NamespaceName))
+            sheet.SetAttributeValue(XNamespace.Xmlns + "r", r.NamespaceName);
     }
 
     /// <summary>
@@ -485,25 +613,10 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
             image = directory + Unique(n => Find(zip, directory + n) is null, n => $"trustcabinet-watermark{n}.png");
             using (var stream = zip.CreateEntry(image, CompressionLevel.NoCompression).Open())
                 stream.Write(BackgroundTile(text));
-            var types = Load(zip, "[Content_Types].xml") ?? throw new InvalidDataException("The package lists no content types.");
-            if (!types.Root!.Elements(ContentTypes + "Default")
-                    .Any(d => string.Equals((string?)d.Attribute("Extension"), "png", StringComparison.OrdinalIgnoreCase)))
-            {
-                types.Root.AddFirst(new XElement(ContentTypes + "Default", new XAttribute("Extension", "png"),
-                    new XAttribute("ContentType", "image/png")));
-                Save(zip, "[Content_Types].xml", types);
-            }
+            AddDefault(zip, "png", "image/png");
         }
-        var relsPath = RelsOf(sheetPath);
-        var rels = Load(zip, relsPath) ?? new XDocument(new XElement(PackageRels + "Relationships"));
-        var id = Unique(n => rels.Root!.Elements().All(x => (string?)x.Attribute("Id") != n), n => $"rIdTrustCabinetWatermark{n}");
-        var up = string.Concat(Enumerable.Repeat("../", sheetPath.Count(c => c == '/')));
-        rels.Root!.Add(new XElement(PackageRels + "Relationship", new XAttribute("Id", id),
-            new XAttribute("Type", r.NamespaceName + "/image"), new XAttribute("Target", up + image)));
-        Save(zip, relsPath, rels);
-
-        if (sheet.Attributes().All(a => !a.IsNamespaceDeclaration || a.Value != r.NamespaceName))
-            sheet.SetAttributeValue(XNamespace.Xmlns + "r", r.NamespaceName);
+        var id = AddRelationship(zip, sheetPath, r.NamespaceName + "/image", Up(sheetPath) + image);
+        DeclareR(sheet, r);
         if (sheet.Element(s + "picture") is { } picture)
         {
             picture.SetAttributeValue(r + "id", id);
@@ -552,12 +665,17 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     /// stay while they fit beside it in Excel's 255 characters, else the line wins. "&amp;" starts a code in a header, so the
     /// line's own are doubled, and a cut never leaves half of a doubled one.
     /// </summary>
-    internal static string Header(string? header, string text)
+    internal static string Header(string? header, string text) => Compose(header, Escape(text));
+
+    /// <summary>The text with its ampersands doubled, as a header shows them literally.</summary>
+    private static string Escape(string text) => text.Replace("&", "&&", StringComparison.Ordinal);
+
+    /// <summary>A header with <paramref name="escaped"/>, header codes and all, as its centre section; as <see cref="Header"/>.</summary>
+    private static string Compose(string? header, string escaped)
     {
         var (left, right) = Sides(header ?? "");
         if (left.Length > 0) left = "&L" + left;
         if (right.Length > 0) right = "&R" + right;
-        var escaped = text.Replace("&", "&&", StringComparison.Ordinal);
         // The sides go when keeping them would cut the line below 120 characters.
         if (253 - left.Length - right.Length < Math.Min(escaped.Length, 120)) left = right = "";
         var room = 253 - left.Length - right.Length;
@@ -601,18 +719,21 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     private static readonly string[] HeaderFooterOrder =
         ["oddHeader", "oddFooter", "evenHeader", "evenFooter", "firstHeader", "firstFooter"];
 
-    /// <summary>Puts the line in that header of the sheet's (the stored file keeps its own), in the order the schema wants.</summary>
-    private static void SetHeader(XElement headerFooter, string name, string text)
+    /// <summary>
+    /// Makes <paramref name="centre"/> (header codes, already escaped) the centre of that header of the sheet's (the stored
+    /// file keeps its own), in the order the schema wants.
+    /// </summary>
+    private static void SetHeader(XElement headerFooter, string name, string centre)
     {
         var s = headerFooter.Name.Namespace;
         if (headerFooter.Element(s + name) is { } existing)
         {
-            existing.Value = Header(existing.Value, text);
+            existing.Value = Compose(existing.Value, centre);
             return;
         }
         var order = Array.IndexOf(HeaderFooterOrder, name);
         var next = headerFooter.Elements().FirstOrDefault(e => Array.IndexOf(HeaderFooterOrder, e.Name.LocalName) > order);
-        var element = new XElement(s + name, Header(null, text));
+        var element = new XElement(s + name, Compose(null, centre));
         if (next is null) headerFooter.Add(element);
         else next.AddBeforeSelf(element);
     }
@@ -658,7 +779,9 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     private static XDocument? Load(ZipArchive zip, string name)
     {
         if (Find(zip, name) is not { } entry) return null;
-        if (entry.Length > MaxPartBytes) throw new InvalidDataException($"The part {name} is too large to stamp.");
+        // A part rewritten earlier in this stamp (a relationships or content-types part) has no length to ask; the read
+        // below holds the limit either way.
+        if (!WrittenHere(entry) && entry.Length > MaxPartBytes) throw new InvalidDataException($"The part {name} is too large to stamp.");
         using var buffer = new MemoryStream();
         using (var stream = entry.Open())
         {
@@ -674,6 +797,19 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         buffer.Position = 0;
         using var reader = XmlReader.Create(buffer, Safe);
         return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+    }
+
+    private static bool WrittenHere(ZipArchiveEntry entry)
+    {
+        try
+        {
+            _ = entry.Length;
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return true;
+        }
     }
 
     private static void Save(ZipArchive zip, string name, XDocument document)
