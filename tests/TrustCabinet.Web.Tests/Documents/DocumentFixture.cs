@@ -167,6 +167,14 @@ internal static class SampleFiles
             .. Enumerable.Repeat("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>", pages)]);
     }
 
+    /// <summary>One page per entry: a media box of that size, turned by <c>Rotate</c> degrees as a reader shows it.</summary>
+    internal static byte[] Pdf(params (int Width, int Height, int Rotate)[] pages)
+    {
+        var kids = string.Join(" ", Enumerable.Range(3, pages.Length).Select(n => $"{n} 0 R"));
+        return BuildPdf("TrustCabinet", ["<< /Type /Catalog /Pages 2 0 R >>", $"<< /Type /Pages /Kids [{kids}] /Count {pages.Length} >>",
+            .. pages.Select(p => $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {p.Width} {p.Height}] /Rotate {p.Rotate} >>")]);
+    }
+
     /// <summary>
     /// A well-formed PDF whose page tree is a chain of <paramref name="depth"/> nested page nodes over one page: the
     /// parser recurses once per level, so a few thousand levels overflow its stack (ADR-0044).
@@ -181,7 +189,7 @@ internal static class SampleFiles
     }
 
     /// <summary>Objects 1…n in order, a cross-reference table with their offsets, and the trailer.</summary>
-    private static byte[] BuildPdf(string text, string[] objects)
+    internal static byte[] BuildPdf(string text, string[] objects)
     {
         var pdf = new List<byte>(Encoding.UTF8.GetBytes($"%PDF-1.7\n% {text}\n"));
         var offsets = new List<int>();
