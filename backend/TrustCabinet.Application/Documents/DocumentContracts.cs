@@ -131,9 +131,9 @@ public interface IMeetingDocumentService
 public sealed record DocumentReaderIdentity(string Name, string Email);
 
 /// <summary>
-/// Stamps a downloaded meeting document with the reader's identity (SCRUM-286, ADR-0103): a diagonal line on every PDF
-/// page, a Word watermark in every DOCX header, the page header of every XLSX sheet. Works on a copy; the stored
-/// original is never written.
+/// Stamps a downloaded meeting document with the reader's identity (SCRUM-286, ADR-0103): diagonal lines across every PDF
+/// page, Word watermark lines across the page from every DOCX header, a background picture and the page header of every
+/// XLSX sheet. Works on a copy; the stored original is never written.
 /// </summary>
 public interface IDocumentWatermarker
 {

@@ -189,7 +189,7 @@ internal static class SampleFiles
     }
 
     /// <summary>Objects 1…n in order, a cross-reference table with their offsets, and the trailer.</summary>
-    private static byte[] BuildPdf(string text, string[] objects)
+    internal static byte[] BuildPdf(string text, string[] objects)
     {
         var pdf = new List<byte>(Encoding.UTF8.GetBytes($"%PDF-1.7\n% {text}\n"));
         var offsets = new List<int>();

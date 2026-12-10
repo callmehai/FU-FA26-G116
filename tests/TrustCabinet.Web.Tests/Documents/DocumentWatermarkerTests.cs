@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
@@ -48,15 +49,16 @@ public sealed class DocumentWatermarkerTests
     [Fact]
     public async Task The_pdf_watermark_reaches_every_edge_of_pages_of_any_size_and_turn()
     {
-        // Portrait shown landscape, landscape, and portrait turned the other way: each gets a layer of its own shape.
-        var stamped = await Stamp(SampleFiles.Pdf((595, 842, 90), (842, 595, 0), (595, 842, 270)), DocumentFileRules.PdfContentType);
+        // Portrait shown landscape, portrait, landscape, portrait turned the other way, portrait: two layers, each laid
+        // over the pages of its shape.
+        var stamped = await Stamp(SampleFiles.Pdf((595, 842, 90), (595, 842, 0), (842, 595, 0), (595, 842, 270), (595, 842, 0)),
+            DocumentFileRules.PdfContentType);
 
         using var pdf = PdfDocument.Open(stamped!);
-        Assert.Equal(3, pdf.NumberOfPages);
+        Assert.Equal([842, 595, 842, 842, 595], pdf.GetPages().Select(p => (int)Math.Round(p.Width)));
         foreach (var page in pdf.GetPages())
         {
             // PdfPig gives the page and its letters as shown, rotation applied.
-            Assert.Equal(842, page.Width, 1);
             var shown = page.Letters.Select(l => l.StartBaseLine)
                 .Where(p => p.X >= 0 && p.X <= page.Width && p.Y >= 0 && p.Y <= page.Height).ToList();
             // A square layer scaled to fit left a tenth of the page bare at two of its sides.
@@ -141,13 +143,56 @@ public sealed class DocumentWatermarkerTests
         Assert.True(shapes.Count >= atLeast, $"{shapes.Count} lines");
         // Placed on the page, not in the margins, each a row of the line repeated past both edges of the page.
         Assert.All(shapes, shape => Assert.Contains("mso-position-horizontal-relative:page", (string?)shape.Attribute("style")));
-        Assert.All(shapes.Select(s => s.Element(V + "textpath")!.Attribute("string")!.Value),
-            row => Assert.True(row.Split(Line).Length > 3, row));
+        Assert.All(shapes, shape => Assert.Equal(Line, shape.Element(V + "textpath")!.Attribute("string")!.Value));
         Assert.Equal(shapes.Count, shapes.Select(s => (string?)s.Attribute("id")).Distinct().Count());
     }
 
     [Fact]
-    public async Task Every_xlsx_works_prints_the_line_in_its_header_where_the_schema_wants_it()
+    public async Task A_guest_line_long_enough_for_word_to_skip_a_wide_shape_still_gets_shapes_word_draws()
+    {
+        // A guest's invited name and email may be hundreds of characters; Word draws no WordArt box about 300 times
+        // wider than high, so each copy of the line is its own shape.
+        var line = new string('N', 200) + " · " + new string('e', 240) + "@trustcabinet.local · 09:30 07/12/2026";
+        var stamped = await Stamp(Docx(sections: ["<w:sectPr/>"]), DocumentFileRules.DocxContentType, line);
+
+        using var zip = new ZipArchive(new MemoryStream(stamped!));
+        var header = zip.Entries.Single(e => e.FullName.StartsWith("word/trustcabinet-watermark", StringComparison.Ordinal)).FullName;
+        var shapes = Part(zip, header).Descendants(V + "shape").ToList();
+        Assert.True(shapes.Count > 1);
+        Assert.All(shapes, shape =>
+        {
+            var style = ((string)shape.Attribute("style")!).Split(';').Select(p => p.Split(':')).ToDictionary(p => p[0], p => p[1]);
+            var ratio = double.Parse(style["width"][..^2], CultureInfo.InvariantCulture)
+                / double.Parse(style["height"][..^2], CultureInfo.InvariantCulture);
+            Assert.True(ratio < 280, $"{ratio}");
+            Assert.Equal(DocumentWatermarker.MinFontSize, double.Parse(style["height"][..^2], CultureInfo.InvariantCulture));
+        });
+    }
+
+    [Fact]
+    public void Page_sizes_come_from_the_page_tree_inherited_cropped_and_turned()
+    {
+        // The media box sits on the page tree, a crop box on one page, a rotation on another; nothing else is read.
+        var file = SampleFiles.BuildPdf("TrustCabinet",
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 /MediaBox [0 0 595 842] >>",
+            "<< /Type /Page /Parent 2 0 R >>",
+            "<< /Type /Page /Parent 2 0 R /CropBox [50 50 350 250] >>",
+            "<< /Type /Page /Parent 2 0 R /Rotate -90 >>",
+        ]);
+
+        using var pdf = PdfDocument.Open(file);
+        Assert.Equal([(595f, 842f), (300f, 200f), (842f, 595f)], DocumentWatermarker.PageSizes(pdf));
+    }
+
+    [Theory]
+    [InlineData(new[] { 1 }, "1")]
+    [InlineData(new[] { 1, 2, 3, 5, 7, 8 }, "1-3,5,7-8")]
+    public void Pages_become_qpdf_ranges(int[] pages, string expected) => Assert.Equal(expected, DocumentWatermarker.Ranges(pages));
+
+    [Fact]
+    public async Task Every_xlsx_worksheet_prints_the_line_in_its_header_where_the_schema_wants_it()
     {
         var stamped = await Stamp(Xlsx(
             "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><tableParts count=\"0\"/></worksheet>",

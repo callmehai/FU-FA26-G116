@@ -9,6 +9,8 @@ using QuestPDF.Infrastructure;
 using TrustCabinet.Application.Documents;
 using TrustCabinet.Domain.Documents;
 using TrustCabinet.Infrastructure.Summaries;
+using UglyToad.PdfPig.Parser.Parts;
+using UglyToad.PdfPig.Tokens;
 
 namespace TrustCabinet.Infrastructure.Documents;
 
@@ -78,28 +80,113 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     /// <summary>The distance between two diagonal lines, in points.</summary>
     internal const float LineGap = 150;
 
+    /// <summary>The most layer pages one file gets; pages of further sizes share the layer nearest their shape.</summary>
+    internal const int MaxLayers = 32;
+
     private static bool StampPdf(string input, string output, string text)
     {
-        // The size each page is shown at (PdfPig turns it by the page's rotation): qpdf scales a layer page to fit and
-        // turns it upright, so one of the same proportions fills the page.
+        // qpdf scales a layer page to fit and turns it upright, so a layer of the page's shape as shown fills it. One
+        // layer per size, rounded to 10 points: a file of a thousand A4 pages draws one.
         List<(float Width, float Height)> sizes;
         using (var pdf = UglyToad.PdfPig.PdfDocument.Open(input))
-            sizes = [.. pdf.GetPages().Select(p => ((float)p.Width, (float)p.Height))];
+            sizes = PageSizes(pdf);
         if (sizes.Count == 0) return false;
+        var layers = new List<(float Width, float Height)>();
+        var targets = new List<List<int>>();
+        for (var page = 0; page < sizes.Count; page++)
+        {
+            var size = (MathF.Round(sizes[page].Width / 10) * 10, MathF.Round(sizes[page].Height / 10) * 10);
+            var index = layers.IndexOf(size);
+            if (index < 0 && layers.Count < MaxLayers)
+            {
+                layers.Add(size);
+                targets.Add([]);
+                index = layers.Count - 1;
+            }
+            else if (index < 0)
+            {
+                var ratio = size.Item1 / size.Item2;
+                index = layers.Select((l, i) => (Difference: MathF.Abs(l.Width / l.Height - ratio), i)).Min().i;
+            }
+            targets[index].Add(page + 1);
+        }
+
         var layer = Path.GetTempFileName();
         try
         {
-            File.WriteAllBytes(layer, WatermarkPages(text, sizes));
-            DocumentOperation.LoadFile(input)
-                // Layer page n over page n: no repeat.
-                .OverlayFile(new DocumentOperation.LayerConfiguration { FilePath = layer, SourcePages = $"1-{sizes.Count}" })
-                .Save(output);
+            File.WriteAllBytes(layer, WatermarkPages(text, layers));
+            var operation = DocumentOperation.LoadFile(input);
+            for (var i = 0; i < layers.Count; i++)
+                operation = operation.OverlayFile(new DocumentOperation.LayerConfiguration
+                {
+                    FilePath = layer, TargetPages = Ranges(targets[i]), SourcePages = $"{i + 1}", RepeatSourcePages = $"{i + 1}",
+                });
+            operation.Save(output);
             return true;
         }
         finally
         {
             File.Delete(layer);
         }
+    }
+
+    /// <summary>
+    /// Each page's size as a reader shows it: the crop box, else the media box, inherited down the page tree, turned by
+    /// the page's rotation. Read from the page dictionaries alone, so no page's content is parsed here (ADR-0044 keeps
+    /// that in a child process); a node seen twice is skipped.
+    /// </summary>
+    internal static List<(float Width, float Height)> PageSizes(UglyToad.PdfPig.PdfDocument pdf)
+    {
+        var scanner = pdf.Structure.TokenScanner;
+        T? Get<T>(DictionaryToken node, NameToken key) where T : class, IToken
+            => node.TryGet(key, out var token) && DirectObjectFinder.TryGet<T>(token, scanner, out var value) ? value : null;
+
+        var sizes = new List<(float, float)>();
+        var seen = new HashSet<DictionaryToken>(ReferenceEqualityComparer.Instance);
+        var stack = new Stack<(DictionaryToken Node, ArrayToken? Media, ArrayToken? Crop, int Rotate)>();
+        if (Get<DictionaryToken>(pdf.Structure.Catalog.CatalogDictionary, NameToken.Pages) is { } root)
+            stack.Push((root, null, null, 0));
+        while (stack.TryPop(out var item))
+        {
+            var (node, media, crop, rotate) = item;
+            if (!seen.Add(node)) continue;
+            media = Get<ArrayToken>(node, NameToken.MediaBox) ?? media;
+            crop = Get<ArrayToken>(node, NameToken.CropBox) ?? crop;
+            rotate = Get<NumericToken>(node, NameToken.Rotate)?.Int ?? rotate;
+            if (Get<ArrayToken>(node, NameToken.Kids) is { } kids)
+            {
+                // Reversed onto the stack, so pages come off in order.
+                for (var i = kids.Length - 1; i >= 0; i--)
+                    if (DirectObjectFinder.TryGet<DictionaryToken>(kids[i], scanner, out var kid))
+                        stack.Push((kid, media, crop, rotate));
+                continue;
+            }
+            var box = Box(crop) ?? Box(media) ?? (612, 792);
+            sizes.Add(((rotate % 360 + 360) % 360) is 90 or 270 ? (box.Height, box.Width) : box);
+        }
+        return sizes;
+
+        (float Width, float Height)? Box(ArrayToken? box)
+        {
+            if (box is not { Length: 4 }) return null;
+            var n = box.Data.Select(t => DirectObjectFinder.TryGet<NumericToken>(t, scanner, out var v) ? (float)v.Double : float.NaN).ToArray();
+            var (width, height) = (MathF.Abs(n[2] - n[0]), MathF.Abs(n[3] - n[1]));
+            return float.IsFinite(width) && float.IsFinite(height) && width >= 1 && height >= 1 ? (width, height) : null;
+        }
+    }
+
+    /// <summary>Page numbers as qpdf's page ranges: "1-3,7,9-10".</summary>
+    internal static string Ranges(IReadOnlyList<int> pages)
+    {
+        var parts = new List<string>();
+        for (var i = 0; i < pages.Count;)
+        {
+            var end = i;
+            while (end + 1 < pages.Count && pages[end + 1] == pages[end] + 1) end++;
+            parts.Add(end == i ? $"{pages[i]}" : $"{pages[i]}-{pages[end]}");
+            i = end + 1;
+        }
+        return string.Join(',', parts);
     }
 
     /// <summary>
@@ -157,12 +244,15 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     /// <summary>Liberation Serif's average character width, as a share of the font size (measured: 0.47).</summary>
     private const float PdfEm = 0.5f;
 
+    /// <summary>The smallest the watermark gets for a long line; below it a copy runs past the page and is cut.</summary>
+    internal const float MinFontSize = 10;
+
     /// <summary>
     /// <see cref="FontSize"/>, or smaller when a line of <paramref name="text"/> at <paramref name="em"/> of the size per
-    /// character would not fit whole in nine tenths of <paramref name="across"/> points.
+    /// character would not fit whole in nine tenths of <paramref name="across"/> points; never below <see cref="MinFontSize"/>.
     /// </summary>
     internal static float Fit(string text, double across, float em)
-        => (float)Math.Min(FontSize, across * 0.9 / (Math.Max(1, text.Length) * em));
+        => (float)Math.Clamp(across * 0.9 / (Math.Max(1, text.Length) * em), MinFontSize, FontSize);
 
     /// <summary>
     /// How many copies, <paramref name="unit"/> points each, a line needs to run past both ends of a page
@@ -265,9 +355,10 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
 
     /// <summary>
     /// The runs Word writes for a text watermark (Design → Watermark): VML WordArt shapes, half-transparent silver, turned 45°
-    /// and behind the text; here several, as parallel lines across the whole page like the PDF's. Each line repeats the text
-    /// past both edges of the page and is cut by it. A shape's box keeps the text's proportions, since the text is
-    /// stretched to fit: <see cref="FontSize"/> points high, less for a line too long to fit whole across the page.
+    /// and behind the text; here one per copy of the text, in parallel lines across the whole page like the PDF's, cut by
+    /// the page's edges. A shape's box keeps the text's proportions, since the text is stretched to fit:
+    /// <see cref="FontSize"/> points high, less for a line too long to fit whole across the page. One shape per copy,
+    /// because Word silently skips a WordArt box about 300 times wider than high.
     /// </summary>
     private static List<XElement> WordWatermark(XNamespace w, string text, double pageWidth, double pageHeight, ref int number)
     {
@@ -275,18 +366,25 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         // Arial's letters are wider than half the font size on average: 0.55, as Word's own watermark box is.
         const float em = 0.55f;
         var height = (double)Fit(text, Math.Min(pageWidth, pageHeight) * Math.Sqrt(2), em);
+        var width = text.Length * height * em;
         var unit = (text.Length + Gap) * height * em;
         var lines = (int)Math.Ceiling(diagonal / 2 / LineGap);
-        var runs = new List<XElement>();
+        var centres = new List<(double X, double Y)>();
         for (var k = -lines; k <= lines; k++)
         {
-            // The text is stretched to fill the box, so the row is centred on the box: an odd count of copies puts one
-            // whole on the centre line, and the lines next to it are offset by half a copy.
-            var row = string.Join(new string(' ', Gap), Enumerable.Repeat(text, Copies(diagonal, unit, odd: k % 2 == 0)));
-            var width = row.Length * height * em;
-            // Line k is centred k gaps from the page's centre, across the lines' direction (down and right).
-            var centreX = pageWidth / 2 + k * LineGap / Math.Sqrt(2);
-            var centreY = pageHeight / 2 + k * LineGap / Math.Sqrt(2);
+            // An odd count of copies puts one whole on the page's centre; the lines next to it are offset by half a copy.
+            var copies = Copies(diagonal, unit, odd: k % 2 == 0);
+            for (var j = 0; j < copies; j++)
+            {
+                // Line k sits k gaps from the centre, down and right; its copies run up and right, the text's direction.
+                var along = (j - (copies - 1) / 2.0) * unit / Math.Sqrt(2);
+                var across = k * LineGap / Math.Sqrt(2);
+                centres.Add((pageWidth / 2 + across + along, pageHeight / 2 + across - along));
+            }
+        }
+        var runs = new List<XElement>();
+        foreach (var (centreX, centreY) in centres)
+        {
             var style = string.Create(CultureInfo.InvariantCulture,
                 $"position:absolute;margin-left:{centreX - width / 2:0.#}pt;margin-top:{centreY - height / 2:0.#}pt;width:{width:0.#}pt;height:{height:0.#}pt;rotation:315;z-index:-251651072;mso-position-horizontal:absolute;mso-position-horizontal-relative:page;mso-position-vertical:absolute;mso-position-vertical-relative:page");
             var pict = new XElement(w + "pict");
@@ -314,7 +412,7 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
                 new XAttribute("fillcolor", "silver"), new XAttribute("stroked", "f"),
                 new XElement(V + "fill", new XAttribute("opacity", ".5")),
                 new XElement(V + "textpath", new XAttribute("style", "font-family:\"Arial\";font-size:1pt"),
-                    new XAttribute("string", row)),
+                    new XAttribute("string", text)),
                 new XElement(W10 + "wrap", new XAttribute("anchorx", "page"), new XAttribute("anchory", "page"))));
             runs.Add(new XElement(w + "r", new XElement(w + "rPr", new XElement(w + "noProof")), pict));
         }
@@ -421,14 +519,15 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
     private static readonly string[] AfterPicture = ["oleObjects", "controls", "webPublishItems", "tableParts", "extLst"];
 
     /// <summary>
-    /// A transparent PNG with the line once, turned 25°, and room around it: Excel repeats it across the sheet behind the
-    /// cells, at its pixel size, so the lines come out parallel and evenly spaced.
+    /// A white PNG with the line once, turned 25° and centred, and room around it: Excel repeats it across the sheet behind
+    /// the cells, at its pixel size, so the lines come out parallel and evenly spaced. Sized for 0.7 of the font size per
+    /// character, so a line of capitals or wide letters still fits; most lines are narrower and get more room.
     /// </summary>
     internal static byte[] BackgroundTile(string text)
     {
         var line = MinutesPdf.Clean(text);
         const float size = 16;
-        var length = line.Length * size * 0.5f;
+        var length = line.Length * size * 0.7f;
         var angle = 25 * MathF.PI / 180;
         var width = length * MathF.Cos(angle) + 40;
         var height = length * MathF.Sin(angle) + 70;
@@ -436,12 +535,13 @@ public sealed class DocumentWatermarker(ILogger<DocumentWatermarker> logger) : I
         {
             page.Size(new PageSize(width, height));
             page.Margin(0);
-            page.PageColor(Colors.Transparent);
+            page.PageColor(Colors.White);
             page.Content().Layers(layers =>
             {
                 layers.PrimaryLayer();
-                layers.Layer().OffsetX(width / 2).OffsetY(height / 2).Rotate(-25).OffsetX(-length / 2).OffsetY(-size / 2)
-                    .Unconstrained().Text(line).FontFamily("Liberation Serif").FontSize(size)
+                // Centred by its measured width inside a band twice the estimate, so it never wraps.
+                layers.Layer().OffsetX(width / 2).OffsetY(height / 2).Rotate(-25).OffsetX(-length).OffsetY(-size / 2)
+                    .Unconstrained().Width(length * 2).AlignCenter().Text(line).FontFamily("Liberation Serif").FontSize(size)
                     .FontColor(Color.FromHex("#4D808080"));
             });
         })).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();

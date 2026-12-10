@@ -26,15 +26,19 @@ nhật ký nằm trên server, không đi theo tệp.
    cũ, vì trình duyệt cần tệp gốc để dựng bản xem (ADR-0018).
 4. **Khi tải về:** server gắn watermark vào **một bản sao**. Tệp gốc trong kho không đổi. Chỉ dùng thư viện đã có,
    không thêm gói:
-   - PDF: QuestPDF vẽ cho mỗi trang một trang lớp đúng khổ trang đó như khi hiển thị (trang ngang, trang xoay đều
-     đúng hướng): các hàng chữ xám mờ xoay 35°, cách nhau 150pt, mỗi hàng lặp dòng watermark tràn qua hai mép nên phủ
-     kín trang. Hàng giữa có trọn một bản ở tâm trang. Cỡ chữ 28pt, nhỏ lại khi dòng (tên, email của Khách) dài tới
-     mức bản ở hàng giữa không còn nằm trọn trong trang. Sau đó `DocumentOperation` của QuestPDF (dùng qpdf đi kèm gói) chồng trang lớp thứ n lên trang
-     thứ n. Bản đầu dùng một trang vuông bảy dòng cho mọi trang; qpdf thu trang vuông cho vừa nên trang dọc và ngang
-     đều hở hai dải, chữ bị cắt giữa trang (người dùng báo 10/12/2026).
+   - PDF: QuestPDF vẽ một trang lớp cho mỗi khổ trang có trong tệp, đúng khổ và hướng khi hiển thị (trang ngang,
+     trang xoay; khổ làm tròn 10pt, tối đa 32 khổ, khổ thứ 33 trở đi dùng lớp gần tỷ lệ nhất). Khổ trang đọc từ từ
+     điển trang (CropBox, MediaBox, Rotate), không phân tích nội dung trang trong tiến trình server (ADR-0044).
+     Trên lớp là các hàng chữ xám mờ xoay 35°, cách nhau 150pt, mỗi hàng lặp dòng watermark tràn qua hai mép nên phủ
+     kín trang; hàng giữa có trọn một bản ở tâm trang. Cỡ chữ 28pt, nhỏ lại khi dòng (tên, email của Khách) dài tới
+     mức bản ở hàng giữa không còn nằm trọn trong trang, nhưng không dưới 10pt; dòng dài hơn nữa thì bản ở hàng giữa
+     bị mép trang cắt, đọc nối được qua các hàng bên cạnh. Sau đó `DocumentOperation` của QuestPDF (dùng qpdf đi kèm
+     gói) chồng mỗi trang lớp lên các trang có khổ đó. Bản đầu dùng một trang vuông bảy dòng cho mọi trang; qpdf thu
+     trang vuông cho vừa nên trang dọc và ngang đều hở hai dải, chữ bị cắt giữa trang (người dùng báo 10/12/2026).
    - DOCX: chèn watermark kiểu của Word (Design → Watermark) vào mọi header tệp đang dùng: một hình chữ VML màu bạc,
      mờ 50%, chéo 45°, nằm sau chữ. Khác Word (chỉ một dòng), ở đây là nhiều hàng song song cao 28pt (thấp hơn khi
-     dòng quá dài, như PDF), cách nhau 150pt, mỗi hàng lặp dòng watermark, đặt theo trang và tính theo khổ giấy của
+     dòng quá dài, như PDF), mỗi bản chữ là một hình riêng vì Word bỏ qua không vẽ hình chữ dài quá khoảng 300 lần
+     chiều cao, cách nhau 150pt, mỗi hàng lặp dòng watermark, đặt theo trang và tính theo khổ giấy của
      section đầu, để giống bản PDF. Nếu
      section đầu thiếu header loại nào cần dùng thì thêm cho nó một header chỉ có watermark. Không chuyển DOCX sang
      PDF, vì server không có bộ chuyển.
