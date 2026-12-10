@@ -11,4 +11,9 @@ file chỉ có trên Drive. Workbook kiểm thử Report 5.x nằm ở [../test-
 Quy tắc sửa DOCX, đồng bộ Markdown và thay file Google Drive nằm ở
 [README của 08-reports](../README.md). Đọc file đó trước khi sửa nguồn trong thư mục này.
 
+`Report-7_Final Project Document.docx` là mẫu của trường, chỉ tổng hợp lại từ Report 1–6. **Với Report 7, nguồn là các filler
+Python trong `scripts/report7_sections/`, không phải DOCX:** `python scripts/fill_report7.py --write` dựng lại toàn bộ chữ, bảng và ảnh
+của từng mục, nên sửa tay trong DOCX sẽ mất ở lần chạy sau. Muốn đổi nội dung thì sửa filler rồi chạy lại. Mục lục cập nhật sau lần
+`--write` cuối, bằng `python scripts/check_report7.py --update-toc` (cần Word) hoặc Update Table trong Word.
+
 PPTX là file nguồn trình bày, không phải snapshot Markdown.
