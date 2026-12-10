@@ -77,12 +77,14 @@ public sealed class VoiceIdOneConsentTests(RecordingFixture fixture) : IClassFix
     [Fact]
     public async Task A_consent_to_an_older_notice_lets_nobody_record_until_renewed()
     {
+        // ADR-0104 agrees for a person who never had a consent; one who agreed to an older notice renews themself.
         var (s, collector) = await Arrange();
         await VoiceCollection.AgreeToOldNotice(fixture, s.Member);
         using var member = fixture.Client(s.Member);
         Assert.False((await member.GetFromJsonAsync<JsonElement>("/api/me/voice")).GetProperty("proxy").GetProperty("allowed").GetBoolean());
         var person = await collector.GetFromJsonAsync<JsonElement>(VoiceCollection.Url(s.Member));
         Assert.False(person.GetProperty("consented").GetBoolean());
+        Assert.False(person.GetProperty("canCollect").GetBoolean());
         await VoiceCollection.AssertCode(await collector.PostAsync($"{VoiceCollection.Url(s.Member)}/samples",
             VoiceCollection.Sample()), 409, Msg475NoConsent);
 
@@ -131,7 +133,8 @@ public sealed class VoiceIdOneConsentTests(RecordingFixture fixture) : IClassFix
         Assert.False(await db.VoiceSamples.AnyAsync(x => x.Id == own || x.Id == taken));
         var ended = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.VoiceConsentWithdrawn && a.ActorId == s.Member);
         Assert.Contains("\"erasedSamples\":2", ended.Details.Replace(" ", ""));
-        // The collector can take nothing more, and the withdrawn row stays as evidence.
+        // The collector can take nothing more, nor agree again for them (ADR-0104), and the withdrawn row stays as evidence.
+        Assert.False((await collector.GetFromJsonAsync<JsonElement>(VoiceCollection.Url(s.Member))).GetProperty("canCollect").GetBoolean());
         await VoiceCollection.AssertCode(await collector.PostAsync($"{VoiceCollection.Url(s.Member)}/samples",
             VoiceCollection.Sample()), 409, Msg475NoConsent);
         Assert.NotNull((await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member)).WithdrawnAt);

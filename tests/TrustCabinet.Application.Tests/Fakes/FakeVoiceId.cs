@@ -21,6 +21,18 @@ public sealed class FakeVoiceIdRepository : IVoiceIdRepository
         return Task.FromResult(Consents.SingleOrDefault(c => c.UserId == userId && c.WithdrawnAt == null));
     }
 
+    public Task<bool> HasAnyConsentAsync(Guid userId, CancellationToken ct)
+        => Task.FromResult(Consents.Any(c => c.UserId == userId));
+
+    /// <summary>The fake has no accounts: every person is active unless listed in <see cref="Inactive"/>.</summary>
+    public HashSet<Guid> Inactive { get; } = [];
+
+    public Task<bool> LockActivePersonAsync(Guid userId, CancellationToken ct)
+    {
+        Steps.Add($"lock person {userId}");
+        return Task.FromResult(!Inactive.Contains(userId));
+    }
+
     public Task<IReadOnlyList<VoiceSample>> ListSamplesAsync(Guid userId, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<VoiceSample>>([.. Samples.Where(s => s.UserId == userId).OrderBy(s => s.CreatedAt)]);
 

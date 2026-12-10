@@ -18,7 +18,8 @@ public sealed class VoicePersonCollectionEndpointTests(RecordingFixture fixture)
 {
     private const string Msg473Added = "MSG473";
     private const string Msg474Deleted = "MSG474";
-    private const string Msg475NoProxyConsent = "MSG475";
+    private const string Msg475NoConsent = "MSG475";
+    private const string Msg306Withdrawn = "MSG306";
     private const string Msg476Limit = "MSG476";
     private const string Msg483NotConfirmed = "MSG483";
 
@@ -102,17 +103,78 @@ public sealed class VoicePersonCollectionEndpointTests(RecordingFixture fixture)
     }
 
     [Fact]
-    public async Task Nothing_is_taken_without_a_consent_to_notice_1_4_and_only_for_an_active_person()
+    public async Task ADR_0104_a_person_who_never_agreed_is_agreed_for_by_the_collector_with_the_take()
+    {
+        // A new account that never signed in: no Voice ID at all.
+        var (s, collector) = await Arrange();
+        var view = await collector.GetFromJsonAsync<JsonElement>(Url(s.Member));
+        Assert.False(view.GetProperty("consented").GetBoolean());
+        Assert.True(view.GetProperty("canCollect").GetBoolean());
+
+        // Without the tick, nothing: no consent, no sample, the worker never hears it.
+        var embedded = fixture.Speech.EmbedCalls;
+        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples",
+            VoiceCollection.Sample(personAgreed: "false")), 400, Msg483NotConfirmed);
+        Assert.Equal(embedded, fixture.Speech.EmbedCalls);
+        await using (var none = fixture.Db())
+            Assert.False(await none.VoiceConsents.AnyAsync(c => c.UserId == s.Member));
+
+        var id = await Collect(collector, s.Member);
+
+        await using var db = fixture.Db();
+        var consent = await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member);
+        Assert.Equal((VoiceIdRules.NoticeVersion, VoiceIdRules.Purpose, (DateTimeOffset?)null),
+            (consent.NoticeVersion, consent.Purpose, consent.WithdrawnAt));
+        Assert.Equal(consent.Id, (await db.VoiceSamples.SingleAsync(x => x.Id == id)).ConsentId);
+        var granted = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.VoiceConsentGranted && a.ObjectId == consent.Id);
+        Assert.Equal(s.Outsider, granted.ActorId);
+        Assert.Contains("\"onBehalf\":true", granted.Details.Replace(" ", ""));
+        var added = await db.AuditLog.SingleAsync(a => a.Action == AuditActions.VoiceSampleAdded && a.ObjectId == id);
+        Assert.Contains("\"consentedFor\":true", added.Details.Replace(" ", ""));
+        var notice = await db.Notifications.SingleAsync(n => n.UserId == s.Member && n.Type == NotificationType.VoiceSampleCollected);
+        Assert.Contains("đồng ý điều khoản Voice ID", notice.Body);
+
+        // The person, on their first sign-in, finds Voice ID on and the sample theirs to keep or withdraw.
+        using var member = fixture.Client(s.Member);
+        var mine = await member.GetFromJsonAsync<JsonElement>("/api/me/voice");
+        Assert.Equal(VoiceIdRules.NoticeVersion, mine.GetProperty("consent").GetProperty("noticeVersion").GetString());
+        Assert.True(mine.GetProperty("proxy").GetProperty("allowed").GetBoolean());
+        Assert.Equal(id, Assert.Single(mine.GetProperty("proxy").GetProperty("samples").EnumerateArray()).GetProperty("id").GetGuid());
+
+        // A second take under the consent that now stands records no second agreement.
+        await Collect(collector, s.Member);
+        await using var after = fixture.Db();
+        Assert.Equal(1, await after.AuditLog.CountAsync(a => a.Action == AuditActions.VoiceConsentGranted && a.ObjectId == consent.Id));
+        Assert.Equal(1, await after.VoiceConsents.CountAsync(c => c.UserId == s.Member));
+    }
+
+    [Fact]
+    public async Task ADR_0104_a_consent_to_1_3_is_not_renewed_by_the_collector()
     {
         var (s, collector) = await Arrange();
-        // No Voice ID at all.
-        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475NoProxyConsent);
-        // A consent to 1.3 does not cover this (nor, since ADR-0073, a meeting's Secretary).
         await AgreeTo(s.Member, VoiceIdRules.CollectionNoticeVersion);
-        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475NoProxyConsent);
+
+        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475NoConsent);
+        Assert.False((await collector.GetFromJsonAsync<JsonElement>(Url(s.Member))).GetProperty("canCollect").GetBoolean());
+        await using var db = fixture.Db();
+        Assert.Equal(VoiceIdRules.CollectionNoticeVersion, (await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member)).NoticeVersion);
+    }
+
+    [Fact]
+    public async Task Nothing_is_taken_for_a_person_who_withdrew_and_only_for_an_active_person()
+    {
+        var (s, collector) = await Arrange();
+        await VoiceCollection.Agree(fixture, s.Member);
+        using (var member = fixture.Client(s.Member))
+            await VoiceCollection.AssertCode(await member.DeleteAsync("/api/me/voice/consent"), 200, Msg306Withdrawn);
+        var embedded = fixture.Speech.EmbedCalls;
+        await VoiceCollection.AssertCode(await collector.PostAsync($"{Url(s.Member)}/samples", VoiceCollection.Sample()), 409, Msg475NoConsent);
+        Assert.Equal(embedded, fixture.Speech.EmbedCalls);
         var view = await collector.GetFromJsonAsync<JsonElement>(Url(s.Member));
         Assert.False(view.GetProperty("consented").GetBoolean());
         Assert.False(view.GetProperty("canCollect").GetBoolean());
+        await using (var withdrawn = fixture.Db())
+            Assert.False(await withdrawn.VoiceConsents.AnyAsync(c => c.UserId == s.Member && c.WithdrawnAt == null));
 
         // Unknown or deactivated: a person who does not exist.
         Assert.Equal(HttpStatusCode.NotFound, (await collector.GetAsync(Url(Guid.NewGuid()))).StatusCode);
