@@ -4,7 +4,8 @@ Source of truth: docs/08-reports/README.md -- the DOCX in docs/08-reports/source
 never a Markdown snapshot. Report 7 is the template of the school and only collects what Reports
 1-6 already hold. Each section is rebuilt by one filler in scripts/report7_sections/ (files run in
 name order, each exposing `fill(r)`), so a run is idempotent and sections can be written in
-parallel. Class and sequence diagrams are NOT part of Report 7 (they stay in Report 4).
+parallel. Report 7 carries only 2-4 representative class and sequence diagrams; the full set stays in Report 4.
+The fillers, not the DOCX, are the source: a --write rebuilds every section, so hand edits in Word are lost.
 
 Usage:
     python scripts/fill_report7.py                        # dry run

@@ -73,7 +73,7 @@ EXTERNAL = [
      "Voice ID, suggests the speaker name. It runs on the team's own server; audio does not leave the system."),
     ("Language model (AI draft)", "TrustCabinet → language model (own server)",
      "Writes the three-section draft of the meeting content from the transcript, the agenda and the vote results. "
-     "Text only is sent and all processing stays on the team's own server (ADR-0088)."),
+     "Text only is sent and all processing stays on the team's own server."),
     ("File storage", "TrustCabinet ↔ object storage (internal)",
      "Keeps the bytes of personal and meeting documents and recordings in an internal store. TrustCabinet reads a file back "
      "only after checking the permission of the caller."),
@@ -88,7 +88,7 @@ JOBS = [
     ("Write AI summary drafts", "Queue", "Every 3 seconds: writes queued meeting-content drafts one at a time, in order."),
     ("Close overdue meetings", "Scheduled", "Every 15 minutes: cancels meetings nobody started a day after their planned start and ends meetings nobody ended 24 hours after their planned end (BR-301)."),
     ("Erase expired recordings", "Scheduled", "Every 15 minutes: erases recordings and per-microphone sentences whose retention period has run out, and saves a room-microphone take that was left open for hours."),
-    ("Apply data retention rules", "Scheduled", "At start-up and then hourly: removes orphaned audio files, vote drafts of cancelled meetings, old notifications, expired guest codes and old email bodies (ADR-0067)."),
+    ("Apply data retention rules", "Scheduled", "At start-up and then hourly: removes orphaned audio files, vote drafts of cancelled meetings, old notifications, expired guest codes and old email bodies."),
     ("Purge orphaned files", "Scheduled", "At start-up and then hourly, while file storage is configured: deletes stored files no document points at once their 24-hour grace period is over, and writes one audit entry with the count."),
 ]
 

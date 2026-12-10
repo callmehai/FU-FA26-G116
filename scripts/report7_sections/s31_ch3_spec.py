@@ -288,7 +288,7 @@ def sec_screens(r: Report, d3: R3Doc):
                   "user and role administration, meeting calendar/list/approval/detail, agenda, participants, personal library, meeting "
                   "documents and viewer, online room (video, screen share/chat, in-room voting), room recorder, Voice ID, transcript "
                   "and AI summary, voting, minutes editor and finalized minutes, notifications, reports, calendar sharing and time search. "
-                  "Each shows its wireframe image from docs/wireframe/screens/, a function description, the use cases it serves "
+                  "Each shows its wireframe image, a function description, the use cases it serves "
                   "and its main components. The full wireframe set and field tables of all 66 screens are in Report 3, Part III.")]
     for n, (title, img) in enumerate(SCREEN_LIST, 1):
         i = d3.heading_idx(lambda t, tt=title: t == tt, start=part3)

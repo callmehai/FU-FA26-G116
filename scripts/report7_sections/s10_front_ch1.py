@@ -201,9 +201,9 @@ def fill_ch1(r: Report):
         r.table(["As-is step", "Pain point and impact"], ASIS, [3.1, 3.2]),
         r.heading("3.2 Feasibility Study", 3),
         r.table(["Dimension", "Finding"], [
-            ("Technical", "Feasible with open-source parts. A proof of concept for the online room and Vietnamese transcription was done in the planning week (Report 2, WP 0.2). The room runs on a self-hosted LiveKit SFU (ADR-0010); transcription and speaker separation run on CPU in a small in-house worker (ADR-0026); the AI draft of the minutes runs on a local language model behind an OpenAI-compatible API (ADR-0054). The main technical risks were the first real-time media work (R01) and Vietnamese accuracy (R02)."),
-            ("Economic", "No budget; only free, open-source or student-licensed tools are used (Report 2, constraint 2). The shared test server is one AWS Lightsail instance (4 vCPU, ADR-0082) paid from the team's student credit (ADR-0003, ADR-0015); file storage uses self-hosted SeaweedFS inside the server's Docker network with a 250 GB system limit (ADR-0084). The cost to the customer is hosting only, with no per-user or per-meeting licence, unlike the subscription tools in Section 4."),
-            ("Operational", "TrustSoft already holds the meetings this system supports, and its Product Owner confirmed the scope and accepted every iteration. Staff use a web browser and sign in with email or Google, so nothing is installed. Risks: speech recognition is less accurate than large cloud models, so the transcript is always marked as machine-made and reviewed by the Secretary; recording and voice data are personal data, handled under explicit consent and deletion rules (Law 91/2025/QH15, ADR-0027)."),
+            ("Technical", "Feasible with open-source parts. A proof of concept for the online room and Vietnamese transcription was done in the planning week (Report 2, WP 0.2). The room runs on a self-hosted LiveKit SFU; transcription and speaker separation run on CPU in a small in-house worker; the AI draft of the minutes runs on a local language model behind an OpenAI-compatible API. The main technical risks were the first real-time media work (R01) and Vietnamese accuracy (R02)."),
+            ("Economic", "No budget; only free, open-source or student-licensed tools are used (Report 2, constraint 2). The shared test server is one AWS Lightsail instance (4 vCPU) paid from the team's student credit; file storage uses self-hosted SeaweedFS inside the server's Docker network with a 250 GB system limit. The cost to the customer is hosting only, with no per-user or per-meeting licence, unlike the subscription tools in Section 4."),
+            ("Operational", "TrustSoft already holds the meetings this system supports, and its Product Owner confirmed the scope and accepted every iteration. Staff use a web browser and sign in with email or Google, so nothing is installed. Risks: speech recognition is less accurate than large cloud models, so the transcript is always marked as machine-made and reviewed by the Secretary; recording and voice data are personal data, handled under explicit consent and deletion rules (Law 91/2025/QH15)."),
         ], [1.1, 5.2]),
         r.heading("3.3 Proposed (To-Be) Process Design", 3),
         r.text("The to-be process is modelled as five business flows, BF-01 to BF-05, as swimlane diagrams in "
@@ -251,8 +251,8 @@ def fill_ch1(r: Report):
                "example of the silo problem TrustCabinet removes by holding the meeting, its documents, its "
                "votes and its minutes in one record."),
         r.text("AI-eCabinet (SmartMeet) is the internal reference system the business domain is modelled on, "
-               "surveyed from its internal demo and reference source on 18/09/2026 "
-               "(docs/00-overview/04-so-sanh-ai-ecabinet.md). It is a Go modular monolith (React + TypeScript + "
+               "surveyed from its internal demo and reference source on 18/09/2026. "
+               "It is a Go modular monolith (React + TypeScript + "
                "Vite front end, OpenAPI as the single contract source) with OpenFGA as the single decision "
                "point, Postgres plus NATS and a Python AI worker (ASR, diarization, voiceprint, summarisation), "
                "headless Zitadel sign-in, PKCS#11/TPM-backed security with a hash-chained audit log, deployable "
@@ -276,16 +276,16 @@ def fill_ch1(r: Report):
              "Internal system (TrustSoft)", "Hosting only"),
         ], [1.3, 0.75, 0.8, 0.75, 0.9, 0.9, 0.9], size=8),
         r.text("Source: Report 1, Section III (survey of September 2026; commercial cells may have changed), "
-               "docs/00-overview/04-so-sanh-ai-ecabinet.md (AI-eCabinet column), and Report 1 Sections IV-V "
-               "plus ADRs (TrustCabinet column)."),
+               "the team's survey of AI-eCabinet on 18/09/2026 (AI-eCabinet column), and Report 1 Sections IV-V "
+               "(TrustCabinet column)."),
         r.text("AI-eCabinet vs TrustCabinet. TrustCabinet keeps AI-eCabinet's vocabulary and meeting life "
                "cycle (a meeting is one sitting; voting happens inside the meeting; the Chair records Adopted / "
                "Not adopted / Postponed) and the layout of its screens. It differs on purpose:"),
         r.table(["Aspect", "AI-eCabinet", "TrustCabinet", "Reason"], [
             ("Backend", "Go modular monolith", "ASP.NET Core 10, four projects (Clean Architecture)", "Course requirement; team knows C#"),
             ("Authorisation", "OpenFGA", "Role matrix with capabilities, editable at run time", "OpenFGA is too heavy for one semester"),
-            ("Calls", "No video room", "Own online room on LiveKit SFU", "Main difference (ADR-0010)"),
-            ("Sign-in", "Zitadel", "Email + password or Google", "No separate identity provider (ADR-0004)"),
+            ("Calls", "No video room", "Own online room on LiveKit SFU", "Main difference"),
+            ("Sign-in", "Zitadel", "Email + password or Google", "No separate identity provider"),
             ("Signing", "PKCS#11 / TPM", "Dropped from scope", "No HSM or USB token; PO decision 14/11/2026"),
             ("Deployment", "Air-gapped capable", "One server, Docker Compose", "Capstone scope"),
         ], [0.9, 1.3, 2.1, 2.0], size=8),
@@ -297,15 +297,14 @@ def fill_ch1(r: Report):
 
     # 5
     r.replace_until(h5, h6, [
-        r.text("Each choice is recorded as an Architecture Decision Record in docs/05-decisions."),
         r.heading("5.1 Back end and data", 3),
         r.table(["Technology", "Used for", "Why / alternative considered"], [
             ("ASP.NET Core 10 (Minimal API), C#", "REST API, SignalR hubs, background workers", "Course requirement and team skill. Alternative: Go, as in AI-eCabinet."),
-            ("EF Core 10 + Npgsql; PostgreSQL 17", "Code-first model, migrations, all business data", "Free, fits a 4 GB server. Alternative: SQL Server, rejected for RAM and image size (ADR-0003)."),
+            ("EF Core 10 + Npgsql; PostgreSQL 17", "Code-first model, migrations, all business data", "Free, fits a 4 GB server. Alternative: SQL Server, rejected for RAM and image size."),
             ("Redis 8", "Refresh tokens for sign-in, expiring by TTL", "Losing it only forces a new sign-in. Alternative: a database table."),
-            ("JWT bearer + Google sign-in", "Sessions and optional Google sign-in", "No separate identity provider (ADR-0004, ADR-0009)."),
-            ("S3-compatible storage: SeaweedFS (dev and server)", "Document, audio and file bytes", "One S3 API in Docker Compose; every byte passes through the backend, 250 GB limit (ADR-0024, ADR-0084)."),
-            ("Resend", "Invitation, change, guest OTP and reset emails, delivery results", "Delivery status is visible via webhook, unlike personal SMTP (ADR-0031)."),
+            ("JWT bearer + Google sign-in", "Sessions and optional Google sign-in", "No separate identity provider."),
+            ("S3-compatible storage: SeaweedFS (dev and server)", "Document, audio and file bytes", "One S3 API in Docker Compose; every byte passes through the backend, 250 GB limit."),
+            ("Resend", "Invitation, change, guest OTP and reset emails, delivery results", "Delivery status is visible via webhook, unlike personal SMTP."),
             ("QuestPDF, PdfPig, AngleSharp", "Minutes export, PDF page counting, HTML minutes handling", "In-process libraries; no external service."),
         ], [1.9, 2.0, 2.4], size=8),
         r.heading("5.2 Front end", 3),
@@ -314,20 +313,20 @@ def fill_ch1(r: Report):
             ("React Router 7", "Route table with capability-gated routes", "A restricted route renders the same 404 as an unknown one."),
             ("@microsoft/signalr", "Live notifications and meeting state", "Same stack as the server hub."),
             ("livekit-client, @livekit/components-react", "Online room in the browser", "Matches the self-hosted SFU."),
-            ("Lucide icons, Be Vietnam Pro", "Icons and typeface", "Light, consistent look (ADR-0012, ADR-0043)."),
+            ("Lucide icons, Be Vietnam Pro", "Icons and typeface", "Light, consistent look."),
         ], [2.2, 1.9, 2.2], size=8),
         r.heading("5.3 Real-time media, speech and AI", 3),
         r.table(["Technology", "Used for", "Why / alternative considered"], [
-            ("LiveKit server v1.13 (SFU, self-hosted)", "Audio, video, screen sharing in the room", "Proven, Apache-2.0, includes TURN. Alternative: peer-to-peer mesh, which does not scale (ADR-0010)."),
-            ("Python worker with sherpa-onnx & pyannote (CPU)", "Vietnamese speech to text, word-level speaker separation, voice vectors, MP3 playback", "Audio never leaves the team's server; pyannote refines speaker turns (ADR-0026, ADR-0095, ADR-0096)."),
+            ("LiveKit server v1.13 (SFU, self-hosted)", "Audio, video, screen sharing in the room", "Proven, Apache-2.0, includes TURN. Alternative: peer-to-peer mesh, which does not scale."),
+            ("Python worker with sherpa-onnx & pyannote (CPU)", "Vietnamese speech to text, word-level speaker separation, voice vectors, MP3 playback", "Audio never leaves the team's server; pyannote refines speaker turns."),
             ("Gipformer 1.5 (RNN-T), 3D-Speaker ERes2Net, Silero VAD, viBERT-capu", "Transcription, speaker embeddings, silence filter, punctuation", "Open licences (MIT, Apache-2.0, CC BY-SA); hashes checked at start (workers/speech)."),
-            ("Local LLM through an OpenAI-compatible API (default Ollama, qwen2.5:7b-instruct)", "AI draft of the minutes", "Runs only on the team's AI server (with fallback); external AI settings removed (ADR-0054, ADR-0063, ADR-0088)."),
+            ("Local LLM through an OpenAI-compatible API (default Ollama, qwen2.5:7b-instruct)", "AI draft of the minutes", "Runs only on the team's AI server (with fallback); external AI settings removed."),
         ], [2.1, 1.9, 2.3], size=8),
         r.heading("5.4 Delivery and quality tools", 3),
         r.table(["Tool", "Used for"], [
             ("Git, GitHub, GitHub Actions", "Version control, pull requests, CI that builds the backend with warnings as errors and runs tests"),
-            ("Docker Compose, Caddy, AWS Lightsail", "Shared test server, deployed automatically with a database backup before migration (ADR-0015, ADR-0047)"),
-            ("xUnit with a real PostgreSQL; node --test; browser runner in tests/qa", "Integration and use-case tests, front-end unit tests, browser acceptance runs"),
+            ("Docker Compose, Caddy, AWS Lightsail", "Shared test server, deployed automatically with a database backup before migration"),
+            ("xUnit with a real PostgreSQL; node --test; browser acceptance runner", "Integration and use-case tests, front-end unit tests, browser acceptance runs"),
             ("Jira (project SCRUM), Google Workspace, draw.io", "Backlog and tracking, documents, diagrams"),
         ], [2.3, 4.0], size=8),
     ])
@@ -336,13 +335,13 @@ def fill_ch1(r: Report):
     r.replace_until(h6, ch2, [
         r.text("Only what is needed to read Chapter 3 and Chapter 4."),
         r.table(["Foundation", "Meaning and use in TrustCabinet"], [
-            ("Clean Architecture (four projects)", "Dependencies point one way: Web -> Application -> Domain, and Infrastructure -> Application -> Domain. Domain holds entities and rules and references nothing; Application holds use-case services and ports; Infrastructure implements the ports. Tests enforce the direction (ADR-0064)."),
-            ("Role-based access control with capabilities", "A user has a role; a role is a set of capabilities that an administrator can edit while the system runs. The UI only hides what a user may not use; every endpoint re-checks on the server and answers 404 for a record the caller may not see, so its existence is not revealed (ADR-0007, ADR-0008)."),
+            ("Clean Architecture (four projects)", "Dependencies point one way: Web -> Application -> Domain, and Infrastructure -> Application -> Domain. Domain holds entities and rules and references nothing; Application holds use-case services and ports; Infrastructure implements the ports. Tests enforce the direction."),
+            ("Role-based access control with capabilities", "A user has a role; a role is a set of capabilities that an administrator can edit while the system runs. The UI only hides what a user may not use; every endpoint re-checks on the server and answers 404 for a record the caller may not see, so its existence is not revealed."),
             ("Meeting life cycle as a state machine", "A meeting moves through Draft, WaitingApproval, Approved or Rejected, Published, InProgress, Ended and Cancelled; every change is written to an append-only status history kept as evidence."),
-            ("Selective Forwarding Unit (SFU)", "Each participant sends one stream to a server that forwards it to the others. Upload cost stays flat per participant, unlike a peer-to-peer mesh where every client sends to every other (ADR-0010)."),
+            ("Selective Forwarding Unit (SFU)", "Each participant sends one stream to a server that forwards it to the others. Upload cost stays flat per participant, unlike a peer-to-peer mesh where every client sends to every other."),
             ("Speech pipeline", "A recording is cut by voice activity detection, transcribed by a transducer model (RNN-T), punctuated by a small BERT model, and each speech segment gets a 512-dimension speaker vector. Segments with similar vectors are grouped into \"Speaker 1, 2, 3\" (diarization)."),
-            ("Voice ID by embedding similarity", "A person who consents records a voice sample; only its encrypted vector is kept (AES-256-GCM) and consent can be withdrawn. A segment is named when its vector matches the stored one closely enough; a close match shared by two people is not named automatically (ADR-0027, ADR-0045, ADR-0050)."),
-            ("Drafting with a language model", "The model receives the meeting facts, the attendance, the agenda outcomes and the reviewed transcript with a fixed template; the output is only a draft that the Secretary edits and the Chair approves (ADR-0054)."),
+            ("Voice ID by embedding similarity", "A person who consents records a voice sample; only its encrypted vector is kept (AES-256-GCM) and consent can be withdrawn. A segment is named when its vector matches the stored one closely enough; a close match shared by two people is not named automatically."),
+            ("Drafting with a language model", "The model receives the meeting facts, the attendance, the agenda outcomes and the reviewed transcript with a fixed template; the output is only a draft that the Secretary edits and the Chair approves."),
             ("Personal data protection", "Recordings and voice vectors are personal data, and a voice used to recognise a person is sensitive biometric data under Law 91/2025/QH15. The system stores them only with consent, allows withdrawal and erasure, and keeps the models in-house."),
         ], [1.7, 4.6], size=8),
         _page_break(),

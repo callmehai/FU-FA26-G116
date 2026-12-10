@@ -102,6 +102,16 @@ def _renumber_figures(r: Report):
         first.text = CAP.sub(f"Figure {ch}.{count[ch]}:", first.text, count=1)
 
 
+def _one_page_sequence(r: Report):
+    """The template's last sectPr restarts numbering at 1; once s00 adds landscape sections before it, that
+    restart lands mid-Chapter 4. Numbering already starts at 1 by default, so drop every restart."""
+    for sp in r.body.iter(qn("w:sectPr")):
+        pg = sp.find(qn("w:pgNumType"))
+        if pg is not None and pg.get(qn("w:start")) is not None:
+            del pg.attrib[qn("w:start")]
+
+
 def fill(r: Report):
     _fix_footer(r)
     _renumber_figures(r)
+    _one_page_sequence(r)

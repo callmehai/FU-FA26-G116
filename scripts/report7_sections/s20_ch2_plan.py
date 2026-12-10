@@ -61,7 +61,7 @@ def scope(r: Report):
     els = [
         r.text("Target users: one organisation (TrustSoft) with seven human roles - System Admin, Member (Meeting Creator), "
                "Approver, Chair, Secretary, Participant and Guest (aligned with Report 3 Section I.4.1). There is no "
-               "multi-tenancy and no organisational unit (ADR-0004)."),
+               "multi-tenancy and no organisational unit."),
         r.text("In scope (Report 1 and Report 2 baseline, renumbered FE-01 to FE-15):", bold=True),
         r.table(
             ["Group", "Features"],
@@ -80,14 +80,14 @@ def scope(r: Report):
             ],
             widths_in=[1.5, 4.8],
         ),
-        r.text("Scope changes made during the project (all recorded in Report 1/2/3 Change Logs, ADRs and Jira):",
+        r.text("Scope changes made during the project (all recorded in the Report 1/2/3 Change Logs and Jira):",
                bold=True),
         *r.bullets([
             "27/09/2026: task and action-item lifecycle management removed from scope (Report 1 and Report 2 Change "
             "Logs; FE-13 to FE-15 renumbered FE-12 to FE-14 at the time).",
             "05-09/10/2026: baseline consolidation recorded in the Report 1 and Report 2 Change Logs (FE-04 to "
             "FE-07 split, then FE-04 removed; one minutes workflow per meeting; in-meeting voting with Chair conclusions).",
-            "23/10/2026 (PO): Voice ID added under its own consent (ADR-0026, ADR-0027; review council 17/10, "
+            "23/10/2026 (PO): Voice ID added under its own consent (review council 17/10, "
             "supervisor 21/10, MOM-08).",
             "14/11/2026 (PO): signing of the minutes, even a simulated signature (former UC-62, UC-63), and the "
             "Secretary's list of document comments (SCRUM-106) dropped; Chair approval issues minutes directly (Report 2 Constraint 8).",
@@ -95,9 +95,9 @@ def scope(r: Report):
             "passwords (former UC-09) and former FE-14 (account lifecycle beyond deactivation) dropped; the per-minute sign-in "
             "limit stays (SCRUM-207).",
             "25/11/2026: Reporting & Statistics renumbered FE-14 and Working Calendar & Meeting Time Search renumbered FE-15, removing the numbering gap (Report 1/2/3 Change Logs).",
-            "27/11/2026: external AI provider configuration removed; all AI summary drafts run on the team's self-hosted AI server (ADR-0088).",
-            "29/11/2026 - 03/12/2026: Internal sensitivity document rules added (Guest download blocked, downloads logged; ADR-0089), and Chair self-edited minutes approve immediately without waiting for Secretary submission (ADR-0101).",
-            "07-08/12/2026: following council review (03/12), meeting and library documents accept XLSX with in-browser sheet preview (ADR-0102, PR #614) and apply a reader-name watermark on view and download (ADR-0103, PR #615).",
+            "27/11/2026: external AI provider configuration removed; all AI summary drafts run on the team's self-hosted AI server.",
+            "29/11/2026 - 03/12/2026: Internal sensitivity document rules added (Guest download blocked, downloads logged), and Chair self-edited minutes approve immediately without waiting for Secretary submission.",
+            "07-08/12/2026: following council review (03/12), meeting and library documents accept XLSX with in-browser sheet preview and apply a reader-name watermark on view and download.",
         ]),
         r.text("Out of scope (Report 1, LI-01 to LI-12): automatic server-side recording; real-time transcription "
                "or in-meeting AI; video processing; translation and other languages; bridges to external "
@@ -119,17 +119,17 @@ def methodology(r: Report):
                "estimated from a document and had to be built early to be priced."),
         r.text("How it ran in practice. The team worked in short Jira sprints and moved "
                "each Use Case through one pipeline instead of writing all analysis first: Requirement, Business "
-               "Analyst, Backend, Frontend, BA Final Review, then Tester (docs/DEVELOPMENT_WORKFLOW.md). The "
+               "Analyst, Backend, Frontend, BA Final Review, then Tester. The "
                "backend writes the basic UC specification and sequence diagram and builds, the frontend integrates "
                "as soon as the API is usable, and the BA settles the requirement documents last, noting each "
                "deviation in the ticket. Different Use Cases sit at different stages in the same week."),
-        r.text("Control and quality. Weekly meeting with the supervisor (minutes for W1-W11 are in the repository); meetings with "
+        r.text("Control and quality. Weekly meeting with the supervisor (minutes MOM-01 to MOM-17); meetings with "
                "the Product Owner at TrustSoft for requirement decisions (18/09, 13/10, 16/10, 19/10); every change "
                "enters through a reviewed pull request, CI builds with warnings as errors and runs the tests; the "
                "test server is deployed automatically after CI."),
         r.text("Deviations from Report 2: (1) the integration branch is `app`, which became the main branch, and "
                "`main` keeps the frozen three-project demo - Report 2 described main/dev; (2) Jira sprints ran on a 1-week "
-               "cadence (1 week = 1 Sprint, docs/DEVELOPMENT_WORKFLOW.md Section 1) and were reported weekly (weekly report "
+               "cadence (1 week = 1 Sprint) and were reported weekly (weekly report "
                "W1-W6, supervisor minutes MOM-01 to MOM-15), finer than the two-week iteration budget in Report 2; "
                "(3) features overlapped across iterations (Table 2.1), which the pipeline allows; (4) AI coding assistants "
                "(Claude Code, Codex) were adopted as controlled drafting support (R* in RACI, Report 2 Section II.7, "
@@ -178,7 +178,7 @@ def assumptions(r: Report):
                 ["C2", "No budget: free, open-source or student-licensed tools only."],
                 ["C3", "Five students; other courses compete for their hours."],
                 ["C4", "Requirements and acceptance are decided by the Product Owner."],
-                ["C5", "Speech and language models run in-house (ADR-0026, ADR-0054); a CPU-only server limits model size."],
+                ["C5", "Speech and language models run in-house; a CPU-only server limits model size."],
                 ["C6", "Vietnamese only; no automatic recording; recordings and voice data are personal data under "
                        "Law 91/2025/QH15 and need consent and deletion rules."],
                 ["C7", "Fixed stack: ASP.NET Core 10, React 19 + TypeScript and Vite, PostgreSQL 17 via EF Core 10, Redis for "
@@ -209,29 +209,29 @@ def schedule(r: Report):
     rows = [
         ["Initial Planning: topic, requirement baseline, repository, architecture, feasibility",
          "W2 (14-20/09)", "W2-W3",
-         "Topic finalised 16/09 (MOM-02); TrustSoft requirements session 18/09 (MOM-03); GitHub repository initial scaffold merged 18/09 (PR #1), CI and PostgreSQL DB 19/09 (PR #3, #5).", "Team; KhanhPG (requirements); LocHD (repository)"],
+         "Topic finalised 16/09 (MOM-02); TrustSoft requirements session 18/09 (MOM-03); GitHub repository initial scaffold merged 18/09, CI and PostgreSQL DB 19/09.", "Team; KhanhPG (requirements); LocHD (repository)"],
         ["Iteration 1: sign-in, users, roles (FE-01 to FE-03)",
          "W3-W4 (to 04/10)", "W3-W4",
-         "Auth, user management, role matrix & server-side authorization merged 22-23/09 (PR #8-#10, #13, #14, #19).", "LocHD; HaiTV"],
+         "Auth, user management, role matrix & server-side authorization merged 22-23/09.", "LocHD; HaiTV"],
         ["Mock defense (first trial)", "W5-W6", "W6 (14/10)",
          "Trial defense delivered 14/10; every council comment kept as an item to fix.", "Team"],
         ["Iteration 2: meetings, agenda, participants, documents, notifications (FE-04 to FE-07, FE-13)",
          "W5-W6 (to 18/10)", "W5-W8",
-         "SLIP. Still In Progress in the W6 report (15/10); personal library & document viewing merged 23-25/10 (PR #128, #134), voting & meeting documents merged 30/10 (PR #202). See slip 1.", "HuyNQ (meeting back end); HaiTV; HuyNT (notifications)"],
+         "SLIP. Still In Progress in the W6 report (15/10); personal library & document viewing merged 23-25/10, voting & meeting documents merged 30/10. See slip 1.", "HuyNQ (meeting back end); HaiTV; HuyNT (notifications)"],
         ["Iteration 3: audio and AI processing (FE-09, FE-10)",
          "W7-W8 (to 01/11)", "W7-W11",
-         "SLIP. Recording method decided 19/10 (MOM-11); local model hosting decided 21/10 (MOM-08) with ADR-0026/ADR-0027 dated 23/10; load test merged 03/11 (PR #233); AI draft demoed 04/11 (MOM-13); hybrid recording fixes merged 13/11 (PR #330, #331); recording & transcription refactor merged 16/11 (PR #389, #390). See slip 2.", "LocHD; HuyNQ; HaiTV"],
+         "SLIP. Recording method decided 19/10 (MOM-11); local model hosting decided 21/10 (MOM-08) and recorded as team decisions on 23/10; load test merged 03/11; AI draft demoed 04/11 (MOM-13); hybrid recording fixes merged 13/11; recording & transcription refactor merged 16/11. See slip 2.", "LocHD; HuyNQ; HaiTV"],
         ["Iteration 4: online meeting room (FE-08)", "W9-W10 (to 15/11)", "W9-W11",
          "Room over LiveKit shown on 12/11 (W10); Raise Hand and the Chair's invitation to speak shown on 20/11 (W11).",
          "HaiTV; LocHD"],
         ["Iteration 5: voting and minutes (FE-11, FE-12)", "W11-W12 (to 29/11)", "W9-W11",
-         "AHEAD. AI draft shown 04/11 (MOM-13); voting, submit for approval, approve and issue shown 12/11 (MOM-14); PO dropped signing on 14/11 (Report 2 Constraint 8); Chair direct approval on self-edit added 03/12 (ADR-0101, PR #613).", "KhanhPG (UC); LocHD; HuyNQ"],
+         "AHEAD. AI draft shown 04/11 (MOM-13); voting, submit for approval, approve and issue shown 12/11 (MOM-14); PO dropped signing on 14/11 (Report 2 Constraint 8); Chair direct approval on self-edit added 03/12.", "KhanhPG (UC); LocHD; HuyNQ"],
         ["Iteration 6: reporting and working calendar (FE-14, FE-15)", "W13-W14 (to 13/12)", "W10-W12",
-         "Reporting spec & BE/FE with Excel export (SCRUM-38) merged 09-10/11 (PR #307, #310, #314); calendar sharing & slot search (FE-15) built in W10-W12; 40 pds allocated across FE-14/15 and hardening (Report 2, 08/12).", "LocHD; HaiTV"],
+         "Reporting spec & BE/FE with Excel export (SCRUM-38) merged 09-10/11; calendar sharing & slot search (FE-15) built in W10-W12; 40 pds allocated across FE-14/15 and hardening (Report 2, 08/12).", "LocHD; HaiTV"],
         ["Second council review & Round 1 test suites", "W12", "W12-W13",
          "Supervisor on 04/11: last gate before defense. Round 1 UT/IT/ST/NFRs executed and recorded 21-27/11 (Reports 5.0-5.4); 2 reviewer feedback responses collected 27/11 (Report 5.5).", "Team; HuyNT (QA)"],
         ["Deployment: acceptance, stabilisation, Reports 5.5, 6, 7, presentation (14-27/12)",
-         "W15-W16", "In progress", "Full live demo rehearsed on seeded data (20/11); First Defense 1.1 build released 03/12/2026 (git tag v1.0.0 at 65a059e6); Round 2 tests executed 07/12 (Reports 5.1-5.3); UAT-01..UAT-08 Passed 09/12/2026 and PO signed off Accepted (Report 5.5 v1.3); W13 minutes (MOM-17) and Reports 1-6 updated.",
+         "W15-W16", "In progress", "Full live demo rehearsed on seeded data (20/11); First Defense 1.1 build released 03/12/2026 (git tag v1.0.0); Round 2 tests executed 07/12 (Reports 5.1-5.3); UAT-01..UAT-08 Passed 09/12/2026 and PO signed off Accepted (Report 5.5 v1.3); W13 minutes (MOM-17) and Reports 1-6 updated.",
          "HuyNT (acceptance); KhanhPG (reports); team"],
     ]
     els = [
@@ -265,7 +265,7 @@ def risks(r: Report):
          "Materialised in part: a 7B local model leaves blanks on long transcripts; summary is per agenda item "
          "and editable, a person approves (LocHD)."],
         ["R03", "Where the speech and language models run", "Low / High",
-         "Decided in-house (ADR-0026); model behind one internal interface.",
+         "Decided in-house; model behind one internal interface.",
          "Mitigated: model on a team machine behind an OpenAI-compatible API; the app works with the worker off."],
         ["R04", "Too many features for five members in fifteen weeks", "High / High",
          "Must-have / should-have split, re-plan on actual effort.",
@@ -278,7 +278,7 @@ def risks(r: Report):
          "Keep each comment as a ticket; supervisor demo each week.",
          "Mitigated in review prep: first-review items addressed; Reports 1-6 updated per supervisor/council review; formal defense pending."],
         ["R07 (new)", "Voice data and recordings are personal data", "Medium / High",
-         "Consent before recording and before Voice ID, encrypted voice samples, deletion on withdrawal (ADR-0027).",
+         "Consent before recording and before Voice ID, encrypted voice samples, deletion on withdrawal.",
          "Mitigated in design; verified in Chapter 5."],
     ]
     els = [

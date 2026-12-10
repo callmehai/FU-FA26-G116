@@ -39,6 +39,7 @@ LEFTOVER = [
 
 PS = r"""
 param([string]$Path,[string]$Update)
+[Console]::OutputEncoding = [Text.Encoding]::UTF8  # keep the en dash of "Chapter 5 – ..."
 $w = New-Object -ComObject Word.Application
 $w.Visible = $false
 $w.DisplayAlerts = 0
@@ -64,7 +65,7 @@ def word(path: Path, update: bool):
         out = subprocess.run(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", f.name,
              "-Path", str(path), "-Update", "1" if update else "0"],
-            capture_output=True, text=True, timeout=300)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     finally:
         Path(f.name).unlink(missing_ok=True)
     pages, toc = None, []

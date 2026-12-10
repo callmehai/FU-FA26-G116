@@ -100,7 +100,7 @@ def fill_architecture(r: Report):
                  "Refresh tokens and password-reset tokens only, expiring by TTL. Losing it only signs users out."),
                 ("Data", "Object storage and server volume",
                  "Meeting documents and personal library on S3-compatible SeaweedFS inside the Docker network (250 GB "
-                 "limit, ADR-0084); audio recordings and MP3 playback copies on a server disk volume, erased after the retention period."),
+                 "limit); audio recordings and MP3 playback copies on a server disk volume, erased after the retention period."),
                 ("External", "LiveKit SFU (self-hosted), speech worker, local language model",
                  "Call rooms; Vietnamese transcription, speaker separation and voice vectors; AI draft of the minutes. "
                  "See section 5."),
@@ -159,11 +159,10 @@ def fill_database(r: Report):
     anchor = _keep_figures(r, h)
     els = [
         r.text("The database is PostgreSQL 17 through EF Core 10, code-first: the model is C# code and the schema comes "
-               "from migrations; nobody edits the schema by hand. The target model has 36 business entities (AiProviderSetting "
-               "was removed in ADR-0088), four join tables (MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, "
-               "DocumentReadConfirmation) and technical tables such as GuestVerificationChallenge "
-               "(40 tables in the table-format ERD, with 35 entities and 4 join tables; MeetingInvitationDispatch was "
-               "removed from the diagram in PR #625). The full per-table description with columns is in Report 4, section I.3; "
+               "from migrations; nobody edits the schema by hand. The schema has 41 tables: 35 business entities, four join tables "
+               "(MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, DocumentReadConfirmation) and two technical tables, "
+               "GuestVerificationChallenge (guest one-time codes) and MeetingInvitationDispatch (the outgoing invitation queue). "
+               "Figure 4.8 draws 40 of them; the invitation queue is technical and left out of the diagram. The full per-table description with columns is in Report 4, section I.3; "
                "this section states the conventions that apply across the model, then describes each core table in detail."),
         r.text("General conventions", bold=True),
         r.table(
@@ -171,7 +170,7 @@ def fill_database(r: Report):
             [
                 ("Keys", "Guid.CreateVersion7(): time-ordered, so inserts stay index-friendly and ids need no round trip."),
                 ("Enums", "Stored as strings, readable in the database and safe against reordering of the enum."),
-                ("Users", "Deactivated, never deleted, so historical records stay attributable (ADR-0049)."),
+                ("Users", "Deactivated, never deleted, so historical records stay attributable."),
                 ("E-mail", "citext column with a unique index: case-insensitive sign-in without lower-casing in queries."),
                 ("Concurrency and uniqueness", "Rules the application depends on are enforced by the database: filtered unique "
                  "indexes (one Chair per meeting, one open vote per meeting, one open speaking request per person) and "
@@ -179,21 +178,20 @@ def fill_database(r: Report):
                 ("Evidence", "MeetingStatusHistory and the audit log are append-only: the application never updates or deletes a row."),
                 ("Migrations", "A migration that reached the main branch is immutable and corrected by a new one. "
                  "Outside Development the app never migrates at start-up; the deploy runs TrustCabinet.Web.dll --migrate "
-                 "after a pg_dump backup (ADR-0047)."),
+                 "after a pg_dump backup."),
             ],
             [1.6, 4.7]),
-        r.text("Core tables in detail (14 groups; full column list: Report 4, section I.3; attribute "
-                "reference: docs/02-design/02-erd.md)", bold=True),
+        r.text("Core tables in detail (14 groups; full column list: Report 4, section I.3)", bold=True),
         r.table(
             ["Table(s)", "Purpose, key columns and integrity rules"],
             [
                 ("users, roles, role_capabilities",
                  "Access. User: FullName, Email (citext, unique, case-insensitive sign-in), PasswordHash "
                  "(nullable for Google-only accounts), RoleId, IsActive. Users are deactivated, never deleted. "
-                 "Roles are data (ADR-0008); three built-in roles have fixed ids; capabilities are checked per "
+                 "Roles are data; three built-in roles have fixed ids; capabilities are checked per "
                  "request, not stored on the token beyond claims."),
                 ("meetings",
-                 "One row per session (ADR-0013): Title, Status (Draft..Cancelled), Sensitivity, Mode, Location, "
+                 "One row per session: Title, Status (Draft..Cancelled), Sensitivity, Mode, Location, "
                  "OnlineLink, PlannedStartTime/PlannedEndTime, ActualStartedAt/ActualEndedAt, cancellation fields, "
                  "CreatedById, AssignedApproverId. No MeetingSession table."),
                 ("meeting_status_history",
@@ -214,15 +212,15 @@ def fill_database(r: Report):
                  "Immutable file objects + personal library. StoredFile: StorageKey (SeaweedFS S3 object), OriginalFileName, "
                  "ContentType (from content, PDF/DOCX/XLSX), ByteSize, ContentSha256, PageCount (PDF only), UploadedById/At, "
                  "PurgedAt. Document: OwnerId, FolderId (null = library root), StoredFileId, FileName. Folder: OwnerId, "
-                 "ParentId (max 5 levels), MeetingId for auto-created upload folders. No versioning (ADR-0018); "
-                 "an orphan-file job purges unreferenced objects; total system quota 250 GB (ADR-0084)."),
+                 "ParentId (max 5 levels), MeetingId for auto-created upload folders. No versioning; "
+                 "an orphan-file job purges unreferenced objects; total system quota 250 GB."),
                 ("meeting_documents (+ meeting_document_agenda_items), document_comments",
                  "Meeting's view of files. MeetingDocument: MeetingId, StoredFileId, DocumentId (nullable source row, "
                  "SetNull), FileName, AddedBy/At, RemovedAt/By (soft remove); unique (MeetingId, StoredFileId) while "
                  "active. Join table links one file to many agenda items. DocumentComment: MeetingDocumentId, exactly "
                  "one of AuthorId (member) / GuestInvitationId, PageNumber, Body, IsResolved; one reply level (BR-317)."),
                 ("voting_sessions, voting_options (+ vote_eligible_voters, vote_documents)",
-                 "One vote per meeting, open only while InProgress (ADR-0014). Session: Title, IsAnonymous, "
+                 "One vote per meeting, open only while InProgress. Session: Title, IsAnonymous, "
                  "EligibleRoles (Chair/Secretary/Member/Guest), Status (Draft/Open/Closed), OpenedAt/ClosedAt, "
                  "EligibleCount frozen at open, Conclusion (Passed/NotPassed/Deferred) + ConcludedBy/At. Option: "
                  "Position, Label, BallotCount tally. Filtered unique index allows one Open vote per meeting. "
@@ -244,16 +242,16 @@ def fill_database(r: Report):
                  "suggestion (SuggestedUserId + score) apart from assignment (AssignedUserId or AssignedGuestId). "
                  "SpeechClip: one spoken sentence with its audio for replay, exactly one of SpeakerId/GuestInvitationId."),
                 ("meeting_minutes",
-                 "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML, ADR-0055), Status "
+                 "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML), Status "
                  "(Draft/WaitingApproval/Rejected/Issued/Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, IssuedAt, "
                  "RejectionReason (max 2,000), ReturnedBy/At, SupersedesId (correction points at the replaced "
                  "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision; Chair self-edits "
-                 "approve immediately (ADR-0101)."),
+                 "approve immediately."),
                 ("meeting_summaries",
                  "AI draft loop. MeetingSummary: one row per meeting doubling as the job queue "
                  "(RequestedBy/At, Status Queued/Running/Ready/Failed, ErrorMessage, GeneratedAt), Content (JSON of "
                  "the three fixed sections), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's AI "
-                 "server (AiProviderSetting removed per ADR-0088)."),
+                 "server; the external AI provider setting was removed on 27/11/2026."),
                 ("notifications, email_messages",
                  "Notifications: UserId (exactly one owner), MeetingId (nullable context), TargetType/TargetId "
                  "(API builds the action URL; routes are not stored), ReadAt (null = unread), DeduplicationKey "
@@ -285,7 +283,7 @@ def fill_functional(r: Report):
         H("3.1 Class Diagram", 3),
         r.text("Representative class diagrams covering the main domains: Meeting Management (FE-04), Document Management (FE-07), "
                "Online Meeting Room (FE-08), Transcription & Voice ID (FE-10), Voting (FE-11) and Meeting Minutes (FE-12). "
-               "Sources: docs/07-classdiagram/*.drawio.png (entities per docs/02-design/02-erd.md)."),
+               "Source: Report 4, Part I."),
         *r.figure(4, CLASS_FE04, "Class Diagram of FE-04 Meeting Management"),
         *r.figure(4, CLASS_FE07, "Class Diagram of FE-07 Document Management"),
         *r.figure(4, CLASS_FE08, "Class Diagram of FE-08 Online Meeting Room"),
@@ -307,7 +305,7 @@ def fill_functional(r: Report):
                 ("MinutesEndpoints (Web)", "REST routes: GET+POST on meetings/{id}/minutes (read, build), PUT (save), POST /submit, /approve, /reject (return UC-74), "
                  "/corrections, read one revision, /export. Re-authorises the caller on every route."),
                 ("MinutesTemplate / MinutesRenderer (Application)", "Builds the draft content from agenda, conclusions, vote "
-                 "results and the Secretary's notes; sanitises saved HTML against a fixed allow-list (ADR-0055) and "
+                 "results and the Secretary's notes; sanitises saved HTML against a fixed allow-list and "
                  "renders the Word/PDF export."),
                 ("Notification, EmailMessage, AuditLogEntry", "In-app notification saved with each state change and "
                  "pushed by the dispatcher; email outbox; issue and Internal/Secret downloads are written to the append-only audit log (BR-010)."),
@@ -317,7 +315,7 @@ def fill_functional(r: Report):
         r.text("Representative interaction flows across guest verification, meeting approval, document upload, online room join, "
                "AI summary, in-meeting voting and the minutes approval loop, condensed from Report 4, Part II. Only the Chair "
                "and the Secretary see a minutes revision before it is issued (BR-131, BR-139); everyone entitled to read the "
-               "meeting sees it once issued. The full set of sequence diagrams across all 15 features stays in Report 4 and docs/06-sequencediagram/."),
+               "meeting sees it once issued. The full set of sequence diagrams across all 15 features stays in Report 4."),
         *r.figure(4, SEQ_UC04, "Sequence Diagram of UC-04 Access Meeting via Guest Invitation"),
         *r.figure(4, SEQ_UC18, "Sequence Diagram of UC-18 Review Meeting Approval"),
         *r.figure(4, SEQ_UC36A, "Sequence Diagram of UC-36a Upload Documents to Meeting"),
@@ -334,10 +332,10 @@ def fill_functional(r: Report):
                 ("2. Generate draft (UC-70)", "Secretary (or Chair) builds the draft from the meeting records (agenda conclusions, vote "
                  "results, Secretary's notes) and the current AI draft (UC-58 to UC-61).", "Draft created (RevisionNumber 1, or kept); BuiltFromDraftAt recorded."),
                 ("3. Edit and save (UC-71)", "Secretary (or Chair) edits the rich text and saves as often as needed; the server keeps "
-                 "only the allow-listed HTML (ADR-0055).", "Stays Draft (or Rejected); only Draft or Rejected revisions are editable."),
+                 "only the allow-listed HTML.", "Stays Draft (or Rejected); only Draft or Rejected revisions are editable."),
                 ("4. Submit (UC-72)", "Secretary sends the revision to the Chair; the Chair is notified.",
                  "Draft/Rejected becomes WaitingApproval; SubmittedBy/At recorded."),
-                ("5a. Approve and issue (UC-73)", "Chair approves (or creates/edits directly and approves immediately per ADR-0101); "
+                ("5a. Approve and issue (UC-73)", "Chair approves (or creates/edits directly and approves immediately); "
                  "earlier issued revisions become Superseded; readers are notified in-app and by email and the issue is audited (BR-010).",
                  "Becomes Issued immediately; IssuedAt and ApprovedBy/At recorded; content locked."),
                 ("5b. Return (UC-74)", "Chair returns the revision with a reason; the Secretary is notified.",
@@ -348,7 +346,7 @@ def fill_functional(r: Report):
             [1.2, 2.9, 2.2]),
         r.text("Key design decisions", bold=True),
         *r.bullets([
-            "One approver: only the Chair issues or returns; the Secretary submits, and Chair self-edits approve immediately without waiting for submission (ADR-0101).",
+            "One approver: only the Chair issues or returns; the Secretary submits, and Chair self-edits approve immediately without waiting for submission.",
             "Issued text is immutable: a correction is a new revision with SupersedesId, so what was issued at the time "
             "survives as evidence (BR-138).",
             "Draft confidentiality: until issued, a revision is visible only to the Chair and the Secretary (BR-131, BR-139).",
@@ -356,7 +354,7 @@ def fill_functional(r: Report):
             "Export (Word/PDF) renders the locked issued content through MinutesRenderer; Internal downloads are audited and Secret downloads are blocked (BR-010, BR-132).",
         ]),
         H("3.3 Key State Machine Diagrams", 3),
-        r.text("Five core business lifecycles govern the system end to end (source: docs/10-statemachine/): Meeting, "
+        r.text("Five core business lifecycles govern the system end to end: Meeting, "
                "Agenda Item, in-meeting Voting, AI Meeting Summary, and Meeting Minutes revisions."),
         *r.figure(4, SM_MEETING, "State Machine Diagram of Meeting Lifecycle (SM-01)"),
         *r.figure(4, SM_AGENDA, "State Machine Diagram of Agenda Item Lifecycle (SM-02)"),
@@ -383,12 +381,12 @@ def fill_nfr(r: Report):
             [
                 ("Sign-in methods", "Email and password, or Google. Google: the browser obtains a Google ID token and sends it "
                  "to the back-end, which verifies it against Google's signing keys and links it to the existing account with the "
-                 "same email on first use (ADR-0009). No separate identity provider."),
+                 "same email on first use. No separate identity provider."),
                 ("Password storage", "ASP.NET Core PasswordHasher: PBKDF2-HMAC-SHA512, 210,000 iterations, random salt per "
                  "password; parameters are embedded in the hash so old hashes stay verifiable."),
                 ("Access token", "JWT signed with HMAC-SHA256, issuer and audience TrustCabinet, 15 minutes, no clock skew. "
                  "Claims: user id, token id (jti), email, name and one claim per capability. There is no role claim, because "
-                 "nothing authorises on the role name (ADR-0008). Kept in browser memory only; localStorage holds just a "
+                 "nothing authorises on the role name. Kept in browser memory only; localStorage holds just a "
                  "\"signed in\" marker."),
                 ("Refresh token", "256-bit random opaque string, 7 days, sent only in the cookie tc_refresh_token with "
                  "HttpOnly, Secure, SameSite=Strict and Path=/api/auth, so JavaScript (and an XSS) cannot read it and other "
@@ -410,15 +408,15 @@ def fill_nfr(r: Report):
             ["Aspect", "Decision"],
             [
                 ("Model", "Role to capabilities (role_capabilities). The back-end checks capabilities, not role names, through "
-                 "RequireCapability on every endpoint group. The administrator edits the matrix at run time (ADR-0007); a change "
-                 "does not sign users out (ADR-0022, ADR-0023) and is pushed to connected browsers."),
+                 "RequireCapability on every endpoint group. The administrator edits the matrix at run time; a change "
+                 "does not sign users out and is pushed to connected browsers."),
                 ("Two layers", "System role (what screens and functions a person may use) is independent of the meeting role "
                  "Chair, Secretary, Member (what they may do in one meeting) and of the guest, who acts as a Member only inside "
                  "the invited meeting."),
                 ("Row-level access", "List endpoints filter rows on the server by participation, sensitivity and meeting role "
                  "(MeetingAudience, read policies); a record the caller may not see never reaches the browser. Documents follow "
-                 "the right to view the meeting (ADR-0020); Internal sensitivity blocks Guest downloads and Secret blocks all downloads (ADR-0089). "
-                 "Meeting document previews carry a reader-name overlay and downloaded copies embed the reader's name and timestamp watermark (ADR-0103)."),
+                 "the right to view the meeting; Internal sensitivity blocks Guest downloads and Secret blocks all downloads. "
+                 "Meeting document previews carry a reader-name overlay and downloaded copies embed the reader's name and timestamp watermark."),
                 ("403 or 404", "401 when not signed in; 403 for a missing capability on a fixed endpoint; 404 for one specific "
                  "resource the caller may not read, so its existence is not confirmed; a restricted UI route renders the same "
                  "404 as an unknown URL."),
@@ -439,9 +437,9 @@ def fill_nfr(r: Report):
                  "Sample audio is encrypted the same way. Stored nowhere else.", "Between the back-end and the speech worker only; the worker stores nothing."),
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
                  "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account ends "
-                 "Voice ID (ADR-0049). Recordings and speech clips are erased after the retention period.", "-"),
-                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX).", "Streamed through the API after the access check; Secret documents are view-only, Internal downloads are audited, and meeting document views/downloads carry a reader watermark (ADR-0103)."),
-                ("Media", "Recordings and lightweight MP3 playback copies (ADR-0094) on a server volume.", "WebRTC (DTLS-SRTP) between browser and LiveKit."),
+                 "Voice ID. Recordings and speech clips are erased after the retention period.", "-"),
+                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX).", "Streamed through the API after the access check; Secret documents are view-only, Internal downloads are audited, and meeting document views/downloads carry a reader watermark."),
+                ("Media", "Recordings and lightweight MP3 playback copies on a server volume.", "WebRTC (DTLS-SRTP) between browser and LiveKit."),
             ],
             [1.4, 3.1, 1.8]),
         H("4.1.4 Input Validation Strategy", 4),
@@ -452,14 +450,14 @@ def fill_nfr(r: Report):
                 ("Endpoint and service", "The endpoint binds the request; the Application service validates every rule and answers "
                  "with an MSGnn code from one catalogue (a test fails on a code that is not catalogued)."),
                 ("Persistence", "EF Core parameterised queries; check constraints, unique indexes and foreign keys back every business invariant."),
-                ("Uploads", "File type decided from the content, page count read by a PDF inspector, size and storage quota checked (ADR-0034)."),
-                ("Rich text", "Minutes are HTML from an editor; the server filters every write against a fixed allow-list and returns the cleaned text (ADR-0055)."),
+                ("Uploads", "File type decided from the content, page count read by a PDF inspector, size and storage quota checked."),
+                ("Rich text", "Minutes are HTML from an editor; the server filters every write against a fixed allow-list and returns the cleaned text."),
                 ("Rate limiting", "Authentication endpoints, see 4.1.1."),
             ],
             [1.6, 4.7]),
         H("4.1.5 Security Headers", 4),
         r.text("TrustCabinet is same-origin: the front-end is served by the same host as the API, so CORS is not enabled. "
-               "On the test server Caddy adds these headers to every response, /rtc included (deploy/Caddyfile). Local "
+               "On the test server Caddy adds these headers to every response, /rtc included. Local "
                "development has none."),
         r.table(
             ["Header", "Value", "Purpose"],
@@ -493,8 +491,8 @@ def fill_nfr(r: Report):
             ],
             [1.7, 4.6]),
         H("4.2.3 Scaling Approach", 4),
-        r.text("Current deployment is one Lightsail machine (4 vCPU, ADR-0082) running all Compose services; scale-out is "
-               "not implemented. Earlier load checks were measured with tests/load on the 2 vCPU / 4 GB server (3 Nov 2026):"),
+        r.text("Current deployment is one Lightsail machine (4 vCPU) running all Compose services; scale-out is "
+               "not implemented. Earlier load checks were measured with the team's load-test scripts on the 2 vCPU / 4 GB server (3 Nov 2026):"),
         r.table(
             ["Aspect", "Measured or designed behaviour"],
             [
@@ -522,27 +520,27 @@ def fill_other(r: Report):
         r.table(
             ["System", "Used for", "Design", "When it is down"],
             [
-                ("LiveKit (self-hosted SFU, WebRTC)", "Call rooms, audio and video (ADR-0010)",
+                ("LiveKit (self-hosted SFU, WebRTC)", "Call rooms, audio and video",
                  "Back-end creates rooms and issues 10-minute access tokens through LiveKit's server API; signalling "
                  "passes Caddy at /rtc, media goes straight to ports 7881/7882; a worker reconciles rooms every 30 s.",
                  "Call endpoints answer 503; the rest of the system works."),
-                ("Speech worker (Python, sherpa-onnx & pyannote, CPU)", "Vietnamese transcription, word-level speaker separation, voice vectors (ADR-0026, ADR-0095, ADR-0096)",
-                 "In-house HTTP service with an API key, reached over the Docker network or Tailscale (ADR-0036); keeps no data and "
+                ("Speech worker (Python, sherpa-onnx & pyannote, CPU)", "Vietnamese transcription, word-level speaker separation, voice vectors",
+                 "In-house HTTP service with an API key, reached over the Docker network or Tailscale; keeps no data and "
                  "calls no outside AI. Transcription runs one recording at a time; pyannote refines speaker turns per word.",
                  "Transcription and Voice ID answer 503 / MSG312; browsers keep and resend the speech clips."),
-                ("Local language model", "AI draft of the minutes (ADR-0054, ADR-0088)",
+                ("Local language model", "AI draft of the minutes",
                  "OpenAI-compatible chat completions API served exclusively by the team's own AI machine (for example Ollama) over Tailscale; "
-                 "transcript cut per agenda item, temperature 0, spoken numbers converted and conclusions/speakers verified by code (ADR-0097, ADR-0098); "
-                 "output is always labelled as AI and visible only to the Chair and Secretary until approved; a second local machine is the fallback (ADR-0063).",
+                 "transcript cut per agenda item, temperature 0, spoken numbers converted and conclusions/speakers verified by code; "
+                 "output is always labelled as AI and visible only to the Chair and Secretary until approved; a second local machine is the fallback.",
                  "Draft button reports an error; the rest works."),
-                ("Resend (email API)", "Invitations, reminders, password reset (ADR-0031)",
+                ("Resend (email API)", "Invitations, reminders, password reset",
                  "Outbox table with de-duplication key; a worker sends with retry (8 attempts, 60 s apart); a signed webhook "
                  "returns delivery status. SMTP is available as an alternative provider.",
                  "Mail waits in the outbox and is retried."),
-                ("SeaweedFS (S3 API)", "Meeting documents and personal library (ADR-0024, ADR-0084)",
+                ("SeaweedFS (S3 API)", "Meeting documents and personal library",
                  "Self-hosted S3-compatible object store running inside the Docker network on both dev and staging servers (250 GB quota).",
                  "Upload and download answer 503 / MSG166."),
-                ("Google Identity Services", "Sign-in with Google (ADR-0009)", "ID token verified by the back-end; allowed in the CSP.", "Password sign-in still works."),
+                ("Google Identity Services", "Sign-in with Google", "ID token verified by the back-end; allowed in the CSP.", "Password sign-in still works."),
             ],
             [1.3, 1.3, 2.5, 1.2]),
         H("5.2 Background Processing and Data Retention", 3),
@@ -552,8 +550,8 @@ def fill_other(r: Report):
                 ("NotificationWorker / email delivery", "Creates due reminders and sends the outbox."),
                 ("TranscriptionWorker, SummaryWorker, CombinedRecordingWorker", "Queues for the speech worker, the language model and the mix of a hybrid meeting into one recording."),
                 ("CallRoomJanitor", "Reconciles call rooms with LiveKit every 30 s."),
-                ("MeetingOverdueWorker", "Cancels a Published meeting nobody started 24 h after its planned start and ends a forgotten InProgress one (ADR-0032, ADR-0062)."),
-                ("RecordingRetentionWorker and periodic clean-up", "Erases recordings and speech clips after the retention period; read notifications after 90 days, others after 180; email bodies after 30 days; orphan files after a 24 h grace (ADR-0067)."),
+                ("MeetingOverdueWorker", "Cancels a Published meeting nobody started 24 h after its planned start and ends a forgotten InProgress one."),
+                ("RecordingRetentionWorker and periodic clean-up", "Erases recordings and speech clips after the retention period; read notifications after 90 days, others after 180; email bodies after 30 days; orphan files after a 24 h grace."),
             ],
             [2.3, 4.0]),
     ]
