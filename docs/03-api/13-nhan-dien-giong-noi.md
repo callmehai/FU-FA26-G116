@@ -139,13 +139,15 @@ Thu và xoá ghi nhật ký với `scope: "proxy"`, `meetingId: null`.
 {
   "userId": "…", "fullName": "Nguyễn Văn A", "consented": true, "canCollect": true,
   "maxSamples": 5,
+  "purpose": "Nhận ra người phát biểu …", "controller": "Nhóm đồ án SEP490-G116, …",
   "samples": [ { "id": "…", "createdAt": "…", "speechMs": 9100, "playable": true,
                  "meetingId": null, "meetingTitle": null, "collectedByName": "Lê Thư Ký" } ]
 }
 ```
 
 `consented`: đồng ý hiện có là theo thông báo 1.4 trở lên. `canCollect`: đã đồng ý, hoặc chưa từng có đồng ý nào (người thu
-đồng ý thay được, ADR-0104), và chưa đủ 5 mẫu. (`maxSamplesPerCollector`
+đồng ý thay được, ADR-0104), và chưa đủ 5 mẫu. `purpose`, `controller`: thông báo hiện hành, như ở `GET /api/me/voice`; FE
+hiện cho người thu đọc cho người chưa đồng ý nghe trước khi tick. (`maxSamplesPerCollector`
 đã bỏ cùng giới hạn 5 mẫu mỗi người thu, ADR-0075.) `samples`: **mọi** mẫu thu hộ của người đó, trong cuộc họp (`meetingId`, `meetingTitle` có giá trị) và
 ngoài cuộc họp, ai thu cũng hiện. Không gồm mẫu người đó tự thu.
 

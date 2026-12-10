@@ -1133,7 +1133,7 @@ internal sealed class T1Meetings(FakeMeetingRepository inner) : IMeetingReposito
         accounts.Users.Add(new User { Id = person, FullName = "Người được thu", Email = "nt@trustcabinet.local", IsActive = true });
         var log = new T1Logger<VoiceCollectionService>();
         var service = new VoiceCollectionService(repository, notifications, uow, embedder, protector, audit,
-            new FixedClock(Now), accounts, log);
+            new FixedClock(Now), accounts, Options.Create(new VoiceIdOptions()), log);
         return new(repository, notifications, uow, embedder, protector, audit, accounts, log, service, collector, person);
     }
 

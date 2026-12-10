@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Audit;
 using TrustCabinet.Application.Notifications;
@@ -33,7 +34,7 @@ namespace TrustCabinet.Application.VoiceId;
 /// </summary>
 public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotificationRepository notifications,
     IUnitOfWork unitOfWork, IVoiceEmbedder embedder, IVoiceprintProtector protector, IAuditService audit, TimeProvider clock,
-    ICallerAccountQuery callers, ILogger<VoiceCollectionService> logger)
+    ICallerAccountQuery callers, IOptions<VoiceIdOptions> options, ILogger<VoiceCollectionService> logger)
     : IVoiceCollectionService
 {
     private const string NotificationTargetType = "VoiceSample";
@@ -63,6 +64,7 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
                 var samples = await repository.ListProxySamplesAsync(userId, token);
                 return new(Data: new PersonVoiceCollectionView(userId, person.FullName, consented,
                     mayCollect && !VoiceIdRules.ProxyFull(samples), VoiceIdRules.MaxProxySamples,
+                    VoiceIdRules.Purpose, options.Value.Controller,
                     [.. samples.Select(s => new ProxySampleView(s.Id, s.CreatedAt, s.SpeechMs, s.AudioCiphertext is not null,
                         s.MeetingId, s.Meeting?.Title, s.CollectedBy?.FullName ?? ""))]));
             }, ct);

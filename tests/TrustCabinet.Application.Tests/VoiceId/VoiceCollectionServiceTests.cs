@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Tests.Fakes;
 using TrustCabinet.Application.VoiceId;
@@ -34,7 +35,8 @@ public sealed class VoiceCollectionServiceTests
     }
 
     private VoiceCollectionService Service() => new(_repository, _notifications, _unitOfWork, _embedder,
-        new FakeVoiceprintProtector(), _audit, new FixedClock(Now), _accounts, NullLogger<VoiceCollectionService>.Instance);
+        new FakeVoiceprintProtector(), _audit, new FixedClock(Now), _accounts,
+        Options.Create(new VoiceIdOptions { Controller = "Nhóm vận hành" }), NullLogger<VoiceCollectionService>.Instance);
 
     private Task<VoiceOutcome> Collect(bool personAgreed = true)
         => Service().AddForPersonAsync(_collector, _person, new MemoryStream([1, 2, 3]), "audio/webm", personAgreed);
@@ -133,7 +135,10 @@ public sealed class VoiceCollectionServiceTests
     [Fact]
     public async Task ADR_0104_a_person_who_never_agreed_is_agreed_for_with_the_confirmed_take_under_the_lock()
     {
-        Assert.True(Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data).CanCollect);
+        var view = Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data);
+        Assert.True(view.CanCollect);
+        // The notice the collector reads to them first.
+        Assert.Equal((VoiceIdRules.Purpose, "Nhóm vận hành"), (view.Purpose, view.Controller));
 
         Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
 

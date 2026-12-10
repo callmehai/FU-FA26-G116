@@ -39,7 +39,7 @@ quyền "Thu giọng mẫu hộ", nên bước này chặn đúng việc quyền
    ý điều khoản Voice ID; rút đồng ý bất cứ lúc nào ở *Giọng nói của tôi*, rút thì mọi giọng mẫu bị xoá. Lần đầu đăng nhập,
    họ thấy Voice ID đang bật và mẫu thu hộ trong danh sách của mình.
 7. `GET /api/users/{userId}/voice-collection`: `consented` giữ nghĩa cũ (đang đồng ý 1.4 trở lên); `canCollect` đổi thành
-   "đã đồng ý, hoặc chưa từng có đồng ý, và chưa đủ 5 mẫu". FE hiện nút Thu theo `canCollect` nên không cần đổi để chạy.
+   "đã đồng ý, hoặc chưa từng có đồng ý, và chưa đủ 5 mẫu", và thêm `purpose`, `controller` của thông báo hiện hành.
 
 ## Nghĩa vụ theo Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP
 
@@ -51,9 +51,9 @@ quyền "Thu giọng mẫu hộ", nên bước này chặn đúng việc quyền
 - **Im lặng không phải đồng ý** (Điều 9 khoản 4 điểm d): không có ô tick sẵn; người thu phải tick cho từng lần thu.
 - **Người đã được hỏi**: ai đã từng có đồng ý (đã rút, đồng ý bản cũ, hoặc bị kết thúc khi vô hiệu hoá) không bị đồng ý thay
   (điểm 2). Đồng ý thay chỉ mở cho người chưa từng được hệ thống hỏi.
-- **Đọc đúng thông báo**: người thu phải đọc hoặc giải thích mục đích ở thông báo hiện hành cho người được thu trước khi tick.
-  Hộp thoại thu hộ hiện chỉ ghi "đồng ý cho thu giọng mẫu lần này"; nên đổi thành câu nhắc cả điều khoản Voice ID (việc của FE,
-  xem Hệ quả).
+- **Đọc đúng thông báo**: `GET /api/users/{userId}/voice-collection` trả `purpose` và `controller` của thông báo hiện hành.
+  Với người chưa đồng ý, hộp thoại thu hộ hiện đủ thông báo (như ô đồng ý ở *Giọng nói của tôi*) kèm câu "Đọc cho *tên* nghe
+  điều khoản Voice ID", và ô tick đổi thành "Đã đọc điều khoản, *tên* đồng ý dùng Voice ID và cho thu giọng mẫu lần này".
 
 ## Hệ quả
 
@@ -62,9 +62,8 @@ quyền "Thu giọng mẫu hộ", nên bước này chặn đúng việc quyền
   1.4, đã rút, hoặc Voice ID đã kết thúc" và đổi lời: "Người này đã từng dùng Voice ID nên cần tự đồng ý điều khoản mới ở
   trang Giọng nói của tôi."
 - Port `IVoiceIdRepository` thêm `HasAnyConsentAsync` và `LockActivePersonAsync`.
-- **Không triển khai riêng phần BE trước phần FE dưới đây**: ADR này dựa trên việc người thu biết ô tick là đồng ý điều khoản.
-- **Việc của FE, chưa làm trong thay đổi này**: (a) hộp thoại thu hộ vẫn hiện dòng "Người này chưa đồng ý điều khoản Voice ID
-  mới. Họ bật ở trang Giọng nói của tôi." khi `consented` là `false`, nay đã có nút Thu bên cạnh: nên đổi thành câu báo việc
-  tick sẽ ghi nhận đồng ý thay; (b) nhãn ô tick nên nói cả điều khoản Voice ID khi `consented` là `false`.
+- FE: dòng báo trên màn thu hộ tách hai trường hợp ("Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác
+  nhận họ đồng ý." / "Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi."); hộp thoại thu hiện thông
+  báo và ô tick như trên.
 - Đặc tả UC thu giọng mẫu hộ, BR liên quan, sequence diagram `UC57b` và test case `MSG475` trong `docs/08-reports/test-reports/`
   cần BA/tester cập nhật ở BA Final Review.

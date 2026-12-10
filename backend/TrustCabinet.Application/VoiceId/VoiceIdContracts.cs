@@ -57,8 +57,10 @@ public interface IVoiceIdService
 /// <param name="CanCollect">Consented, or never had a consent (the collector agrees for them with the take, ADR-0104), and
 /// the person's limit of proxy samples is not reached.</param>
 /// <param name="Samples">Every sample anyone took for them, in a meeting or not, with who took it.</param>
+/// <param name="Purpose">The notice in force, read to a person who has not consented before the collector agrees for them
+/// (ADR-0104), with <paramref name="Controller"/>.</param>
 public sealed record PersonVoiceCollectionView(Guid UserId, string FullName, bool Consented, bool CanCollect, int MaxSamples,
-    IReadOnlyList<ProxySampleView> Samples);
+    string Purpose, string Controller, IReadOnlyList<ProxySampleView> Samples);
 
 /// <summary>
 /// ADR-0071, ADR-0075 — a holder of <see cref="Capability.VoiceCollector"/> (checked by the endpoint) records one person at
