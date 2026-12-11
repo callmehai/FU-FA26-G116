@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from 'react'
 import { useUploads } from '../uploads/uploadsContext'
 import type { UploadRequest } from '../uploads/uploadStore'
 import { fileKindOfName, type FileKind } from './documentFile'
+import { findHiddenContent, type HiddenContent } from './xlsx'
 
 // UC-36a, UC-39, NFR, UC-36b — the server's DocumentFileRules (meeting decision 19/11/2026: 10 MB a file, 10 files and
 // 100 MB an upload). Checked here first: a body past the limit is cut off while the browser is still sending,
@@ -31,6 +32,8 @@ export interface PickedFile {
 
 interface Picked extends PickedFile {
   key: number
+  /** An XLSX's hidden sheets, rows and columns, once read: the viewer hides them, a download does not. */
+  hidden?: HiddenContent | null
 }
 
 /**
@@ -73,6 +76,12 @@ export function useFileUpload({
     }
     setRejected(bad)
     setPicked((p) => [...p, ...ok])
+    for (const p of ok) {
+      if (p.kind !== 'xlsx') continue
+      void findHiddenContent(p.file).then((hidden) =>
+        setPicked((all) => all.map((x) => (x.key === p.key ? { ...x, hidden } : x))),
+      )
+    }
   }
 
   function submit() {

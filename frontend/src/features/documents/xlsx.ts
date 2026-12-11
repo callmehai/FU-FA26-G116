@@ -194,6 +194,41 @@ export function inflateText(file: JSZip.JSZipObject, limit: number): Promise<{ t
   })
 }
 
+/** What a workbook hides from the viewer but still carries: anyone who downloads it sees it (review 03–10/12/2026). */
+export interface HiddenContent {
+  /** Hidden and very hidden sheets. */
+  sheets: number
+  /** Whether any sheet hides rows or columns. */
+  rowsOrColumns: boolean
+}
+
+const HIDDEN_SHEET = /<(?:\w+:)?sheet\s[^>]*\bstate="(?:hidden|veryHidden)"/g
+const HIDDEN_ROW_OR_COLUMN = /<(?:\w+:)?(?:row|col)\s[^>]*\bhidden="(?:1|true)"/
+
+/**
+ * Hidden sheets, rows and columns in an XLSX, for warning whoever uploads it. Read from the raw XML of every part, so a
+ * look at a tag rather than a full parse: a `sheet` tag is only in the workbook part, `row` and `col` only in sheets.
+ * Null when the file is not a zip or too large to read whole, which the upload itself reports.
+ */
+export async function findHiddenContent(blob: Blob): Promise<HiddenContent | null> {
+  try {
+    const { default: JSZip } = await import('jszip')
+    const zip = await JSZip.loadAsync(blob)
+    let budget = MAX_WORKBOOK_BYTES
+    const found: HiddenContent = { sheets: 0, rowsOrColumns: false }
+    for (const file of Object.values(zip.files)) {
+      if (file.dir || !file.name.endsWith('.xml')) continue
+      const { text, bytes } = await inflateText(file, Math.min(MAX_PART_BYTES, budget))
+      budget -= bytes
+      found.sheets += text.match(HIDDEN_SHEET)?.length ?? 0
+      found.rowsOrColumns ||= HIDDEN_ROW_OR_COLUMN.test(text)
+    }
+    return found
+  } catch {
+    return null
+  }
+}
+
 /** The visible sheets of a workbook. Throws when the file is not one this reader can draw (MSG383). */
 export async function readWorkbook(blob: Blob): Promise<Sheet[]> {
   const { default: JSZip } = await import('jszip')
