@@ -16,15 +16,16 @@ Một phiên bản mới (ví dụ v5 → v6) nộp đủ ba phần:
 
 Chỉ sửa HTML bằng tay. Plugin và ảnh luôn sinh ra từ HTML bằng script trong `_tools/`. Giữ file HTML và thư mục `figma-v<N>` của bản cũ.
 
-## Bản hiện có — v17
+## Bản hiện có — v18
 
 | Thành phần | Đường dẫn | Vai trò |
 |---|---|---|
-| HTML | [TrustCabinet-wireframe-v17.html](TrustCabinet-wireframe-v17.html) | Bản thiết kế gốc. |
-| Plugin Figma | [figma-v17/](figma-v17/) (`manifest.json`, `code.js`, `README.md`) | Dựng lại màn trong Figma Desktop. |
-| Ảnh | [screens/](screens/) | PNG từng màn của v17. |
+| HTML | [TrustCabinet-wireframe-v18.html](TrustCabinet-wireframe-v18.html) | Bản thiết kế gốc. |
+| Plugin Figma | [figma-v18/](figma-v18/) (`manifest.json`, `code.js`, `README.md`) | Dựng lại màn trong Figma Desktop. |
+| Ảnh | [screens/](screens/) | PNG từng màn của v18. |
 | Tool | [_tools/](_tools/) | Sinh plugin và ảnh từ HTML. |
 
+Bản v17 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v17.html](TrustCabinet-wireframe-v17.html), [figma-v17/](figma-v17/).
 Bản v16 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v16.html](TrustCabinet-wireframe-v16.html), [figma-v16/](figma-v16/).
 Bản v15 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v15.html](TrustCabinet-wireframe-v15.html), [figma-v15/](figma-v15/).
 Bản v14 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v14.html](TrustCabinet-wireframe-v14.html), [figma-v14/](figma-v14/).

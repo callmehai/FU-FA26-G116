@@ -66,8 +66,7 @@ def fill_architecture(r: Report):
                "Voice and video go through a self-hosted LiveKit media server, speech recognition runs on an in-house "
                "worker and AI drafting runs on the team's self-hosted language model, so meeting audio is never sent to an outside AI service. The diagram shows the test server, where "
                "every part is a Docker Compose service behind the Caddy reverse proxy. In development the Vite dev "
-               "server proxies /api and /hubs instead of Caddy, and SeaweedFS serves object storage on the Docker network in both environments. Full "
-               "component list: Report 4, section I.1."),
+               "server proxies /api and /hubs instead of Caddy, and SeaweedFS serves object storage on the Docker network in both environments."),
         r.table(
             ["Tier", "Component", "Responsibility and key design choice"],
             [
@@ -102,11 +101,10 @@ def fill_architecture(r: Report):
                  "Meeting documents and personal library on S3-compatible SeaweedFS inside the Docker network (250 GB "
                  "limit); audio recordings and MP3 playback copies on a server disk volume, erased after the retention period."),
                 ("External", "LiveKit SFU (self-hosted), speech worker, local language model",
-                 "Call rooms; Vietnamese transcription, speaker separation and voice vectors; AI draft of the minutes. "
-                 "See section 5."),
+                 "Call rooms; Vietnamese transcription, speaker separation and voice vectors; AI draft of the minutes."),
                 ("External", "Google Identity Services, Resend",
                  "Google sign-in (ID token verified by the back-end); invitation and password-reset email with a "
-                 "delivery webhook. See sections 4.1 and 5."),
+                 "delivery webhook."),
             ],
             [0.8, 1.9, 3.6]),
         r.text("Physical deployment on the staging server (Docker Compose behind Caddy, with Tailscale link to the team's speech/AI host):", bold=True),
@@ -120,7 +118,7 @@ def fill_packages(r: Report):
     anchor = _keep_figures(r, h)
     els = [
         r.text("The five views are drawn from the code (project references, using directives and front-end imports). "
-               "Dashed arrows are UML dependencies. Descriptions of every package are in Report 4, section I.2."),
+               "Dashed arrows represent UML dependencies."),
         r.table(
             ["Package", "Content", "Depends on"],
             [
@@ -144,12 +142,9 @@ def fill_packages(r: Report):
 def fill_intro(r: Report):
     h = r.find_heading("Chapter 4 - System Design")
     els = [
-        r.text("This chapter describes how TrustCabinet is built: section 1 presents the system architecture and the "
-               "package structure, section 2 the database design, section 3 the detailed design of the key feature "
-               "(the meeting-minutes approval loop, from draft to issued minutes, with three representative diagrams), section 4 how the design meets the "
-               "non-functional requirements, and section 5 the integration of outside systems and background processing. "
-               "The full set of class and sequence diagrams of every feature stays in Report 4 (Software Design Specification), "
-               "Part II; this chapter shows only the representative ones and summarises the rest in compact tables."),
+        r.text("This chapter describes the system architecture and package structure, the database design, "
+               "representative class and sequence diagrams for the key features, how the design satisfies "
+               "non-functional requirements, and integration with supporting services and background processing."),
     ]
     r.replace_section(h, els)
 
@@ -162,8 +157,8 @@ def fill_database(r: Report):
                "from migrations; nobody edits the schema by hand. The schema has 41 tables: 35 business entities, four join tables "
                "(MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, DocumentReadConfirmation) and two technical tables, "
                "GuestVerificationChallenge (guest one-time codes) and MeetingInvitationDispatch (the outgoing invitation queue). "
-               "Figure 4.8 draws 40 of them; the invitation queue is technical and left out of the diagram. The full per-table description with columns is in Report 4, section I.3; "
-               "this section states the conventions that apply across the model, then describes each core table in detail."),
+               "Figure 4.8 draws 40 of them; the invitation queue is technical and left out of the diagram. "
+               "The tables below state the conventions that apply across the model and summarize each core table group."),
         r.text("General conventions", bold=True),
         r.table(
             ["Convention", "Decision and reason"],
@@ -181,7 +176,7 @@ def fill_database(r: Report):
                  "after a pg_dump backup."),
             ],
             [1.6, 4.7]),
-        r.text("Core tables in detail (14 groups; full column list: Report 4, section I.3)", bold=True),
+        r.text("Core tables in detail (14 groups)", bold=True),
         r.table(
             ["Table(s)", "Purpose, key columns and integrity rules"],
             [
@@ -191,9 +186,9 @@ def fill_database(r: Report):
                  "Roles are data; three built-in roles have fixed ids; capabilities are checked per "
                  "request, not stored on the token beyond claims."),
                 ("meetings",
-                 "One row per session: Title, Status (Draft..Cancelled), Sensitivity, Mode, Location, "
+                 "One row per meeting: Title, Status (Draft..Cancelled), Sensitivity, Mode, Location, "
                  "OnlineLink, PlannedStartTime/PlannedEndTime, ActualStartedAt/ActualEndedAt, cancellation fields, "
-                 "CreatedById, AssignedApproverId. No MeetingSession table."),
+                 "CreatedById, AssignedApproverId."),
                 ("meeting_status_history",
                  "Append-only lifecycle evidence: MeetingId, Action, FromStatus/ToStatus, ActorId (null = system), "
                  "Reason (required on reject/cancel), OccurredAt. Never updated or deleted."),
@@ -250,8 +245,8 @@ def fill_database(r: Report):
                 ("meeting_summaries",
                  "AI draft loop. MeetingSummary: one row per meeting doubling as the job queue "
                  "(RequestedBy/At, Status Queued/Running/Ready/Failed, ErrorMessage, GeneratedAt), Content (JSON of "
-                 "the three fixed sections), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's AI "
-                 "server; the external AI provider setting was removed on 27/11/2026."),
+                 "the three fixed sections), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's "
+                 "self-hosted AI server."),
                 ("notifications, email_messages",
                  "Notifications: UserId (exactly one owner), MeetingId (nullable context), TargetType/TargetId "
                  "(API builds the action URL; routes are not stored), ReadAt (null = unread), DeduplicationKey "
@@ -274,16 +269,14 @@ def fill_functional(r: Report):
     end = r.find_heading("4. NFR Design Specifications")
     H = r.heading
     els = [
-        r.text("The key feature is the meeting-minutes loop (FE-12, UC-69 to UC-75; signing UC-62/UC-63 dropped by PO 14/11/2026): "
+        r.text("The key feature is the meeting-minutes loop (FE-12, UC-69 to UC-75): "
                "the Secretary (or Chair) drafts the minutes from the meeting records, the Chair approves and issues them, "
                "and an issued revision is never edited \u2014 a correction is a new revision. It is the feature that closes "
-               "the meeting loop: TrustCabinet stops at the approved minutes. Full class and sequence diagrams of every "
-               "feature are in Report 4, Part II; this section shows the representative FE-12 diagrams, three core state "
-               "machine diagrams, and summarises the loop with the key design decisions."),
+               "the meeting loop: TrustCabinet stops at the approved minutes. Below are the representative class and "
+               "sequence diagrams, three core state machine diagrams, and the key design decisions."),
         H("3.1 Class Diagram", 3),
         r.text("Representative class diagrams covering the main domains: Meeting Management (FE-04), Document Management (FE-07), "
-               "Online Meeting Room (FE-08), Transcription & Voice ID (FE-10), Voting (FE-11) and Meeting Minutes (FE-12). "
-               "Source: Report 4, Part I."),
+               "Online Meeting Room (FE-08), Transcription & Voice ID (FE-10), Voting (FE-11) and Meeting Minutes (FE-12)."),
         *r.figure(4, CLASS_FE04, "Class Diagram of FE-04 Meeting Management"),
         *r.figure(4, CLASS_FE07, "Class Diagram of FE-07 Document Management"),
         *r.figure(4, CLASS_FE08, "Class Diagram of FE-08 Online Meeting Room"),
@@ -313,9 +306,9 @@ def fill_functional(r: Report):
             [2.0, 4.3]),
         H("3.2 Sequence Diagram(s)", 3),
         r.text("Representative interaction flows across guest verification, meeting approval, document upload, online room join, "
-               "AI summary, in-meeting voting and the minutes approval loop, condensed from Report 4, Part II. Only the Chair "
+               "AI summary, in-meeting voting and the minutes approval loop. Only the Chair "
                "and the Secretary see a minutes revision before it is issued (BR-131, BR-139); everyone entitled to read the "
-               "meeting sees it once issued. The full set of sequence diagrams across all 15 features stays in Report 4."),
+               "meeting sees it once issued."),
         *r.figure(4, SEQ_UC04, "Sequence Diagram of UC-04 Access Meeting via Guest Invitation"),
         *r.figure(4, SEQ_UC18, "Sequence Diagram of UC-18 Review Meeting Approval"),
         *r.figure(4, SEQ_UC36A, "Sequence Diagram of UC-36a Upload Documents to Meeting"),
@@ -370,8 +363,8 @@ def fill_nfr(r: Report):
     end = r.find_heading("5. Other Design Specifications")
     H = r.heading
     els = [
-        r.text("Non-functional requirements are specified in Chapter 3, section 4. Each subsection below states how the "
-               "design meets them; every statement was checked against the code or the deploy files."),
+        r.text("Each subsection below explains how the system architecture and implementation satisfy the "
+               "security, performance, scalability and reliability requirements."),
         H("4.1 Security Design", 3),
         H("4.1.1 Authentication Flow", 4),
         r.text("Authentication is stateless: a short-lived signed access token plus a rotating refresh token. There is "
@@ -395,7 +388,7 @@ def fill_nfr(r: Report):
                  "Redis) and issues a new pair. A second use after a 60-second grace window is treated as theft and revokes every "
                  "session of the account. The front-end refreshes before expiry and retries a 401 once."),
                 ("Brute-force limits", "Per minute: 60 requests per IP on the authentication endpoints and 5 sign-in attempts per "
-                 "email; excess answers 429 with MSG414 and Retry-After. The account is not locked (UC-09 was dropped)."),
+                 "email; excess answers 429 with MSG414 and Retry-After. Accounts are not automatically locked."),
                 ("Password reset", "Single-use token held in Redis with a TTL, delivered by email."),
                 ("Real-time channel", "SignalR hubs authenticate with the same access token and close the connection when it expires."),
                 ("Guests", "Link derived by HMAC from the invitation id (no stored token), email one-time code stored only as an "
@@ -452,7 +445,7 @@ def fill_nfr(r: Report):
                 ("Persistence", "EF Core parameterised queries; check constraints, unique indexes and foreign keys back every business invariant."),
                 ("Uploads", "File type decided from the content, page count read by a PDF inspector, size and storage quota checked."),
                 ("Rich text", "Minutes are HTML from an editor; the server filters every write against a fixed allow-list and returns the cleaned text."),
-                ("Rate limiting", "Authentication endpoints, see 4.1.1."),
+                ("Rate limiting", "Enforced on authentication endpoints (60 requests/min per IP, 5 sign-in attempts/min per email)."),
             ],
             [1.6, 4.7]),
         H("4.1.5 Security Headers", 4),
@@ -475,7 +468,7 @@ def fill_nfr(r: Report):
         H("4.2 Performance and Scalability Design", 3),
         H("4.2.1 Caching Strategy", 4),
         r.text("The application has no response cache and no in-memory cache layer: the code does not use IMemoryCache, "
-               "IDistributedCache or output caching. Redis is used for tokens only (4.1.1). Freshness comes from "
+               "IDistributedCache or output caching. Redis is used for refresh and password-reset tokens only. Freshness comes from "
                "SignalR events that tell the client what changed, after which it refetches. Static front-end files are "
                "served with compression by Caddy (zstd, gzip)."),
         H("4.2.2 Database Query Optimisation", 4),
@@ -500,7 +493,7 @@ def fill_nfr(r: Report):
                 ("Real-time speech", "Up to about 80 sentences per minute for the whole server stays at p95 under 2 s; the limit is about 85 "
                  "per minute, after which the speech queue grows and the client retries after MSG312."),
                 ("Practical size", "A meeting of 25-30 people with fewer than 8 cameras runs comfortably; the speech worker, which shares the CPU, is the main limit."),
-                ("Next steps", "A 4 vCPU machine or a separate speech machine; the back-end holds no session state (tokens in Redis, "
+                ("Next steps", "A separate machine for the speech worker; the back-end holds no session state (tokens in Redis, "
                  "files in object storage), so more than one app instance is possible, but SignalR would then need a backplane, "
                  "which is not built."),
             ],
