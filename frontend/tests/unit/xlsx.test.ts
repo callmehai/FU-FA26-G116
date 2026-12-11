@@ -2,7 +2,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import JSZip from 'jszip'
-import { BUILT_IN_FORMATS, columnIndex, columnName, formatNumber, inflateText, unescapeText } from '../../src/features/documents/xlsx.ts'
+import {
+  BUILT_IN_FORMATS,
+  columnIndex,
+  columnName,
+  findHiddenContent,
+  formatNumber,
+  inflateText,
+  unescapeText,
+} from '../../src/features/documents/xlsx.ts'
 
 test('column letters and indexes round-trip', () => {
   assert.equal(columnIndex('A1'), 0)
@@ -74,4 +82,28 @@ test('a part within the limit comes back whole, with its byte count', async () =
   const zip = new JSZip().file('a.xml', '<a>Tổng</a>')
   const loaded = await JSZip.loadAsync(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }))
   assert.deepEqual(await inflateText(loaded.file('a.xml')!, 1024), { text: '<a>Tổng</a>', bytes: 13 })
+})
+
+test('hidden sheets, rows and columns are found for the uploader, and a plain workbook has none', async () => {
+  async function workbook(sheets: string, sheet: string) {
+    const zip = new JSZip()
+    zip.file('xl/workbook.xml', `<workbook><sheets>${sheets}</sheets></workbook>`)
+    zip.file('xl/worksheets/sheet1.xml', `<worksheet><cols>${sheet}</cols><sheetData/></worksheet>`)
+    return new Blob([await zip.generateAsync({ type: 'uint8array' })])
+  }
+  assert.deepEqual(
+    await findHiddenContent(
+      await workbook('<sheet name="A" sheetId="1"/><sheet name="B" state="hidden"/><sheet name="C" state="veryHidden"/>', ''),
+    ),
+    { sheets: 2, rowsOrColumns: false },
+  )
+  assert.deepEqual(await findHiddenContent(await workbook('<sheet name="A"/>', '<col min="2" max="2" hidden="1"/>')), {
+    sheets: 0,
+    rowsOrColumns: true,
+  })
+  assert.deepEqual(await findHiddenContent(await workbook('<sheet name="A"/>', '<col min="1" max="1" width="9"/>')), {
+    sheets: 0,
+    rowsOrColumns: false,
+  })
+  assert.equal(await findHiddenContent(new Blob(['not a zip'])), null)
 })

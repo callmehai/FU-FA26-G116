@@ -181,6 +181,40 @@ public sealed class MeetingDocumentServiceTests
     }
 
     [Fact]
+    public async Task A_secret_meetings_view_is_a_stamped_copy_and_its_audit_row_records_the_line()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        _meetings.Meetings[0].Sensitivity = Sensitivity.Secret;
+        SeedAttachedFile();
+        _documents.ReaderIdentity = new("Trần Thị B", "b@trustcabinet.local");
+
+        var view = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), false);
+
+        // Viewing is all a Secret meeting's reader gets, so the viewer's bytes are not the clean original (review
+        // 03–10/12/2026, ADR-0103).
+        const string line = "Trần Thị B · b@trustcabinet.local · 09:00 04/11/2026";
+        Assert.Equal([(DocumentFileRules.DocxContentType, line)], _watermarker.Stamps);
+        using var reader = new StreamReader(view.Content!.Content);
+        Assert.Equal(line, await reader.ReadLineAsync());
+        Assert.Equal(view.Content.Content.Length, view.Content.ByteSize);
+        Assert.Equivalent(new { watermark = line }, _audit.Details.Single());
+    }
+
+    [Fact]
+    public async Task A_secret_document_that_cannot_be_stamped_is_not_shown()
+    {
+        SeedManagerMeeting(MeetingStatus.Published);
+        _meetings.Meetings[0].Sensitivity = Sensitivity.Secret;
+        SeedAttachedFile();
+        _watermarker.Refuse = true;
+
+        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), false);
+
+        Assert.Equal(DocumentReadFailure.WatermarkFailed, outcome.Failure);
+        Assert.Empty(_audit.Actions);
+    }
+
+    [Fact]
     public async Task A_store_that_fails_while_the_copy_is_read_is_try_again_not_cannot_be_stamped()
     {
         SeedManagerMeeting(MeetingStatus.Published);

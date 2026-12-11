@@ -9,14 +9,14 @@ public static class DocumentServiceCollectionExtensions
     /// <summary>
     /// Registers the meeting documents' repositories and their file store (ADR-0024). A missing FileStorage section is
     /// not an error: the app still starts, uploads answer 503/MSG166 and the purge stays idle, so
-    /// nobody working on something else has to run a store.
+    /// nobody working on something else has to run a store. The watermarker is the web project's: it runs
+    /// <see cref="DocumentWatermarker"/> in a child process (ADR-0044, ADR-0103).
     /// </summary>
     public static IServiceCollection AddTrustCabinetDocuments(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
         services.AddSingleton<IFileStorage, S3FileStorage>();
         services.AddScoped<IMeetingDocumentRepository, MeetingDocumentRepository>();
-        services.AddSingleton<IDocumentWatermarker, DocumentWatermarker>();
         services.AddScoped<IPersonalLibraryRepository, PersonalLibraryRepository>();
         services.AddScoped<IStoredFileRepository, StoredFileRepository>();
         services.AddScoped<IDocumentCommentRepository, DocumentCommentRepository>();
