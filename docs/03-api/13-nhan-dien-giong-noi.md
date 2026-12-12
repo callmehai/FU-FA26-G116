@@ -30,7 +30,7 @@ Giọng nói dùng để nhận ra một người là **dữ liệu sinh trắc 
 
 | Nghĩa vụ | Cách hệ thống giữ |
 |---|---|
-| Đồng ý riêng, rõ ràng, của chính người đó | `voice_consents`: một lần đồng ý riêng, không gộp với đồng ý ghi âm; lưu phiên bản thông báo (`noticeVersion`) và mục đích người đó đã đọc. Một dòng đồng ý cho cả hai bộ mẫu (ADR-0060). Không route `/api/me/voice` nào nhận id người khác. Mẫu thu hộ cần đồng ý theo thông báo 1.4 trở lên (ADR-0071, ADR-0073); người chưa từng có đồng ý thì xác nhận của người thu ghi nhận đồng ý (người đó nói với người thu) thay họ, có tên người xác nhận trong nhật ký, chủ mẫu được báo và rút được; ai đã từng có đồng ý thì tự quyết lại, không ai đồng ý thay được ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Đồng ý ghi thay đó chỉ là **tạm**: chưa dùng để nhận giọng cho tới khi chính chủ tự xác nhận khi đăng nhập; từ chối là xoá như rút đồng ý, quá 30 ngày không xác nhận thì tự xoá ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)). Mỗi lần thu hộ, người thu phải xác nhận đã hỏi và người đó đồng ý cho lần thu này (`personAgreed`, thiếu là `400 MSG483`); nhật ký giữ xác nhận đó, thông báo cho chủ mẫu nói rõ và chỉ cách xoá (ADR-0073) |
+| Đồng ý riêng, rõ ràng, của chính người đó | `voice_consents`: một lần đồng ý riêng, không gộp với đồng ý ghi âm; lưu phiên bản thông báo (`noticeVersion`) và mục đích người đó đã đọc. Một dòng đồng ý cho cả hai bộ mẫu (ADR-0060). Không route `/api/me/voice` nào nhận id người khác. Mẫu thu hộ cần đồng ý theo thông báo 1.4 trở lên (ADR-0071, ADR-0073); người chưa từng có đồng ý thì xác nhận của người thu ghi nhận đồng ý (người đó nói với người thu) thay họ, có tên người xác nhận trong nhật ký, chủ mẫu được báo và rút được; ai đã từng có đồng ý thì tự quyết lại, không ai đồng ý thay được ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Đồng ý ghi thay đó **dùng ngay** để nhận giọng nhưng chờ chính chủ tự xác nhận khi đăng nhập; từ chối là xoá như rút đồng ý, quá 30 ngày không xác nhận thì tự xoá ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md), [ADR-0110](../05-decisions/0110-voice-id-thu-ho-dung-ngay.md)). Mỗi lần thu hộ, người thu phải xác nhận đã hỏi và người đó đồng ý cho lần thu này (`personAgreed`, thiếu là `400 MSG483`); nhật ký giữ xác nhận đó, thông báo cho chủ mẫu nói rõ và chỉ cách xoá (ADR-0073) |
 | Nêu mục đích | `Purpose`: *Gợi ý tên người phát biểu trong bản gỡ băng của các cuộc họp tôi tham dự, để Thư ký lập biên bản.* |
 | Thông báo đủ trước khi đồng ý | Màn "Giọng nói của tôi" nêu mục đích, thứ được lưu, phạm vi dùng, quyền của người dùng, **bên kiểm soát dữ liệu** (`controller`, lấy từ cấu hình `VoiceId:Controller`; mỗi đơn vị triển khai đặt tên pháp nhân của mình), và ghi rõ đây là dữ liệu cá nhân nhạy cảm. Ô đồng ý không đánh dấu sẵn |
 | Thu thập tối thiểu | Lưu vector đặc trưng giọng (512 số) và, từ thông báo 1.1, **bản ghi giọng mẫu** để chính người đó nghe lại và giữ mẫu rõ ([ADR-0042](../05-decisions/0042-luu-ban-ghi-giong-mau-de-nghe-lai.md)). Mẫu ghi dưới đồng ý 1.0 không lưu bản ghi. Vector của các giọng trong bản ghi họp chỉ dùng để so một lần rồi bỏ, không lưu |
@@ -48,10 +48,10 @@ Giọng nói dùng để nhận ra một người là **dữ liệu sinh trắc 
 
 ```json
 {
-  "consent": { "grantedAt": "…", "noticeVersion": "1.6", "purpose": "Nhận ra người phát biểu …",
+  "consent": { "grantedAt": "…", "noticeVersion": "1.7", "purpose": "Nhận ra người phát biểu …",
                "awaitsConfirmation": false, "confirmBy": null },
   "samples": [ { "id": "…", "createdAt": "…", "speechMs": 7200, "playable": true, "expiresAt": "…" } ],
-  "maxSamples": 5, "noticeVersion": "1.6", "purpose": "Nhận ra người phát biểu …",
+  "maxSamples": 5, "noticeVersion": "1.7", "purpose": "Nhận ra người phát biểu …",
   "retentionMonths": 6, "confirmationDays": 30,
   "controller": "Nhóm đồ án SEP490-G116, đơn vị vận hành bản thử nghiệm TrustCabinet",
   "proxy": {
@@ -72,9 +72,9 @@ thông báo hiện hành mà FE hiện cho người dùng đọc trước khi đ
 thông báo hiện hành thì FE mời đồng ý điều khoản mới. `playable`: bản ghi mẫu được lưu, chủ mẫu nghe lại được.
 `expiresAt`: lúc mẫu bị xoá, `createdAt` + `retentionMonths` tháng ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)). `retentionMonths` và `confirmationDays`
 là hai thời hạn trong thông báo hiện hành. `consent.awaitsConfirmation`: đồng ý do người thu hộ ghi thay, chính chủ chưa xác
-nhận; mẫu chưa được dùng để nhận giọng, và `consent.confirmBy` là hạn xác nhận (quá hạn thì mọi mẫu bị xoá).
+nhận; mẫu vẫn được dùng để nhận giọng ([ADR-0110](../05-decisions/0110-voice-id-thu-ho-dung-ngay.md)), và `consent.confirmBy` là hạn xác nhận (quá hạn thì mọi mẫu, gợi ý và tên máy đã điền bị xoá).
 
-### `POST /api/me/voice/consent` — `{ "noticeVersion": "1.6" }`
+### `POST /api/me/voice/consent` — `{ "noticeVersion": "1.7" }`
 
 Phải gửi đúng phiên bản thông báo đang hiện (khác → `400 MSG313`, `errors.noticeVersion`), để đồng ý
 luôn gắn với câu chữ người đó đã đọc. Đã đồng ý rồi thì không tạo thêm. Đang đồng ý theo thông báo cũ
@@ -88,14 +88,14 @@ Câu hỏi xác nhận đồng ý thu hộ của chính người gọi; FE hỏi
 ```json
 {
   "pending": true, "grantedAt": "…", "confirmBy": "…", "sampleCount": 2, "collectedBy": ["Quản Trị Viên"],
-  "noticeVersion": "1.6", "purpose": "…", "controller": "…", "retentionMonths": 6, "confirmationDays": 30
+  "noticeVersion": "1.7", "purpose": "…", "controller": "…", "retentionMonths": 6, "confirmationDays": 30
 }
 ```
 
 `pending` là `false` (và `grantedAt`, `confirmBy` rỗng, `sampleCount` 0) khi không có đồng ý nào chờ: chưa có đồng ý, đồng ý tự
 cho, đã xác nhận, hoặc đã quá `confirmBy`. Chưa đăng nhập `401`.
 
-### `POST /api/me/voice/confirmation` — `{ "noticeVersion": "1.6" }`
+### `POST /api/me/voice/confirmation` — `{ "noticeVersion": "1.7" }`
 
 Xác nhận đồng ý thu hộ: đặt `confirmedAt`, đưa đồng ý lên thông báo hiện hành, nhật ký `voice.consent_confirmed`. `200 MSG489`,
 `data` là hồ sơ như `GET /api/me/voice`. Sai phiên bản thông báo `400 MSG313`; không có gì chờ xác nhận `409 MSG491`.
@@ -154,11 +154,11 @@ Người có quyền **`VoiceCollector`** thu, nghe lại, xoá giọng mẫu th
 
 - Chưa đăng nhập `401`. Không có quyền `VoiceCollector` (đọc lại trong cơ sở dữ liệu mỗi lần gọi): `403`.
 - `userId` không tồn tại hoặc tài khoản đã vô hiệu hoá: `404`.
-- Người đã đồng ý Voice ID theo thông báo **1.4 trở lên** (1.5 chỉ bỏ Thư ký khỏi 1.4 và 1.6 chỉ thêm thời hạn lưu, nên đồng ý 1.4
+- Người đã đồng ý Voice ID theo thông báo **1.4 trở lên** (1.5 chỉ bỏ Thư ký khỏi 1.4, 1.6 chỉ thêm thời hạn lưu và 1.7 chỉ nói rõ đồng ý thu hộ dùng ngay, nên đồng ý 1.4
   vẫn đủ): thu như trước. Người **chưa từng có đồng ý nào** (ví dụ tài khoản mới chưa đăng nhập): xác nhận `personAgreed=true`
   của người thu ghi nhận đồng ý thông báo hiện hành thay họ, tạo dòng đồng ý mới (`grantedById` là người thu) cùng giao dịch với mẫu
-  ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Đồng ý đó chờ chính chủ xác nhận trong 30 ngày, trong lúc chờ mẫu không
-  được dùng để nhận giọng ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)). Người **đã từng có** đồng ý mà nay không dùng được
+  ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Đồng ý đó chờ chính chủ xác nhận trong 30 ngày, trong lúc chờ mẫu vẫn
+  được dùng để nhận giọng ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md), [ADR-0110](../05-decisions/0110-voice-id-thu-ho-dung-ngay.md)). Người **đã từng có** đồng ý mà nay không dùng được
   (theo thông báo trước 1.4, đã rút, hoặc kết thúc khi bị vô hiệu hoá tài khoản) thì không ai đồng ý thay được: `409 MSG475`.
 - Mỗi lần thu phải gửi kèm `personAgreed=true` (người thu đã hỏi và người đó đồng ý cho lần thu này): thiếu là `400 MSG483`.
 

@@ -361,6 +361,102 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         Assert.Equal(SummaryStatus.Ready, row.Status);
     }
 
+    /// <summary>An account whose role holds user administration, the only one that reads the audit log (BR-012).</summary>
+    private async Task<HttpClient> Administrator()
+    {
+        await using var db = f.Db();
+        var role = new Role { Name = "Quản trị " + Guid.NewGuid().ToString("N")[..8] };
+        var admin = new User { FullName = "Phạm Quản Trị", Email = $"{Guid.NewGuid():N}@audit.test", PasswordHash = "x", RoleId = role.Id };
+        db.Roles.Add(role);
+        db.RoleCapabilities.Add(new RoleCapability { RoleId = role.Id, Capability = Capability.AdminUsers });
+        db.Users.Add(admin);
+        await db.SaveChangesAsync();
+        return f.Client(admin.Id, nameof(Capability.AdminUsers));
+    }
+
+    private async Task<AuditLogEntry> Requested(Guid meetingId)
+    {
+        await using var db = f.Db();
+        return await db.AuditLog.SingleAsync(a => a.Action == AuditActions.SummaryRequested && a.ObjectId == meetingId);
+    }
+
+    [Fact]
+    public async Task The_request_is_logged_and_the_administrator_reads_what_the_ai_was_given_from_that_entry()
+    {
+        // Lộc 12/12/2026: asking for a draft writes a log row, and the log's detail opens what the AI was given
+        // (ADR-0109: the rules, every prompt and every answer, stored encrypted with the draft).
+        var s = await Drafted();
+        var entry = await Requested(s.MeetingId);
+        Assert.Equal(s.Secretary, entry.ActorId);
+        using var admin = await Administrator();
+
+        var state = await admin.GetFromJsonAsync<JsonElement>($"/api/audit-log/{entry.Id}/ai-input");
+
+        Assert.Equal("ready", state.GetProperty("state").GetString());
+        Assert.Equal(s.MeetingId, state.GetProperty("meetingId").GetGuid());
+        Assert.Equal("fake-llm@test", state.GetProperty("model").GetString());
+        var input = state.GetProperty("input");
+        Assert.Contains("thư ký cuộc họp", input.GetProperty("rules").GetString());
+        var calls = input.GetProperty("calls").EnumerateArray().ToList();
+        Assert.Equal(f.Model.Prompts.Count, calls.Count);
+        Assert.Equal("Viết mục I và III", calls[^1].GetProperty("step").GetString());
+        Assert.Contains("TÊN CUỘC HỌP:", calls[^1].GetProperty("prompt").GetString());
+        Assert.Equal(2, input.GetProperty("facts").GetProperty("lines").GetInt32());
+        // The officers ran the meeting, but the log is the administrators' (BR-012): a fixed endpoint, so 403.
+        foreach (var actor in new[] { s.Secretary, s.Chair, s.Member })
+        {
+            using var client = f.Client(actor);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/audit-log/{entry.Id}/ai-input")).StatusCode);
+        }
+        await using var db = f.Db();
+        var stored = await db.Database.SqlQueryRaw<string>(
+            "SELECT ai_input AS \"Value\" FROM meeting_summaries WHERE meeting_id = {0}", s.MeetingId).SingleAsync();
+        Assert.StartsWith("enc:v1:", stored);
+        Assert.DoesNotContain("TÊN CUỘC HỌP", entry.Details);
+    }
+
+    [Fact]
+    public async Task A_later_request_replaces_the_input_and_a_secret_meeting_shows_none()
+    {
+        var s = await Drafted();
+        var first = await Requested(s.MeetingId);
+        using var admin = await Administrator();
+        await using (var db = f.Db())
+        {
+            // A second request, as the officers would make it later: one draft a meeting, so the first entry's is gone.
+            await db.MeetingSummaries.Where(x => x.MeetingId == s.MeetingId)
+                .ExecuteUpdateAsync(x => x.SetProperty(r => r.RequestedAt, r => r.RequestedAt.AddMinutes(5)));
+        }
+        Assert.Equal("replaced", (await admin.GetFromJsonAsync<JsonElement>($"/api/audit-log/{first.Id}/ai-input"))
+            .GetProperty("state").GetString());
+
+        await using (var db = f.Db())
+        {
+            await db.MeetingSummaries.Where(x => x.MeetingId == s.MeetingId)
+                .ExecuteUpdateAsync(x => x.SetProperty(r => r.RequestedAt, first.OccurredAt));
+            await db.Meetings.Where(m => m.Id == s.MeetingId)
+                .ExecuteUpdateAsync(x => x.SetProperty(m => m.Sensitivity, Sensitivity.Secret));
+        }
+        var secret = await admin.GetFromJsonAsync<JsonElement>($"/api/audit-log/{first.Id}/ai-input");
+        Assert.Equal("secret", secret.GetProperty("state").GetString());
+        Assert.Equal(JsonValueKind.Null, secret.GetProperty("input").ValueKind);
+    }
+
+    [Fact]
+    public async Task Only_a_request_entry_has_an_ai_input()
+    {
+        var s = await Drafted();
+        using var secretary = f.Client(s.Secretary);
+        await AssertCode(await secretary.PostAsJsonAsync(s.Summary + "/review", new { confirmed = true }), 200, "MSG391");
+        Guid reviewed;
+        await using (var db = f.Db())
+            reviewed = (await db.AuditLog.SingleAsync(a => a.Action == AuditActions.SummaryReviewed && a.ObjectId == s.MeetingId)).Id;
+        using var admin = await Administrator();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/api/audit-log/{reviewed}/ai-input")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/api/audit-log/{Guid.NewGuid()}/ai-input")).StatusCode);
+    }
+
     [Theory]
     [InlineData("GET", "")]
     [InlineData("POST", "")]
