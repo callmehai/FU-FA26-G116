@@ -75,17 +75,20 @@ public static class ColumnEncryption
         return plain;
     }
 
+    // GCM keeps the length of what it encrypts, so a value out of a short list is padded to one width: otherwise the
+    // ciphertext's length alone would tell a conclusion, or which option of a secret vote just went from 9 to 10.
+
     public static string ProtectInt(int value, string purpose, string label)
-        => Protect(value.ToString(CultureInfo.InvariantCulture), purpose, label);
+        => Protect(value.ToString("D10", CultureInfo.InvariantCulture), purpose, label);
 
     public static int UnprotectInt(string stored, string purpose, string label)
         => int.Parse(Unprotect(stored, purpose, label), NumberStyles.Integer, CultureInfo.InvariantCulture);
 
     public static string ProtectConclusion(VoteConclusion value, string purpose, string label)
-        => Protect(value.ToString(), purpose, label);
+        => Protect(value.ToString().PadRight(16), purpose, label);
 
     public static VoteConclusion UnprotectConclusion(string stored, string purpose, string label)
-        => Enum.Parse<VoteConclusion>(Unprotect(stored, purpose, label));
+        => Enum.Parse<VoteConclusion>(Unprotect(stored, purpose, label).TrimEnd());
 
     /// <summary>
     /// A public vote's choice, bound to its vote and its voter: a value copied to another row, or another voter's, does

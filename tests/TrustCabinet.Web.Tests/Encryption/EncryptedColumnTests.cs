@@ -137,9 +137,20 @@ public sealed class EncryptedColumnTests(ParticipantFixture f) : IClassFixture<P
             await File.WriteAllBytesAsync(fresh, sound);
             var written = DateTime.UtcNow.AddHours(-2);
             File.SetLastWriteTimeUtc(old, written);
-            await File.WriteAllBytesAsync(Path.Combine(root, "m", "copy.partial"), sound);
+            // What a run killed halfway leaves: nothing else deletes it, so the next run does, once it is surely not in use.
+            var stale = old + ".0" + AtRestEncryptionMigrator.TemporarySuffix;
+            await File.WriteAllBytesAsync(stale, sound);
+            File.SetLastWriteTimeUtc(stale, written);
 
-            var first = await RunAsync(root);
+            // The app keeps serving meanwhile: a read begun before still sees the old rows, so a rewrite of the table done
+            // before it ends would keep them.
+            await using var reader = f.Db();
+            await using var reading = await reader.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead);
+            _ = await reader.Users.CountAsync();
+            var running = RunAsync(root);
+            await Task.Delay(TimeSpan.FromSeconds(2));
+            await reading.RollbackAsync();
+            var first = await running;
             Assert.Equal(new AtRestEncryptionReport(7, 0, 1, 1), first);
             await using (var db = f.Db())
             {
@@ -147,12 +158,18 @@ public sealed class EncryptedColumnTests(ParticipantFixture f) : IClassFixture<P
                     Assert.StartsWith(ColumnEncryption.Prefix, await Raw(db, table, column, id));
                 await AssertReadsAsWritten(db, x);
             }
+            // Nor is the old row left in the table's file, which is what a copied volume or snapshot holds.
+            await using (var db = f.Db())
+            {
+                await db.Database.ExecuteSqlRawAsync("CHECKPOINT");
+                Assert.False(await HeapHoldsAsync(db, "meeting_minutes", Secret));
+                Assert.False(await HeapHoldsAsync(db, "vote_choices", x.Option.ToString()));
+            }
             Assert.True(CtrFileStream.IsEncrypted(old));
             Assert.Equal(sound, TestEncryption.ReadRecording(old));
             Assert.Equal(written, File.GetLastWriteTimeUtc(old));
-            // A file still being written to is left for a later run, a work file never touched.
+            // A file still being written to is left for a later run.
             Assert.False(CtrFileStream.IsEncrypted(fresh));
-            Assert.False(CtrFileStream.IsEncrypted(Path.Combine(root, "m", "copy.partial")));
             Assert.Empty(Directory.EnumerateFiles(root, "*" + AtRestEncryptionMigrator.TemporarySuffix, SearchOption.AllDirectories));
 
             // Run again: nothing left to do but the file still fresh.
@@ -162,6 +179,25 @@ public sealed class EncryptedColumnTests(ParticipantFixture f) : IClassFixture<P
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static Task<bool> HeapHoldsAsync(TrustCabinetDbContext db, string table, string text)
+        => db.Database.SqlQuery<bool>(
+            $"SELECT position(convert_to({text}, 'UTF8') IN pg_read_binary_file(pg_relation_filepath({table}::regclass))) > 0 AS \"Value\"")
+            .SingleAsync();
+
+    [Fact]
+    public void Every_count_and_every_conclusion_encrypts_to_the_same_length()
+    {
+        _ = f;
+        int[] counts = [0, 9, 10, 100, int.MaxValue];
+        Assert.Single(counts.Select(n => ColumnEncryption.ProtectInt(n, AtRestKeyRing.Votes, "x").Length).Distinct());
+        Assert.All(counts, n => Assert.Equal(n, ColumnEncryption.UnprotectInt(
+            ColumnEncryption.ProtectInt(n, AtRestKeyRing.Votes, "x"), AtRestKeyRing.Votes, "x")));
+        var conclusions = Enum.GetValues<VoteConclusion>();
+        Assert.Single(conclusions.Select(c => ColumnEncryption.ProtectConclusion(c, AtRestKeyRing.Votes, "x").Length).Distinct());
+        Assert.All(conclusions, c => Assert.Equal(c, ColumnEncryption.UnprotectConclusion(
+            ColumnEncryption.ProtectConclusion(c, AtRestKeyRing.Votes, "x"), AtRestKeyRing.Votes, "x")));
     }
 
     [Fact]

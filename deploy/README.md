@@ -196,6 +196,7 @@ $compose exec -T postgres dropdb -U trustcabinet --force trustcabinet
 $compose exec -T postgres createdb -U trustcabinet trustcabinet
 $compose exec -T postgres pg_restore -U trustcabinet -d trustcabinet --no-owner < ~/backups/<tên file>.dump
 $compose start app
+rm -f ~/.trustcabinet-encrypted-at-rest                    # dump có thể chứa dữ liệu chưa mã hoá: lần deploy sau mã hoá lại
 ```
 
 Xoá rồi tạo lại database chứ không `pg_restore --clean`: `--clean` chỉ xoá những gì có trong bản backup, nên bảng
@@ -217,6 +218,8 @@ trường của container app).
   khẩu của nhóm, mục *TrustCabinet app — ENCRYPTION_KEY*, chia sẻ cho **đúng hai người**. Không lưu cạnh bản backup
   (`~/backups`, snapshot, nơi chép backup ra ngoài), không gửi qua chat hay email. GitHub secret **không** tính là một bản: không
   đọc lại được.
+- **Dòng `ENCRYPTION_KEY` biến mất** khỏi `deploy/.env` sau khi đã có khoá (tệp đánh dấu `~/.trustcabinet-encryption-key`): workflow
+  dừng và báo lỗi chứ không sinh khoá khác, vì khoá mới không mở được dữ liệu cũ. Đặt lại khoá cũ từ trình quản lý mật khẩu.
 - **Khôi phục ở máy khác** (từ snapshot hoặc `pg_dump` + volume): đặt lại đúng `ENCRYPTION_KEY` cũ vào `deploy/.env` trước khi
   `up -d`. Thiếu khoá thì app không khởi động (log: `Encryption:Key is not set`).
 - **Dữ liệu lưu trước bản mã hoá** vẫn đọc được; bước 5 của deploy mã hoá nó. Chạy tay (dừng giữa chừng và chạy lại được):
@@ -225,6 +228,11 @@ trường của container app).
   docker compose -f deploy/docker-compose.yml run --rm -T app --encrypt-existing; echo "exit $?"
   ```
   `exit 0` là xong; `exit 3` là còn tệp âm thanh vừa ghi trong một giờ qua, chạy lại sau; `exit 1` là lỗi, xem log.
+- **Xoá bản sao còn dạng rõ, khi bản mới đã chạy ổn và lệnh trên đã `exit 0`.** Mã hoá không với tới các bản chụp từ trước:
+  - dump cũ: `ls -lt ~/backups`, xoá các tệp có giờ trước lúc mã hoá xong, và mọi bản đã chép ra ngoài;
+  - snapshot Lightsail chụp trước đó: xoá, rồi chụp một bản mới;
+  - SeaweedFS giữ đối tượng cũ tới khi một volume có quá 30% rác mới tự dọn. Dọn ngay:
+    `echo 'lock; volume.vacuum -garbageThreshold=0.0001; unlock' | docker compose -f deploy/docker-compose.yml exec -T files weed shell`.
 - **Không quay lại được bản trước ADR-0105.** Bản cũ không đọc được dữ liệu đã mã hoá, và migration `EncryptMeetingDataAtRest`
   đổi cột `vote_choices`, `voting_options` khiến bản cũ lỗi ngay. Bước *Quay lại bản trước* của workflow chỉ cứu được khi lần deploy
   hỏng là lần deploy bản này mà dữ liệu chưa mã hoá: khi đó khôi phục database từ backup ngay trước lần deploy (mục trên). Đã mã hoá

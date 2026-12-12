@@ -158,7 +158,7 @@ public sealed class FfmpegAudioTranscoder(IOptions<RecordingOptions> options, IL
         private void Delete()
         {
             try { File.Delete(path); }
-            catch (IOException) { } // still open by an ffmpeg being killed; the temp folder is cleared by the OS
+            catch (IOException) { } // still open by an ffmpeg being killed: left in the temp folder, gone with the container
         }
     }
 

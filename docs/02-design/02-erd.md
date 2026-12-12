@@ -405,13 +405,13 @@ erDiagram
   thứ tự ghi, khớp với `vote_receipts` sắp theo `CastAt`; ngoài ra còn cột hệ thống `xmin` (cùng transaction). Ẩn tên, bỏ thời điểm hay đổi Id sang
   ngẫu nhiên đều không chặn được.
 - **Bộ đếm `VotingOption.BallotCount`:** mỗi phiếu khoá mọi phương án của phiên (`FOR UPDATE`), giải mã, cộng 1 cho phương án được chọn,
-  rồi ghi lại **mọi** phương án trong cùng một giao dịch, mỗi dòng mã hoá lại với nonce mới, và không đổi `UpdatedAt`. Các dòng phương án
+  rồi ghi lại **mọi** phương án trong cùng một giao dịch, mỗi dòng mã hoá lại với nonce mới và cùng độ dài, và không đổi `UpdatedAt`. Các dòng phương án
   vì thế cùng một `xmin`, cùng đổi bản mã, và không lộ dòng nào vừa tăng. Kiểm phiếu đọc bộ đếm
   ([ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md), SCRUM-292).
 - **`VoteChoice` chỉ dành cho phiếu công khai**, mỗi dòng ghi người chọn; ràng buộc `ck_vote_choices_one_voter` chặn ở DB mọi choice không tên.
   Phương án đã chọn nằm trong cột `voting_option` mã hoá, dữ liệu liên kết là phiên + người chọn (ADR-0105): không còn khoá ngoại hay index
   tới `voting_options`; service kiểm phương án thuộc phiên trước khi ghi.
-- **Còn hở:** người theo dõi DB liên tục trong lúc phiếu đang mở có thể so hai lần đọc để thấy bộ đếm nào vừa tăng khi một receipt mới xuất hiện.
+- **Còn hở:** người theo dõi DB liên tục trong lúc phiếu đang mở **và có khoá mã hoá** có thể so hai lần đọc để thấy bộ đếm nào vừa tăng khi một receipt mới xuất hiện.
   Một ảnh chụp DB tại một thời điểm thì không ghép được. Đừng mô tả phiếu kín là không thể truy ngược với người đang quan sát cơ sở dữ liệu.
 
 **Hệ quả phải biết:** phiên ẩn danh thì **không đổi phiếu được**, vì không có gì xác định phải thay

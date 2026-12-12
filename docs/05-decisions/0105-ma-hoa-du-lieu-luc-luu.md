@@ -21,6 +21,8 @@ tự chụp vào `~/backups`, một snapshot Lightsail hay một volume bị ch�
 | Bản `pg_dump`, snapshot máy, volume SeaweedFS hay thư mục bản ghi bị lộ **mà không kèm khoá** | Người có quyền root trên server đang chạy: khoá nằm trong biến môi trường của container app |
 | Người đọc được database (DBeaver, quyền SQL) nhưng không có khoá: không đọc được nội dung, không ghép phiếu với người | Người đã đăng nhập và có quyền xem trong app: app giải mã cho họ như trước |
 | Chép bản mã sang cột khác hoặc sang người chọn khác: giải mã thất bại (dữ liệu liên kết) | Sửa bit trong tệp âm thanh (AES-CTR không xác thực; xem bên dưới) |
+| | Người **ghi** được database tráo hai giá trị trong cùng một cột (bộ đếm của hai phương án), hay thay bằng giá trị không mã hoá: app không phát hiện. Mục tiêu là chống đọc lộ, không chống sửa |
+| | Bản sao tạo **trước** khi mã hoá: dump cũ trong `~/backups`, snapshot cũ, WAL chưa xoay vòng, đối tượng cũ SeaweedFS chưa thu dọn. Phải xoá hoặc dọn tay: [deploy/README.md](../../deploy/README.md) |
 
 KMS/HSM, xoay khoá và mã hoá bản gỡ băng (`transcript_segments`) **ngoài phạm vi**. Bản gỡ băng không mã hoá theo quyết định
 của Lộc ngày 11/12/2026: cần tìm, lọc theo người nói và sửa từng câu.
@@ -69,6 +71,9 @@ Bản ghi, bản nghe nhẹ (ADR-0094) và câu nói theo micro (ADR-0039) đư�
 
 - AES-256-GCM, nội dung `mã khoá | nonce 12 byte | bản mã | thẻ 16 byte`; dữ liệu liên kết là nhãn `bảng.cột`, nên chép sang cột
   khác là không giải mã được. Giá trị không có tiền tố `enc:v1:` là dữ liệu cũ, đọc nguyên trạng.
+- GCM giữ nguyên độ dài, nên giá trị lấy từ một danh sách ngắn được chèn cho cùng độ dài trước khi mã hoá: bộ đếm 10 chữ số, kết
+  luận 16 ký tự. Không chèn thì độ dài bản mã đủ cho biết kết luận, và phương án nào của phiếu kín vừa từ 9 lên 10 phiếu. Độ dài
+  của văn bản (biên bản, dự thảo, ghi chú) vẫn lộ: chấp nhận.
 - Bảy cột: `meeting_summaries.content`, `meeting_minutes.content`, `meeting_minutes.rejection_reason`, `voting_sessions.conclusion`,
   `voting_sessions.conclusion_note`, `voting_options.ballot_count`, `vote_choices.voting_option`. Mọi cột đổi sang `text` (độ dài do
   service kiểm, như MinutesLimits). Cấu hình đánh dấu bằng annotation `TrustCabinet:EncryptedAtRest`; `DatabaseModelTests` liệt kê
@@ -88,6 +93,10 @@ Bản ghi, bản nghe nhẹ (ADR-0094) và câu nói theo micro (ADR-0039) đư�
   dọn đúng lúc đang ghi thì xoá lại. Bản ghi: chép mã hoá ra tệp `.encrypting` bên cạnh, kiểm lại độ dài và giờ sửa, rồi đổi tên
   đè lên tệp gốc, giữ giờ sửa (bản nghe nhẹ và việc dọn tệp mồ côi dựa vào nó). Tệp vừa ghi trong một giờ qua (lượt đang ghi) để
   lần sau.
+- Cuối cùng `VACUUM FULL` các bảng có cột mã hoá: `UPDATE` để lại dòng cũ dạng rõ trong tệp của bảng, và với bảng nhỏ chỗ đó có
+  thể không bao giờ được ghi đè. Mỗi bảng bị khoá trong chốc lát. Trước đó chờ các giao dịch mở từ trước kết thúc (tối đa 2 phút,
+  quá thì báo lỗi để chạy lại), vì `VACUUM FULL` giữ lại dòng cũ mà một giao dịch đang mở còn thấy.
+- Tệp `.encrypting` do một lần chạy bị ngắt để lại thì lần chạy sau xoá khi đã quá một giờ; chưa quá thì tính là chưa xong.
 - Dừng giữa chừng và chạy lại được; cái đã mã hoá thì bỏ qua. Mã thoát `0` là xong, `3` là còn tệp để lần sau, `1` là lỗi.
 - Workflow deploy chạy nó sau bước Kiểm tra, tới khi một lần xong hết; không đạt thì cảnh báo, không quay lại bản cũ.
 

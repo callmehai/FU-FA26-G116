@@ -65,7 +65,10 @@ public sealed class CtrFileStream : Stream
             if (FileCipherHeader.StartsWithMagic(header))
             {
                 if (header[8] != FileCipherHeader.Ctr || header[9] != AtRestKeyRing.KeyId)
+                {
+                    file.Dispose();
                     throw new CryptographicException("Unknown encrypted recording format or key.");
+                }
                 return new CtrFileStream(file, key, header[10..]);
             }
         }
@@ -106,7 +109,8 @@ public sealed class CtrFileStream : Stream
 
     /// <summary>
     /// A plain file reads the gap left by writing or growing past its end as zeros; here those bytes on disk would decrypt to
-    /// keystream, so the zeros are written encrypted first. A part sent out of order is what leaves such a gap.
+    /// keystream, so the zeros are written encrypted first. No caller leaves a gap today (parts are taken in order): this keeps the
+    /// stream's contract the one of a file.
     /// </summary>
     private void FillGap(long until)
     {

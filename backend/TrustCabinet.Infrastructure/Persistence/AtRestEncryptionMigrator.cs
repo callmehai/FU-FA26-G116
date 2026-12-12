@@ -24,12 +24,15 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
 
     internal const string TemporarySuffix = ".encrypting";
     private const int Batch = 500;
+    private static readonly TimeSpan Poll = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan ReadersWait = TimeSpan.FromMinutes(2);
 
     public async Task<AtRestEncryptionReport> RunAsync(CancellationToken ct)
     {
         var values = await EncryptColumnsAsync(ct) + await EncryptChoicesAsync(ct);
         var documents = await EncryptDocumentsAsync(ct);
         var (written, deferred) = EncryptRecordings(ct);
+        await DropOldRowsAsync(ct);
         return new(values, documents, written, deferred);
     }
 
@@ -37,6 +40,37 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
     {
         public Guid Id { get; set; }
         public string Value { get; set; } = "";
+    }
+
+    /// <summary>
+    /// An UPDATE leaves the old row, in clear, in the table's file until its space is used again, which for tables this small
+    /// may be never. Rewriting each table drops it; they are small, so the lock on each lasts a moment. A rewrite keeps the
+    /// old rows an open transaction may still see, and the app is serving, so those begun before are waited out first.
+    /// </summary>
+    private async Task DropOldRowsAsync(CancellationToken ct)
+    {
+        // Two things hold an old row back: a snapshot here taken before now, and a write still open in any database of the
+        // server, from which every new snapshot, the rewrite's own included, starts.
+        var cutoff = await db.Database.SqlQueryRaw<string>("SELECT pg_current_xact_id()::text AS \"Value\"").SingleAsync(ct);
+        for (var waited = TimeSpan.Zero; await db.Database.SqlQuery<bool>($"""
+            SELECT pg_snapshot_xmin(pg_current_snapshot()) <= {cutoff}::xid8 OR EXISTS (
+                SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()
+                    AND age(backend_xmin) >= age({cutoff}::xid8::xid)) AS "Value"
+            """).SingleAsync(ct); waited += Poll)
+        {
+            if (waited >= ReadersWait)
+                throw new TimeoutException("A transaction stayed open: the old rows are still in the table files. Run again.");
+            await Task.Delay(Poll, ct);
+        }
+        var tables = db.Model.GetEntityTypes()
+            .Where(e => e.GetProperties().Any(p => p.FindAnnotation(ColumnEncryption.Annotation) is not null))
+            .Select(e => e.GetTableName()!).Distinct();
+        foreach (var table in tables)
+        {
+            // A name from the model, never from input.
+            var sql = $"VACUUM FULL {table}";
+            await db.Database.ExecuteSqlRawAsync(sql, ct);
+        }
     }
 
     /// <summary>Every column the model marks encrypted (<see cref="ColumnEncryption.Annotation"/>) and converts.</summary>
@@ -151,9 +185,15 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
         foreach (var path in Directory.EnumerateFiles(root, "*", walk).ToList())
         {
             ct.ThrowIfCancellationRequested();
-            // Work files: a copy being made (.partial) and one of ours left by a run that was stopped.
-            if (path.EndsWith(".partial", StringComparison.Ordinal) || path.EndsWith(TemporarySuffix, StringComparison.Ordinal)) continue;
             var before = new FileInfo(path);
+            // Left by a run that was stopped, or being made by one running now. Nothing else ever deletes it, and its
+            // recording may be erased meanwhile, so this must.
+            if (path.EndsWith(TemporarySuffix, StringComparison.Ordinal))
+            {
+                if (before.Exists && before.LastWriteTimeUtc < quietSince) before.Delete();
+                else deferred++;
+                continue;
+            }
             if (!before.Exists || CtrFileStream.IsEncrypted(path)) continue;
             if (before.LastWriteTimeUtc >= quietSince)
             {
@@ -174,9 +214,9 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
                     deferred++;
                     continue;
                 }
-                File.Move(temporary, path, overwrite: true);
                 // Its time is kept: a light copy is fresh by being newer than its file, and the orphan sweep goes by it.
-                File.SetLastWriteTimeUtc(path, before.LastWriteTimeUtc);
+                File.SetLastWriteTimeUtc(temporary, before.LastWriteTimeUtc);
+                File.Move(temporary, path, overwrite: true);
                 written++;
             }
             catch (IOException ex)

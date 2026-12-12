@@ -335,11 +335,17 @@ function RecordingRow({
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing])
+  // Where the player was when its file was replaced (it grew, its light copy came, its link expired), to carry on from
+  // there once the new one is loaded.
+  const resume = useRef<{ ms: number; playing: boolean } | null>(null)
   const seek = (ms: number) => {
     const element = audio.current
     if (!element) return
-    element.currentTime = Math.max(0, Math.min(lengthMs, ms)) / 1000
-    setCurrentMs(element.currentTime * 1000)
+    const at = Math.max(0, Math.min(lengthMs, ms))
+    // Nothing loaded (a refused link, or its new one on the way): kept for when the sound is there.
+    if (element.error || !element.readyState) resume.current = { ms: at, playing: resume.current?.playing ?? false }
+    else element.currentTime = at / 1000
+    setCurrentMs(at)
   }
   const badge = deleted ? undefined : TRANSCRIPT_BADGE[transcriptStatus]
   // The list is read again every few seconds while a transcript is made: its per cent rides on the badge.
@@ -349,8 +355,6 @@ function RecordingRow({
       ? processingTime(recording.transcriptProcessingStartedAt, recording.transcriptCompletedAt)
       : null
 
-  // Where the player was when the file grew, to carry on from there once the longer file is loaded.
-  const resume = useRef<{ ms: number; playing: boolean } | null>(null)
   // ADR-0094: while the light copy is made, the link is asked for again every few seconds; once it is ready the player
   // moves to it where it was, and every later click loads in a moment instead of about five seconds.
   const [copyCheck, setCopyCheck] = useState(0)
@@ -391,6 +395,7 @@ function RecordingRow({
         setPlayback((shown) => (shown?.kind === 'ready' ? shown : { kind: 'error', message: errorMessage(error) }))
         // The player waits on a refused link and no new one came: it stops, and play asks again.
         if (audio.current?.error) {
+          if (resume.current) resume.current.playing = false
           setPlaying(false)
           toast.show(errorMessage(error), 'error')
         }
@@ -529,12 +534,15 @@ function RecordingRow({
             onPause={() => setPlaying(false)}
             onError={(e) => {
               const element = e.currentTarget
+              // A new link that fails before its sound loads leaves the element at 0: where it was is still in resume.
+              const was = resume.current ?? { ms: element.currentTime * 1000, playing: !element.paused }
               if (Date.now() - renewedAt.current > LINK_RETRY_MS) {
-                renewLink(element.currentTime * 1000, !element.paused)
+                renewLink(was.ms, was.playing)
                 return
               }
               // Said only to someone who pressed play: a broken file must not raise a toast each time the tab opens.
-              if (playing || resume.current?.playing) toast.show('Không phát được tệp này.', 'error')
+              if (playing || was.playing) toast.show('Không phát được tệp này.', 'error')
+              resume.current = { ms: was.ms, playing: false }
               setPlaying(false)
             }}
           />
@@ -546,7 +554,11 @@ function RecordingRow({
               onToggle={() => {
                 const element = audio.current
                 if (!element) return
-                if (element.error) renewLink(resume.current?.ms ?? currentMs, true)
+                if (element.error && playing) {
+                  // Paused while a new link is on its way: it loads, and waits.
+                  if (resume.current) resume.current.playing = false
+                  setPlaying(false)
+                } else if (element.error) renewLink(resume.current?.ms ?? currentMs, true)
                 else if (element.paused)
                   void element.play().catch(() => toast.show('Không phát được tệp này.', 'error'))
                 else element.pause()
@@ -594,6 +606,10 @@ function RecordingRow({
               onSeek={(ms) => {
                 const element = audio.current
                 if (!element) return
+                if (element.error) {
+                  renewLink(ms, true)
+                  return
+                }
                 element.currentTime = ms / 1000
                 void element.play().catch(() => undefined)
               }}
