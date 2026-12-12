@@ -1,0 +1,15 @@
+{
+  "name": "figma v19 – TrustCabinet",
+  "id": "trustcabinet-figma-v19",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

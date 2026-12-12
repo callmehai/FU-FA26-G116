@@ -5,7 +5,7 @@
 > `python scripts/sync_reports.py --source docs/08-reports/source/Report_3_Software_Requirement_Specification.docx --report 3`
 > (hoặc `python scripts/sync_requirement_extracts.py`). Chi tiết: [08-reports/README.md](../08-reports/README.md).
 
-Có **157 BR**, đánh số `BR-001` → `BR-157` theo [ADR-0079](../05-decisions/0079-cho-danh-so-lai-br-uc-co-bang-anh-xa.md)
+Có **159 BR**, đánh số `BR-001` → `BR-159` theo [ADR-0079](../05-decisions/0079-cho-danh-so-lai-br-uc-co-bang-anh-xa.md)
 và [kế hoạch gộp BR](08-ke-hoach-gop-business-rules.md). Mỗi BR một câu, một quyết định nghiệp vụ; giao diện, kiểm tra
 dữ liệu nhập và giới hạn kỹ thuật nằm trong UC Specification hoặc mục IV (NFR) của Report 3. Mã `BR` độc lập với mã
 thông báo `MSG`.
@@ -144,7 +144,7 @@ thông báo `MSG`.
 | `BR-121` | Audio and voice samples are processed inside the system and never sent to an outside service. |
 | `BR-122` | The combined recording is only for listening and downloading, and is never transcribed. |
 | `BR-123` | The system fills in a name when a voice clearly matches a consenting person on the current list. |
-| `BR-124` | Only people who consented to notice version 1.2 or later have names filled in automatically, others are only suggested; collection on someone's behalf needs version 1.4. |
+| `BR-124` | When the Voice ID notice changes, users who consented to an earlier version are asked to accept the updated notice; until they do, capabilities introduced in later notices (such as automatic name assignment or proxy voice collection) do not apply to them. |
 | `BR-125` | When transcription runs again, hand-assigned names, corrected text and moved sentences carry over to the matching sentence or voice. |
 | `BR-126` | Only the Chair or the Secretary requests, edits and reviews the AI draft, only when the Meeting is Ended and has at least one recorded sentence. |
 | `BR-127` | Other people read the AI draft only after it has been reviewed. |
@@ -178,3 +178,5 @@ thông báo `MSG`.
 | `BR-155` | When a Published Meeting starts within 15 minutes, each current internal participant with an active account gets one in-app reminder and one reminder email, and each Guest whose invitation is not revoked gets one reminder email, whatever their invitation response; a rescheduled Meeting is reminded again, and a person invited inside those 15 minutes gets no reminder email. |
 | `BR-156` | Data that has outlived its purpose is removed automatically: read notifications 90 days and all notifications 180 days after they are created, a Guest verification code one day after it expires, the body of a sent or failed email 30 days after it is queued, Draft Votes of a Cancelled Meeting, and audio no recording uses 24 hours after it was last written. |
 | `BR-157` | Every Meeting document carries a watermark with the reader's name, email and the time: across the document while it is read online, in a copy made for each download, and in the copy sent for viewing a Secret Meeting document. The stored file is never changed, and a download, or the view of a Secret Meeting document, that cannot be watermarked is refused rather than handed over without a watermark. |
+| `BR-158` | Voice samples collected under a Voice ID consent recorded on a person's behalf (first-time users only) are used for speaker recognition straight away, while the person still cannot record samples themselves until they confirm. If the person refuses or does not confirm within 30 days, the consent ends as withdrawn and all voice samples, speaker suggestions and names filled in automatically are permanently deleted; afterwards, no collector can consent on their behalf again. |
+| `BR-159` | Every voice sample, whether self-recorded or collected on a person's behalf, is kept for at most 6 months from the time it was recorded and is then deleted automatically. The system notifies the person in-app 14 days before expiry and when the sample is deleted; the Voice ID consent remains active so the person only needs to record new samples. |
