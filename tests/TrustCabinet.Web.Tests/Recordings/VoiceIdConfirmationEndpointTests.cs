@@ -1,8 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TrustCabinet.Application.Transcription;
 using TrustCabinet.Application.VoiceId;
 using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Enums;
@@ -68,7 +70,7 @@ public sealed class VoiceIdConfirmationEndpointTests(RecordingFixture fixture) :
     }
 
     [Fact]
-    public async Task The_person_is_asked_and_their_samples_are_held_back_until_they_confirm()
+    public async Task The_person_is_asked_until_they_confirm_and_records_nothing_of_their_own_before()
     {
         var (s, sample) = await RecordedOnBehalf();
         await using (var db = fixture.Db())
@@ -190,6 +192,76 @@ public sealed class VoiceIdConfirmationEndpointTests(RecordingFixture fixture) :
             using var member = fixture.Client(s.Member);
             var target = await member.GetFromJsonAsync<JsonElement>($"/api/notifications/{notice.Id}/target");
             Assert.Equal("/mgmt/my-voice", target.GetProperty("url").GetString());
+            return 0;
+        });
+    }
+
+    private async Task ProcessAll()
+    {
+        while (true)
+        {
+            using var scope = fixture.Host.Services.CreateScope();
+            if (!await scope.ServiceProvider.GetRequiredService<ITranscriptionService>().ProcessNextAsync()) return;
+        }
+    }
+
+    /// <summary>The Secretary uploads a recording of the meeting and the speech worker finds these voices in it.</summary>
+    private async Task<Guid> UploadAndTranscribe(RecordingFixture.Scenario s, params SpeechSpeaker[] speakers)
+    {
+        await ProcessAll();
+        using var client = fixture.Client(s.Secretary);
+        var form = new MultipartFormDataContent { { new StringContent("true"), "consentConfirmed" } };
+        var file = new ByteArrayContent([.. "RIFF"u8, .. new byte[256]]);
+        file.Headers.ContentType = MediaTypeHeaderValue.Parse("audio/wav");
+        form.Add(file, "file", "hop.wav");
+        var id = (await (await client.PostAsync(s.Url, form)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("recordingId").GetGuid();
+        fixture.Speech.Failure = null;
+        fixture.Speech.Result = new(60000, "vi", "gipformer-1.5-68m-int8@abc123def456", "eres2net-base-200k@0123456789ab",
+            [.. speakers.Select((sp, i) => new SpeechSegment(i * 10000, i * 10000 + 9000, sp.Label, $"Phát biểu {i + 1}."))], speakers);
+        await ProcessAll();
+        return id;
+    }
+
+    [Fact]
+    public async Task ADR_0110_an_unconfirmed_on_behalf_voice_names_the_person_at_once_and_after_30_days_the_name_goes_with_it()
+    {
+        var s = await fixture.Seed();
+        await VoiceCollection.MakeCollectors(fixture, s.Outsider);
+        using (var collector = VoiceCollection.Client(fixture, s.Outsider, Capability.VoiceCollector))
+        {
+            fixture.Speech.NextEmbedding = [1f, 0f, 0f];
+            await VoiceCollection.AssertCode(await collector.PostAsync(
+                $"/api/users/{s.Member}/voice-collection/samples", VoiceCollection.Sample()), 201, Msg473Added);
+        }
+
+        // Day 0, nothing confirmed: the next recording already carries the person's name, filled in by the machine.
+        var id = await UploadAndTranscribe(s, new SpeechSpeaker("SPEAKER_00", 20000, [1f, 0f, 0.05f]));
+        await using (var db = fixture.Db())
+        {
+            var consent = await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member);
+            Assert.Equal(((Guid?)s.Outsider, (DateTimeOffset?)null), (consent.GrantedById, consent.ConfirmedAt));
+            var voice = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_00");
+            Assert.Equal(((Guid?)s.Member, (Guid?)s.Member, (Guid?)null), (voice.SuggestedUserId, voice.AssignedUserId, voice.AssignedById));
+        }
+
+        // Day 29: still unconfirmed, still there.
+        await RunRetention(TimeSpan.FromDays(29), async _ =>
+        {
+            await using var db = fixture.Db();
+            Assert.True(await db.VoiceSamples.AnyAsync(x => x.UserId == s.Member));
+            var voice = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_00");
+            Assert.Equal(s.Member, voice.AssignedUserId);
+            return 0;
+        });
+
+        // Day 30, never confirmed: the samples are deleted and so is the name the machine filled in from them.
+        await RunRetention(TimeSpan.FromDays(30), async _ =>
+        {
+            await using var db = fixture.Db();
+            Assert.False(await db.VoiceSamples.AnyAsync(x => x.UserId == s.Member));
+            Assert.NotNull((await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member)).WithdrawnAt);
+            var voice = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_00");
+            Assert.Equal(((Guid?)null, (Guid?)null), (voice.SuggestedUserId, voice.AssignedUserId));
             return 0;
         });
     }
