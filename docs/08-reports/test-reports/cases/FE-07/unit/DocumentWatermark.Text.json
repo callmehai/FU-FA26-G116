@@ -1,0 +1,53 @@
+{
+  "feature": "FE-07",
+  "module": "DOC",
+  "sheet": "DocumentWatermark.Text",
+  "description": "The line a meeting document is stamped with: who took it and when, in Vietnam time.",
+  "precondition": "None: a pure function.",
+  "methods": [
+    {
+      "method": "DocumentWatermark.Text",
+      "file": "backend/TrustCabinet.Domain/Documents/DocumentWatermark.cs",
+      "line": 12,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "None."
+          ],
+          "inputs": "name: \"Nguyễn Văn An\"; email: \"an@trustcabinet.local\"; at: 2026-12-10T02:15:00Z.",
+          "return": "Return \"Nguyễn Văn An · an@trustcabinet.local · 09:15 10/12/2026\".",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-35b · BR-157"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "None."
+          ],
+          "inputs": "name: \"  Nguyễn Văn An \"; email: \" an@trustcabinet.local  \"; at: 2026-12-10T02:15:00Z.",
+          "return": "Return \"Nguyễn Văn An · an@trustcabinet.local · 09:15 10/12/2026\": surrounding spaces are trimmed.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-35b · BR-157"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "None."
+          ],
+          "inputs": "name: \"Nguyễn Văn An\"; email: \"an@trustcabinet.local\"; at: 2026-12-10T17:30:00Z.",
+          "return": "Return \"Nguyễn Văn An · an@trustcabinet.local · 00:30 11/12/2026\": the date is Vietnam's, already the next day.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-35b · BR-157"
+        }
+      ],
+      "layer": "Domain"
+    }
+  ]
+}

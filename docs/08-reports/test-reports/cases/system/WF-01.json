@@ -20,10 +20,16 @@
           "preconditions": [
             "Administrator account; an email address that no account uses."
           ],
-          "aiNote": "BF-01 · UC-06a · BR-006, BR-009 · MSG07 · 5.2: USER_FT10, USER_FT11 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-06a · BR-006, BR-009 · MSG07 · 5.2: USER_FT10, USER_FT11 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -45,10 +51,16 @@
           "preconditions": [
             "TC01 passed."
           ],
-          "aiNote": "BF-01 · UC-01 · NFR · 5.2: AUTH_FT01, AUTH_FT05 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-01 · NFR · 5.2: AUTH_FT01, AUTH_FT05 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "SYS_WF01_TC03",
@@ -62,10 +74,16 @@
           "preconditions": [
             "TC01 passed."
           ],
-          "aiNote": "BF-01 · UC-01 · BR-004 · MSG01 · 5.2: AUTH_FT03 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-01 · BR-004 · MSG01 · 5.2: AUTH_FT03 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -85,10 +103,16 @@
           "preconditions": [
             "A Google account the tester can sign in to; Google Sign-In client configured for the build."
           ],
-          "aiNote": "BF-01 · UC-02 · 5.2: AUTH_FT08, AUTH_FT09 · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:07 ICT (10:07Z, clock on the screenshot), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app). Evidence: Google account chooser from the app sign-in page https://drive.google.com/file/d/1CuOVVULy0AmC1_5ZFsEswFte3HTi_fJH/view; signed in as Trường Huy on \"Lịch làm việc\" at 17:07 https://drive.google.com/file/d/17m5oIH7JXuPwvIJzMOL3HX6-Q_ov95Di/view (the screenshot does not show which sign-in method was used).",
+          "aiNote": "BF-01 · UC-02 · 5.2: AUTH_FT08, AUTH_FT09 · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:07 ICT (10:07Z, clock on the screenshot), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app). Evidence: Google account chooser from the app sign-in page https://drive.google.com/file/d/1CuOVVULy0AmC1_5ZFsEswFte3HTi_fJH/view; signed in as Trường Huy on \"Lịch làm việc\" at 17:07 https://drive.google.com/file/d/17m5oIH7JXuPwvIJzMOL3HX6-Q_ov95Di/view (the screenshot does not show which sign-in method was used). · Round 3 Passed (2026-12-11): confirmed by the tester. · Round 2 Passed (2026-12-11): confirmed by the tester.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -112,10 +136,16 @@
           "preconditions": [
             "TC02 passed."
           ],
-          "aiNote": "BF-01 · UC-11a, UC-08 · BR-008 · MSG19, MSG10, MSG287 · 5.2: RBAC_FT15, USER_FT31 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-11a, UC-08 · BR-008 · MSG19, MSG10, MSG287 · 5.2: RBAC_FT15, USER_FT31 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "SYS_WF01_TC06",
@@ -134,10 +164,16 @@
           "preconditions": [
             "TC05 passed."
           ],
-          "aiNote": "BF-01 · UC-10 · BR-007, BR-008 · MSG16, MSG287 · 5.2: RBAC_FT03 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-10 · BR-007, BR-008 · MSG16, MSG287 · 5.2: RBAC_FT03 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -160,10 +196,16 @@
           "preconditions": [
             "TC06 passed."
           ],
-          "aiNote": "BF-01 · UC-06c · BR-001 · MSG11, MSG02 · 5.2: USER_FT24, USER_FT25, AUTH_FT15 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-06c · BR-001 · MSG11, MSG02 · 5.2: USER_FT24, USER_FT25, AUTH_FT15 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         },
         {
           "id": "SYS_WF01_TC08",
@@ -180,10 +222,16 @@
           "preconditions": [
             "TC07 passed."
           ],
-          "aiNote": "BF-01 · UC-06c · BR-001 · MSG11 · 5.2: USER_FT26 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · UC-06c · BR-001 · MSG11 · 5.2: USER_FT26 · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -206,10 +254,16 @@
           "preconditions": [
             "TC08 passed; the build runs the shipped limits (5 attempts per email and 60 per IP per 60 s)."
           ],
-          "aiNote": "BF-01 · SCRUM-132 · MSG414 · 5.2: AUTH_FT06 · Run on a second local instance of the same build started with the shipped limits, because Development raises them to 1000 (appsettings.Development.json). Retry-After was 60 s. · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-01 · SCRUM-132 · MSG414 · 5.2: AUTH_FT06 · Run on a second local instance of the same build started with the shipped limits, because Development raises them to 1000 (appsettings.Development.json). Retry-After was 60 s. · Evidence: QA run SYS-WF01 20261123-065830-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -234,10 +288,39 @@
           "preconditions": [
             "TC09 passed; the TC01 email is a mailbox the tester can read (app server sends real mail)."
           ],
-          "aiNote": "BF-01 · UC-07 · MSG13, MSG92, MSG93 · 5.2: USER_FT31 · QA runner on a local build (backend f44dc1d6, runner at 2b01f26c; Mailpit as the mailbox, nothing mailed out), 2026-11-25 09:25Z (16:25 ICT), run id SYS-WF01 20261125-092549-2b01f26c. Evidence: screenshots https://drive.google.com/drive/folders/1V_Pp1TvDh3VfwG4i6DUFo7_iZ6wq69Lu; old password sign-in 401, new 200, reused link 400 MSG93. Added per review PR 507 (UC-07 was missing from WF-01).",
+          "aiNote": "BF-01 · UC-07 · MSG13, MSG92, MSG93 · 5.2: USER_FT31 · QA runner on a local build (backend f44dc1d6, runner at 2b01f26c; Mailpit as the mailbox, nothing mailed out), 2026-11-25 09:25Z (16:25 ICT), run id SYS-WF01 20261125-092549-2b01f26c. Evidence: screenshots https://drive.google.com/drive/folders/1V_Pp1TvDh3VfwG4i6DUFo7_iZ6wq69Lu; old password sign-in 401, new 200, reused link 400 MSG93. Added per review PR 507 (UC-07 was missing from WF-01). · Round 3 (2026-12-11): QA run SYS-WF01 20261211-133207-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF01 20261211-172940-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Audit Log and Sign Out",
+      "cases": [
+        {
+          "id": "SYS_WF01_TC11",
+          "description": "The Administrator reads the account's history in Nhật ký hệ thống; the user signs out and the signed-in screens are closed to them.",
+          "procedure": [
+            "As the Administrator open \"Nhật ký hệ thống\" (/mgmt/admin/audit-log) and filter on the account from TC01.",
+            "Open one entry.",
+            "As the user, click \"Đăng xuất\" and confirm; then press the browser's Back button and open /mgmt/meetings directly."
+          ],
+          "expected": [
+            "The log lists the account's creation, the role change, the deactivation, the reactivation and the password reset of TC01–TC10, newest first, each with its actor and time.",
+            "The entry sheet shows the details with Vietnamese field names.",
+            "After \"Đăng xuất\" the sign-in page shows; Back and the direct URL both land on the sign-in page, not on a signed-in screen."
+          ],
+          "preconditions": [
+            "TC10 passed; the Administrator holds \"Xem nhật ký hệ thống\"."
+          ],
+          "aiNote": "BF-01 · UC-03, UC-87 · BR-010 · 5.2: RBAC_FT20, AUTH_FT16"
         }
       ]
     }

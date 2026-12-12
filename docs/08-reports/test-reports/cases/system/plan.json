@@ -48,6 +48,14 @@
         "type": "M",
         "description": "WorkFlow8 traced to BF-05 (Meeting Document Sharing & Review), the flow added to Report 3 on 28/11/2026; the ten workflows cover BF-01 to BF-05. No case or result changed.",
         "reference": "Report 3 Software Requirement Specification"
+      },
+      {
+        "date": "12/12/2026",
+        "version": "1.5",
+        "item": "WorkFlow1, WorkFlow2, WorkFlow3, WorkFlow4, WorkFlow6, WorkFlow8",
+        "type": "A",
+        "description": "Code of app 26280b6a: +9 cases, each in a new group at the end of its workflow (no ID shifted): audit log and sign-out (WF-01), draft from a free slot (WF-02), started email (WF-03), Mật recording listening log (WF-04), Voice ID agreed on behalf (WF-06, ADR-0104), XLSX, download watermark, Nội bộ download log and Mật view stamp (WF-08, ADR-0102/0103). SYS_WF04_TC04 gains the review statement tick; WorkFlow4 description says the minutes come from the fixed template. New cases are Pending.",
+        "reference": "Report 5.0 Test Documentation"
       }
     ]
   },
@@ -66,7 +74,8 @@
         "Change Role Capabilities",
         "Deactivate and Reactivate Account",
         "Sign-in Rate Limit",
-        "Reset Password by Email"
+        "Reset Password by Email",
+        "Audit Log and Sign Out"
       ]
     },
     {
@@ -84,7 +93,8 @@
         "Submit for Approval",
         "Reject and Resubmit",
         "Approve and Publish",
-        "Respond to Invitation"
+        "Respond to Invitation",
+        "Draft from a Free Slot"
       ]
     },
     {
@@ -101,7 +111,8 @@
         "Open Vote and Confirm Documents Read",
         "Cast and Close Vote",
         "Record Conclusion",
-        "End Meeting"
+        "End Meeting",
+        "Meeting Started Email"
       ]
     },
     {
@@ -109,7 +120,7 @@
       "sheet": "WorkFlow4",
       "name": "Post-Meeting Processing and Formal Minutes",
       "bf": "BF-04",
-      "description": "Secretary uploads the audio, the system transcribes it, the secretary edits the transcript, AI drafts the summary and the minutes, the secretary submits, the chair returns them, the secretary corrects and resubmits, the chair approves and the minutes are issued, locked and readable by permission, then corrected by an issued correction.",
+      "description": "Secretary uploads the audio, the system transcribes it, the secretary edits the transcript, AI drafts the summary, the secretary approves it and builds the minutes from the fixed template, submits them, the chair returns them, the secretary corrects and resubmits, the chair approves and the minutes are issued, locked and readable by permission, then corrected by an issued correction; listening to a Mật recording is logged.",
       "precondition": "Ended meeting from WF-03 with a chair and a secretary; an audio file of the meeting; speech worker and local language model running",
       "groups": [
         "Upload Audio and Transcribe",
@@ -120,7 +131,8 @@
         "Return and Correct",
         "Approve and Issue",
         "Read Issued Minutes",
-        "Correct Issued Minutes"
+        "Correct Issued Minutes",
+        "Secret Recording Listening"
       ]
     },
     {
@@ -149,7 +161,8 @@
         "Consent to Voice ID",
         "Collect Sample on Behalf",
         "Speaker Attribution in Transcript",
-        "Withdraw Consent and Delete"
+        "Withdraw Consent and Delete",
+        "Agree on Behalf of a New Person"
       ]
     },
     {
@@ -176,7 +189,11 @@
         "Personal Library",
         "Attach to Meeting",
         "Comment on Document",
-        "Sensitivity Limits Readers"
+        "Sensitivity Limits Readers",
+        "XLSX Workbook",
+        "Watermark on Download",
+        "Internal Meeting Downloads",
+        "Secret Meeting View Stamped"
       ]
     },
     {

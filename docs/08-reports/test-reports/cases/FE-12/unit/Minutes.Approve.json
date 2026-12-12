@@ -9,7 +9,7 @@
       "method": "MinutesService.ApproveAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-      "line": 233,
+      "line": 232,
       "cases": [
         {
           "id": "UTC001",
@@ -29,7 +29,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
@@ -48,7 +51,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -67,7 +73,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -86,27 +95,33 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC005",
           "preconditions": [
             "Ended meeting; actor is the current Chair.",
-            "Revision Draft with UpdatedAt T, last saved by the Chair (LastEditedBy = the Chair); never submitted.",
+            "Revision Draft with UpdatedAt T, last saved by the Secretary; never submitted.",
             "Meeting participants and organizer accounts are active."
           ],
           "inputs": "minutesId: the draft; actor: the current Chair; loadedAt: T; confirmed: true.",
-          "return": "Status Issued with ApprovedBy = the Chair and SubmittedBy still empty; 200 MSG427.",
+          "return": "Status Issued with ApprovedBy = the Chair and SubmittedBy still empty; 200 MSG427. Who saved the draft last does not matter.",
           "exception": "N/A",
           "log": "Saved: status, approver and issue times; audit row for the issue; notification \"Biên bản đã ban hành\" to every reader except the Chair; no \"waiting approval\" notification.",
           "type": "Normal",
-          "note": "UC-73 · BR-137, BR-138 · MSG427 · Deviation: the Chair issues without UC-72 when they wrote the draft last (ADR-0101)",
+          "note": "UC-73 · BR-137, BR-138 · MSG427 · Deviation: the Chair issues without UC-72 once the meeting has ended (ADR-0106, replaces ADR-0101)",
           "round1": "Passed",
           "date1": "2026-12-07",
           "tester1": "Nguyễn Trường Huy",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC006",
@@ -125,7 +140,50 @@
           "tester1": "Nguyễn Trường Huy",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC007",
+          "preconditions": [
+            "Meeting InProgress; actor is the current Chair.",
+            "Revision Draft with UpdatedAt T; the caller read it at T."
+          ],
+          "inputs": "minutesId: the draft; actor: the current Chair; loadedAt: T; confirmed: true.",
+          "return": "Failure MeetingNotEnded; 409 MSG426 \"Chỉ gửi duyệt hoặc ban hành biên bản sau khi cuộc họp kết thúc.\"; status unchanged.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-73 · BR-135, BR-136 · MSG426 · ADR-0106"
+        },
+        {
+          "id": "UTC008",
+          "preconditions": [
+            "Ended meeting; actor is the current Chair.",
+            "Revision Rejected (the Chair returned it) with UpdatedAt T; not submitted again.",
+            "Meeting participants and organizer accounts are active."
+          ],
+          "inputs": "minutesId: the returned revision; actor: the current Chair; loadedAt: T; confirmed: true.",
+          "return": "Status Issued with ApprovedBy = the Chair; 200 MSG427. The Secretary does not have to submit it again.",
+          "exception": "N/A",
+          "log": "Saved: status, approver and issue times; audit row \"minutes.issued\" with confirmed = true; notification \"Biên bản đã ban hành\" to every reader except the Chair.",
+          "type": "Normal",
+          "note": "UC-73 · UC-74 · BR-137, BR-138 · MSG427 · ADR-0106"
+        },
+        {
+          "id": "UTC009",
+          "preconditions": [
+            "Ended meeting; actor is the current Chair.",
+            "Revision already Issued."
+          ],
+          "inputs": "minutesId: the issued revision; actor: the current Chair; loadedAt: its UpdatedAt; confirmed: true.",
+          "return": "Failure NotWaiting; 409 MSG429; nothing changes.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-73 · MSG429"
         }
       ]
     }

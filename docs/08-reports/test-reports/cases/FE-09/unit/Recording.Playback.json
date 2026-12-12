@@ -14,13 +14,13 @@
         {
           "id": "UTC001",
           "preconditions": [
-            "Recording in status Available in a Published meeting.",
-            "The actor is a current Member; the playback link lasts 120 minutes."
+            "Recording in status Available in a Published meeting of Normal sensitivity.",
+            "The actor is a current Member; the playback link lasts 5 minutes (SCRUM-290)."
           ],
           "inputs": "recordingId: that recording; actorId: the Member.",
-          "return": "Success; a signed playback URL for the recording with ExpiresAt = now + 120 minutes (not a download link).",
+          "return": "Success; a signed playback URL for the recording with ExpiresAt = now + 5 minutes (not a download link).",
           "exception": "N/A",
-          "log": "N/A",
+          "log": "N/A (a meeting that is not Secret records no listening).",
           "type": "Normal",
           "note": "UC-51b · BR-111, BR-112",
           "round1": "Passed",
@@ -28,7 +28,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
@@ -46,7 +49,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -64,7 +70,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -82,7 +91,49 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Recording in status Available in a Published meeting of Secret sensitivity; the playback link lasts 5 minutes.",
+            "The actor is a current Member who has not played it in the last 5 minutes."
+          ],
+          "inputs": "recordingId: that recording; actorId: the Member.",
+          "return": "Success; a signed playback URL with ExpiresAt = now + 5 minutes.",
+          "exception": "N/A",
+          "log": "Audit row \"recording.played\" for the recording (actor = the Member; details carry meetingId, fileName and sensitivity \"Secret\"), recorded before the link is signed.",
+          "type": "Normal",
+          "note": "UC-51b · BR-010 · BR-011"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Recording in status Available in a Published meeting of Secret sensitivity; the playback link lasts 5 minutes.",
+            "The same Member was given a link 2 minutes ago, which is still valid."
+          ],
+          "inputs": "recordingId: that recording; actorId: the Member.",
+          "return": "Success; a new signed playback URL.",
+          "exception": "N/A",
+          "log": "No second \"recording.played\" row: one row per listener while a link lasts.",
+          "type": "Boundary",
+          "note": "UC-51b · BR-010"
+        },
+        {
+          "id": "UTC007",
+          "preconditions": [
+            "Recording in status Available in a Published meeting of Secret sensitivity; the playback link lasts 5 minutes.",
+            "The audit log cannot be written."
+          ],
+          "inputs": "recordingId: that recording; actorId: a Member.",
+          "return": "ReadFailed (500, MSG297); no link is signed.",
+          "exception": "PersistenceException caught; logged.",
+          "log": "Error log 'Failed to sign playback'.",
+          "type": "Abnormal",
+          "note": "UC-51b · BR-011 · MSG297"
         }
       ]
     }

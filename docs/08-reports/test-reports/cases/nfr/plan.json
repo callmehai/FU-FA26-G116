@@ -25,6 +25,14 @@
         "type": "M",
         "description": "Added Cover and live Test Statistics sheets; exposed Test Date and Tester columns; marked TC-PERF-004 and TC-PERF-006 Blocked due to unmet test conditions (32 Pass, 1 Fail, 4 Blocked, 4 Skip).",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "12/12/2026",
+        "version": "1.2",
+        "item": "Security",
+        "type": "A",
+        "description": "Code of app 26280b6a: +5 Security cases TC-SEC-014 to TC-SEC-018 for encryption at rest of files and columns and the required key (ADR-0105), download watermark and its stamper limits (ADR-0103). Not Run yet; TC-SEC-009 keeps its Round 1 result.",
+        "reference": "Report 5.0 Test Documentation"
       }
     ]
   },

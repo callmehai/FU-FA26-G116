@@ -18,10 +18,16 @@
           "preconditions": [
             "File storage is running."
           ],
-          "aiNote": "BF-05 · UC-39, UC-37 · 5.2: DOC_FT01, DOC_FT07 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-05 · UC-39, UC-37 · 5.2: DOC_FT01, DOC_FT07 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF08 20261211-134015-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF08 20261211-173625-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -42,10 +48,16 @@
           "preconditions": [
             "TC01 passed; a published Thường meeting with Member B as Thư ký and Member C as member."
           ],
-          "aiNote": "BF-05 · UC-36a · MSG161 · 5.2: DOC_FT28 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-05 · UC-36a · MSG161 · 5.2: DOC_FT30 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF08 20261211-134015-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF08 20261211-173625-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -66,10 +78,16 @@
           "preconditions": [
             "TC02 passed."
           ],
-          "aiNote": "BF-05 · UC-38 · MSG199 · 5.2: DOC_FT46, DOC_FT47 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-05 · UC-38 · MSG199 · 5.2: DOC_FT57, DOC_FT58 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF08 20261211-134015-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF08 20261211-173625-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -91,10 +109,106 @@
           "preconditions": [
             "TC02 passed; a published Mật meeting with the same roster."
           ],
-          "aiNote": "BF-05 · UC-35a, UC-35b · BR-079, BR-080 · MSG159, MSG156 · 5.2: DOC_FT42, DOC_FT44 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-05 · UC-35a, UC-35b · BR-079, BR-080 · MSG159, MSG156 · 5.2: DOC_FT45, DOC_FT47 · Evidence: QA run SYS-WF08 20261123-065433-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF08 20261211-134015-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF08 20261211-173625-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "XLSX Workbook",
+      "cases": [
+        {
+          "id": "SYS_WF08_TC05",
+          "description": "The Secretary uploads an XLSX to her library and attaches it to the meeting; a member opens it as a grid.",
+          "procedure": [
+            "As Member B upload \"Số liệu quý 3.xlsx\" in \"Tài liệu của tôi\".",
+            "Attach it to the published meeting of TC02 from \"Kho\".",
+            "As Member C open it from tab \"Tài liệu\" and switch sheets."
+          ],
+          "expected": [
+            "The file is listed with a green \"XLSX\" tag and found with the filter \"Loại\" = XLSX.",
+            "It joins the meeting's general group.",
+            "The viewer shows a grid with one tab per sheet."
+          ],
+          "preconditions": [
+            "TC02 passed; a two-sheet .xlsx under 10 MB."
+          ],
+          "aiNote": "BF-05 · UC-40b, UC-36a, UC-35b · ADR-0102 · 5.2: DOC_FT12, DOC_FT48"
+        }
+      ]
+    },
+    {
+      "title": "Watermark on Download",
+      "cases": [
+        {
+          "id": "SYS_WF08_TC06",
+          "description": "Every copy downloaded from the meeting names who took it and when; a guest's copy names the invitation.",
+          "procedure": [
+            "As Member C download the PDF, the DOCX and the XLSX of the Thường meeting.",
+            "Open them in a PDF reader, Word and Excel.",
+            "As the verified guest of the meeting, download the PDF."
+          ],
+          "expected": [
+            "Every page of each copy carries diagonal rows \"<Member C's name> · <email> · <HH:mm dd/MM/yyyy>\"; the files keep their names and page counts.",
+            "The guest's copy carries the invited name and email.",
+            "The viewer also shows the same line over the document on screen."
+          ],
+          "preconditions": [
+            "TC05 passed; Microsoft Word and Excel on the test machine; a verified guest invitation allowing downloads."
+          ],
+          "aiNote": "BF-05 · UC-35b · BR-157 · ADR-0103 · SCRUM-286 · 5.2: DOC_FT44, DOC_FT51, DOC_FT53"
+        }
+      ]
+    },
+    {
+      "title": "Internal Meeting Downloads",
+      "cases": [
+        {
+          "id": "SYS_WF08_TC07",
+          "description": "In a Nội bộ meeting a member's download is logged with the watermark line, and a guest cannot download.",
+          "procedure": [
+            "As Member C download the PDF of a Nội bộ meeting.",
+            "As the guest of that meeting, open the PDF and try \"Tải về\".",
+            "As the Administrator open \"Nhật ký hệ thống\" and filter on \"Tải về tài liệu cuộc họp Nội bộ\"."
+          ],
+          "expected": [
+            "Member C saves a stamped copy.",
+            "The guest can view but not download: \"Khách mời chỉ được xem trực tuyến, không được tải tài liệu của cuộc họp Nội bộ.\" (MSG485).",
+            "One row for Member C's download, whose details carry the meeting, the file name and the watermark line of the copy; viewing wrote none."
+          ],
+          "preconditions": [
+            "TC06 passed; a published Nội bộ meeting with the same roster, the PDF and a verified guest."
+          ],
+          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · MSG485 · ADR-0089, ADR-0103 · 5.2: DOC_FT46, RBAC_FT26"
+        }
+      ]
+    },
+    {
+      "title": "Secret Meeting View Stamped",
+      "cases": [
+        {
+          "id": "SYS_WF08_TC08",
+          "description": "In a Mật meeting the member views a copy stamped with their name, and each view is logged with that line.",
+          "procedure": [
+            "As Member C open the PDF of the Mật meeting of TC04.",
+            "As the Administrator open \"Nhật ký hệ thống\" and filter on \"Xem tài liệu cuộc họp Mật\"."
+          ],
+          "expected": [
+            "The pages carry Member C's line drawn into the page; still no \"Tải về\".",
+            "One row per view by Member C, whose details carry the watermark line."
+          ],
+          "preconditions": [
+            "TC04 passed."
+          ],
+          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · ADR-0103 · 5.2: DOC_FT45, DOC_FT52"
         }
       ]
     }

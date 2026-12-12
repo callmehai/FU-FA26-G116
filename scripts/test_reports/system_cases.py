@@ -6,9 +6,9 @@ The content lives in docs/08-reports/test-reports/cases/system/:
   WF-xx.json     the cases of one workflow, written by whoever owns it
   preview/       generated Markdown, for reading in a pull request
 
-The visible Note column is left empty. Everything a note would say goes in `aiNote` (BF · UC · BR · MSG · 5.2 trace,
-who ran it, run id, environment, why a case changed); it goes to a hidden "AI context" column right of Note, for
-agents and reviewers who read the file, not for the printed report.
+The Note column holds one short line (`shortNote`, or the "Bug:" of a Failed round) or nothing. Everything else a note
+would say goes in `aiNote` (BF · UC · BR · MSG · 5.2 trace, who ran it, run id, environment, why a case changed), which
+stays in the JSON and the Markdown preview; the workbook has no hidden column.
 
 Usage (from the repository root):
   python scripts/test_reports/system_cases.py scaffold           # create missing WF-xx.json, groups only
@@ -38,7 +38,6 @@ PLAN = SYSTEM / 'plan.json'
 PREVIEW = SYSTEM / 'preview'
 STATUSES = ('Passed', 'Failed', 'Pending', 'N/A')
 REQUIRED = ('id', 'description', 'procedure', 'expected', 'preconditions', 'aiNote')
-AI_COL = 16  # column P, right of Note (O), hidden
 # A system case describes what a person does on the running product, never how the code is tested.
 FORBIDDEN = re.compile(r'Automated:|tests/|\.cs\b|\bAssert\.|dotnet test|\bfixture\b|frontend/src|backend/', re.I)
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
@@ -260,17 +259,15 @@ def cmd_md(_):
 
 
 def visible_note(c):
-    status = c.get('round1', 'Pending')
-    ai = str(c.get('aiNote', ''))
-    parts = [pt.strip() for pt in ai.split('·') if pt.strip()]
-    kept = []
-    for pt in parts:
-        if re.fullmatch(r'(?:BF-\d+|UC-\d+[a-z]?|BR-\d{3}|MSG\d{2,3}|EX-\d+|AF-\d+)(?:\s*,\s*(?:BF-\d+|UC-\d+[a-z]?|BR-\d{3}|MSG\d{2,3}|EX-\d+|AF-\d+))*', pt):
-            continue
-        kept.append(pt)
-    if status == 'Pending':
-        return ' | '.join(kept) if kept else 'Pending — not executed yet'
-    return f"{status}: {' | '.join(kept)}" if kept else status
+    """The printed Note: empty, or one short line (`shortNote`, or the "Bug:" of a Failed round).
+
+    The trace, run ids and evidence stay in `aiNote`, which stays in the case JSON (the workbook has no hidden column)."""
+    if c.get('shortNote'):
+        return c['shortNote']
+    if any(c.get(f'round{n}') == 'Failed' for n in (1, 2, 3)):
+        bug = re.search(r'Bug:\s*([^·|]+)', str(c.get('aiNote', '')))
+        return f'Bug: {bug.group(1).strip()}' if bug else 'Failed'
+    return ''
 
 
 def build_workbook(p, target):
@@ -311,10 +308,7 @@ def build_workbook(p, target):
         for k, w in widths.items():
             ws.column_dimensions[k].width = w
         ws['O10'] = 'Note'  # the course template's heading; the integration template says "Actual result ..."
-        ai_head = ws.cell(10, AI_COL, 'AI context')
-        ai_head._style = copy(ws['O10']._style)
-        ws.column_dimensions[get_column_letter(AI_COL)].width = 60
-        ws.column_dimensions[get_column_letter(AI_COL)].hidden = True
+        ws.column_dimensions['P'].hidden = False  # the template hides P; nothing goes there
         ws['B2'] = wf['name']
         ws['B3'] = f"System-level test flow ({wf['bf']}): {wf['description']}"
         ws.row_dimensions[10].height = 18
@@ -335,10 +329,7 @@ def build_workbook(p, target):
                     if v and col in (7, 10, 13):
                         v = date.fromisoformat(v)
                     ws.cell(r, col, v)
-                ai = ws.cell(r, AI_COL, c['aiNote'])
-                ai._style = copy(ws.cell(r, 15)._style)
                 ws.row_dimensions[r].height = height_for(
-                    # Hidden P (long aiNote) must not drive the height.
                     [(values[i], widths.get(col, 10)) for i, col in enumerate('ABCDE')] + [(values[14], widths['O'])])
                 case_rows.append(r)
                 r += 1
@@ -366,9 +357,8 @@ def build_workbook(p, target):
     # names, "the attendee UI is not implemented", "remain in Report 5.2.2").
     tc['D5'] = p['environment']
     tc['B6'] = ('Execution: run each workflow in order; a later case runs on data left by an earlier one — '
-                'check each precondition first. Round 1: Passed = ran on the app with evidence in Note and hidden AI context; '
-                'Failed = ran with Bug in Note; Pending = not run; N/A = blocked by a failed predecessor. '
-                'The Note column summarizes execution outcome, build, 5.2 references and evidence.')
+                'check each precondition first. Passed = ran on the app; Failed = ran with Bug in Note; '
+                'Pending = not run; N/A = blocked by a failed predecessor. Note holds one short line when needed.')
     from openpyxl.styles import Alignment
     tc['D5'].alignment = Alignment(wrap_text=True, vertical='center', horizontal='left')
     tc['B6'].alignment = Alignment(wrap_text=True, vertical='center', horizontal='left')

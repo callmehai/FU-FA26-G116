@@ -18,10 +18,17 @@
           "preconditions": [
             "SYS_WF03_TC07 passed; an audio file of the meeting; the speech worker is running."
           ],
-          "aiNote": "BF-04 · UC-52c, UC-54 · MSG290 · 5.2: REC_FT29, TRANS_FT01 · Expected corrected per review PR 507: an audio upload goes through the upload tray and shows no toast (UC-52c step 6, no MSG290 toast). · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 16:03 ICT (09:03Z, upload time on the recording row), server build 3b11d2c9 (deployed 08:56Z) (GitHub Deployments, server-app). Evidence: upload dialog https://drive.google.com/file/d/1mjj_eSG9IeN0WhVIYSOBb4gwIx0DnJb5/view, recording \"Có bản gỡ băng\" with times and speaker labels https://drive.google.com/file/d/1mci6HPTBCkkCEZHQhH-KbjYYNxg_u-YL/view.",
+          "aiNote": "BF-04 · UC-52c, UC-54 · MSG290 · 5.2: REC_FT30, TRANS_FT01 · Expected corrected per review PR 507: an audio upload goes through the upload tray and shows no toast (UC-52c step 6, no MSG290 toast). · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 16:03 ICT (09:03Z, upload time on the recording row), server build 3b11d2c9 (deployed 08:56Z) (GitHub Deployments, server-app). Evidence: upload dialog https://drive.google.com/file/d/1mjj_eSG9IeN0WhVIYSOBb4gwIx0DnJb5/view, recording \"Có bản gỡ băng\" with times and speaker labels https://drive.google.com/file/d/1mci6HPTBCkkCEZHQhH-KbjYYNxg_u-YL/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -42,10 +49,17 @@
           "preconditions": [
             "TC01 passed."
           ],
-          "aiNote": "BF-04 · UC-55a, UC-55b · MSG302, MSG316 · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:16 ICT (10:16Z), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app), on the In-person meeting \"ád\" of 25/11 (created 16:01, ended 17:16 ICT per its Lịch sử trạng thái), Nguyễn Trường Huy as Thư ký. Evidence: edited sentences marked \"đã sửa\" https://drive.google.com/file/d/1UoAd--Ulhe9BlrqJLWLLhmI7LtsumlHf/view, tooltip \"Sửa bởi Trường Huy lúc 17:16 25/11/2026\" https://drive.google.com/file/d/1mmlP8CkTeuoCyyc7iQgoVga2F1hhdWwK/view; speaker of the 00:38 sentence changed to \"Trần Chủ Toạ\" with \"Đã đổi người nói của câu này.\" https://drive.google.com/file/d/1w0E_CgK8nIZZOAiVr2U2yiLPSLTQw_xJ/view (one sentence reassigned; assigning a whole voice from its speaker card is not on the screenshot).",
+          "aiNote": "BF-04 · UC-55a, UC-55b · MSG302, MSG316 · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:16 ICT (10:16Z), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app), on the In-person meeting \"ád\" of 25/11 (created 16:01, ended 17:16 ICT per its Lịch sử trạng thái), Nguyễn Trường Huy as Thư ký. Evidence: edited sentences marked \"đã sửa\" https://drive.google.com/file/d/1UoAd--Ulhe9BlrqJLWLLhmI7LtsumlHf/view, tooltip \"Sửa bởi Trường Huy lúc 17:16 25/11/2026\" https://drive.google.com/file/d/1mmlP8CkTeuoCyyc7iQgoVga2F1hhdWwK/view; speaker of the 00:38 sentence changed to \"Trần Chủ Toạ\" with \"Đã đổi người nói của câu này.\" https://drive.google.com/file/d/1w0E_CgK8nIZZOAiVr2U2yiLPSLTQw_xJ/view (one sentence reassigned; assigning a whole voice from its speaker card is not on the screenshot). · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -64,10 +78,17 @@
           "preconditions": [
             "TC02 passed; the local language model is running."
           ],
-          "aiNote": "BF-04 · UC-58, UC-59 · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:17 ICT (10:17Z, clock on the screenshot), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app), on the In-person meeting \"ád\" of 25/11 (created 16:01, ended 17:16 ICT per its Lịch sử trạng thái), Nguyễn Trường Huy as Thư ký. Evidence: \"Dự thảo nội dung · Đã duyệt\", \"AI viết lúc 17:17 25/11/2026 (deepseek-v4.1-flash)\", toast \"Đã duyệt dự thảo.\" https://drive.google.com/file/d/1Fs1yBH_mwXvBruaVarFA2b1dMbN7D2L-/view.",
+          "aiNote": "BF-04 · UC-58, UC-59 · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:17 ICT (10:17Z, clock on the screenshot), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app), on the In-person meeting \"ád\" of 25/11 (created 16:01, ended 17:16 ICT per its Lịch sử trạng thái), Nguyễn Trường Huy as Thư ký. Evidence: \"Dự thảo nội dung · Đã duyệt\", \"AI viết lúc 17:17 25/11/2026 (deepseek-v4.1-flash)\", toast \"Đã duyệt dự thảo.\" https://drive.google.com/file/d/1Fs1yBH_mwXvBruaVarFA2b1dMbN7D2L-/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -78,20 +99,27 @@
           "id": "SYS_WF04_TC04",
           "description": "The Secretary approves the AI draft and builds the minutes from it.",
           "procedure": [
-            "As Member B open the AI draft on the card \"Dự thảo nội dung\", edit it and approve it.",
+            "As Member B open the AI draft on the card \"Dự thảo nội dung\", edit it, click \"Duyệt\", tick \"Tôi đã đọc và xác nhận nội dung dự thảo do AI viết.\" and confirm.",
             "Click \"Tạo bản nháp\" on the card \"Biên bản\"."
           ],
           "expected": [
-            "The draft is marked approved.",
+            "The draft is marked approved (\"Đã duyệt dự thảo.\"); \"Duyệt\" in the dialog stays off until the statement is ticked (MSG486 otherwise).",
             "Toast \"Đã tạo bản nháp biên bản.\"; chip \"Bản nháp\"; the paper has the meeting title, Chủ toạ, Thư ký, the item conclusion of WF-03 and sections I–III from the approved draft."
           ],
           "preconditions": [
             "TC03 passed."
           ],
-          "aiNote": "BF-04 · UC-60, UC-61, UC-70 · Expected corrected per review PR 507: the \"Đã tạo bản nháp biên bản.\" toast and the paper contents belong here, where the minutes are built from the approved AI draft. · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 right after TC03 (after 17:17 ICT), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app), on the In-person meeting \"ád\" of 25/11 (created 16:01, ended 17:16 ICT per its Lịch sử trạng thái), Nguyễn Trường Huy as Thư ký. Evidence: minutes \"Bản nháp\" built from the approved draft, Thư ký Trường Huy, Chủ trì Trần Chủ Toạ https://drive.google.com/file/d/1XCsv2INQml5JpiPdH4_MAZlw-JD-heNV/view.",
+          "aiNote": "BF-04 · UC-60, UC-61, UC-70 · Expected corrected per review PR 507: the \"Đã tạo bản nháp biên bản.\" toast and the paper contents belong here, where the minutes are built from the approved AI draft. · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 right after TC03 (after 17:17 ICT), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app), on the In-person meeting \"ád\" of 25/11 (created 16:01, ended 17:16 ICT per its Lịch sử trạng thái), Nguyễn Trường Huy as Thư ký. Evidence: minutes \"Bản nháp\" built from the approved draft, Thư ký Trường Huy, Chủ trì Trần Chủ Toạ https://drive.google.com/file/d/1XCsv2INQml5JpiPdH4_MAZlw-JD-heNV/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -112,10 +140,16 @@
           "preconditions": [
             "TC04 passed (draft minutes exist)."
           ],
-          "aiNote": "BF-04 · UC-70, UC-72 · MSG395, MSG424 · 5.2: MIN_FT16, MIN_FT05 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Case corrected per review PR 507: it now submits the TC04 draft instead of building one without an AI draft, which contradicted TC03/TC04. The QA runner run was on a local build without the local language model, so it built the draft from the fixed template (\"Chưa có dự thảo AI nên mục I–III để trống.\" → \"Tạo bản nháp\", MSG395) and then submitted it; the submit step checked here is the same.",
+          "aiNote": "BF-04 · UC-70, UC-72 · MSG395, MSG424 · 5.2: MIN_FT17, MIN_FT05 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Case corrected per review PR 507: it now submits the TC04 draft instead of building one without an AI draft, which contradicted TC03/TC04. The QA runner run was on a local build without the local language model, so it built the draft from the fixed template (\"Chưa có dự thảo AI nên mục I–III để trống.\" → \"Tạo bản nháp\", MSG395) and then submitted it; the submit step checked here is the same. · Round 3 (2026-12-11): QA run SYS-WF04 20261211-133659-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF04 20261211-173349-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -136,10 +170,16 @@
           "preconditions": [
             "TC05 passed."
           ],
-          "aiNote": "BF-04 · UC-74, UC-72 · MSG430, MSG396, MSG424 · 5.2: MIN_FT26, MIN_FT20 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain.",
+          "aiNote": "BF-04 · UC-74, UC-72 · MSG430, MSG396, MSG424 · 5.2: MIN_FT28, MIN_FT21 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 3 (2026-12-11): QA run SYS-WF04 20261211-133659-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF04 20261211-173349-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -159,13 +199,16 @@
           "preconditions": [
             "TC06 passed."
           ],
-          "aiNote": "BF-04 · UC-73 · BR-137, BR-138, BR-010 · MSG427 · 5.2: MIN_FT22, MIN_FT24 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
+          "aiNote": "BF-04 · UC-73 · BR-137, BR-138, BR-010 · MSG427 · 5.2: MIN_FT23, MIN_FT25 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included. · Round 3 (2026-12-11): QA run SYS-WF04 20261211-133659-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -186,13 +229,16 @@
           "preconditions": [
             "TC07 passed."
           ],
-          "aiNote": "BF-04 · UC-69 · 5.2: MIN_FT14, MIN_FT08 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included.",
+          "aiNote": "BF-04 · UC-69 · 5.2: MIN_FT14, MIN_FT08 · Evidence: QA run SYS-WF04 20261123-065220-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Not the TC04 minutes: the QA runner ran WF-04 TC05–TC08 on a local build without the local language model, on minutes built from the fixed template (see TC05); the steps checked here do not depend on the AI draft. A Round 2 re-run on the app server should use the TC04 minutes so WF-04 stays one chain. · Round 2 (2026-12-07, SCRUM-204): QA run SYS-WF04 20261207-133957-65a059e6 on a local build of app 65a059e6, confirmation ticks included. · Round 3 (2026-12-11): QA run SYS-WF04 20261211-133659-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -217,10 +263,38 @@
           "preconditions": [
             "TC08 passed (minutes Đã ban hành)."
           ],
-          "aiNote": "BF-04 · UC-75, UC-72, UC-73 · BR-137, BR-138 · MSG432, MSG424, MSG427 · 5.2: MIN_FT30, MIN_FT31, MIN_FT32 · QA runner on a local build (f44dc1d6; Mailpit as the mailbox, nothing mailed out), 2026-11-25 08:47Z (15:47 ICT), run id SYS-WF04 20261125-084736-f44dc1d6. Evidence: screenshots https://drive.google.com/drive/folders/1-tvjUc1JS_J3uOcsuMyr3Z68Irq_g-Ml; on a meeting of its own with minutes issued from the fixed template. Added per review PR 507 (UC-75 was missing from WF-04).",
+          "aiNote": "BF-04 · UC-75, UC-72, UC-73 · BR-137, BR-138 · MSG432, MSG424, MSG427 · 5.2: MIN_FT32, MIN_FT33, MIN_FT34 · QA runner on a local build (f44dc1d6; Mailpit as the mailbox, nothing mailed out), 2026-11-25 08:47Z (15:47 ICT), run id SYS-WF04 20261125-084736-f44dc1d6. Evidence: screenshots https://drive.google.com/drive/folders/1-tvjUc1JS_J3uOcsuMyr3Z68Irq_g-Ml; on a meeting of its own with minutes issued from the fixed template. Added per review PR 507 (UC-75 was missing from WF-04). · Round 3 (2026-12-11): QA run SYS-WF04 20261211-133659-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF04 20261211-173349-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Secret Recording Listening",
+      "cases": [
+        {
+          "id": "SYS_WF04_TC10",
+          "description": "Listening to the recording of a Mật meeting is written to the audit log once per listener while the 5-minute link lasts.",
+          "procedure": [
+            "As Member C play the recording of the ended Mật meeting, pause and play it again within 5 minutes.",
+            "As Member A (Chủ toạ) play it once.",
+            "As the Administrator open \"Nhật ký hệ thống\" and filter on \"Nghe bản ghi cuộc họp Mật\"."
+          ],
+          "expected": [
+            "Both play the recording.",
+            "Exactly one row for Member C and one for Member A, naming the meeting and the recording; listening to the WF-03 meeting (Thường) wrote none."
+          ],
+          "preconditions": [
+            "TC01 passed; an ended Mật meeting with a stored recording and the same roster."
+          ],
+          "aiNote": "BF-04 · UC-51b · BR-010 · SCRUM-290 · 5.2: REC_FT10"
         }
       ]
     }

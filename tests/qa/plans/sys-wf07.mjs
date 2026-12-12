@@ -97,8 +97,9 @@ export default {
         const c = await secondBrowser(qa, 'memberC')
         try {
           // Many test meetings share this slot, so the week grid folds them; the calendar's list view shows each one.
-          await c.goto('/calendar')
-          await c.getByRole('button', { name: 'Danh sách', exact: true }).click()
+          // Open the whole week that holds the meeting: two days ahead can fall on a weekend, outside the working week.
+          const day = new Date(Date.parse(got.plannedStartTime) + 7 * 3_600_000).toISOString().slice(0, 10)
+          await c.goto(`/calendar?mode=list&span=full&week=${day}`)
           const item = c.locator('main').getByText(m.title).first()
           const shown = await item.waitFor({ timeout: 6000 }).then(() => true, () => false)
           if (!shown) await c.getByRole('button', { name: /sau$/ }).first().click()
@@ -136,11 +137,12 @@ export default {
         await row(qa.page, c.name).getByRole('button', { name: `Đổi vai trò của ${c.name}` }).click()
         const d = dialog(qa.page, 'Đổi vai trò')
         await d.getByRole('radio', { name: 'Chủ toạ' }).check()
-        await qa.expect(d.getByText('Bạn sẽ thành Thành viên và không còn điều hành cuộc họp.')).toBeVisible()
         await qa.shot('chon-chu-toa-moi')
         await d.getByRole('button', { name: 'Giao Chủ toạ' }).click()
         const confirm = dialog(qa.page, `Giao Chủ toạ cho ${c.name}?`)
         await qa.expect(confirm).toBeVisible()
+        // The step-down line moved from the role dialog to this confirmation.
+        await qa.expect(confirm.getByText('Bạn sẽ thành Thành viên và không còn điều hành cuộc họp.')).toBeVisible()
         await confirm.getByRole('button', { name: 'Giao Chủ toạ' }).click()
         await qa.expect(toast(qa.page, 'Giao vai trò Chủ toạ thành công.')).toBeVisible()
         await qa.expect(row(qa.page, c.name)).toContainText('Chủ toạ')

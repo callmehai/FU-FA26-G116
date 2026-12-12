@@ -19,8 +19,8 @@ Usage (from the repository root):
 
 The visible Notes column holds only `reason`: one short sentence on why a case is Fail, Blocked or Skip, so the
 printed report never shows those statuses without a reason. A Pass leaves Notes empty. `aiNote` holds the detail (who
-ran it, measurements, run ids, environment); with the Report 3 requirement, the condition, the date and the tester it
-goes to a hidden "AI context" column right of Notes, for agents and reviewers, not for the printed report.
+ran it, measurements, run ids, environment); it stays in the JSON and the Markdown preview, the workbook has no hidden
+column.
 
 The workbook is output: never edit it in Excel. Results (status, actual, date, tester, defect) go into the JSON.
 """
@@ -79,7 +79,7 @@ def text(v):
 
 
 def ai_of(c):
-    """Hidden AI context cell: the Report 3 requirement, the condition (metric), the detail, then who ran it and when."""
+    """AI context for the Markdown preview: the Report 3 requirement, the condition (metric), the detail, then who ran it and when."""
     parts = [f"Report 3 §IV: {c.get('requirement', '')}"]
     if c.get('condition'):
         parts.append(f"Condition: {c['condition']}")
@@ -235,7 +235,6 @@ def build_book(p):
             ws.add_data_validation(copy(dv))
         doc = load(sheet_file(s))
         headers = HEAD[s['layout']]
-        ai_col = len(headers) + 1
         head_style = copy(proto.cell(1, 1)._style)
         for col_idx, h_text in enumerate(headers, 1):
             hc = ws.cell(1, col_idx, h_text)
@@ -244,15 +243,10 @@ def build_book(p):
         for col_idx, w in ((len(headers) - 2, 13), (len(headers) - 1, 20), (len(headers), 32)):
             ws.column_dimensions[get_column_letter(col_idx)].width = w
         ws.row_dimensions[1].height = 24
-        ah = ws.cell(1, ai_col, 'AI context')
-        ah._style = copy(head_style)
-        letter = get_column_letter(ai_col)
-        ws.column_dimensions[letter].width = 60
-        ws.column_dimensions[letter].hidden = True
         border = copy(proto.cell(1, 1).border)
         cases = doc.get('cases', [])
         for r, c in enumerate(cases, 2):
-            vals = values_of(s['layout'], c) + [ai_of(c)]
+            vals = values_of(s['layout'], c)
             for col, v in enumerate(vals, 1):
                 cell = ws.cell(r, col, v or None)
                 cell.border = copy(border)

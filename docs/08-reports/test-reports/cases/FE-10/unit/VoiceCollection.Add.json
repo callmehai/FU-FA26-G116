@@ -9,7 +9,7 @@
       "method": "VoiceCollectionService.AddForPersonAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-      "line": 68,
+      "line": 79,
       "cases": [
         {
           "id": "UTC001",
@@ -29,25 +29,31 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC002",
           "preconditions": [
-            "The person has no active consent, or consented only to a notice before 1.4."
+            "The person consented only to a notice before 1.4 (for example 1.3) and has not renewed it."
           ],
           "inputs": "actorId: the collector; userId: the person recorded; audio: a voice recording; contentType: audio/mpeg; personAgreed: true.",
-          "return": "Failure NoConsent (MSG475 \"Người này chưa đồng ý dùng Voice ID theo điều khoản mới. Họ bật ở trang Giọng nói của tôi.\"); the audio never goes to the worker.",
+          "return": "Failure NoConsent (MSG475 \"Người này đã từng dùng Voice ID nên cần tự đồng ý điều khoản mới ở trang Giọng nói của tôi.\"); the audio never goes to the speech worker; only the person renews an old consent.",
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-57b · BR-118, BR-119, BR-124 · MSG475",
+          "note": "UC-57b · BR-118, BR-119, BR-124 · MSG475 · ADR-0104",
           "round1": "Passed",
           "date1": "2026-10-30",
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC003",
@@ -65,7 +71,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC004",
@@ -84,7 +93,49 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Collector holds the Thu giọng mẫu hộ capability; the person is active.",
+            "The person never had a Voice ID consent (never signed in); audio holds 20 seconds of one clear voice."
+          ],
+          "inputs": "actorId: the collector; userId: the person; audio: a clear voice recording; contentType: audio/mpeg; personAgreed: true.",
+          "return": "Success with the collected sample (MSG473 \"Đã lưu giọng mẫu thu hộ.\"); a consent to the current notice is created for the person with this take, and the sample belongs to it.",
+          "exception": "N/A",
+          "log": "Saved: consent and encrypted sample; audit row \"voice.consent_granted\" with onBehalf = true and actor = the collector; audit row \"voice.sample_added\" with consentedFor = true; notification to the person that also says the collector confirmed their agreement to the Voice ID notice.",
+          "type": "Normal",
+          "note": "UC-57b · BR-118, BR-119 · BR-011 · MSG473 · ADR-0104"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Collector holds the Thu giọng mẫu hộ capability; the person is active.",
+            "The person never had a Voice ID consent."
+          ],
+          "inputs": "actorId: the collector; userId: the person; audio: a voice recording; contentType: audio/mpeg; personAgreed: false.",
+          "return": "Failure NotConfirmed (MSG483 \"Hãy hỏi ý người được thu và xác nhận họ đồng ý cho lần thu này trước khi lưu giọng mẫu.\"); no consent and no sample are saved, and the audio never goes to the speech worker.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-57b · BR-118, BR-119 · MSG483 · ADR-0104"
+        },
+        {
+          "id": "UTC007",
+          "preconditions": [
+            "Collector holds the Thu giọng mẫu hộ capability; the person is active.",
+            "The person consented, then withdrew their consent."
+          ],
+          "inputs": "actorId: the collector; userId: the person; audio: a voice recording; contentType: audio/mpeg; personAgreed: true.",
+          "return": "Failure NoConsent (MSG475 \"Người này đã từng dùng Voice ID nên cần tự đồng ý điều khoản mới ở trang Giọng nói của tôi.\"); a collector never agrees again for someone who withdrew.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-57b · BR-118, BR-119 · MSG475 · ADR-0104"
         }
       ]
     }

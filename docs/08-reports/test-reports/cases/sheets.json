@@ -4,8 +4,8 @@
   "books": {
     "ui": {
       "file": "Report5.2_Integration_Test.xlsx",
-      "version": "2.4",
-      "issueDate": "2026-12-07",
+      "version": "2.5",
+      "issueDate": "2026-12-12",
       "title": "INTEGRATION TEST DOCUMENT",
       "environment": "1. TrustCabinet test build (frontend + backend + PostgreSQL + Redis + SeaweedFS)\n2. LiveKit and the speech worker for the online room and transcription\n3. Google Chrome (latest)\n4. Microsoft Edge (latest)\n5. A controlled mailbox for invitation and verification emails",
       "note": "Statuses: Passed, Failed, Pending, N/A. Round 1 starts as Pending; only a real execution sets Passed or Failed. Visible Column O summarizes actual result, evidence, deviations and defects.",
@@ -13,8 +13,8 @@
     },
     "api": {
       "file": "Report5.2.2_Integration_Test_API_Test.xlsx",
-      "version": "2.6",
-      "issueDate": "2026-12-07",
+      "version": "2.7",
+      "issueDate": "2026-12-12",
       "title": "API TEST",
       "environment": "1. TrustCabinet test build (backend + PostgreSQL + Redis + SeaweedFS)\n2. Postman or curl (docs/03-api/postman)\n3. A controlled mailbox for invitation and verification emails",
       "note": "Statuses: Passed, Failed, Pending, N/A. Round 1 starts as Pending; only a real execution sets Passed or Failed. One group per endpoint. Visible Column O summarizes actual result, evidence and automated test references.",
@@ -26,6 +26,28 @@
     "version": "2.0",
     "issueDate": "2026-11-13",
     "changes": [
+      {
+        "date": "12/12/2026",
+        "version": "2.7",
+        "item": "FE-07, FE-09, FE-10, FE-11, FE-12",
+        "type": "A",
+        "description": "Code of app 26280b6a: +26 cases for the download watermark (ADR-0103), XLSX (ADR-0102), encryption at rest (ADR-0105), Voice ID agreed on behalf (ADR-0104), Mật recording listening log (SCRUM-290), fifty simultaneous secret ballots and issuing after the meeting (ADR-0106); 857 total, later IDs shifted. DOC_API_IT66, REC_API_IT35, TRANS_API_IT71/94, MIN_API_IT35/39 rewritten to the current behaviour. New cases are Pending.",
+        "reference": "Report 5.0 Test Documentation",
+        "books": [
+          "api"
+        ]
+      },
+      {
+        "date": "12/12/2026",
+        "version": "2.5",
+        "item": "FE-07, FE-09, FE-10, FE-12",
+        "type": "A",
+        "description": "Code of app 26280b6a: +17 cases for the watermark in the viewer and on downloads (ADR-0103), XLSX upload and grid (ADR-0102), Voice ID agreed on behalf (ADR-0104), Mật recording listening log (SCRUM-290), audit rows for the AI draft review and Nội bộ minutes download, and the Chair issuing a returned revision (ADR-0106); 578 total, later IDs shifted. DOC_FT44 (download is a stamped copy), TRANS_FT53 and MIN_FT24 rewritten to the current behaviour. New cases are Pending.",
+        "reference": "Report 5.0 Test Documentation",
+        "books": [
+          "ui"
+        ]
+      },
       {
         "date": "23/10/2026",
         "version": "1.0",
