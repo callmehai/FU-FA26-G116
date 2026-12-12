@@ -16,5 +16,9 @@ public class VoiceConsentConfiguration : IEntityTypeConfiguration<VoiceConsent>
         builder.HasIndex(c => c.UserId).IsUnique().HasFilter("withdrawn_at IS NULL");
 
         builder.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
+
+        // ADR-0107: the collector who agreed for the person, until the person confirms or refuses it themself.
+        builder.HasOne(c => c.GrantedBy).WithMany().HasForeignKey(c => c.GrantedById).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(c => c.GrantedById);
     }
 }

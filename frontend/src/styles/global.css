@@ -4644,6 +4644,7 @@ audio.recording-player { height: 40px; }
 /* Name and "length · date" stay whole; on a phone the second drops under the first. */
 .voice-sample-text { display: flex; flex: 1; flex-wrap: wrap; column-gap: 10px; min-width: 0; }
 .voice-sample-text > * { white-space: nowrap; }
+.voice-expiry { flex: none; }
 .voice-sample-name { color: var(--ink); font-weight: 500; }
 .voice-actions { justify-content: space-between; }
 .mic-select { max-width: 360px; margin-bottom: 14px; }

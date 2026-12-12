@@ -133,6 +133,33 @@ public sealed class TranscriptionServiceTests
         Assert.Null(voice.AssignedById);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADR_0107_samples_under_a_consent_a_collector_gave_name_nobody_until_the_person_confirms(bool confirmed)
+    {
+        var transcript = Queued();
+        var consent = new VoiceConsent
+        {
+            UserId = _meeting.Member, GrantedAt = Now.AddDays(-1), NoticeVersion = VoiceIdRules.NoticeVersion, Purpose = VoiceIdRules.Purpose,
+            GrantedById = Guid.CreateVersion7(), ConfirmedAt = confirmed ? Now.AddHours(-1) : null,
+        };
+        _voices.Consents.Add(consent);
+        var sampleId = Guid.CreateVersion7();
+        _voices.Samples.Add(new VoiceSample
+        {
+            Id = sampleId, UserId = _meeting.Member, ConsentId = consent.Id, EmbeddingModel = "test-model",
+            Ciphertext = _protector.Protect([1f, 0f], _meeting.Member, sampleId, "test-model"), CollectedById = consent.GrantedById,
+        });
+        _engine.Result = new SpeechTranscription(2000, "vi", "test", "test-model",
+            [new SpeechSegment(0, 1000, "SPEAKER_00", "Xin chào")], [new SpeechSpeaker("SPEAKER_00", 1000, [1f, 0f])]);
+
+        Assert.True(await Service().ProcessNextAsync());
+
+        // Unconfirmed, the voice is nobody: its one short line is left out like any unmatched one.
+        Assert.Equal(confirmed, transcript.Speakers.Any(v => v.SuggestedUserId == _meeting.Member && v.AssignedUserId == _meeting.Member));
+    }
+
     [Fact]
     public async Task A_finished_run_matches_voices_under_the_consent_lock_names_a_sure_one_and_is_announced_after_the_commit()
     {

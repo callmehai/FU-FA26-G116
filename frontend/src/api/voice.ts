@@ -1,5 +1,6 @@
 import type {
   PersonVoiceCollection,
+  VoiceConfirmation,
   ProxySample,
   VoiceMutation,
   VoiceProfile,
@@ -19,6 +20,15 @@ export const grantVoiceConsent = (noticeVersion: string) =>
   api.post<VoiceMutation<VoiceProfile>>('/api/me/voice/consent', { noticeVersion })
 
 export const withdrawVoiceConsent = () => api.delete<VoiceMutation<VoiceProfile>>('/api/me/voice/consent')
+
+/** ADR-0107 — the caller's answer to a consent a collector recorded for them. Only ever their own. */
+export const getVoiceConfirmation = () => api.get<VoiceConfirmation>('/api/me/voice/confirmation')
+
+export const confirmVoiceConsent = (noticeVersion: string) =>
+  api.post<VoiceMutation<VoiceProfile>>('/api/me/voice/confirmation', { noticeVersion })
+
+/** Ends the consent like a withdrawal: every sample is erased. */
+export const refuseVoiceConsent = () => api.delete<VoiceMutation<VoiceProfile>>('/api/me/voice/confirmation')
 
 export function addVoiceSample(audio: Blob, fileName: string) {
   const form = new FormData()

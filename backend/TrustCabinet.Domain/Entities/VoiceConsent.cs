@@ -10,7 +10,9 @@ namespace TrustCabinet.Domain.Entities;
 /// and Nghị định 356/2025/NĐ-CP. So the consent is its own record, separate from consent to being recorded,
 /// given by the person themself, with the notice they read and the purpose they agreed to stored next to it. One exception
 /// (ADR-0104): for a person who never had a consent, a holder of "Thu giọng mẫu hộ" who asked them records it with a take;
-/// the audit row names that collector (<c>onBehalf</c>).
+/// the audit row names that collector (<c>onBehalf</c>). ADR-0107: such a consent is provisional (<see cref="GrantedById"/>
+/// set, <see cref="ConfirmedAt"/> null) until the person confirms it themself; their samples are not matched meanwhile,
+/// and it ends, erasing them, when they refuse or let the confirmation period pass.
 /// Withdrawing it is final for that row and erases every sample taken under it; agreeing again creates a new row.
 ///
 /// One consent covers both sets of samples a person can hold (ADR-0060): the ones they record themself and the ones the
@@ -27,6 +29,19 @@ public class VoiceConsent : Entity
     public required string NoticeVersion { get; set; }
 
     public required string Purpose { get; set; }
+
+    /// <summary>
+    /// ADR-0104, ADR-0107: the holder of "Thu giọng mẫu hộ" who recorded this consent for the person with a take; null when
+    /// the person agreed themself.
+    /// </summary>
+    public Guid? GrantedById { get; set; }
+    public User? GrantedBy { get; set; }
+
+    /// <summary>
+    /// ADR-0107: when the person confirmed, themself, a consent <see cref="GrantedById"/> recorded for them. Null for a
+    /// consent they gave themself, and while an on-behalf one still awaits them.
+    /// </summary>
+    public DateTimeOffset? ConfirmedAt { get; set; }
 
     /// <summary>Null while the consent stands. Set once; a withdrawn consent is never revived.</summary>
     public DateTimeOffset? WithdrawnAt { get; set; }

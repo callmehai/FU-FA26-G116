@@ -43,6 +43,9 @@ export type NotificationType =
   | 'CalendarShareStopped'
   /** ADR-0060: a meeting's Secretary recorded a Voice ID sample for the person; opens their Voice ID page. */
   | 'VoiceSampleCollected'
+  | 'VoiceSampleExpiring'
+  | 'VoiceSampleExpired'
+  | 'VoiceConsentLapsed'
 
 export interface AppNotification {
   id: string
