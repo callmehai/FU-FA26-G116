@@ -102,13 +102,7 @@ def methodology(r: Report):
                "built-in online meeting room and speaker-attributed Vietnamese transcription) cannot be estimated "
                "reliably upfront and are validated early through working increments. Second, detailed requirements "
                "are progressively refined as stakeholders review each increment."),
-        r.text("Execution and quality control. Within each iteration, work is tracked in Jira sprints and each "
-               "Use Case moves through a consistent pipeline: Requirement, Business Analyst, Backend, Frontend, "
-               "BA Final Review, and independent QA Testing. Every code change enters through a peer-reviewed "
-               "pull request with automated CI builds (warnings treated as errors) and automated tests, followed "
-               "by automatic deployment to the staging server. Weekly progress reviews are held with the "
-               "Supervisor, and requirement and acceptance decisions are confirmed with the Product Owner."),
-        r.text("Team organization (Supervisor: Nguyen Quang Hung; Product Owner: Dinh Van Toi, TrustSoft):", bold=True),
+        r.text("Team organization:", bold=True),
         r.table(
             ["Area", "Owner(s)", "Integration point"],
             [
