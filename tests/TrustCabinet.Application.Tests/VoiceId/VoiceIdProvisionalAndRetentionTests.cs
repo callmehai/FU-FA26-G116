@@ -70,17 +70,21 @@ public sealed class VoiceIdProvisionalAndRetentionTests
     }
 
     [Fact]
-    public void Samples_of_an_unconfirmed_on_behalf_consent_are_not_matched_and_are_once_confirmed()
+    public void Samples_of_an_on_behalf_consent_are_matched_before_and_after_it_is_confirmed_and_never_once_withdrawn()
     {
+        // ADR-0110: the confirmation only decides whether the consent lapses after the period, not whether it is used.
         var consent = OnBehalf(Now.AddDays(-1));
         Assert.True(VoiceIdRules.AwaitsConfirmation(consent));
-        Assert.False(VoiceIdRules.UsableForMatching(consent));
+        Assert.True(VoiceIdRules.UsableForMatching(consent));
 
         consent.ConfirmedAt = Now;
 
         Assert.False(VoiceIdRules.AwaitsConfirmation(consent));
         Assert.True(VoiceIdRules.UsableForMatching(consent));
         Assert.True(VoiceIdRules.UsableForMatching(OwnConsentFor(Guid.CreateVersion7())));
+
+        consent.WithdrawnAt = Now;
+        Assert.False(VoiceIdRules.UsableForMatching(consent));
     }
 
     private static VoiceConsent OwnConsentFor(Guid userId)

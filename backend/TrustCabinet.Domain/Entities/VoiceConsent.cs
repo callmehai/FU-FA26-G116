@@ -11,8 +11,8 @@ namespace TrustCabinet.Domain.Entities;
 /// given by the person themself, with the notice they read and the purpose they agreed to stored next to it. One exception
 /// (ADR-0104): for a person who never had a consent, a holder of "Thu giọng mẫu hộ" who asked them records it with a take;
 /// the audit row names that collector (<c>onBehalf</c>). ADR-0107: such a consent is provisional (<see cref="GrantedById"/>
-/// set, <see cref="ConfirmedAt"/> null) until the person confirms it themself; their samples are not matched meanwhile,
-/// and it ends, erasing them, when they refuse or let the confirmation period pass.
+/// set, <see cref="ConfirmedAt"/> null) until the person confirms it themself, and it ends, erasing the samples, when they
+/// refuse or let the confirmation period pass. ADR-0110: the samples are matched meanwhile like any other.
 /// Withdrawing it is final for that row and erases every sample taken under it; agreeing again creates a new row.
 ///
 /// One consent covers both sets of samples a person can hold (ADR-0060): the ones they record themself and the ones the

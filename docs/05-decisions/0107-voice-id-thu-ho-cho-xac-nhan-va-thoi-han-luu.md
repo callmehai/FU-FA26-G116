@@ -1,6 +1,7 @@
 # ADR-0107: Đồng ý Voice ID do người thu hộ ghi thay chờ chính chủ xác nhận; giọng mẫu lưu tối đa 6 tháng
 
-- **Trạng thái:** Đã chấp nhận — PO (Hải) quyết định 12/12/2026
+- **Trạng thái:** Đã chấp nhận — PO (Hải) quyết định 12/12/2026. Điểm "Không dùng để nhận giọng" (điểm 1) bị thay bởi
+  [ADR-0110](0110-voice-id-thu-ho-dung-ngay.md) cùng ngày: mẫu thu hộ dùng ngay, chưa xác nhận chỉ là tự xoá sau 30 ngày
 - **Ngày:** 2026-12-12
 - **Người quyết định:** Hải (PO)
 - **Thay:** [ADR-0104](0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md) (đồng ý thay là đồng ý luôn). Các điểm khác của ADR-0104 giữ
