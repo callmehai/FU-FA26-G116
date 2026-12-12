@@ -303,12 +303,17 @@ public static class SpeakerMatcher
             result[label] = new(userId, Math.Round(score, 4));
             first.TryAdd(userId, label);
         }
-        // Takes the first voice's suggestion, score included: it is the same voice, so it is named as surely.
+        // Takes the first voice's suggestion, score included: it is the same voice, so it is named as surely. Only when
+        // that person is also this voice's own best match: two people at one room mic can sound as alike as one person
+        // split in two (thầy Đông, never enrolled, 0.81 to thầy Lâm's voice at the defence of 03/12/2026, whose best match was
+        // Khánh 0.675 and Lâm not even third), and then the samples tell them apart where the voices cannot.
         foreach (var label in voices.Keys.Where(l => !result.ContainsKey(l)).ToArray())
         {
             if (first.Count == 0) break;
             var closest = first.Values.MaxBy(lead => Cosine(voices[label], voices[lead]))!;
-            if (Cosine(voices[label], voices[closest]) >= inherit) result[label] = result[closest];
+            if (Cosine(voices[label], voices[closest]) >= inherit && scores[label].Length > 0
+                && scores[label][0].UserId == result[closest].UserId)
+                result[label] = result[closest];
         }
         // Each near tie suggests its best match, once per person, the closer first, and never someone already named for
         // another voice: that voice sounds like them more surely.

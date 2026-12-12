@@ -153,6 +153,25 @@ public sealed class SpeakerMatcherTests
     }
 
     [Fact]
+    public void A_voice_nearly_the_same_as_a_named_one_keeps_no_name_when_someone_else_matches_it_better()
+    {
+        // The defence of 03/12/2026: thầy Đông, never enrolled, sounded 0.81 like thầy Lâm's voice at the one room mic
+        // and took Lâm's name, though his voice matched Khánh (0.675) and Hải (0.634) better than Lâm. The samples tell
+        // two people apart where the voices cannot: he is not named, only his near tie suggested for the Secretary.
+        var hoa = Guid.NewGuid();
+        var dong = new float[] { 0.5f, 0.7167f, 0.486f };
+        var speakers = new SpeechSpeaker[] { new("SPEAKER_00", 30000, [0.8f, 0.6f, 0f]), new("SPEAKER_01", 6000, dong) };
+        SpeakerMatcher.Candidate[] candidates = [C(Lan, [1f, 0f, 0f]), C(Minh, [0f, 1f, 0f]), C(hoa, [-0.3f, 0.75f, 0.59f])];
+        var result = SpeakerMatcher.Suggest(speakers, candidates, 0.6, 0.1, 0.7, 0.7, 0.8);
+        Assert.Equal(0.83, SpeakerMatcher.Cosine([0.8f, 0.6f, 0f], dong), 0.005);
+        Assert.Equal(Lan, result["SPEAKER_00"].UserId);
+        Assert.Equal(Minh, result["SPEAKER_01"].UserId);
+        Assert.False(result["SPEAKER_01"].Sure);
+        // With Lan its own best match, the same voice is hers, as before.
+        Assert.Equal(Lan, SpeakerMatcher.Suggest(speakers, [C(Lan, [1f, 0f, 0f])], 0.6, 0.1, 0.7, 0.7, 0.8)["SPEAKER_01"].UserId);
+    }
+
+    [Fact]
     public void The_weaker_voice_of_a_person_points_at_the_surer_one_until_the_secretary_decides()
     {
         var same = SpeakerMatcher.SameAs([("SPEAKER_00", Lan, 0.70, null), ("SPEAKER_01", Lan, 0.82, null),
