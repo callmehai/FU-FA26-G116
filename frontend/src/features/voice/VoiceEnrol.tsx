@@ -50,8 +50,8 @@ export function VoiceNotice({
       </li>
       <li>
         <strong>Lưu bao lâu:</strong> mỗi giọng mẫu tối đa {retentionMonths} tháng kể từ lúc thu rồi tự xoá; tôi được báo
-        trước để thu lại. Nếu người thu hộ đồng ý thay tôi, tôi tự xác nhận trong {confirmationDays} ngày: chưa xác nhận
-        thì giọng mẫu chưa được dùng, quá hạn hoặc từ chối thì bị xoá.
+        trước để thu lại. Nếu người thu hộ đồng ý thay tôi, giọng mẫu được dùng ngay và tôi tự xác nhận trong
+        {confirmationDays} ngày: quá hạn chưa xác nhận hoặc từ chối thì bị xoá.
       </li>
       <li>
         <strong>Dùng ở đâu:</strong> chỉ so với giọng trong bản ghi các cuộc họp tôi tham dự. Máy gợi ý tên người nói,
@@ -289,7 +289,7 @@ export function RecordSampleDialog({
             <span>
               Đã đọc điều khoản, {askConsentOf} đồng ý dùng Voice ID và cho thu giọng mẫu lần này
               <InfoTip
-                text={`Bạn xác nhận đồng ý thay họ, tạm thời: họ tự xác nhận hoặc từ chối trong ${noticeFor.confirmationDays} ngày khi đăng nhập. Chưa xác nhận thì giọng mẫu chưa được dùng; quá hạn hoặc từ chối thì mọi giọng mẫu bị xoá.`}
+                text={`Bạn xác nhận đồng ý thay họ, tạm thời: họ tự xác nhận hoặc từ chối trong ${noticeFor.confirmationDays} ngày khi đăng nhập. Giọng mẫu được dùng ngay; quá hạn chưa xác nhận hoặc từ chối thì mọi giọng mẫu bị xoá.`}
               />
             </span>
           ) : (

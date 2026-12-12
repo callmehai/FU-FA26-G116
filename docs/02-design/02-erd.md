@@ -19,11 +19,11 @@ Bội số thể hiện bằng đầu nối crow’s foot, không ghi số trên
 để tập trung vào thực thể và quan hệ, bố trí quanh Meeting và User theo DB design hiện có.
 [Bản dạng bảng](../13-erd/muc-tieu/README.md) được giữ để đối chiếu các thuộc tính và thiết kế dữ liệu.
 
-**Mã hoá lúc lưu (SCRUM-292, [ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)):** bảy cột lưu dạng `enc:v1:<base64>`
-(AES-256-GCM, dữ liệu liên kết là tên cột): `meeting_summaries.content`, `meeting_minutes.content`, `meeting_minutes.rejection_reason`,
+**Mã hoá lúc lưu (SCRUM-292, [ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)):** tám cột lưu dạng `enc:v1:<base64>`
+(AES-256-GCM, dữ liệu liên kết là tên cột): `meeting_summaries.content`, `meeting_summaries.ai_input` (dữ liệu AI đã dùng để viết dự thảo, thêm ngày 12/12/2026, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)), `meeting_minutes.content`, `meeting_minutes.rejection_reason`,
 `voting_sessions.conclusion`, `voting_sessions.conclusion_note`, `voting_options.ballot_count` (đổi `int` → `text`) và
 `vote_choices.voting_option` (thay `voting_option_id`, bỏ khoá ngoại và hai index). Giá trị chưa có tiền tố là dữ liệu cũ, vẫn đọc được.
-Thuộc tính trong ERD giữ kiểu nghiệp vụ; cột vật lý là `text`. `DatabaseModelTests` liệt kê đúng bảy cột này.
+Thuộc tính trong ERD giữ kiểu nghiệp vụ; cột vật lý là `text`. `DatabaseModelTests` liệt kê đúng tám cột này.
 
 Hiện thực: EF Core 10 code-first, PostgreSQL qua Npgsql
 ([ADR-0003](../05-decisions/0003-chon-postgresql-thay-cho-sql-server.md)). Entity ở
@@ -71,7 +71,7 @@ Các trạng thái dưới đây nói về code/schema hiện tại. `NOT IMPLEM
 | TranscriptSegment | Đoạn transcript | IMPLEMENTED | Giữ. `SpeakerAssignedById`/`SpeakerAssignedAt` (có thể null): Thư ký chuyển câu sang giọng khác, để chuyển chữ lại chuyển câu thêm lần nữa ([ADR-0077](../05-decisions/0077-giu-phan-sua-tay-khi-go-bang-lai.md)). `WordStartsMs` (`bigint[]`, có thể null): mốc bắt đầu của từng từ do worker đo, để bản gỡ băng tô theo từng từ khi phát; xoá khi Thư ký sửa chữ. `WordConfidence` (`integer[]`, có thể null): độ chắc của máy nhận dạng với từng từ (0–100, lấy token kém chắc nhất của từ), để FE tô vàng nhạt từ máy không chắc; cùng quy tắc null như `WordStartsMs` (họp thử 21/11/2026). |
 | TranscriptSpeaker | Một giọng trong bản gỡ băng và người được gán tên (SCRUM-35) | IMPLEMENTED (migration `TranscriptSpeakerGuest`) | `TranscriptId`, `Label` (SPEAKER_00…), `SpeechMs`; máy gợi ý `SuggestedUserId` + `SuggestionScore`, và từ 03/11/2026 (ADR-0045) tự **điền** `AssignedUserId` khi điểm khớp đạt ngưỡng tự gán (mặc định 0,75) và người đó đã đồng ý thông báo 1.2; Thư ký gán hoặc đổi sang `AssignedUserId` **hoặc** `AssignedGuestId` (Khách còn lời mời). `AssignedById` rỗng nghĩa là máy điền, có người là Thư ký điền; cờ `autoAssigned` chỉ có trong phản hồi API, không lưu. Không lưu vector giọng. |
 | MeetingMinutes | Phiên bản biên bản | IMPLEMENTED (migration `MinutesApproval`) | Trạng thái `Draft`/`WaitingApproval`/`Rejected`/`Issued`/`Superseded` theo luồng SCRUM-33 đã chốt: Thư ký gửi duyệt, Chủ tọa duyệt là ban hành, trả lại kèm lý do (`RejectionReason`, tối đa 2.000 ký tự); `SubmittedById`, `ReturnedById`, `ReturnedAt` ghi ai gửi, ai trả lại. Chủ tọa ban hành bất cứ lúc nào sau khi họp kết thúc, Thư ký gửi duyệt hay chưa (ADR-0106), nên không lưu người sửa sau cùng: cột `LastEditedById` thêm ở migration `MinutesLastEditor` (03/12/2026) đã bỏ ở migration `DropMinutesLastEditor` (12/12/2026). Không ghi đè bản đã ban hành: đính chính là revision mới trỏ `SupersedesId` về bản cũ, bản cũ thành `Superseded` khi bản mới ban hành. Không ký số theo PO 14/11/2026 (SCRUM-37 đóng); bảng `minutes_signatures` đã xoá (migration `DropMinutesSignature`). |
-| MeetingSummary | Dự thảo AI hiện hành của cuộc họp (SCRUM-36, [ADR-0054](../05-decisions/0054-ai-du-thao-bien-ban-chay-tai-cho.md)) | IMPLEMENTED (migration `AiMeetingSummaryJob`) | Tối đa một mỗi Meeting. `Content` là JSON 3 mục I–III và khoảng giờ lời thoại của từng phần. `Status` Queued/Running/Ready/Failed là hàng chờ của máy AI (`RequestedById`, `RequestedAt`, `ErrorMessage`). Duyệt = `ReviewedById`/`ReviewedAt`: trước đó chỉ Chủ toạ, Thư ký thấy; sửa (`EditedById`, `EditedAt`) thì bỏ duyệt. Duyệt và công bố gộp làm một bước, khác dự kiến cũ (Draft/Approved/Published). |
+| MeetingSummary | Dự thảo AI hiện hành của cuộc họp (SCRUM-36, [ADR-0054](../05-decisions/0054-ai-du-thao-bien-ban-chay-tai-cho.md)) | IMPLEMENTED (migration `AiMeetingSummaryJob`) | Tối đa một mỗi Meeting. `Content` là JSON 3 mục I–III và khoảng giờ lời thoại của từng phần. `Status` Queued/Running/Ready/Failed là hàng chờ của máy AI (`RequestedById`, `RequestedAt`, `ErrorMessage`). Duyệt = `ReviewedById`/`ReviewedAt`: trước đó chỉ Chủ toạ, Thư ký thấy; sửa (`EditedById`, `EditedAt`) thì bỏ duyệt. Duyệt và công bố gộp làm một bước, khác dự kiến cũ (Draft/Approved/Published). `AiInput` (migration `AddSummaryAiInput`, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)) giữ nguyên văn dữ liệu AI đã dùng, thay cùng `Content`. |
 | EmailMessage | Bản ghi gửi email/outbox | IMPLEMENTED | Giữ khóa chống trùng và thông tin thử gửi lại; id thư phía Resend và kết quả giao thư từ webhook ([ADR-0031](../05-decisions/0031-gui-email-qua-resend.md)). |
 | AuditLogEntry | Bằng chứng kiểm toán nghiệp vụ | IMPLEMENTED | Chỉ ghi thêm. |
 | CallSession | Lượt gọi hoặc phòng trực tuyến | NEED MIGRATION / RESTRUCTURE | StartedById nullable; phòng gắn với Meeting. |
@@ -555,6 +555,7 @@ erDiagram
         uuid Id PK
         uuid MeetingId FK UK
         string Content "JSON: objectives, discussion, conclusions, sources; mã hoá (ADR-0105)"
+        string AiInput "JSON: lời nhắc và câu trả lời từng lần gọi AI; mã hoá (ADR-0109)"
         string Model
         string Status "Queued|Running|Ready|Failed"
         string ErrorMessage

@@ -92,7 +92,7 @@ export function PersonVoiceCollection({ userId }: { userId: string }) {
         </p>
       )}
       {data.awaitsConfirmation && (
-        <p className="alert alert-info">Chờ người này tự xác nhận đồng ý; đến lúc đó giọng mẫu chưa được dùng.</p>
+        <p className="alert alert-info">Chờ người này tự xác nhận đồng ý; giọng mẫu đã được dùng, quá hạn chưa xác nhận thì bị xoá.</p>
       )}
       {data.samples.length > 0 && (
         <ol className="voice-samples">

@@ -136,7 +136,7 @@ public sealed class TranscriptionServiceTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ADR_0107_samples_under_a_consent_a_collector_gave_name_nobody_until_the_person_confirms(bool confirmed)
+    public async Task ADR_0110_samples_under_a_consent_a_collector_gave_name_the_person_before_they_confirm_it(bool confirmed)
     {
         var transcript = Queued();
         var consent = new VoiceConsent
@@ -156,8 +156,10 @@ public sealed class TranscriptionServiceTests
 
         Assert.True(await Service().ProcessNextAsync());
 
-        // Unconfirmed, the voice is nobody: its one short line is left out like any unmatched one.
-        Assert.Equal(confirmed, transcript.Speakers.Any(v => v.SuggestedUserId == _meeting.Member && v.AssignedUserId == _meeting.Member));
+        // Confirmed or not, the on-behalf samples name the person straight away (ADR-0110 reverses ADR-0107 point 1).
+        var voice = Assert.Single(transcript.Speakers);
+        Assert.Equal((_meeting.Member, _meeting.Member), (voice.SuggestedUserId, voice.AssignedUserId));
+        Assert.Equal(!confirmed, VoiceIdRules.AwaitsConfirmation(consent));
     }
 
     [Fact]

@@ -10,7 +10,7 @@ Quản trị xem lại các việc quan trọng đã được ghi: ai làm, vi�
 
 ## Quyền
 
-Cả hai endpoint nằm sau `RequireAdminUsers()` — dùng lại quyền *Quản trị người dùng*, không có quyền riêng (Q2):
+Cả ba endpoint nằm sau `RequireAdminUsers()` — dùng lại quyền *Quản trị người dùng*, không có quyền riêng (Q2):
 
 | Trường hợp | Kết quả |
 |---|---|
@@ -94,6 +94,51 @@ Không có dòng nào khớp (AF-3) là `200` với `items: []`, `totalCount: 0`
 Danh sách cho ô lọc loại sự kiện, theo nhóm: `[{ "code": "auth.signed_in", "label": "Đăng nhập", "group": "Đăng nhập" }, …]`.
 Tên nằm ở backend (`AuditEventCatalog`); `AuditEventCatalogTests` hỏng khi một mã trong `AuditActions` chưa có tên.
 
+## `GET /api/audit-log/{id}/ai-input`
+
+Hồ sơ đầu vào AI của lần tạo dự thảo mà một dòng `summary.requested` ghi lại (Lộc 12/12/2026,
+[ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)): lời nhắc hệ thống, từng lần gọi mô hình với lời nhắc và
+câu trả lời nguyên văn, và bản đếm hồ sơ đã dùng. Nội dung nằm (mã hoá) trên dự thảo, không chép vào nhật ký; dòng nhật ký
+chỉ trỏ tới nó. Màn nhật ký mở nó bằng nút biểu tượng trong bảng chi tiết của dòng *Tạo dự thảo AI*.
+
+| Kết quả | Khi nào |
+|---|---|
+| `200` `SummaryInputState` | Dòng là `summary.requested` |
+| `404`, không mã | Không có dòng này, hoặc dòng ghi việc khác |
+| `500` `MSG470` | Không đọc được database |
+
+```jsonc
+// SummaryInputState
+{
+  "state": "ready",                // ready | pending | failed | replaced | secret | not-kept
+  "meetingId": "…",
+  "input": {                       // chỉ có khi state = ready, còn lại null
+    "rules": "Bạn là thư ký cuộc họp…",   // lời nhắc hệ thống, mọi lần gọi đều mang
+    "facts": {
+      "title": "…", "agendaItems": 2, "agendaConclusions": 1, "lines": 184,
+      "speakers": ["Hoàng Đức Lộc", "Người nói 1"], "from": "ISO", "to": "ISO",
+      "documents": ["Kế hoạch.pdf"],      // chỉ tên tệp, AI không đọc nội dung tài liệu
+      "votes": ["… Kết luận: Thông qua."], // hệ thống tự chép vào mục III, không gửi cho AI
+      "handOutLines": 3                   // câu giao việc đưa riêng cho bước viết mục I và III
+    },
+    "calls": [                     // từng lần gọi AI theo thứ tự, nguyên văn, trước khi hệ thống dọn câu trả lời
+      { "step": "Tóm tắt “Báo cáo tiến độ”", "prompt": "TÊN CUỘC HỌP: …", "answer": "…", "milliseconds": 41200 },
+      { "step": "Viết mục I và III", "prompt": "…", "answer": "MỤC TIÊU:\n…", "milliseconds": 18800 }
+    ]
+  },
+  "model": "qwen2.5:7b-instruct", "generatedAt": "ISO"   // chỉ có khi state = ready
+}
+```
+
+| `state` | Nghĩa |
+|---|---|
+| `ready` | Dự thảo của lần tạo này đã viết xong; `input` là thứ AI đã được đưa |
+| `pending` | AI đang viết dự thảo của lần tạo này |
+| `failed` | Lần tạo này thất bại: không có dự thảo nên không giữ hồ sơ đầu vào |
+| `replaced` | Một lần tạo sau đã thay dự thảo (mỗi cuộc họp một dự thảo), hồ sơ đầu vào cũng thay theo; mở dòng *Tạo dự thảo AI* mới hơn |
+| `secret` | Cuộc họp Mật: nhật ký không hiện gì của lời nói trong cuộc họp Mật (Hải 20/11/2026) |
+| `not-kept` | Dự thảo viết xong nhưng không có hồ sơ đầu vào đi kèm |
+
 ## Màn hình (FE)
 
 `/mgmt/admin/audit-log`, mục *Nhật ký hệ thống* dưới Quản trị — `features/audit/AuditLogPage.tsx`. Theo màn 3.3 trừ
@@ -116,7 +161,9 @@ trong cùng một phút trùng nhau, nên 19/11/2026 tám lần tự huỷ của
   tài khoản trên URL không có trong danh sách thì hiện "Tài khoản không rõ"). Ngày không có thật trên URL bị bỏ qua.
 - `auth.sign_in_failed`: chip đỏ, dòng nền đỏ nhạt.
 - Bấm một dòng mở ngăn bên phải, chỉ đọc: thời điểm tới giây, người thực hiện, mã sự kiện, mã đối tượng đầy đủ, IP, rồi `details` từng
-  khoá như đã ghi.
+  khoá như đã ghi. Dòng *Tạo dự thảo AI* (`summary.requested`, trừ cuộc họp Mật) có thêm nút biểu tượng cạnh tiêu đề ngăn,
+  mở bảng *Hồ sơ đầu vào AI* (`features/audit/AiInputSheet.tsx`): hồ sơ đầu vào, lời nhắc hệ thống, từng lần gọi AI có nút
+  sao chép (Lộc 12/12/2026).
 - `MSG469` (link sửa tay) → "Bộ lọc trên đường dẫn không hợp lệ." và *Đặt lại bộ lọc*; `MSG470` → câu của backend và
   *Thử lại*; `403` giữa phiên → `useAccessLost`.
 
@@ -136,6 +183,7 @@ khoá nào là hệ thống. Chỗ ghi mới dùng `guestInvitationId`.
 | `guest.verified` | BR-009–BR-011 | Khách / `GuestSession` | `meetingId`, `guestInvitationId` |
 | `meeting.<thao tác>` | BR-022, BR-023 | Người chuyển trạng thái, hệ thống khi tự huỷ / `Meeting` | `historyId`, `fromStatus`, `toStatus`, `reason`, người duyệt / người tổ chức cũ và mới nếu có |
 | `minutes.issued` | BR-009–BR-011 | Chủ toạ / `MeetingMinutes` | `meetingId`, `revisionNumber`, `supersedesId` (bản đính chính), `confirmed` (luôn `true`, từ 30/11/2026: Chủ toạ đã tích ô xác nhận) |
+| `summary.requested` | Lộc 12/12/2026, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md) | Chủ toạ hoặc Thư ký / `Meeting` | `meetingId`, `summaryId`, `role` (`Chair`/`Secretary`), `regenerated` (`true` khi đã có dự thảo, tức là Tạo lại). `occurredAt` trùng `requestedAt` của dự thảo: đó là khoá để mở hồ sơ đầu vào AI của đúng lần tạo này. Ghi cùng giao dịch với việc đưa vào hàng chờ; yêu cầu bị từ chối thì không ghi. Tên trên màn: *Tạo dự thảo AI* |
 | `summary.reviewed` | BR-009–BR-011, Lộc 30/11/2026 | Chủ toạ hoặc Thư ký / `Meeting` (mỗi cuộc họp một dự thảo) | `meetingId`, `summaryId`, `role` (`Chair`/`Secretary`), `model`, `generatedAt`, `editedAt`, `contentSha256` (băm của văn bản được duyệt, không chép nội dung vào nhật ký), `confirmed` (luôn `true`). Ghi cùng giao dịch với dấu đã duyệt. Tên trên màn: *Duyệt dự thảo AI* |
 | `document.downloaded` | BR-010, [ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md) (SCRUM-282) | Thành viên nội bộ / `MeetingDocument` | `meetingId`, `fileName`, `sensitivity` (`Internal`); chỉ cuộc họp Nội bộ, ghi trước khi trả tệp |
 | `recording.played` | BR-010, BR-011 (SCRUM-290) | Người nghe / `Recording` | `meetingId`, `fileName`, `sensitivity` (`Secret`); chỉ cuộc họp Mật, ghi lúc cấp link nghe, không ghi lại khi cùng người đã có dòng cho bản ghi đó trong thời hạn link (`Recordings:PlaybackUrlMinutes`; các yêu cầu đúng cùng lúc có thể ghi thừa dòng, không bao giờ thiếu); không ghi được thì không cấp link. Tên trên màn: *Nghe bản ghi cuộc họp Mật* |

@@ -729,7 +729,7 @@ là `200` với danh sách rỗng, không mã — màn hình tự hiện câu.
 | Mã | HTTP | Endpoint | Tình huống | `message` | Trạng thái |
 |---|---|---|---|---|---|
 | `MSG469` | 400 | `GET /api/audit-log` | UC-12 EX-1: `from` sau `to`, thời điểm sai định dạng, `actor`/`action` không hợp lệ, `q` quá 100 ký tự, `page`/`pageSize` ngoài khoảng, tham số lạ hoặc gửi hai lần; kèm `errors` theo tên tham số | `Bộ lọc nhật ký không hợp lệ. Kiểm tra khoảng thời gian và các giá trị đã chọn.` | BE |
-| `MSG470` | 500 | `GET /api/audit-log` | UC-12 EX-2: lỗi database khi đọc nhật ký | `Không tải được nhật ký hệ thống. Vui lòng thử lại.` | BE |
+| `MSG470` | 500 | `GET /api/audit-log`, `GET /api/audit-log/{id}/ai-input` | UC-12 EX-2: lỗi database khi đọc nhật ký, kể cả khi mở hồ sơ đầu vào AI của một dòng *Tạo dự thảo AI* (Lộc 12/12/2026, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)) | `Không tải được nhật ký hệ thống. Vui lòng thử lại.` | BE |
 
 ### Chia sẻ lịch — SCRUM-142 (`/api/calendar/shares`, `/api/calendar/share-candidates`, `/api/calendar/shared-week`) · [contract](23-chia-se-lich.md)
 

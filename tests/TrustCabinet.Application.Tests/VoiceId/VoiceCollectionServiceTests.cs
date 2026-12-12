@@ -102,9 +102,10 @@ public sealed class VoiceCollectionServiceTests
     [Fact]
     public async Task ADR_0075_a_consent_to_1_4_still_allows_a_proxy_sample_under_notice_1_5()
     {
-        // 1.5 only takes the meeting Secretary out of 1.4, and 1.6 (ADR-0107) only keeps less for less long: nothing new
-        // is done with the voice of a person on 1.4.
-        Assert.Equal("1.6", VoiceIdRules.NoticeVersion);
+        // 1.5 only takes the meeting Secretary out of 1.4, 1.6 (ADR-0107) only keeps less for less long, and 1.7
+        // (ADR-0110) only says an on-behalf consent is used before it is confirmed: nothing new is done with the voice of
+        // a person on 1.4.
+        Assert.Equal("1.7", VoiceIdRules.NoticeVersion);
         Consented("1.4");
 
         Assert.Equal(VoiceFailure.None, (await Collect()).Failure);

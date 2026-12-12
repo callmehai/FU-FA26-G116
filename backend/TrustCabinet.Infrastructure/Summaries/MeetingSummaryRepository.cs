@@ -47,12 +47,13 @@ public sealed class MeetingSummaryRepository(TrustCabinetDbContext db) : IMeetin
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, SummaryStatus.Running)
                 .SetProperty(x => x.UpdatedAt, now), ct);
 
-    public Task<int> StoreDraftAsync(Guid id, string content, string model, DateTimeOffset generatedAt, DateTimeOffset now,
-        CancellationToken ct)
+    public Task<int> StoreDraftAsync(Guid id, string content, string aiInput, string model, DateTimeOffset generatedAt,
+        DateTimeOffset now, CancellationToken ct)
         // A new draft replaces the old one whole: what was reviewed or corrected was the old text.
         => db.MeetingSummaries.Where(s => s.Id == id).ExecuteUpdateAsync(s => s
             .SetProperty(x => x.Status, SummaryStatus.Ready)
             .SetProperty(x => x.Content, content)
+            .SetProperty(x => x.AiInput, aiInput)
             .SetProperty(x => x.Model, model)
             .SetProperty(x => x.GeneratedAt, generatedAt)
             .SetProperty(x => x.ErrorMessage, "")

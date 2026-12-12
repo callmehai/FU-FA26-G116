@@ -26,6 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 
 from report7_lib import SOURCE, Report, _text, unify_fonts  # noqa: E402
@@ -72,6 +73,89 @@ def drop_unused_images(r: Report) -> int:
     return len(drop)
 
 
+COMMENT_MARKS = ("w:commentRangeStart", "w:commentRangeEnd")
+
+
+def _top(r: Report, el):
+    """The body child (paragraph or table) that holds `el`."""
+    while el.getparent() is not r.body:
+        el = el.getparent()
+    return el
+
+
+def capture_comments(r: Report):
+    """Where each Word comment sits before the rebuild, then strip its marks from the body.
+
+    A filler replaces whole sections, so the marks of a review comment would vanish with the old text while the
+    comment itself stays in comments.xml. For each comment this records the text of the paragraph or table it
+    marks (for a picture, the caption under it) and the headings above it, nearest first."""
+    from report7_lib import is_heading
+    saved = []
+    for start in list(r.body.iter(qn("w:commentRangeStart"))):
+        cid = start.get(qn("w:id"))
+        top = _top(r, start)
+        key, picture = _text(top).strip(), False
+        if not key and top.getnext() is not None:
+            key, picture = _text(top.getnext()).strip(), True
+        heads, el = [], top.getprevious()
+        while el is not None:
+            if is_heading(el):
+                heads.append(_text(el).strip())
+            el = el.getprevious()
+        saved.append((cid, key, picture, heads))
+    for tag in COMMENT_MARKS:
+        for m in list(r.body.iter(qn(tag))):
+            m.getparent().remove(m)
+    for ref in list(r.body.iter(qn("w:commentReference"))):
+        run = ref.getparent()
+        run.getparent().remove(run)
+    return saved
+
+
+def reattach_comments(r: Report, saved) -> list[str]:
+    """Put each comment back on the paragraph that now says the same thing (same opening words); when that text was
+    rewritten beyond recognition or removed, on the nearest heading above it that still exists."""
+    from report7_lib import is_heading, norm
+    kids = r.children()
+    by_text = {}
+    for k in kids:
+        by_text.setdefault(norm(_text(k))[:60], k)
+    headings = {norm(_text(k)): k for k in kids if is_heading(k)}
+    report = []
+    for cid, key, picture, heads in saved:
+        target, how = None, "text"
+        if key:
+            target = by_text.get(norm(key)[:60])
+            if target is not None and picture and target.getprevious() is not None:
+                target = target.getprevious()
+        if target is None:
+            how = "heading"
+            target = next((headings[norm(h)] for h in heads if norm(h) in headings), None)
+        if target is None:
+            report.append(f"comment {cid}: no place found, left unanchored")
+            continue
+        paras = list(target.iter(qn("w:p"))) if target.tag == qn("w:tbl") else [target]
+        first, last = paras[0], paras[-1]
+        s = OxmlElement("w:commentRangeStart")
+        s.set(qn("w:id"), cid)
+        ppr = first.find(qn("w:pPr"))
+        if ppr is not None:
+            ppr.addnext(s)
+        else:
+            first.insert(0, s)
+        e = OxmlElement("w:commentRangeEnd")
+        e.set(qn("w:id"), cid)
+        last.append(e)
+        run = OxmlElement("w:r")
+        ref = OxmlElement("w:commentReference")
+        ref.set(qn("w:id"), cid)
+        run.append(ref)
+        last.append(run)
+        if how == "heading":
+            report.append(f"comment {cid}: its text changed or was removed, now on heading {_text(target).strip()[:50]!r}")
+    return report
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", type=Path, default=SOURCE)
@@ -82,10 +166,14 @@ def main():
 
     r = Report(args.source)
     unify_fonts(r.doc)
+    comments = capture_comments(r)
     for name, mod in load_fillers(args.only):
         print(f"filler {name}")
         mod.fill(r)
     finish_pictures(r)
+    for line in reattach_comments(r, comments):
+        print(line)
+    print(f"review comments kept: {len(comments)}")
     print(f"unused images dropped: {drop_unused_images(r)}")
     print(f"figures in document: {len(list(r.body.iter(qn('w:drawing'))))}")
     target = args.source if args.write else args.output

@@ -23,6 +23,9 @@ public sealed class FakeAuditLog : IAuditLogRepository, IAuditLogQuery
     public Task<bool> ExistsSinceAsync(string action, Guid objectId, Guid actorId, DateTimeOffset since, CancellationToken ct)
         => Task.FromResult(Rows.Any(r => r.Action == action && r.ObjectId == objectId && r.ActorId == actorId && r.OccurredAt >= since));
 
+    public Task<AuditLogEntry?> FindAsync(Guid id, CancellationToken ct)
+        => Task.FromResult(Rows.FirstOrDefault(r => r.Id == id));
+
     public Task<int> CountAsync(AuditLogQuery query, CancellationToken ct = default)
         => Read("count", () => Filtered(query).Count());
 

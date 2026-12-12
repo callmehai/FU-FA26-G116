@@ -73,6 +73,7 @@ const KEY_LABELS: Record<string, string> = {
   readcutoff: 'Mốc xoá thông báo đã đọc',
   reason: 'Lý do',
   recordingid: 'Bản ghi',
+  regenerated: 'Tạo lại',
   report: 'Báo cáo',
   requested: 'Đã yêu cầu',
   retainuntil: 'Lưu đến',
@@ -94,6 +95,7 @@ const KEY_LABELS: Record<string, string> = {
   startdate: 'Ngày bắt đầu',
   startedat: 'Bắt đầu lúc',
   suggesteduserid: 'Người được gợi ý',
+  summaryid: 'Dự thảo',
   supersedesid: 'Thay thế bản',
   take: 'Lượt ghi',
   takeid: 'Lượt ghi',
@@ -109,6 +111,8 @@ const KEY_LABELS: Record<string, string> = {
 /** Recorded values that are codes rather than words, per key. Anything else is shown as recorded. */
 const VALUE_LABELS: Record<string, Record<string, string>> = {
   method: { password: 'Mật khẩu', google: 'Google' },
+  // A meeting role, as summary.requested and summary.reviewed record who acted.
+  role: { Chair: 'Chủ toạ', Secretary: 'Thư ký' },
   mode: { Local: 'Máy local', Api: 'API' },
   apikey: { kept: 'Giữ nguyên', replaced: 'Thay mới', removed: 'Đã xoá' },
   source: { Upload: 'Tải lên', BrowserCapture: 'Ghi trên trình duyệt' },

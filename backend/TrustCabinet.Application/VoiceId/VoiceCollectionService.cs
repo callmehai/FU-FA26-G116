@@ -47,13 +47,13 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
         + "Giọng nói của tôi.";
 
     /// <summary>
-    /// ADR-0104, ADR-0107: added while the person's consent is one a collector recorded for them: it waits for their own
-    /// answer, and lapses, erasing the samples, when none comes in time.
+    /// ADR-0104, ADR-0107, ADR-0110: added while the person's consent is one a collector recorded for them: it is used
+    /// straight away, waits for their own answer, and lapses, erasing the samples, when none comes in time.
     /// </summary>
     private static string AwaitingNote(DateTimeOffset confirmBy)
         => $" Người thu đã đồng ý điều khoản Voice ID thay bạn. Hãy xác nhận hoặc từ chối ở trang Giọng nói của tôi trước ngày "
-            + $"{VoiceIdDates.Day(confirmBy)}; chưa xác nhận thì giọng mẫu chưa được dùng, quá hạn hoặc từ chối thì mọi giọng "
-            + "mẫu bị xoá.";
+            + $"{VoiceIdDates.Day(confirmBy)}. Giọng mẫu được dùng ngay; quá hạn chưa xác nhận hoặc từ chối thì mọi giọng mẫu "
+            + "bị xoá.";
 
     public async Task<VoiceOutcome> GetPersonAsync(Guid actorId, Guid userId, CancellationToken ct = default)
     {

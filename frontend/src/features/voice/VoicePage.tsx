@@ -312,7 +312,8 @@ function Enrolled({
  * lets the machine fill in their name on a sure match (ADR-0048), 1.3 lets their meetings' Secretary record samples on
  * the room's mic (ADR-0060), 1.4 lets a holder of "Thu giọng mẫu hộ" record them with no meeting (ADR-0071), 1.5 takes
  * the meeting Secretary out (ADR-0075) and says each take is asked first (ADR-0073), 1.6 says how long a sample is kept and
- * that a consent given on the person's behalf waits for them (ADR-0107). Until they renew, nothing new
+ * that a consent given on the person's behalf waits for them (ADR-0107), 1.7 that such a consent is used straight away
+ * and only deleted if they do not confirm it (ADR-0110). Until they renew, nothing new
  * applies to them; 1.5 only narrows 1.4, so a person on 1.4 can still be recorded by a holder of the capability.
  */
 function RenewNotice({ profile, onChange }: { profile: VoiceProfile; onChange: (profile: VoiceProfile) => void }) {
@@ -326,6 +327,8 @@ function RenewNotice({ profile, onChange }: { profile: VoiceProfile; onChange: (
     agreed < '1.5' && 'Thư ký cuộc họp không còn thu giọng mẫu hộ. Người thu hộ hỏi ý bạn trước mỗi lần thu.',
     agreed < '1.6' &&
       `Mỗi giọng mẫu lưu tối đa ${profile.retentionMonths} tháng rồi tự xoá, có báo trước để thu lại. Đồng ý do người thu hộ ghi thay phải được bạn tự xác nhận trong ${profile.confirmationDays} ngày.`,
+    agreed < '1.7' &&
+      `Giọng mẫu do người thu hộ đồng ý thay bạn được dùng ngay; quá ${profile.confirmationDays} ngày bạn chưa xác nhận thì bị xoá.`,
   ].filter((change): change is string => Boolean(change))
   // One line on the page; what changed is read in full in the dialog, before agreeing to it.
   return (
@@ -379,8 +382,8 @@ function AwaitingConfirmation({ profile }: { profile: VoiceProfile }) {
   return (
     <div className="alert alert-info voice-renew">
       <p>
-        Người thu hộ đã đồng ý thay bạn{confirmBy && `, chờ bạn xác nhận trước ${formatDate(confirmBy)}`}. Đến lúc đó
-        giọng mẫu chưa được dùng.
+        Người thu hộ đã đồng ý thay bạn{confirmBy && `, chờ bạn xác nhận trước ${formatDate(confirmBy)}`}. Quá hạn chưa
+        xác nhận thì giọng mẫu bị xoá.
       </p>
       <button type="button" className="btn btn-outline" onClick={() => void open()}>
         Xem và trả lời
