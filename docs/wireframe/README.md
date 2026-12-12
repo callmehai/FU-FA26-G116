@@ -16,14 +16,17 @@ Một phiên bản mới (ví dụ v5 → v6) nộp đủ ba phần:
 
 Chỉ sửa HTML bằng tay. Plugin và ảnh luôn sinh ra từ HTML bằng script trong `_tools/`. Giữ file HTML và thư mục `figma-v<N>` của bản cũ.
 
-## Bản hiện có — v18
+## Bản hiện có — v20
 
 | Thành phần | Đường dẫn | Vai trò |
 |---|---|---|
-| HTML | [TrustCabinet-wireframe-v18.html](TrustCabinet-wireframe-v18.html) | Bản thiết kế gốc. |
-| Plugin Figma | [figma-v18/](figma-v18/) (`manifest.json`, `code.js`) | Dựng lại màn trong Figma Desktop. |
-| Ảnh | [screens/](screens/) | PNG từng màn của v18. |
+| HTML | [TrustCabinet-wireframe-v20.html](TrustCabinet-wireframe-v20.html) | Bản thiết kế gốc. |
+| Plugin Figma | [figma-v20/](figma-v20/) (`manifest.json`, `code.js`) | Dựng lại màn trong Figma Desktop. |
+| Ảnh | [screens/](screens/) | PNG từng màn của v20. |
 | Tool | [_tools/](_tools/) | Sinh plugin và ảnh từ HTML. |
+
+Bản v19 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v19.html](TrustCabinet-wireframe-v19.html), [figma-v19/](figma-v19/).
+Bản v18 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v18.html](TrustCabinet-wireframe-v18.html), [figma-v18/](figma-v18/).
 
 Bản v17 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v17.html](TrustCabinet-wireframe-v17.html), [figma-v17/](figma-v17/).
 Bản v16 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v16.html](TrustCabinet-wireframe-v16.html), [figma-v16/](figma-v16/).
@@ -381,5 +384,7 @@ LAYOUT = [ { code: 'FE-11', name: 'FE-11 · Biểu quyết',
 | v16 | 26/11/2026 | Đối chiếu từng màn với web đang chạy (app.trustcabinet.workspace-hub.space). Trang chi tiết: cột phải 360px ở mọi tab kể cả Biên bản, thẻ Ghi chú dưới Lịch sử trạng thái (Chủ toạ “Xem ghi chú”, Thư ký “Mở ghi chú”, khi đang họp hoặc đã kết thúc), Thông tin chung một cột. Thanh lịch dùng nút biểu tượng (4.1–4.2, sửa chip “undefined” ở 4.2); điện thoại thanh trên màu xanh, 4.1p lịch ngày dạng lưới giờ. Vẽ lại 2.1, 3.3, 3.4, 7.3 (nhóm Biểu quyết), 9.1 (trình phát, người nói, lời thoại, nguồn Tổng hợp), 9.4 (lời đồng ý theo VoiceEnrol), 12.1, 13.1, 14.1, 14.1b (khoảng tháng, dải số liệu, bảng theo tháng, Xuất Excel), 15.6, 15.6b, 15.9 (lịch tuần lưới giờ), 15.7 (bộ đếm người dự /10). Thêm 10.2 Dự thảo nội dung (AI) – sửa và duyệt. Sửa 77 màn, thêm 1 màn. Chưa đối chiếu: phòng họp FE-08, màn khách, 6.4 |
 | v17 | 27/11/2026 | Bỏ màn Cấu hình AI ([ADR-0088](../05-decisions/0088-bo-cau-hinh-ai-chi-dung-may-ai-cua-nhom.md)): xoá 3.4, nhóm Quản trị ở sidebar còn Người dùng, Vai trò, Nhật ký hệ thống. Chụp lại 61 màn có sidebar Quản trị viên |
 | v18 | 11/12/2026 | 8.2 lưới video một cột, chip ghi âm lên header; 8.5 bỏ thông báo nổi khi panel Biểu quyết đang mở. 12/12/2026, sửa plugin: file Figma ở v12–v14 có section FE-16 bị hiểu nhầm là đánh số cũ của v2 nên mọi nhóm từ FE-05 lệch một bậc, và nhảy cóc phiên bản thì màn đổi ở bản giữa không được cập nhật. Plugin nay nhận màn theo dấu nội dung; `mock.js` so từng màn với `LAYOUT`. Plugin v15–v17 vẫn còn lỗi này, chỉ dùng v18 |
+| v19 | 12/12/2026 | SCRUM-35 (PR #634, PR #644, ADR-0107, ADR-0110): cập nhật Voice ID lên điều khoản 1.7 (lưu giọng mẫu tối đa 6 tháng, báo trước 14 ngày; giọng mẫu thu hộ dùng ngay và tự xoá sau 30 ngày nếu chính chủ chưa xác nhận). Sửa 2.1b (nhãn Chờ xác nhận / dùng ngay bản 1.7, chip Còn N ngày, xác nhận người được thu đồng ý), 9.4 (thêm mục Lưu bao lâu), 9.4b và 9.4d (thêm chip Còn N ngày); thêm 9.4e hộp thoại Xác nhận Voice ID sau đăng nhập (Để sau / Từ chối và xoá / Xác nhận đồng ý) |
+| v20 | 12/12/2026 | SCRUM-36 (PR #643, ADR-0109): 3.3 thêm nút Hồ sơ đầu vào AI trong chi tiết dòng nhật ký "Tạo dự thảo AI"; thêm màn 3.3b, bảng hồ sơ đầu vào AI mở từ nút đó, chỉ quản trị viên xem được |
 
 Ra bản mới thì thêm một dòng vào bảng này.

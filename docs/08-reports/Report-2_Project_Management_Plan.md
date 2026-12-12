@@ -26,6 +26,7 @@ Table of Contents
 | 26/11/2026 | M | KhanhPG, LocHD | Update quality test metrics and restrict AI drafting to the team's self-hosted language model. |
 | 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls. |
 | 08/12/2026 | M | LocHD | Itemise all 40 pds of Iteration 6: FE-14 and FE-15 at 9 pds each. |
+| 12/12/2026 | M | LocHD | Recount defects up to 12/12/2026, each counted once at the level that found it. |
 
 *A - Added M - Modified D - Deleted
 
@@ -190,18 +191,18 @@ Jira does not record hours, so the verification column is planned per work packa
 | AI co-authored commits on app (non-merge, at commit 65a059e6) | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
 | Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
 | Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
-| Defects caught in document and pull-request review before testing | 142 | Section I.5, objective 2 |
+| Defects caught in document and pull-request review before testing | 167 | Section I.5, objective 2 |
 
 ### 5. Project Objectives
 
 | # | Metric | Unit | Planned | Actual | Notes / References |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Effort Usage | Person-day | 300 | 300 | Total effective working capacity distributed across planned work packages and tracked in the project tracking workbook. |
-| 2 | Review Defects | No of defects | 30 | 142 | Defects found during document and pull-request reviews before testing, including verification of AI-assisted work. |
-| 3 | Unit Test Defects | No of defects | 40 | 1 | Defects found during developer-written unit testing of individual modules and functions. |
-| 4 | Integration Test Defects | No of defects | 30 | 9 | Defects found when integrating frontend, backend APIs and supporting services. |
-| 5 | System Test Defects | No of defects | 15 | 1 | Defects identified during end-to-end system testing against functional and non-functional requirements. |
-| 6 | Acceptance Test Defects | No of defects | 5 | N/A | Defects found during acceptance testing with the Product Owner; no critical defect may remain open at closure. |
+| 2 | Review Defects | No of defects | 30 | 167 | Must-fix findings from document and pull-request reviews, including verification of AI-assisted work. Rows 2 to 6 count each defect once, at the level that found it, up to 12/12/2026. |
+| 3 | Unit Test Defects | No of defects | 40 | 2 | Defects found during developer-written unit testing of individual modules and functions. |
+| 4 | Integration Test Defects | No of defects | 30 | 11 | Defects found when integrating frontend, backend APIs and supporting services. |
+| 5 | System Test Defects | No of defects | 15 | 49 | Defects found during system testing and the team’s trial use of the running system; 48 of them came from trial use. |
+| 6 | Acceptance Test Defects | No of defects | 5 | 1 | Defects found during acceptance testing with the Product Owner; no critical defect may remain open at closure. |
 | 7 | Timeliness | % | 90 | 70 | Ratio of deliverables completed on or before their scheduled due date to total planned deliverables. |
 | 8 | Requirement Completeness | % | 90 | 93 | Ratio of implemented and accepted requirements to total baselined requirements (threshold: > 75%). |
 | 9 | Unit Test Code Coverage | % | 70 | 72 | Line coverage measured on core backend business logic, excluding generated code and configuration. |
