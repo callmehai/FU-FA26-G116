@@ -59,6 +59,43 @@ export interface SummaryState {
   readiness: SummaryReadiness | null
 }
 
+/** The records a draft drew on, counted. `votes` never reach the AI; `documents` are names only. */
+export interface SummaryInputFacts {
+  title: string
+  agendaItems: number
+  agendaConclusions: number
+  lines: number
+  speakers: string[]
+  from: string | null
+  to: string | null
+  documents: string[]
+  votes: string[]
+  handOutLines: number
+}
+
+/** One call to the model: the step of the draft it wrote, the prompt and the answer word for word. */
+export interface SummaryCall {
+  step: string
+  prompt: string
+  answer: string
+  milliseconds: number
+}
+
+/** What the AI was given to write the draft (ADR-0109); Chair and Secretary only. */
+export interface SummaryInput {
+  /** The system prompt every call carried. */
+  rules: string
+  facts: SummaryInputFacts
+  calls: SummaryCall[]
+}
+
+export interface SummaryInputState {
+  /** Null without a draft, or for a draft written before the input was kept. */
+  input: SummaryInput | null
+  model: string
+  generatedAt: string | null
+}
+
 export interface SummaryEdit {
   objectives: string
   discussion: string

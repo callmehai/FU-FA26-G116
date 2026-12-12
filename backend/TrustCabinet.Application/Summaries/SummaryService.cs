@@ -76,6 +76,29 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         }
     }
 
+    public async Task<SummaryOutcome> GetInputAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
+    {
+        try
+        {
+            return await ReadAsync(async token =>
+            {
+                var (meeting, failure) = await ReadableAsync(meetingId, actorId, token);
+                if (meeting is null) return new SummaryOutcome(failure);
+                // The prompts hold the transcript word for word, and the answers text nobody has reviewed: the officers who
+                // run the record see them, as they see the draft before review (ADR-0109).
+                if (!Manages(meeting, actorId)) return new(SummaryFailure.Forbidden);
+                var row = await summaries.FindByMeetingAsync(meetingId, false, token);
+                if (row is null || string.IsNullOrEmpty(row.Content)) return new(Data: new SummaryInputState(null, "", null));
+                return new(Data: new SummaryInputState(ReadInput(row), row.Model, row.GeneratedAt));
+            }, ct);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger.LogError((error as PersistenceException)?.InnerException ?? error, "Could not read the AI input of meeting {MeetingId}", meetingId);
+            return new(SummaryFailure.ReadFailed);
+        }
+    }
+
     public async Task<SummaryOutcome> RequestAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
     {
         try
@@ -212,6 +235,7 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         await AnnounceAsync(next.MeetingId);
 
         string? content = null;
+        var input = "";
         var error = "";
         // The draft is of the record as it stood now, when it is read: a line corrected while the model writes (minutes
         // on a laptop) is not in it, so the draft must read as behind that correction (readiness.transcriptChangedAt).
@@ -219,8 +243,10 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         try
         {
             var facts = await ReadAsync(token => FactsAsync(next.MeetingId, token), ct);
-            var draft = await new SummaryWriter(model).WriteAsync(facts, ct);
+            var writer = new SummaryWriter(model, clock);
+            var draft = await writer.WriteAsync(facts, ct);
             content = JsonSerializer.Serialize(draft, Json);
+            input = JsonSerializer.Serialize(writer.Input(facts), Json);
         }
         catch (LanguageModelException failure)
         {
@@ -239,7 +265,7 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
             try
             {
                 // A new draft replaces the old one whole: what was reviewed or corrected was the old text.
-                await ReadAsync(token => summaries.StoreDraftAsync(next.Id, content, model.Model, readAt, now, token), ct);
+                await ReadAsync(token => summaries.StoreDraftAsync(next.Id, content, input, model.Model, readAt, now, token), ct);
                 await AnnounceAsync(next.MeetingId);
                 return true;
             }
@@ -310,6 +336,20 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         try
         {
             return JsonSerializer.Deserialize<SummaryDraft>(row.Content, Json);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The input kept with the draft; null for a draft written before it was kept (ADR-0109).</summary>
+    internal static SummaryInput? ReadInput(MeetingSummary row)
+    {
+        if (string.IsNullOrEmpty(row.AiInput)) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<SummaryInput>(row.AiInput, Json);
         }
         catch (JsonException)
         {

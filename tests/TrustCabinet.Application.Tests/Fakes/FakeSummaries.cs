@@ -69,9 +69,9 @@ public sealed class FakeMeetingSummaryRepository : IMeetingSummaryRepository
     /// <summary>Thrown by storing a finished draft: the store rejects it.</summary>
     public Exception? StoreDraftFails { get; set; }
 
-    public Task<int> StoreDraftAsync(Guid id, string content, string model, DateTimeOffset generatedAt, DateTimeOffset now,
-        CancellationToken ct)
-        => StoreDraftFails is { } failure ? Task.FromException<int>(failure) : Change(id, _ => true, s => { s.Status = SummaryStatus.Ready; s.Content = content; s.Model = model; s.GeneratedAt = generatedAt; });
+    public Task<int> StoreDraftAsync(Guid id, string content, string aiInput, string model, DateTimeOffset generatedAt,
+        DateTimeOffset now, CancellationToken ct)
+        => StoreDraftFails is { } failure ? Task.FromException<int>(failure) : Change(id, _ => true, s => { s.Status = SummaryStatus.Ready; s.Content = content; s.AiInput = aiInput; s.Model = model; s.GeneratedAt = generatedAt; });
 
     public Task<int> MarkFailedAsync(Guid id, string error, DateTimeOffset now, CancellationToken ct)
     {

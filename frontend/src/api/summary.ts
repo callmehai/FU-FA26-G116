@@ -1,4 +1,4 @@
-import type { MinutesState, SummaryEdit, SummaryState } from '../types/summary'
+import type { MinutesState, SummaryEdit, SummaryInputState, SummaryState } from '../types/summary'
 import { api } from './client'
 
 /**
@@ -9,6 +9,9 @@ import { api } from './client'
 const summary = (meetingId: string) => `/api/meetings/${meetingId}/summary`
 
 export const getSummary = (meetingId: string) => api.get<SummaryState>(summary(meetingId))
+
+/** What the AI was given to write the draft that stands: prompts and answers word for word (ADR-0109). 403 MSG492 for a reader. */
+export const getSummaryInput = (meetingId: string) => api.get<SummaryInputState>(`${summary(meetingId)}/input`)
 
 export const requestSummary = (meetingId: string) => api.post<SummaryState & { code: string; message: string }>(summary(meetingId))
 

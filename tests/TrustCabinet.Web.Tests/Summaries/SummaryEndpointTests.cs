@@ -361,8 +361,48 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
         Assert.Equal(SummaryStatus.Ready, row.Status);
     }
 
+    [Fact]
+    public async Task The_officers_read_what_the_ai_was_given_and_nobody_else_does()
+    {
+        // ADR-0109: the rules, every prompt and every answer, stored encrypted with the draft.
+        var s = await Drafted();
+        foreach (var officer in new[] { s.Secretary, s.Chair })
+        {
+            using var client = f.Client(officer);
+            var state = await client.GetFromJsonAsync<JsonElement>(s.Summary + "/input");
+            Assert.Equal("fake-llm@test", state.GetProperty("model").GetString());
+            var input = state.GetProperty("input");
+            Assert.Contains("thư ký cuộc họp", input.GetProperty("rules").GetString());
+            var calls = input.GetProperty("calls").EnumerateArray().ToList();
+            Assert.Equal(f.Model.Prompts.Count, calls.Count);
+            Assert.Equal("Viết mục I và III", calls[^1].GetProperty("step").GetString());
+            Assert.Contains("TÊN CUỘC HỌP:", calls[^1].GetProperty("prompt").GetString());
+            Assert.Equal(2, input.GetProperty("facts").GetProperty("lines").GetInt32());
+        }
+        foreach (var actor in new[] { s.Member, s.Organizer })
+        {
+            using var client = f.Client(actor);
+            await AssertCode(await client.GetAsync(s.Summary + "/input"), 403, "MSG492");
+        }
+        await using var db = f.Db();
+        var stored = await db.Database.SqlQueryRaw<string>(
+            "SELECT ai_input AS \"Value\" FROM meeting_summaries WHERE meeting_id = {0}", s.MeetingId).SingleAsync();
+        Assert.StartsWith("enc:v1:", stored);
+    }
+
+    [Fact]
+    public async Task A_meeting_without_a_draft_has_no_ai_input_yet()
+    {
+        f.Model.Reset();
+        var s = await f.Seed();
+        using var secretary = f.Client(s.Secretary);
+        var state = await secretary.GetFromJsonAsync<JsonElement>(s.Summary + "/input");
+        Assert.Equal(JsonValueKind.Null, state.GetProperty("input").ValueKind);
+    }
+
     [Theory]
     [InlineData("GET", "")]
+    [InlineData("GET", "/input")]
     [InlineData("POST", "")]
     [InlineData("PUT", "")]
     [InlineData("POST", "/review")]

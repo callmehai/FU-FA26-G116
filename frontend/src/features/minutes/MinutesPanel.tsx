@@ -27,6 +27,7 @@ import type { MeetingMinutes, MinutesState, SummaryReadiness, SummaryState } fro
 import { FileTypeTag } from '../documents/DocumentTags'
 import { saveBlob } from '../documents/documentFile'
 import { useMeetingEvents } from '../meetings/useMeetingEvents'
+import { AiInputSheet } from './AiInputSheet'
 import { MinutesPaper } from './MinutesPaper'
 import { NameVoicesSheet } from './NameVoicesSheet'
 import { OutlineSections, type OutlineValues } from './OutlineSections'
@@ -185,6 +186,7 @@ function SummaryCard({
   const [reviewing, setReviewing] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [naming, setNaming] = useState(false)
+  const [showingInput, setShowingInput] = useState(false)
 
   if (state.kind === 'loading') return <section className="card minutes-card" aria-busy="true"><div className="skeleton minutes-skeleton" /></section>
   if (state.kind === 'error')
@@ -338,7 +340,16 @@ function SummaryCard({
 
       {draft && (
         <>
-          <AiLabel />
+          <div className="minutes-ai-row">
+            <AiLabel />
+            {/* ADR-0109: what the AI was given, beside the label that says the AI wrote it. Officers only. */}
+            {canManage && (
+              <button type="button" id="summary-input" className="btn btn-ghost btn-sm" onClick={() => setShowingInput(true)}>
+                <Icon name="info" size={16} />
+                AI đã dùng gì
+              </button>
+            )}
+          </div>
           <OutlineSections
             // A new draft is a different text: nobody keeps editing one that is gone.
             key={summary?.generatedAt ?? ''}
@@ -381,6 +392,10 @@ function SummaryCard({
         >
           Sau khi duyệt, mọi người dự họp đọc được dự thảo. Hệ thống ghi lại người duyệt.
         </ConfirmDialog>
+      )}
+
+      {showingInput && (
+        <AiInputSheet meetingId={meeting.id} secret={meeting.sensitivity === 'Secret'} onClose={() => setShowingInput(false)} />
       )}
 
       {naming && (

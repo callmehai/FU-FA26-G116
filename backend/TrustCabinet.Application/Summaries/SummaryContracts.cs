@@ -24,6 +24,32 @@ public sealed record SummaryDraft(string Objectives, string Discussion, string C
 /// </summary>
 public sealed record SummarySource(Guid? AgendaItemId, string Title, DateTimeOffset? From, DateTimeOffset? To, int Lines);
 
+/// <summary>
+/// What the AI was given to write the draft (Hải 12/12/2026: a teacher asked how the AI reached its text), kept with
+/// the draft, encrypted like it, in <c>meeting_summaries.ai_input</c> and replaced with it (ADR-0109).
+/// </summary>
+/// <param name="Rules">The system prompt every call carried.</param>
+/// <param name="Facts">The records the calls were built from, counted.</param>
+/// <param name="Calls">Each call to the model in order, its prompt and its answer word for word.</param>
+public sealed record SummaryInput(string Rules, SummaryInputFacts Facts, IReadOnlyList<SummaryCall> Calls);
+
+/// <summary>
+/// The records a draft drew on. <see cref="Votes"/> are the lines the system copied into section III itself: the model
+/// never saw them. <see cref="Documents"/> are names only; the model never reads a document's content.
+/// </summary>
+public sealed record SummaryInputFacts(string Title, int AgendaItems, int AgendaConclusions, int Lines,
+    IReadOnlyList<string> Speakers, DateTimeOffset? From, DateTimeOffset? To, IReadOnlyList<string> Documents,
+    IReadOnlyList<string> Votes, int HandOutLines);
+
+/// <summary>One call to the model: which step of the draft it wrote, what it was asked, what it answered and how long it took.</summary>
+public sealed record SummaryCall(string Step, string Prompt, string Answer, long Milliseconds);
+
+/// <summary>
+/// The input of the draft that stands, with the model and the time it was written. <see cref="Input"/> is null when no
+/// draft has been written, or the draft dates from before the input was kept.
+/// </summary>
+public sealed record SummaryInputState(SummaryInput? Input, string Model, DateTimeOffset? GeneratedAt);
+
 /// <summary>The Chair's or the Secretary's corrections to the three sections.</summary>
 public sealed record SummaryEdit(string? Objectives, string? Discussion, string? Conclusions);
 
@@ -87,6 +113,8 @@ public interface ISummaryService
     /// read it from now on. The mark is saved with an audit row naming who reviewed which text.
     /// </summary>
     Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, bool confirmed, CancellationToken ct = default);
+    /// <summary>What the AI was given to write the draft that stands (<see cref="SummaryInputState"/>); Chair and Secretary only.</summary>
+    Task<SummaryOutcome> GetInputAsync(Guid meetingId, Guid actorId, CancellationToken ct = default);
     /// <summary>Writes the oldest queued draft; false when there was none.</summary>
     Task<bool> ProcessNextAsync(CancellationToken ct = default);
     Task<int> RequeueInterruptedAsync(CancellationToken ct = default);
@@ -119,11 +147,11 @@ public interface IMeetingSummaryRepository
     Task<int> ClaimAsync(Guid id, DateTimeOffset now, CancellationToken ct);
 
     /// <summary>
-    /// Replaces the draft whole and marks it Ready, clearing the review and the edit. Runs immediately, not staged; returns
-    /// the rows changed.
+    /// Replaces the draft whole, with what the AI was given to write it (<paramref name="aiInput"/>), and marks it Ready,
+    /// clearing the review and the edit. Runs immediately, not staged; returns the rows changed.
     /// </summary>
-    Task<int> StoreDraftAsync(Guid id, string content, string model, DateTimeOffset generatedAt, DateTimeOffset now,
-        CancellationToken ct);
+    Task<int> StoreDraftAsync(Guid id, string content, string aiInput, string model, DateTimeOffset generatedAt,
+        DateTimeOffset now, CancellationToken ct);
 
     /// <summary>Marks the row Failed with the message for the Secretary. Runs immediately, not staged; returns the rows changed.</summary>
     Task<int> MarkFailedAsync(Guid id, string error, DateTimeOffset now, CancellationToken ct);

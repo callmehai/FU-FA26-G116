@@ -135,6 +135,50 @@ public sealed class SummaryServiceTests
     }
 
     [Fact]
+    public async Task The_worker_keeps_what_the_ai_was_given_and_the_officers_read_it_back()
+    {
+        // Hải 12/12/2026, ADR-0109: the rules, each prompt and each answer are kept with the draft they wrote.
+        await Service().RequestAsync(_meeting, _secretary);
+        await Service().ProcessNextAsync();
+
+        var outcome = await Service().GetInputAsync(_meeting, _secretary);
+
+        var state = Assert.IsType<SummaryInputState>(outcome.Data);
+        Assert.Equal("qwen-local", state.Model);
+        var input = Assert.IsType<SummaryInput>(state.Input);
+        Assert.Equal(_local.Systems[0], input.Rules);
+        Assert.Equal(_local.Systems.Count, input.Calls.Count);
+        Assert.Equal(SummaryWriter.OverviewStep, input.Calls[^1].Step);
+        Assert.Contains("TÊN CUỘC HỌP: Họp giao ban", input.Calls[^1].Prompt);
+        Assert.Equal(_local.Answer, input.Calls[^1].Answer);
+        Assert.Equal("Họp giao ban", input.Facts.Title);
+    }
+
+    [Fact]
+    public async Task Only_the_officers_read_what_the_ai_was_given()
+    {
+        await Service().RequestAsync(_meeting, _secretary);
+        await Service().ProcessNextAsync();
+
+        Assert.Equal(SummaryFailure.Forbidden, (await Service().GetInputAsync(_meeting, _member)).Failure);
+        Assert.Equal(SummaryFailure.NotFound, (await Service().GetInputAsync(Guid.CreateVersion7(), _secretary)).Failure);
+    }
+
+    [Fact]
+    public async Task A_draft_written_before_the_input_was_kept_has_none_to_show()
+    {
+        _summaries.Rows.Add(new MeetingSummary
+        {
+            MeetingId = _meeting, Status = SummaryStatus.Ready, Content = "{}", Model = "old", RequestedById = _secretary,
+        });
+
+        var state = Assert.IsType<SummaryInputState>((await Service().GetInputAsync(_meeting, _secretary)).Data);
+
+        Assert.Null(state.Input);
+        Assert.Equal("old", state.Model);
+    }
+
+    [Fact]
     public async Task A_model_that_cannot_answer_leaves_the_draft_failed_with_its_message()
     {
         await Service().RequestAsync(_meeting, _secretary);

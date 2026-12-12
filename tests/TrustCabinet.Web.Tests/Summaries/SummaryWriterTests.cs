@@ -125,6 +125,35 @@ public sealed class SummaryWriterTests
     }
 
     [Fact]
+    public async Task Every_call_is_kept_in_order_with_its_step_prompt_and_answer_word_for_word()
+    {
+        // ADR-0109: what the AI was given, shown next to the draft; the answer before any tidying.
+        var model = new ScriptedModel(p => p.Contains("MỤC TIÊU:") ? "KẾT LUẬN:\nKhông có." :
+            p.Contains("Gộp các đoạn") ? "**Bản gộp.**" : "Một đoạn tóm tắt đủ dài để không bị coi là không có thảo luận gì cả trong phần này.");
+        var lines = Enumerable.Range(0, 30).Select(i => new TranscriptLine($"c:{i}", Start.AddSeconds(i), i % 2 == 0 ? "Lộc" : "Người nói 1",
+            new string('a', 500))).ToList();
+        var item = new AgendaFacts(Guid.NewGuid(), "Báo cáo", null, "Thống nhất.", Start, Start.AddMinutes(10));
+        var facts = new MeetingFacts("Họp", [item], ["Biểu quyết A: Đồng ý 2 phiếu. Kết luận: Thông qua."], ["Kế hoạch.pdf"], lines);
+        var writer = new SummaryWriter(model);
+
+        await writer.WriteAsync(facts, CancellationToken.None);
+        var input = writer.Input(facts);
+
+        Assert.Equal(["Tóm tắt “Báo cáo”, phần 1/2", "Tóm tắt “Báo cáo”, phần 2/2", "Gộp các phần của “Báo cáo”",
+            SummaryWriter.OverviewStep], input.Calls.Select(c => c.Step));
+        Assert.Equal(model.Prompts, input.Calls.Select(c => c.Prompt));
+        Assert.Equal("**Bản gộp.**", input.Calls[2].Answer);
+        Assert.Equal(SummaryWriter.RulesFor(lines), input.Rules);
+        Assert.Equal(("Họp", 1, 1, 30, Start, Start.AddSeconds(29), 0), (input.Facts.Title, input.Facts.AgendaItems,
+            input.Facts.AgendaConclusions, input.Facts.Lines, input.Facts.From, input.Facts.To, input.Facts.HandOutLines));
+        Assert.Equal(["Kế hoạch.pdf"], input.Facts.Documents);
+        Assert.Equal(facts.Votes, input.Facts.Votes);
+        Assert.Equal(["Lộc", "Người nói 1"], input.Facts.Speakers);
+        // The vote lines are listed, but no prompt carries them: the system copies them into section III itself.
+        Assert.DoesNotContain(input.Calls, c => c.Prompt.Contains("Đồng ý 2 phiếu"));
+    }
+
+    [Fact]
     public async Task Without_an_agenda_the_issues_are_the_numbered_items_of_section_two()
     {
         var model = new ScriptedModel(p => p.Contains("MỤC TIÊU:") ? "KẾT LUẬN:\nKhông có."

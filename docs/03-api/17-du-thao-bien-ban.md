@@ -13,7 +13,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 
 | Ai | Dự thảo | Bản nháp biên bản |
 |---|---|---|
-| Chủ toạ, Thư ký hiện tại | Xem, tạo, tạo lại, sửa, duyệt | Xem mọi bản, tạo, tạo lại, sửa, tải Word, tải PDF; Thư ký gửi duyệt, Chủ toạ duyệt hoặc trả lại, cả hai tạo bản đính chính |
+| Chủ toạ, Thư ký hiện tại | Xem, tạo, tạo lại, sửa, duyệt; xem dữ liệu AI đã dùng | Xem mọi bản, tạo, tạo lại, sửa, tải Word, tải PDF; Thư ký gửi duyệt, Chủ toạ duyệt hoặc trả lại, cả hai tạo bản đính chính |
 | Người khác đọc được cuộc họp (trừ Khách) | Chỉ xem, và chỉ sau khi đã duyệt (`summary: null` trước đó) | Xem và tải Word, tải PDF bản đã ban hành và bản đã thay thế (PO 08/11/2026). Không thấy bản nháp, chờ duyệt, bị trả lại hay bản đính chính đang soạn |
 | Không đọc được cuộc họp | `404` | `404` |
 
@@ -35,6 +35,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 | `GET` | `/api/meetings/{id}/summary` | `200` `SummaryState` |
 | `POST` | `/api/meetings/{id}/summary` | `202` `MSG384` + `SummaryState`. Đưa vào hàng chờ; dự thảo cũ vẫn đọc được tới khi bản mới xong |
 | `PUT` | `/api/meetings/{id}/summary` | `200` `MSG388`. Body `{ objectives, discussion, conclusions }`. Bỏ trạng thái đã duyệt. Server bỏ dòng trống trong mỗi mục trước khi lưu (AI viết dự thảo cũng không để dòng trống) |
+| `GET` | `/api/meetings/{id}/summary/input` | `200` `SummaryInputState`: dữ liệu AI đã dùng để viết dự thảo đang có. Chỉ Chủ toạ, Thư ký; người khác đọc được cuộc họp → `403` `MSG492` ([ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)) |
 | `POST` | `/api/meetings/{id}/summary/review` | `200` `MSG391`. Body `{ confirmed: true }` — người duyệt đã tích "đã đọc và xác nhận nội dung dự thảo"; thiếu hoặc `false` → `400` `MSG486` (Lộc 30/11/2026). Từ đây người dự họp khác xem được. Ghi audit `summary.reviewed` cùng giao dịch với dấu đã duyệt |
 
 ```jsonc
@@ -61,6 +62,30 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 }
 ```
 
+```jsonc
+// SummaryInputState — GET /api/meetings/{id}/summary/input
+{
+  "input": {                       // null khi chưa có dự thảo, hoặc dự thảo viết trước khi hệ thống lưu dữ liệu này
+    "rules": "Bạn là thư ký cuộc họp…",   // lời nhắc hệ thống, mọi lần gọi đều mang
+    "facts": {
+      "title": "…", "agendaItems": 2, "agendaConclusions": 1, "lines": 184,
+      "speakers": ["Hoàng Đức Lộc", "Người nói 1"], "from": "ISO", "to": "ISO",
+      "documents": ["Kế hoạch.pdf"],      // chỉ tên tệp, AI không đọc nội dung tài liệu
+      "votes": ["… Kết luận: Thông qua."], // hệ thống tự chép vào mục III, không gửi cho AI
+      "handOutLines": 3                   // câu giao việc đưa riêng cho bước viết mục I và III
+    },
+    "calls": [                     // từng lần gọi AI theo thứ tự, nguyên văn, trước khi hệ thống dọn câu trả lời
+      { "step": "Tóm tắt “Báo cáo tiến độ”", "prompt": "TÊN CUỘC HỌP: …", "answer": "…", "milliseconds": 41200 },
+      { "step": "Viết mục I và III", "prompt": "…", "answer": "MỤC TIÊU:\n…", "milliseconds": 18800 }
+    ]
+  },
+  "model": "qwen2.5:7b-instruct", "generatedAt": "ISO"
+}
+```
+
+- **Dữ liệu AI đã dùng** (Hải 12/12/2026: thầy hỏi AI lấy kết quả từ đâu) được lưu cùng dự thảo trong
+  `meeting_summaries.ai_input`, mã hoá như `content`, và bị thay cùng lúc với dự thảo khi AI viết lại. Sửa tay dự thảo
+  không đổi nó. Dự thảo viết trước khi có cột này trả `input: null`; Tạo lại để xem.
 - **Polling:** FE gọi lại `GET` mỗi 5 giây khi `status` là `Queued` hoặc `Running`.
 - **`Failed`:** `errorMessage` ghi lý do bằng lời Thư ký hiểu được, ví dụ máy AI tắt.
 - **`transcriptChangedAt`:** lần cuối lời thoại thay đổi (câu mới, câu được sửa, bỏ ra hay xoá, giọng được gán tên hay
