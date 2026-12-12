@@ -33,6 +33,9 @@ public static class VoiceIdEndpoints
     private const string Msg475NoProxyConsent = "MSG475";
     private const string Msg476ProxySampleLimit = "MSG476";
     private const string Msg483NotConfirmed = "MSG483";
+    private const string Msg489ConsentConfirmed = "MSG489";
+    private const string Msg490ConsentRefused = "MSG490";
+    private const string Msg491NothingToConfirm = "MSG491";
 
     /// <summary>
     /// The form field a proxy upload carries when the collector confirms the person agreed to this take (ADR-0073). Any
@@ -53,6 +56,16 @@ public static class VoiceIdEndpoints
         voice.MapDelete("/consent", async (HttpContext context, IVoiceIdService service, CancellationToken ct)
             => Map(await service.WithdrawAsync(CapabilityGate.GatedUserId(context.User), ct),
                 Msg306ConsentWithdrawn, "Đã tắt nhận diện giọng nói và xoá toàn bộ giọng mẫu."));
+        // ADR-0107: the caller's answer to a consent a collector recorded for them. Only ever their own: no route names
+        // another person, so nobody confirms or refuses for someone else.
+        voice.MapGet("/confirmation", async (HttpContext context, IVoiceIdService service, CancellationToken ct)
+            => Map(await service.GetConfirmationAsync(CapabilityGate.GatedUserId(context.User), ct)));
+        voice.MapPost("/confirmation", async (ConsentBody body, HttpContext context, IVoiceIdService service, CancellationToken ct)
+            => Map(await service.ConfirmAsync(CapabilityGate.GatedUserId(context.User), body.NoticeVersion, ct),
+                Msg489ConsentConfirmed, "Đã xác nhận đồng ý Voice ID. Giọng mẫu của bạn được dùng để nhận ra bạn."));
+        voice.MapDelete("/confirmation", async (HttpContext context, IVoiceIdService service, CancellationToken ct)
+            => Map(await service.RefuseAsync(CapabilityGate.GatedUserId(context.User), ct),
+                Msg490ConsentRefused, "Đã từ chối Voice ID và xoá toàn bộ giọng mẫu người khác thu hộ bạn."));
         voice.MapPost("/samples", AddSampleAsync);
         // The owner hears their own sample back; anyone else's, or one not kept, is a plain 404.
         voice.MapGet("/samples/{sampleId:guid}/audio", async (Guid sampleId, HttpContext context, IVoiceIdService service,
@@ -162,6 +175,8 @@ public static class VoiceIdEndpoints
                     $"Đã đủ {VoiceIdRules.MaxProxySamples} giọng mẫu thu hộ cho người này. Xoá bớt rồi thu lại."),
                 VoiceFailure.NotConfirmed => (400, Msg483NotConfirmed,
                     "Hãy hỏi ý người được thu và xác nhận họ đồng ý cho lần thu này trước khi lưu giọng mẫu."),
+                VoiceFailure.NothingToConfirm => (409, Msg491NothingToConfirm,
+                    "Không có đồng ý Voice ID nào đang chờ bạn xác nhận."),
                 VoiceFailure.NoConsent => (409, Msg308NoConsent, "Cần đồng ý nhận diện giọng nói trước khi ghi giọng mẫu."),
                 VoiceFailure.LimitReached => (409, Msg310SampleLimit, $"Đã đủ {VoiceIdRules.MaxSamples} giọng mẫu. Xoá bớt rồi ghi lại."),
                 VoiceFailure.EngineUnavailable => (503, Msg312EngineUnavailable, "Máy chủ nhận dạng giọng nói chưa sẵn sàng. Vui lòng thử lại sau."),

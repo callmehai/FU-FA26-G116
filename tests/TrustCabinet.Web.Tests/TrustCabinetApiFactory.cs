@@ -95,6 +95,15 @@ public class TrustCabinetApiFactory : WebApplicationFactory<Program>
                 services.Remove(dataRetention);
             }
 
+            // And the Voice ID retention job (ADR-0107): tests call it themselves.
+            var voiceRetention = services.SingleOrDefault(descriptor =>
+                descriptor.ServiceType == typeof(IHostedService)
+                && descriptor.ImplementationType == typeof(VoiceIdRetentionWorker));
+            if (voiceRetention is not null)
+            {
+                services.Remove(voiceRetention);
+            }
+
             // And the overdue meeting sweep, which would open a database connection too.
             var overdue = services.SingleOrDefault(descriptor =>
                 descriptor.ServiceType == typeof(IHostedService)

@@ -41,6 +41,12 @@ public class VoiceSample : Entity
     public Guid? CollectedById { get; set; }
     public User? CollectedBy { get; set; }
 
+    /// <summary>
+    /// ADR-0107: when the person was told this sample expires soon (<c>VoiceIdOptions.ExpiryWarningDays</c> before its
+    /// retention period ends), so they are told once.
+    /// </summary>
+    public DateTimeOffset? ExpiryWarnedAt { get; set; }
+
     /// <summary>The meeting whose Secretary recorded it; null when the person recorded it themself.</summary>
     public Guid? MeetingId { get; set; }
     public Meeting? Meeting { get; set; }

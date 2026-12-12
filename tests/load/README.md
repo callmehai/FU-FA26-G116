@@ -44,10 +44,106 @@ Trên server test:
   ```bash
   ssh tc-server "docker run --rm --network trustcabinet-test_default \
     --env-file <(grep '^LIVEKIT_API_SECRET=' ~/TrustCabinet/deploy/.env) livekit/livekit-cli:latest \
-    load-test --url ws://livekit:7880 --api-key trustcabinet-test --video-publishers 8 --subscribers 16 --layout 3x3 --duration 1m"
+    perf load-test --legacy-auth --url ws://livekit:7880 --api-key trustcabinet-test \
+    --video-publishers 8 --subscribers 16 --layout 3x3 --duration 1m"
   ```
 
-  Bộ tạo tải ăn CPU ngang LiveKit, nên số đo này là mức **thấp**. Server thật không phải gánh bộ tạo tải.
+  Từ LiveKit CLI 3.0 lệnh là `lk perf load-test` và phải thêm `--legacy-auth` thì mới dùng API key với server tự
+  dựng; `lk load-test` cũ báo *No help topic*. Bộ tạo tải ăn CPU ngang LiveKit, nên số đo này là mức **thấp**.
+  Server thật không phải gánh bộ tạo tải.
+
+## Kết quả 12/12/2026 (server 4 vCPU, 8 GB)
+
+Bản HTML để đọc nhanh: [ket-qua-2026-12-12.html](ket-qua-2026-12-12.html) (tải về rồi mở bằng trình duyệt).
+
+Hội đồng hỏi: server chịu được bao nhiêu cuộc họp trực tuyến cùng lúc, mỗi cuộc 5–8 người, và bao nhiêu người chia sẻ
+màn hình cùng lúc. Đo trên server test Lightsail 4 vCPU, 8 GB, commit `26280b6a`, LiveKit `v1.13.7`, LiveKit CLI
+`3.0.1`. App, PostgreSQL và máy chuyển chữ vẫn chạy nhưng không có ai họp thật; máy chuyển chữ rảnh trong lúc đo.
+
+### Cách đo
+
+- **Bộ tạo tải:** `lk perf load-test` chạy trong container trên chính server, nối thẳng `ws://livekit:7880`. Mỗi
+  cuộc họp là một container riêng, chạy song song, mỗi bậc 60 giây, nghỉ 10 giây giữa hai bậc.
+- **Một cuộc họp 6 người:** cả 6 người bật mic, 3 người bật camera, cả 6 người xem lưới (`--audio-publishers 6
+  --video-publishers 3 --subscribers 6 --layout 3x3`). Camera 720p có simulcast, giống `ROOM_OPTIONS` của app
+  (`h720`, `simulcast: true`).
+- **Người phát và người xem tách nhau:** công cụ tách người phát và người xem thành hai kết nối, nên một cuộc họp 6
+  người là 12 kết nối. Mỗi người xem nhận 9 luồng (6 tiếng, 3 hình), tức 54 luồng mỗi cuộc họp. Họp thật 6 người chỉ
+  khoảng 45 luồng vì không ai nhận lại hình, tiếng của chính mình. Số đo vì thế hơi nặng hơn thực tế.
+- **Cuộc họp 8 người:** 8 mic, 4 camera, 8 người xem, 96 luồng mỗi cuộc họp.
+- **Chia sẻ màn hình:** thêm vào cuộc họp 6 người một người phát hình 720p **không** simulcast
+  (`--video-publishers 1 --no-simulcast --video-resolution high`).
+  - Không simulcast thì mọi người xem nhận nguyên lớp chất lượng cao. Đây là cách màn hình chia sẻ nặng nhất với SFU:
+    nó không hạ chất lượng cho ô nhỏ được.
+  - Đo được khoảng 1,3 Mbps mỗi người xem. Một màn hình 1080p tĩnh (slide, tài liệu) thường tốn ít hơn; video chạy
+    trên màn hình chia sẻ thì tốn hơn.
+  - Mỗi màn hình chia sẻ nằm trong một cuộc họp riêng.
+- **Số đo:**
+  - CPU LiveKit và bộ tạo tải lấy từ `docker stats`, 400% = 4 vCPU.
+  - CPU cả máy và RAM lấy từ `/proc/stat` và `free`, 100% = cả máy.
+  - Mỗi bậc lấy 6 mẫu, mẫu cách nhau khoảng 10 giây.
+  - Luồng nhận được, bitrate và mất gói lấy từ bảng tổng kết của CLI.
+  - CLI không đo độ trễ, nên bảng không có cột này. Độ trễ qua mạng thật xem ở kết quả 03/11 bên dưới.
+
+### Cuộc họp 6 người cùng lúc
+
+| Cuộc họp (người) | CPU LiveKit TB / max | Bộ tạo tải | CPU cả máy | RAM | Luồng nhận được | Bitrate mỗi người xem | Mất gói TB / max |
+|---|---|---|---|---|---|---|---|
+| 2 (12) | 22% / 23% | 35% | 14% | 37% | 108/108 | 1,8 Mbps | 0% |
+| 4 (24) | 45% / 49% | 64% | 30% | 42% | 216/216 | 1,8 Mbps | 0% |
+| 6 (36) | 64% / 70% | 100% | 45% | 47% | 324/324 | 1,8 Mbps | 0% |
+| 8 (48) | 77% / 93% | 141% | 66% | 51% | 432/432 | 1,8 Mbps | 0% |
+| **10 (60)** | **98% / 111%** | 176% | 82% | 56% | 540/540 | 1,7–1,8 Mbps | 0% / 0,02% |
+| 12 (72) | 123% / 128% | 198% | 90% | 63% | 648/648 | 1,0–1,5 Mbps | **3,3% / 5,4%** |
+| 14 (84) | 117% / 123% | 210% | 91% | 70% | 756/756 | 0,7–1,0 Mbps | 4,3% / 6,5% → dừng tăng |
+
+Cuộc họp 8 người:
+
+| Cuộc họp (người) | CPU LiveKit TB / max | Bộ tạo tải | CPU cả máy | RAM | Luồng nhận được | Mất gói TB / max |
+|---|---|---|---|---|---|---|
+| **6 (48)** | 106% / 111% | 160% | 73% | 52% | 576/576 | 0% |
+| 8 (64) | 125% / 129% | 180% | 86% | 61% | 768/768 | **5,5% / 6,2%** |
+
+**Server chịu được khoảng 10 cuộc họp 6 người cùng lúc (60 người), hoặc khoảng 6 cuộc họp 8 người (48 người).**
+
+Bậc kế tiếp (12 cuộc họp 6 người, 8 cuộc họp 8 người) không rớt ai nhưng mất 3–6% gói tin và bitrate tụt. Đây là
+dấu hiệu CPU cả máy đã cạn.
+
+### Chia sẻ màn hình cùng lúc
+
+Mỗi màn hình chia sẻ nằm trong một cuộc họp 6 người như trên (3 camera, 6 mic).
+
+| Màn hình chia sẻ (cuộc họp) | CPU LiveKit TB / max | Bộ tạo tải | CPU cả máy | RAM | Luồng nhận được | Bitrate mỗi người xem | Mất gói TB / max |
+|---|---|---|---|---|---|---|---|
+| 1 (1) | 13% / 14% | 20% | 9% | 44% | 60/60 | 3,1 Mbps | 0% |
+| 2 (2) | 26% / 28% | 42% | 17% | 40% | 120/120 | 3,1 Mbps | 0% |
+| 4 (4) | 53% / 57% | 80% | 39% | 45% | 240/240 | 3,1 Mbps | 0% |
+| 6 (6) | 72% / 85% | 128% | 60% | 51% | 360/360 | 3,1 Mbps | 0% |
+| **8 (8)** | **85% / 108%** | 163% | 75% | 57% | 480/480 | 3,1 Mbps | 0% |
+| 10 (10) | 103% / 123% | 186% | 86% | 64% | 600/600 | — | **2,0% / 2,3%** → dừng tăng |
+
+**Server chịu được khoảng 8 người chia sẻ màn hình cùng lúc, mỗi người trong một cuộc họp 6 người riêng.** Trong một
+cuộc họp app chỉ giữ một màn hình chia sẻ (người sau chia sẻ thì người trước tự dừng), nên con số này cũng là số cuộc
+họp đang trình chiếu cùng lúc.
+
+### Nhận xét
+
+- **Cái cạn trước là CPU cả máy, không phải LiveKit.**
+  - Lúc bắt đầu mất gói, LiveKit mới dùng khoảng 1,2 trong 4 vCPU.
+  - Bộ tạo tải dùng khoảng 2 vCPU, phần còn lại là app, PostgreSQL và hệ điều hành.
+  - RAM luôn dưới 70%, không ai bị rớt khỏi phòng, mọi luồng đều tới đủ.
+- **Đây là mức thấp.** Khi không phải gánh bộ tạo tải, server còn thêm khoảng 2 vCPU. Theo tỉ lệ đo được, khoảng
+  10–11% CPU LiveKit cho mỗi cuộc họp 6 người, server có thể gánh gấp đôi. Đó là ngoại suy, chưa đo.
+- **Mạng chưa phải giới hạn.** 10 cuộc họp 6 người là khoảng 110 Mbps ra từ LiveKit. 8 màn hình chia sẻ là khoảng
+  150 Mbps. Cả hai đều đi trong mạng Docker nên không đo được giới hạn băng thông thật của Lightsail.
+- **RAM LiveKit:**
+  - Tăng tới khoảng 900 MB ở bậc 14 cuộc họp.
+  - Sau đợt đo còn giữ khoảng 540 MB (lúc rảnh khoảng 45 MB), chưa trả hết ngay.
+- **Máy chuyển chữ rảnh trong lúc đo.** Nếu các cuộc họp cũng ghi âm và gỡ băng, máy chuyển chữ dùng chung CPU, nên
+  số cuộc họp chịu được sẽ thấp hơn. Xem phần ghi âm ở kết quả 03/11.
+- **So với 03/11:**
+  - Server 2 vCPU chạm trần ở khoảng 24 người xem 12 hình.
+  - Server 4 vCPU đi tới 60 người trong 10 cuộc họp với 0% mất gói.
 
 ## Kết quả 03/11/2026
 

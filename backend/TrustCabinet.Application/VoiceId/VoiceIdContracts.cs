@@ -10,21 +10,33 @@ public enum VoiceFailure
     None, Inactive, NotFound, NoConsent, LimitReached, Rejected, Invalid, EngineUnavailable, ReadFailed, SaveFailed,
     /// <summary>A proxy sample sent without the collector confirming that the person agreed to this take, there and then.</summary>
     NotConfirmed,
+    /// <summary>ADR-0107: confirming or refusing when no consent recorded on the person's behalf awaits them.</summary>
+    NothingToConfirm,
 }
 
 public sealed record VoiceOutcome(VoiceFailure Failure = VoiceFailure.None, object? Data = null,
     IReadOnlyDictionary<string, string[]>? Errors = null, string? Reason = null);
 
-public sealed record VoiceConsentView(DateTimeOffset GrantedAt, string NoticeVersion, string Purpose);
-public sealed record VoiceSampleView(Guid Id, DateTimeOffset CreatedAt, long SpeechMs, bool Playable = false);
+/// <param name="AwaitsConfirmation">ADR-0107: a collector recorded it for the person, who has not confirmed it yet; its
+/// samples are not matched until then.</param>
+/// <param name="ConfirmBy">ADR-0107: when an unconfirmed on-behalf consent ends, erasing its samples; null otherwise.</param>
+public sealed record VoiceConsentView(DateTimeOffset GrantedAt, string NoticeVersion, string Purpose,
+    bool AwaitsConfirmation = false, DateTimeOffset? ConfirmBy = null);
+
+/// <param name="ExpiresAt">ADR-0107: when the retention job deletes the sample.</param>
+public sealed record VoiceSampleView(Guid Id, DateTimeOffset CreatedAt, long SpeechMs, bool Playable = false,
+    DateTimeOffset? ExpiresAt = null);
 
 /// <summary>A sample's recording, decrypted for its owner to hear.</summary>
 public sealed record VoiceSampleAudio(byte[] Bytes, string ContentType);
 /// <param name="Controller">Who decides how the voice is processed (Luật 91/2025, Điều 9.2.b): part of the notice.</param>
 /// <param name="Proxy">ADR-0060: the second set, recorded for the person by a meeting's Secretary, under the same consent
 /// (ADR-0060).</param>
+/// <param name="RetentionMonths">ADR-0107: how long a sample is kept, part of the notice.</param>
+/// <param name="ConfirmationDays">ADR-0107: how long an on-behalf consent waits for the person, part of the notice.</param>
 public sealed record VoiceProfile(VoiceConsentView? Consent, IReadOnlyList<VoiceSampleView> Samples, int MaxSamples,
-    string NoticeVersion, string Purpose, string Controller, ProxyVoiceProfile Proxy);
+    string NoticeVersion, string Purpose, string Controller, ProxyVoiceProfile Proxy, int RetentionMonths,
+    int ConfirmationDays);
 
 /// <summary>ADR-0060 — the samples meetings' Secretaries recorded for the person, as the person sees them.</summary>
 /// <param name="Allowed">The person's consent is to a notice that names others recording them
@@ -33,8 +45,17 @@ public sealed record ProxyVoiceProfile(bool Allowed, IReadOnlyList<ProxySampleVi
 
 /// <summary>One sample someone took for the person: where, by whom, so nothing is taken out of their sight.</summary>
 /// <param name="MeetingId">Null for a sample taken outside any meeting, by a holder of "Thu giọng mẫu hộ" (ADR-0071).</param>
+/// <param name="ExpiresAt">ADR-0107: when the retention job deletes the sample.</param>
 public sealed record ProxySampleView(Guid Id, DateTimeOffset CreatedAt, long SpeechMs, bool Playable, Guid? MeetingId,
-    string? MeetingTitle, string CollectedByName);
+    string? MeetingTitle, string CollectedByName, DateTimeOffset? ExpiresAt = null);
+
+/// <summary>
+/// ADR-0107 — what the sign-in prompt needs, and nothing heavy: whether a consent a collector recorded for the caller
+/// awaits their confirmation, until when, who recorded which samples, and the notice to read before answering.
+/// </summary>
+public sealed record VoiceConfirmationView(bool Pending, DateTimeOffset? GrantedAt, DateTimeOffset? ConfirmBy,
+    int SampleCount, IReadOnlyList<string> CollectedBy, string NoticeVersion, string Purpose, string Controller,
+    int RetentionMonths, int ConfirmationDays);
 
 /// <summary>
 /// SCRUM-35 — a person's own Voice ID: consent, enrolment samples, withdrawal. Only ever about the caller. Covers both
@@ -46,6 +67,12 @@ public interface IVoiceIdService
     Task<VoiceOutcome> GetAsync(Guid actorId, CancellationToken ct = default);
     Task<VoiceOutcome> GrantAsync(Guid actorId, string? noticeVersion, CancellationToken ct = default);
     Task<VoiceOutcome> WithdrawAsync(Guid actorId, CancellationToken ct = default);
+    /// <summary>ADR-0107: whether a consent recorded on the caller's behalf awaits them (<see cref="VoiceConfirmationView"/>).</summary>
+    Task<VoiceOutcome> GetConfirmationAsync(Guid actorId, CancellationToken ct = default);
+    /// <summary>ADR-0107: the caller confirms, themself, the consent a collector recorded for them, to the current notice.</summary>
+    Task<VoiceOutcome> ConfirmAsync(Guid actorId, string? noticeVersion, CancellationToken ct = default);
+    /// <summary>ADR-0107: the caller refuses it; ends it as a withdrawal does, erasing every sample.</summary>
+    Task<VoiceOutcome> RefuseAsync(Guid actorId, CancellationToken ct = default);
     Task<VoiceOutcome> AddSampleAsync(Guid actorId, Stream audio, string contentType, CancellationToken ct = default);
     Task<VoiceOutcome> DeleteSampleAsync(Guid actorId, Guid sampleId, CancellationToken ct = default);
     /// <summary>The caller's own sample recording; null when it is not theirs, does not exist or was not kept.</summary>
@@ -59,8 +86,11 @@ public interface IVoiceIdService
 /// <param name="Samples">Every sample anyone took for them, in a meeting or not, with who took it.</param>
 /// <param name="Purpose">The notice in force, read to a person who has not consented before the collector agrees for them
 /// (ADR-0104), with <paramref name="Controller"/>.</param>
+/// <param name="AwaitsConfirmation">ADR-0107: their consent was recorded on their behalf and they have not confirmed it;
+/// their samples are not matched yet.</param>
 public sealed record PersonVoiceCollectionView(Guid UserId, string FullName, bool Consented, bool CanCollect, int MaxSamples,
-    string Purpose, string Controller, IReadOnlyList<ProxySampleView> Samples);
+    string Purpose, string Controller, IReadOnlyList<ProxySampleView> Samples, bool AwaitsConfirmation, int RetentionMonths,
+    int ConfirmationDays);
 
 /// <summary>
 /// ADR-0071, ADR-0075 — a holder of <see cref="Capability.VoiceCollector"/> (checked by the endpoint) records one person at
@@ -79,7 +109,15 @@ public interface IVoiceCollectionService
 }
 
 /// <summary>Why a person's Voice ID ended; written in the audit details.</summary>
-public enum VoiceIdEndReason { Withdrawn, AccountDeactivated }
+public enum VoiceIdEndReason
+{
+    Withdrawn,
+    AccountDeactivated,
+    /// <summary>ADR-0107: the person refused the consent a collector recorded for them.</summary>
+    Refused,
+    /// <summary>ADR-0107: the person did not confirm it within <see cref="VoiceIdOptions.ProxyConfirmationDays"/>.</summary>
+    Unconfirmed,
+}
 
 /// <summary>
 /// Ends a person's Voice ID: erases every sample, clears the machine's suggestions and the names it gave from their
@@ -91,7 +129,8 @@ public enum VoiceIdEndReason { Withdrawn, AccountDeactivated }
 public interface IVoiceIdErasure
 {
     /// <returns>False when no consent stood, so there was nothing to end.</returns>
-    Task<bool> EndAsync(Guid userId, Guid actorId, VoiceIdEndReason reason, CancellationToken ct);
+    /// <param name="actorId">Null when the retention job ends it (ADR-0107).</param>
+    Task<bool> EndAsync(Guid userId, Guid? actorId, VoiceIdEndReason reason, CancellationToken ct);
 }
 
 public interface IVoiceIdRepository
@@ -119,12 +158,30 @@ public interface IVoiceIdRepository
     Task<int> DeleteSamplesAsync(Guid consentId, CancellationToken ct);
     /// <summary>Clears machine suggestions that point at this person; names a secretary assigned stay.</summary>
     Task<int> ClearSuggestionsAsync(Guid userId, DateTimeOffset now, CancellationToken ct);
+    /// <summary>
+    /// ADR-0107: standing consents a collector recorded on someone's behalf, granted at or before <paramref name="grantedBefore"/>
+    /// and not confirmed by the person.
+    /// </summary>
+    Task<IReadOnlyList<VoiceConsent>> ListAwaitingConfirmationAsync(DateTimeOffset grantedBefore, CancellationToken ct);
+    /// <summary>
+    /// ADR-0107: the samples recorded before <paramref name="recordedBefore"/>, of everyone or of one person, without their
+    /// ciphertexts: what the retention job decides on.
+    /// </summary>
+    Task<IReadOnlyList<VoiceSampleStamp>> ListSampleStampsAsync(DateTimeOffset recordedBefore, Guid? userId, CancellationToken ct);
+    /// <summary>ADR-0107: deletes these samples of this person; returns how many went.</summary>
+    Task<int> DeleteSamplesAsync(Guid userId, IReadOnlyCollection<Guid> sampleIds, CancellationToken ct);
+    /// <summary>ADR-0107: stamps the expiry warning on those of these samples not warned yet; returns how many.</summary>
+    Task<int> MarkExpiryWarnedAsync(IReadOnlyCollection<Guid> sampleIds, DateTimeOffset now, CancellationToken ct);
     /// <summary>ADR-0071: a sample someone took for this person, in a meeting or not; null for their own or another's.</summary>
     Task<VoiceSample?> FindProxySampleAsync(Guid userId, Guid sampleId, bool tracked, CancellationToken ct);
     void Add(VoiceConsent consent);
     void Add(VoiceSample sample);
     void Remove(VoiceSample sample);
 }
+
+/// <summary>ADR-0107: a sample as the retention job sees it, with no embedding or audio.</summary>
+public sealed record VoiceSampleStamp(Guid Id, Guid UserId, Guid ConsentId, DateTimeOffset CreatedAt,
+    DateTimeOffset? ExpiryWarnedAt, Guid? CollectedById);
 
 /// <summary>Encrypts an embedding at rest, bound to its owner, its sample id and its model; and the sample's audio.</summary>
 public interface IVoiceprintProtector

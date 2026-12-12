@@ -2108,6 +2108,11 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
 .dialog-text { margin: 0; color: var(--ink-soft); }
 .dialog-error { margin-top: 12px; scroll-margin-bottom: 16px; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 20px; border-top: 1px solid var(--line); }
+/* Three actions do not fit a phone's row: they wrap, each row filled, the last (the primary) on its own line. */
+@media (max-width: 640px) {
+  .dialog-foot:has(> :nth-child(3)) { flex-wrap: wrap; }
+  .dialog-foot:has(> :nth-child(3)) > .btn { flex: 1 1 auto; }
+}
 /* A whole form: wider, its body scrolls between the fixed head and the pinned actions. */
 .dialog-lg { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); }
 .dialog-lg .dialog-body { flex: 1; min-height: 0; }
@@ -4644,6 +4649,9 @@ audio.recording-player { height: 40px; }
 /* Name and "length · date" stay whole; on a phone the second drops under the first. */
 .voice-sample-text { display: flex; flex: 1; flex-wrap: wrap; column-gap: 10px; min-width: 0; }
 .voice-sample-text > * { white-space: nowrap; }
+.voice-expiry { flex: none; cursor: default; }
+/* The confirmation dialog: its one line of context, then the notice. */
+.dialog-text + .voice-notice { margin-top: 12px; }
 .voice-sample-name { color: var(--ink); font-weight: 500; }
 .voice-actions { justify-content: space-between; }
 .mic-select { max-width: 360px; margin-bottom: 14px; }
@@ -4670,7 +4678,22 @@ audio.recording-player { height: 40px; }
 .voice-sample-stacked .field-hint { white-space: normal; }
 /* On a phone the meeting takes the whole first line; who and when share the second with the two buttons. */
 @media (max-width: 560px) {
-  .voice-sample-stacked { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'title title title' 'hint play erase'; column-gap: 4px; row-gap: 0; }
+  .voice-sample-stacked { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'title title title' 'hint play erase' 'expiry play erase'; column-gap: 4px; row-gap: 0; }
+  .voice-sample-stacked > .voice-expiry { grid-area: expiry; justify-self: start; margin-top: 4px; }
+  .voice-sample-stacked > .btn { align-self: center; }
+  /* ADR-0107: a row with its expiry chip has no room for it beside the text on a phone: the chip goes under the text,
+     the buttons stay on the right across both lines. */
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: 'icon text play erase' 'icon expiry play erase';
+    column-gap: 8px; row-gap: 4px;
+  }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > svg { grid-area: icon; align-self: center; }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > .voice-sample-text { grid-area: text; }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > .voice-sample-text > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > .voice-expiry { grid-area: expiry; justify-self: start; }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > .btn { align-self: center; }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > .btn:nth-last-of-type(2) { grid-area: play; }
+  .voice-sample:not(.voice-sample-stacked):has(> .voice-expiry) > .btn:last-of-type { grid-area: erase; }
   .voice-sample-stacked .voice-sample-text { display: contents; }
   .voice-sample-stacked .voice-sample-name { grid-area: title; }
   .voice-sample-stacked .field-hint { grid-area: hint; align-self: center; }

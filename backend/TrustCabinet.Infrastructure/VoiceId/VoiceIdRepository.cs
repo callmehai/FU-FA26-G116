@@ -62,6 +62,32 @@ public sealed class VoiceIdRepository(TrustCabinetDbContext db) : IVoiceIdReposi
             .ExecuteUpdateAsync(u => u.SetProperty(s => s.SuggestedUserId, (Guid?)null).SetProperty(s => s.SuggestionScore, (double?)null), ct);
     }
 
+    public async Task<IReadOnlyList<VoiceConsent>> ListAwaitingConfirmationAsync(DateTimeOffset grantedBefore, CancellationToken ct)
+        => await db.VoiceConsents.AsNoTracking()
+            .Where(c => c.WithdrawnAt == null && c.GrantedById != null && c.ConfirmedAt == null && c.GrantedAt <= grantedBefore)
+            .OrderBy(c => c.GrantedAt).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<VoiceSampleStamp>> ListSampleStampsAsync(DateTimeOffset recordedBefore, Guid? userId,
+        CancellationToken ct)
+        => await db.VoiceSamples.AsNoTracking()
+            .Where(s => s.CreatedAt < recordedBefore && (userId == null || s.UserId == userId))
+            .OrderBy(s => s.CreatedAt)
+            .Select(s => new VoiceSampleStamp(s.Id, s.UserId, s.ConsentId, s.CreatedAt, s.ExpiryWarnedAt, s.CollectedById))
+            .ToListAsync(ct);
+
+    public Task<int> DeleteSamplesAsync(Guid userId, IReadOnlyCollection<Guid> sampleIds, CancellationToken ct)
+    {
+        Guid[] ids = [.. sampleIds];
+        return db.VoiceSamples.Where(s => s.UserId == userId && ids.Contains(s.Id)).ExecuteDeleteAsync(ct);
+    }
+
+    public Task<int> MarkExpiryWarnedAsync(IReadOnlyCollection<Guid> sampleIds, DateTimeOffset now, CancellationToken ct)
+    {
+        Guid[] ids = [.. sampleIds];
+        return db.VoiceSamples.Where(s => ids.Contains(s.Id) && s.ExpiryWarnedAt == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(s => s.ExpiryWarnedAt, now), ct);
+    }
+
     public Task<VoiceSample?> FindProxySampleAsync(Guid userId, Guid sampleId, bool tracked, CancellationToken ct)
         => (tracked ? db.VoiceSamples : db.VoiceSamples.AsNoTracking())
             .SingleOrDefaultAsync(s => s.Id == sampleId && s.UserId == userId && s.CollectedById != null, ct);

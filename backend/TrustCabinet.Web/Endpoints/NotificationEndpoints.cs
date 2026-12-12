@@ -142,6 +142,7 @@ public sealed record NotificationTargetResponse(string TargetType, Guid TargetId
             ("CalendarShare", { } id) => $"/calendar/sharing?share={id:D}",
             // ADR-0060: the owner's Voice ID page, on the samples Secretaries took for them.
             ("VoiceSample", { }) => "/mgmt/my-voice?tab=proxy",
+            ("VoiceId", { }) => "/mgmt/my-voice",
             _ => null,
         };
 }

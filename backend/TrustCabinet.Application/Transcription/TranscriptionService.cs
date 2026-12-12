@@ -748,6 +748,8 @@ public sealed class TranscriptionService(IMeetingRepository meetings, IRecording
         var nameable = new HashSet<Guid>();
         foreach (var sample in await voices.ListMatchableSamplesAsync(people, result.EmbeddingModel, ct))
         {
+            // ADR-0107: a consent a collector recorded for the person names nobody until the person confirms it.
+            if (!VoiceIdRules.UsableForMatching(sample.Consent)) continue;
             // The machine names the person only under notice 1.2 or later; a sample a Secretary took always is (1.3+).
             if (string.CompareOrdinal(sample.Consent.NoticeVersion, VoiceIdRules.AutoAssignNoticeVersion) >= 0)
                 nameable.Add(sample.UserId);
