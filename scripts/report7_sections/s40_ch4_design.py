@@ -211,26 +211,7 @@ def fill_database(r: Report):
             r.body.remove(kids[i])
         i += 1
     anchor = _keep_figures(r, h)
-    els = [
-        r.text("General conventions", bold=True),
-        r.table(
-            ["Convention", "Decision and reason"],
-            [
-                ("Keys", "Guid.CreateVersion7(): time-ordered, so inserts stay index-friendly and ids need no round trip."),
-                ("Enums", "Stored as strings, readable in the database and safe against reordering of the enum."),
-                ("Users", "Deactivated, never deleted, so historical records stay attributable."),
-                ("E-mail", "citext column with a unique index: case-insensitive sign-in without lower-casing in queries."),
-                ("Concurrency and uniqueness", "Rules the application depends on are enforced by the database: filtered unique "
-                 "indexes (one Chair per meeting, one open vote per meeting, one open speaking request per person) and "
-                 "check constraints (exactly one of member or guest on votes, comments and speech clips)."),
-                ("Evidence", "MeetingStatusHistory and the audit log are append-only: the application never updates or deletes a row."),
-                ("Migrations", "A migration that reached the main branch is immutable and corrected by a new one. "
-                 "Outside Development the app never migrates at start-up; the deploy runs TrustCabinet.Web.dll --migrate "
-                 "after a pg_dump backup."),
-            ],
-            [1.6, 4.7]),
-    ]
-    els += _data_dictionary(r)
+    els = _data_dictionary(r)  # ERD then one table per entity, as in Report 4
     _append(r, anchor, els)
 
 
@@ -243,7 +224,7 @@ def fill_functional(r: Report):
                "the Secretary (or Chair) drafts the minutes from the meeting records, the Chair approves and issues them, "
                "and an issued revision is never edited \u2014 a correction is a new revision. It is the feature that closes "
                "the meeting loop: TrustCabinet stops at the approved minutes. Below are the representative class and "
-               "sequence diagrams, three core state machine diagrams, and the key design decisions."),
+               "sequence diagrams and the key design decisions."),
         H("3.1 Class Diagram", 3),
         r.text("Representative class diagrams covering the main domains: Meeting Management (FE-04), Document Management (FE-07), "
                "Online Meeting Room (FE-08), Transcription & Voice ID (FE-10), Voting (FE-11) and Meeting Minutes (FE-12)."),

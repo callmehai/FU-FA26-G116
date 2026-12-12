@@ -37,7 +37,8 @@ Table of Contents
 | 12/12/2026 | A, M | LocHD | VoiceConsent gains GrantedById and ConfirmedAt, VoiceSample gains ExpiryWarnedAt; ERD redrawn to match (SCRUM-35). |
 | 12/12/2026 | A, M | KhanhPG | SCRUM-35: on-behalf Voice ID samples are used straight away and deleted after 30 days if unconfirmed (notice 1.7); all samples expire after 6 months (14-day warning); updated UC-56a–c, UC-57a–b, BR-124, added BR-158–159, MSG489–491, screens 9.4 and 10.3. |
 | 12/12/2026 | M | LocHD | SCRUM-35: UC-56b EX-2 (MSG313) restored; UC-56a and BR-119 follow on-behalf collection. |
-| 12/12/2026 | A, M | LocHD | SCRUM-36: the AI input of a draft is kept encrypted (MeetingSummary.AiInput, ERD redrawn) and viewed only from the audit log (UC-12 AF-4, UC-58, BR-010, BR-012, screen 3.3). |
+| 12/12/2026 | A, M | LocHD | SCRUM-36: the AI input of a draft is kept encrypted (MeetingSummary.AiInput, ERD redrawn) and viewed only from the audit log (UC-12 AF-4, UC-58, BR-010, BR-012, screen 3.3 and its wireframe). |
+| 12/12/2026 | M | LocHD | Appendix messages: 18 messages of UC-12, UC-36a–d, UC-38, UC-79a and UC-79b are implemented and now carry their message type instead of "Reserved, not implemented". |
 
 *A - Added M - Modified D - Deleted
 
@@ -5449,19 +5450,19 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 196 | MSG234 | Form error | UC-67 / EX-3 | Only the current Chair can record a conclusion for a Closed vote while the meeting is InProgress or Ended. |
 | 197 | MSG235 | Notification | UC-67 / Normal Flow | Vote conclusion recorded successfully. |
 | 198 | MSG236 | Form error | UC-67 / EX-4 | Unable to record the vote conclusion. No conclusion was recorded. Please try again. |
-| 199 | MSG238 | Reserved, not implemented | UC-36b / Normal Flow | Documents attached to the Agenda Item successfully. |
-| 200 | MSG239 | Reserved, not implemented | UC-36d / Normal Flow | Document detached from the Agenda Item successfully. |
-| 201 | MSG240 | Reserved, not implemented | UC-36b / EX-1 | You no longer have permission to link documents in this Meeting. |
-| 202 | MSG241 | Reserved, not implemented | UC-36d / EX-1 | You no longer have permission to unlink documents in this Meeting. |
-| 203 | MSG242 | Reserved, not implemented | UC-36b, UC-36d / EX-3 | Select an available Agenda Item in this Meeting. |
-| 204 | MSG243 | Reserved, not implemented | UC-36b / EX-4 | One or more selected documents are already attached to the Agenda Item. |
-| 205 | MSG244 | Reserved, not implemented | UC-36b / EX-5 | Unable to link the document. No links were changed. Please try again. |
-| 206 | MSG245 | Reserved, not implemented | UC-36d / EX-5 | Unable to unlink the document. No links were changed. Please try again. |
-| 207 | MSG246 | Reserved, not implemented | UC-36d / EX-4 | This document is no longer linked to the selected Agenda Item. Refresh the document list. |
-| 208 | MSG247 | Reserved, not implemented | UC-36b, UC-36d / EX-6 | Document links cannot be changed after the Meeting has ended. |
-| 209 | MSG248 | Reserved, not implemented | UC-36c / EX-1 | Documents cannot be removed after the Meeting has ended. |
-| 210 | MSG249 | Reserved, not implemented | UC-36a / EX-2 | Select one or more available documents from your personal library. |
-| 211 | MSG251 | Reserved, not implemented | UC-38 / EX-5 | Comments are read-only after the Meeting has ended. |
+| 199 | MSG238 | Toast | UC-36b / Normal Flow | Documents attached to the Agenda Item successfully. |
+| 200 | MSG239 | Toast | UC-36d / Normal Flow | Document detached from the Agenda Item successfully. |
+| 201 | MSG240 | Toast | UC-36b / EX-1 | You no longer have permission to link documents in this Meeting. |
+| 202 | MSG241 | Toast | UC-36d / EX-1 | You no longer have permission to unlink documents in this Meeting. |
+| 203 | MSG242 | Toast | UC-36b, UC-36d / EX-3 | Select an available Agenda Item in this Meeting. |
+| 204 | MSG243 | Form error | UC-36b / EX-4 | One or more selected documents are already attached to the Agenda Item. |
+| 205 | MSG244 | Form error | UC-36b / EX-5 | Unable to link the document. No links were changed. Please try again. |
+| 206 | MSG245 | Dialog | UC-36d / EX-5 | Unable to unlink the document. No links were changed. Please try again. |
+| 207 | MSG246 | Toast | UC-36d / EX-4 | This document is no longer linked to the selected Agenda Item. Refresh the document list. |
+| 208 | MSG247 | Toast | UC-36b, UC-36d / EX-6 | Document links cannot be changed after the Meeting has ended. |
+| 209 | MSG248 | Toast | UC-36c / EX-1 | Documents cannot be removed after the Meeting has ended. |
+| 210 | MSG249 | Form error | UC-36a / EX-2 | Select one or more available documents from your personal library. |
+| 211 | MSG251 | Form error | UC-38 / EX-5 | Comments are read-only after the Meeting has ended. |
 | 212 | MSG252 | Form error | UC-65 / EX-8 | Confirm that you have read all vote documents before casting your ballot. |
 | 213 | MSG253 | Toast | UC-42 / Normal Flow | Document read confirmed. |
 | 214 | MSG254 | Form error | UC-42 / EX-1 | Scroll to the last page of the document before confirming that you have read it. |
@@ -5669,14 +5670,14 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 416 | MSG453 | Page | UC-80f / EX-1, UC-81a / EX-3, UC-81b / EX-3, UC-81c / EX-1 | Unable to load the calendar sharing data. Please try again. |
 | 417 | MSG454 | Toast | UC-80d / Normal Flow | Calendar share change request sent. |
 | 418 | MSG455 | Form error | UC-80b / EX-1 | This person cannot receive a calendar share. |
-| 419 | MSG463 | Reserved, not implemented | UC-79a / EX-1, UC-79b / EX-1 | The report period is invalid. Choose up to 24 months, with the start month not after the end month. |
-| 420 | MSG464 | Reserved, not implemented | UC-79a / EX-2 | Unable to load the report. Please try again. |
-| 421 | MSG465 | Reserved, not implemented | UC-79b / EX-2 | Unable to export the report. Please try again. |
+| 419 | MSG463 | Field error | UC-79a / EX-1, UC-79b / EX-1 | The report period is invalid. Choose up to 24 months, with the start month not after the end month. |
+| 420 | MSG464 | Page / Table message | UC-79a / EX-2 | Unable to load the report. Please try again. |
+| 421 | MSG465 | Toast | UC-79b / EX-2 | Unable to export the report. Please try again. |
 | 422 | MSG466 | Table message | UC-79a / AF-2 | There are no meetings you can view in this period. |
 | 423 | MSG467 | Form error | UC-80a / EX-6, UC-80b / EX-6 | Unable to load the candidate list. |
 | 424 | MSG468 | Toast | UC-80c / EX-5 | The sender's account has been deactivated. You cannot accept this share. |
-| 425 | MSG469 | Reserved, not implemented | UC-12 / EX-1 | The audit log filter is invalid. Check the period and the selected values. |
-| 426 | MSG470 | Reserved, not implemented | UC-12 / EX-2 | Unable to load the audit log. Please try again. |
+| 425 | MSG469 | Table message | UC-12 / EX-1 | The audit log filter is invalid. Check the period and the selected values. |
+| 426 | MSG470 | Table message | UC-12 / EX-2 | Unable to load the audit log. Please try again. |
 | 427 | MSG473 | Toast / Inline success | UC-57b / Normal Flow | Voice sample recorded for the attendee. |
 | 428 | MSG474 | Toast / Inline success | UC-57d / Normal Flow | Voice sample deleted. |
 | 429 | MSG475 | Inline error | UC-57b / EX-1 | This person has not agreed to Voice ID under the current terms. They can enable it on the My voice page. |
