@@ -1,4 +1,4 @@
-"""Last filler: footer, figure numbering in document order.
+"""Last filler: footer, space above headings, figure numbering in document order.
 
 - footer: the template says "ProjectCode" and a fixed " / 28" pages; use the real name and a NUMPAGES field;
 - captions "Figure N.M: ..." are renumbered per chapter in the order they appear, so fillers that
@@ -12,6 +12,8 @@ from copy import deepcopy
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.shared import Pt
+from docx.text.paragraph import Paragraph
 
 from report7_lib import Report, _text
 
@@ -111,7 +113,53 @@ def _one_page_sequence(r: Report):
             del pg.attrib[qn("w:start")]
 
 
+# One empty line (about 12 pt) above every heading, so a heading never sits tight under the text before it.
+HEADING_SPACE_PT = {"Heading 1": 24, "Heading 2": 18, "Heading 3": 12, "Heading 4": 12, "Heading 5": 12}
+
+
+def _heading_spacing(r: Report):
+    """Space above headings is set on the styles; a direct "before = 0" a filler or the template left on a
+    heading would override it, so that override is removed."""
+    for name, pt in HEADING_SPACE_PT.items():
+        try:
+            style = r.doc.styles[name]
+        except KeyError:
+            continue
+        style.paragraph_format.space_before = Pt(pt)
+    for p in r.doc.paragraphs:
+        if p.style is not None and p.style.name in HEADING_SPACE_PT:
+            p.paragraph_format.space_before = None
+
+
+def _break_paragraphs_to_headings(r: Report) -> int:
+    """An empty paragraph holding only a page break, followed by a heading, becomes "page break before" on that
+    heading. Otherwise, when the text or table above fills its page exactly, the empty paragraph lands alone on
+    the next page and the break leaves that page blank."""
+    n = 0
+    for p in list(r.body.iter(qn("w:p"))):
+        if _text(p).strip():
+            continue
+        brs = [b for b in p.iter(qn("w:br")) if b.get(qn("w:type")) == "page"]
+        if not brs:
+            continue
+        runs_ok = all(c.tag in (qn("w:pPr"), qn("w:r")) for c in p)
+        parts_ok = all(c.tag in (qn("w:rPr"), qn("w:br"), qn("w:lastRenderedPageBreak"))
+                       for run in p.findall(qn("w:r")) for c in run)
+        nxt = p.getnext()
+        if not (runs_ok and parts_ok and nxt is not None and nxt.tag == qn("w:p")):
+            continue
+        heading = Paragraph(nxt, r.doc._body)
+        if heading.style is None or not heading.style.name.startswith("Heading"):
+            continue
+        heading.paragraph_format.page_break_before = True
+        p.getparent().remove(p)
+        n += 1
+    return n
+
+
 def fill(r: Report):
     _fix_footer(r)
+    _heading_spacing(r)
+    print(f"  page-break paragraphs moved onto headings: {_break_paragraphs_to_headings(r)}")
     _renumber_figures(r)
     _one_page_sequence(r)

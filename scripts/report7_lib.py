@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import docx
@@ -21,6 +22,37 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 SOURCE = DOCS / "08-reports" / "source" / "Report-7_Final Project Document.docx"
+
+MAX_SIDE_PX = 3600  # Word shows "The picture can't be displayed" for very large bitmaps (10,000 px drawio exports)
+_IMG_CACHE = Path(tempfile.gettempdir()) / "report7-images"
+
+
+def prepare_image(path: Path, rotate: bool = False) -> Path:
+    """An embeddable copy of `path`: RGB on white, longest side at most MAX_SIDE_PX (about 570 dpi across the
+    6.3 in column, sharp in print), optionally turned 90 degrees so a wide diagram fills a portrait A4 page."""
+    Image.MAX_IMAGE_PIXELS = None  # our own diagrams, not untrusted input
+    path = Path(path)
+    st = path.stat()
+    out = _IMG_CACHE / f"{path.stem}-{st.st_size}-{int(st.st_mtime)}{'-rot' if rotate else ''}.png"
+    if out.exists():
+        return out
+    _IMG_CACHE.mkdir(parents=True, exist_ok=True)
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        bg = Image.new("RGB", im.size, "white")
+        bg.paste(im, mask=im.split()[-1])
+        im = bg
+    else:
+        im = im.convert("RGB")
+    if rotate:
+        im = im.rotate(90, expand=True)
+    if max(im.size) > MAX_SIDE_PX:
+        k = MAX_SIDE_PX / max(im.size)
+        im = im.resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS)
+    im.save(out, optimize=True)
+    return out
+
 
 CONTENT_W_IN = 6.3  # A4 portrait, 1in margins
 CONTENT_H_IN = 8.6  # leaves room for the caption on the same page
@@ -36,13 +68,29 @@ def tnr(run):
 
 
 def unify_fonts(doc):
-    """Point the base styles at Times New Roman (idempotent).
+    """Point docDefaults and base styles at Times New Roman (idempotent).
 
     Only the font name is set; sizes, colors and style-level bold are untouched.
     Filler runs additionally carry the font directly (see new_para/table), so
     content stays TNR even where a style is overridden later.
     """
-    for name in ("Normal", "Title", "Caption", "Footer",
+    # Set docDefaults to Times New Roman so tables/lists/styles never fall back to Calibri
+    styles_el = doc.styles.element
+    dd = styles_el.find(qn("w:docDefaults"))
+    if dd is not None:
+        rpr = dd.find(f".//{qn('w:rPr')}")
+        if rpr is not None:
+            rf = rpr.find(qn("w:rFonts"))
+            if rf is None:
+                rf = OxmlElement("w:rFonts")
+                rpr.insert(0, rf)
+            for a in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
+                if qn(f"w:{a}") in rf.attrib:
+                    del rf.attrib[qn(f"w:{a}")]
+            for a in ("ascii", "hAnsi", "eastAsia", "cs"):
+                rf.set(qn(f"w:{a}"), BODY_FONT)
+
+    for name in ("Normal", "List Paragraph", "Title", "Caption", "Footer",
                  "Heading 1", "Heading 2", "Heading 3",
                  "Heading 4", "Heading 5", "Heading 6",
                  "Heading 7", "Heading 8", "Heading 9"):
@@ -133,9 +181,26 @@ class Report:
         return self.new_para(text, bold=bold, italic=italic)
 
     def bullets(self, items):
-        return [self.new_para("• " + it) for it in items]
+        """Real Word bullet list paragraphs (List Paragraph + numId=2) instead of literal '• ' text."""
+        out = []
+        for it in items:
+            el = self.new_para(it, style="List Paragraph")
+            ppr = el.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr")
+                el.insert(0, ppr)
+            numPr = OxmlElement("w:numPr")
+            ilvl = OxmlElement("w:ilvl")
+            ilvl.set(qn("w:val"), "0")
+            numId = OxmlElement("w:numId")
+            numId.set(qn("w:val"), "2")
+            numPr.append(ilvl)
+            numPr.append(numId)
+            ppr.append(numPr)
+            out.append(el)
+        return out
 
-    def table(self, header, rows, widths_in=None, size=9):
+    def table(self, header, rows, widths_in=None, size=10):
         """Table Grid table with a shaded bold header row; returns the <w:tbl> element."""
         t = self.doc.add_table(rows=1 + len(rows), cols=len(header))
         t.style = self.doc.styles["Table Grid"]
@@ -150,7 +215,7 @@ class Report:
                     run.bold = True
                     shd = OxmlElement("w:shd")
                     shd.set(qn("w:val"), "clear")
-                    shd.set(qn("w:fill"), "D9E2F3")
+                    shd.set(qn("w:fill"), "FFE8E1")
                     cell._tc.get_or_add_tcPr().append(shd)
                 if widths_in:
                     cell.width = Inches(widths_in[ci])
@@ -160,6 +225,7 @@ class Report:
         return el
 
     def picture_para(self, path: Path):
+        path = prepare_image(path)
         w, h = Image.open(path).size
         width_in = min(CONTENT_W_IN, CONTENT_H_IN * w / h)
         p = self.doc.add_paragraph()

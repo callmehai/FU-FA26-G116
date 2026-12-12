@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 
 from docx.oxml.ns import qn  # noqa: E402
 
-from report7_lib import SOURCE, Report, _text  # noqa: E402
+from report7_lib import SOURCE, Report, _text, unify_fonts  # noqa: E402
 
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}docPr"
 
@@ -56,6 +56,20 @@ def finish_pictures(r: Report):
             cap = _text(nxt).strip() if nxt is not None and nxt.tag == qn("w:p") else ""
             if cap.startswith("Figure ") and not dp.get("descr"):
                 dp.set("descr", cap)
+            elif n == 1 and not dp.get("descr"):
+                dp.set("descr", "FPT University logo")  # the template's cover logo has no caption
+
+
+def drop_unused_images(r: Report) -> int:
+    """Remove image parts no drawing points at any more: a rebuild replaces pictures, and python-docx keeps
+    the old parts related, so the file would otherwise grow with every run."""
+    used = {v for el in r.body.iter() for k, v in el.attrib.items()
+            if k in (qn("r:embed"), qn("r:link"), qn("r:id"))}
+    part = r.doc.part
+    drop = [rid for rid, rel in part.rels.items() if rel.reltype.endswith("/image") and rid not in used]
+    for rid in drop:
+        part.drop_rel(rid)
+    return len(drop)
 
 
 def main():
@@ -67,10 +81,12 @@ def main():
     args = ap.parse_args()
 
     r = Report(args.source)
+    unify_fonts(r.doc)
     for name, mod in load_fillers(args.only):
         print(f"filler {name}")
         mod.fill(r)
     finish_pictures(r)
+    print(f"unused images dropped: {drop_unused_images(r)}")
     print(f"figures in document: {len(list(r.body.iter(qn('w:drawing'))))}")
     target = args.source if args.write else args.output
     if target is None:
