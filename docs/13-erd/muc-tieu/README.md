@@ -4,14 +4,15 @@
 - [trustcabinet-erd-muc-tieu.drawio.png](trustcabinet-erd-muc-tieu.drawio.png) — ảnh xuất (có nhúng XML,
   mở lại được bằng draw.io).
 
-Hình **theo code** đến migration `DropMinutesLastEditor` (12/12/2026, ADR-0106), trên bố cục sắp xếp tay của PR #272
+Hình **theo code** đến migration `VoiceIdProvisionalConsentAndRetention` (12/12/2026, ADR-0107), trên bố cục sắp xếp tay của PR #272
 (06/11/2026; khôi phục 22/11/2026 sau khi lần sinh lại ngày 15/11 ghi đè nó). Kiểu vẽ: bảng trắng viền đen, crow's foot,
 chỗ giao nhau vẽ cầu vượt. Hình có 40 bảng của `TrustCabinetDbContextModelSnapshot.cs` (không vẽ hàng chờ thư mời `MeetingInvitationDispatch`, và `AiProviderSetting` — từ 27/11/2026 migration
 `RemoveAiProviderSetting` đã xoá bảng, ADR-0088). Các thay đổi trước đó: thêm `CalendarShare` 10/11/2026 và hai cột thu hộ `CollectedById`, `MeetingId` của `voice_samples` 12/11/2026;
 bỏ `MinutesSignature` 15/11/2026 khi migration `DropMinutesSignature` xoá bảng; 12/12/2026: `VoteChoice.VotingOptionId` (FK) thành
 `VotingOption` (chuỗi mã hoá) nên bỏ đường `VotingOption`–`VoteChoice` (ADR-0105), thêm bốn cột còn thiếu `MeetingMinutes.LastEditedById`,
 `Transcript.ProcessingStartedAt`, `TranscriptSegment.SpeakerAssignedById` và `SpeakerAssignedAt`; cùng ngày bỏ lại
-`MeetingMinutes.LastEditedById` khi migration `DropMinutesLastEditor` xoá cột, ADR-0106):
+`MeetingMinutes.LastEditedById` khi migration `DropMinutesLastEditor` xoá cột (ADR-0106), và thêm `VoiceConsent.GrantedById`,
+`VoiceConsent.ConfirmedAt`, `VoiceSample.ExpiryWarnedAt` (ADR-0107)):
 35 thực thể và 4 bảng nối của [02-erd.md](../../02-design/02-erd.md) (kể
 cả `DocumentReadConfirmation`, bản trước chưa vẽ), cộng bảng kỹ thuật
 `GuestVerificationChallenge`. Hình này là ERD trong Report 3 (Figure 7), Report 4 (Figure I.3) và Report 7; sửa hình thì

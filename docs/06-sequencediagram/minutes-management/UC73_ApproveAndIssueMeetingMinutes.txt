@@ -29,11 +29,15 @@ alt Actor is the current Secretary, not the Chair - EX-1
     MinutesController-->MeetingPage: MSG428
     MeetingPage-->Actor: MSG428 - Only the Chair may approve or return the minutes.
 else Actor is the Chair
-    alt Neither waiting for approval nor eligible for direct issue - EX-2
+    alt Revision already issued or superseded - EX-2
         MinutesService-->MinutesController: MSG429
         MinutesController-->MeetingPage: MSG429
         MeetingPage-->Actor: MSG429 - These minutes are not waiting for approval.
-    else Waiting for approval, or Draft/Returned after Meeting Ended with current Chair as last editor (AF-2)
+    else Meeting has not ended - EX-5
+        MinutesService-->MinutesController: MSG426
+        MinutesController-->MeetingPage: MSG426
+        MeetingPage-->Actor: MSG426 - The minutes can be submitted or issued only after the meeting has ended.
+    else Meeting Ended, revision waiting for approval, or Draft/Returned (AF-2)
         alt Minutes changed after the actor opened them - EX-3
             MinutesService-->MinutesController: MSG401
             MinutesController-->MeetingPage: MSG401
