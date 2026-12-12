@@ -35,13 +35,6 @@ public class MeetingMinutes : Entity
     public Guid CreatedById { get; set; }
     public User CreatedBy { get; set; } = null!;
 
-    /// <summary>
-    /// Who last wrote this revision's content: built it, rebuilt it, saved it or opened it as a correction. A Chair who did
-    /// so issues it without the Secretary sending it first (Hải 03/12/2026). Null on rows written before the column.
-    /// </summary>
-    public Guid? LastEditedById { get; set; }
-    public User? LastEditedBy { get; set; }
-
     /// <summary>The Secretary who last sent this revision to the Chair (UC-72).</summary>
     public Guid? SubmittedById { get; set; }
     public User? SubmittedBy { get; set; }

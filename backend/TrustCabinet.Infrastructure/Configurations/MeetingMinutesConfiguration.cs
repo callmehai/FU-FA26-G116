@@ -36,11 +36,6 @@ public class MeetingMinutesConfiguration : IEntityTypeConfiguration<MeetingMinut
             .HasForeignKey(m => m.CreatedById)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(m => m.LastEditedBy)
-            .WithMany()
-            .HasForeignKey(m => m.LastEditedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasOne(m => m.ApprovedBy)
             .WithMany()
             .HasForeignKey(m => m.ApprovedById)

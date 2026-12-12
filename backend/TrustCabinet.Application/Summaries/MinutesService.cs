@@ -85,7 +85,6 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
                     minutes.Add(current);
                 }
                 current.Content = content;
-                current.LastEditedById = actorId;
                 current.BuiltFromDraftAt = draftAt;
                 current.UpdatedAt = now;
                 await unitOfWork.SaveChangesAsync(token);
@@ -139,7 +138,7 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
                 var from = loadedAt.Value.AddMilliseconds(-1);
                 var to = loadedAt.Value.AddMilliseconds(1);
                 var now = clock.GetUtcNow();
-                var saved = await minutes.SaveContentAsync(minutesId, html, actorId, from, to, now, token);
+                var saved = await minutes.SaveContentAsync(minutesId, html, from, to, now, token);
                 if (saved == 0) return new(MinutesFailure.Stale);
                 return new(Data: await StateAsync(meeting, actorId, token));
             }, ct);
@@ -236,9 +235,10 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
         {
             if (!SummaryService.Manages(meeting, actorId)) return MinutesFailure.NotFound;
             if (!Holds(meeting, actorId, MeetingRole.Chair)) return MinutesFailure.NotChair;
-            // A draft the Chair wrote last is theirs already: they issue it without the Secretary sending it (Hải 03/12/2026).
-            if (row.Status != MinutesStatus.WaitingApproval && !IssuedByWriter(meeting, row, actorId))
-                return MinutesFailure.NotWaiting;
+            // The Chair issues any revision not issued yet, sent to them or not, whoever wrote it last (PO 12/12/2026,
+            // ADR-0106); only once the meeting has ended, as the Secretary only sends it then (BR-135, BR-136).
+            if (!Approvable(row.Status)) return MinutesFailure.NotWaiting;
+            if (meeting.Status != MeetingStatus.Ended) return MinutesFailure.MeetingNotEnded;
             if (!Fresh(row, loadedAt)) return MinutesFailure.Stale;
             // The Chair states they read what they issue; the statement travels in the audit row below.
             if (!confirmed) return MinutesFailure.NotConfirmed;
@@ -311,7 +311,7 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
             {
                 MeetingId = row.MeetingId, RevisionNumber = row.RevisionNumber + 1, SupersedesId = row.Id,
                 Content = row.Content, BuiltFromDraftAt = row.BuiltFromDraftAt, Status = MinutesStatus.Draft,
-                CreatedById = actorId, LastEditedById = actorId, CreatedAt = now, UpdatedAt = now,
+                CreatedById = actorId, CreatedAt = now, UpdatedAt = now,
             });
             // Nobody is told until the correction is issued (UC-75 POST-3).
             return MinutesFailure.None;
@@ -358,11 +358,10 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
     private static bool Editable(MinutesStatus status) => status is MinutesStatus.Draft or MinutesStatus.Rejected;
 
     /// <summary>
-    /// The Chair built, saved or opened this draft last, once the meeting has ended: they issue it themselves, with no
-    /// submission to themselves first (Hải 03/12/2026). The caller still has to hold the Chair seat.
+    /// What the Chair approves, which issues it: a revision sent to them, and a draft or a returned revision they issue
+    /// without the Secretary sending it first (PO 12/12/2026, ADR-0106).
     /// </summary>
-    private static bool IssuedByWriter(Meeting meeting, MeetingMinutes row, Guid actorId)
-        => Editable(row.Status) && row.LastEditedById == actorId && meeting.Status == MeetingStatus.Ended;
+    private static bool Approvable(MinutesStatus status) => status == MinutesStatus.WaitingApproval || Editable(status);
 
     /// <summary>What someone who is neither officer may read: the issued text and the revisions it replaced (BR-139).</summary>
     private static bool ReaderVisible(MinutesStatus status) => status is MinutesStatus.Issued or MinutesStatus.Superseded;
@@ -462,7 +461,7 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
             revisions.Select(r => new MinutesRevision(r.Id, r.RevisionNumber, r.Status.ToString(), r.IssuedAt)).ToList(),
             Holds(meeting, actorId, MeetingRole.Secretary), Holds(meeting, actorId, MeetingRole.Chair),
             row is not null && row.Id == revisions.FirstOrDefault()?.Id && Holds(meeting, actorId, MeetingRole.Chair)
-                && IssuedByWriter(meeting, row, actorId));
+                && Editable(row.Status) && meeting.Status == MeetingStatus.Ended);
     }
 
     private MinutesView View(MeetingMinutes row, bool manages) => new(row.Id, row.RevisionNumber, row.Status.ToString(),
