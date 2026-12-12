@@ -2104,6 +2104,13 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
 .dialog-desc { margin: 4px 0 0; color: var(--muted-ink); font-size: 14px; }
 .dialog-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; color: var(--muted-ink); }
 @media (pointer: coarse) { .dialog-close { top: 10px; right: 10px; width: 40px; height: 40px; } }
+/* Icon buttons beside the close button: the title wraps short of them. */
+.dialog-head-actions { position: absolute; top: 14px; right: 54px; display: flex; gap: 6px; }
+.dialog-head:has(.dialog-head-actions) { padding-right: 100px; }
+@media (pointer: coarse) {
+  .dialog-head-actions { top: 10px; right: 56px; }
+  .dialog-head:has(.dialog-head-actions) { padding-right: 108px; }
+}
 .dialog-body { padding: 20px 24px; overflow-y: auto; }
 .dialog-text { margin: 0; color: var(--ink-soft); }
 .dialog-error { margin-top: 12px; scroll-margin-bottom: 16px; }
@@ -5008,6 +5015,69 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
 @media (max-width: 720px), (pointer: coarse) {
   .name-voice-play { width: 36px; height: 36px; }
   .name-voices-actions .btn { flex: 1; }
+}
+/* The audit entry's way into what the AI was given (Lộc 12/12/2026: an icon, easy to see): tinted like a call to act,
+   so it stands apart from the grey close button beside it. */
+.audit-ai-input {
+  width: 32px; height: 32px; border: 1px solid var(--brand-wash-line); background: var(--brand-wash); color: var(--brand);
+}
+.audit-ai-input:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+@media (pointer: coarse) { .audit-ai-input { width: 40px; height: 40px; } }
+/* "Hồ sơ đầu vào AI" (ADR-0109): the records the AI drew on as a two-column table, then each call to the model folded
+   to one line — its number, its step, how long it took — and opened to the prompt and the answer word for word. Wider
+   than the other sheets: a prompt is read line by line. */
+.dialog-sheet:has(.ai-input, .ai-input-none, .ai-input-skeleton) { width: min(760px, 100vw); }
+.ai-input { display: grid; gap: 20px; }
+.ai-input-skeleton { height: 260px; border-radius: var(--radius-lg); }
+.ai-input-none { margin: 0; }
+.ai-input-heading { margin: 0 0 8px; color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.ai-input-facts {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--radius-lg); border-collapse: separate; border-spacing: 0;
+  background: var(--surface); font-size: 13.5px;
+}
+.ai-input-facts th, .ai-input-facts td { padding: 9px 12px; vertical-align: top; text-align: left; }
+.ai-input-facts tr + tr :is(th, td) { border-top: 1px solid var(--line); }
+.ai-input-facts th { width: 128px; color: var(--muted-ink); font-weight: 500; white-space: nowrap; }
+.ai-input-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; overflow-wrap: anywhere; }
+.ai-input-speakers { flex-basis: 100%; }
+.ai-input-list { color: var(--ink-soft); }
+.ai-input-calls { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ai-call { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.ai-call > summary {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-lg);
+  cursor: pointer; list-style: none;
+}
+.ai-call > summary::-webkit-details-marker { display: none; }
+.ai-call > summary:hover { background: var(--surface-alt); }
+.ai-call > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ai-call > summary > svg { flex: none; color: var(--muted-ink); transform: rotate(-90deg); transition: transform 0.15s; }
+.ai-call[open] > summary > svg { transform: none; }
+.ai-call[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.ai-call-no {
+  display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--brand-wash); color: var(--brand-ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.ai-call-step { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ai-call-meta { flex: none; color: var(--muted-ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ai-text { display: grid; gap: 6px; padding: 10px 12px 12px; }
+.ai-text + .ai-text { padding-top: 0; }
+.ai-text-head { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+.ai-text-size { margin-right: auto; color: var(--faint-ink); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ai-text pre {
+  max-height: 340px; margin: 0; padding: 10px 12px; overflow: auto; border-radius: var(--radius);
+  background: var(--surface-alt); color: var(--ink); font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ai-text pre:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* The AI's own words in the AI's violet, as the draft's label marks them. */
+.ai-text.is-answer pre { background: var(--chip-violet-bg); }
+@media (max-width: 640px) {
+  .ai-input-facts th { width: 96px; white-space: normal; }
+  .ai-text pre { max-height: 260px; }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .ai-call > summary { min-height: 48px; }
+  .ai-text-head .icon-button-sm { width: 40px; height: 40px; }
 }
 .my-clips-section + .my-clips-section { margin-top: 20px; }
 .my-clips-section h3 { margin: 0 0 8px; color: var(--ink-soft); font-size: 13px; font-weight: 700; }

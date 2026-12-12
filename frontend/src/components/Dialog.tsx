@@ -18,6 +18,7 @@ export function Dialog({
   onClose,
   children,
   footer,
+  actions,
   size = 'md',
   dismissOnBackdrop = size === 'sheet',
 }: {
@@ -26,6 +27,8 @@ export function Dialog({
   onClose: () => void
   children?: ReactNode
   footer?: ReactNode
+  /** Icon buttons in the header, left of the close button: what the dialog's subject offers beyond reading it. */
+  actions?: ReactNode
   /** `lg` holds a whole form (create or edit a meeting); on a phone it takes the screen. `sheet` slides in from the
    * right edge at full height, for a list read beside the page. */
   size?: 'md' | 'lg' | 'xl' | 'sheet'
@@ -83,6 +86,7 @@ export function Dialog({
       <header className="dialog-head">
         <h2 id={titleId}>{title}</h2>
         {description && <p className="dialog-desc">{description}</p>}
+        {actions && <div className="dialog-head-actions">{actions}</div>}
         <button type="button" className="icon-button dialog-close" onClick={onClose} aria-label="Đóng">
           <Icon name="x" size={16} />
         </button>

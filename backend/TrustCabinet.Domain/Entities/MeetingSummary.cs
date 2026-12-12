@@ -21,6 +21,13 @@ public class MeetingSummary : Entity
     /// </summary>
     public string Content { get; set; } = string.Empty;
 
+    /// <summary>
+    /// What the AI was given to write <see cref="Content"/>, as JSON (<c>SummaryInput</c>): the rules, each prompt and each
+    /// answer word for word. Shown to the Chair and the Secretary so they can see how the draft was reached (ADR-0109).
+    /// Replaced with the draft; empty for a draft written before it was kept.
+    /// </summary>
+    public string AiInput { get; set; } = string.Empty;
+
     public SummaryStatus Status { get; set; } = SummaryStatus.Queued;
 
     /// <summary>Why the last run failed, in words the Secretary can act on. Empty otherwise.</summary>

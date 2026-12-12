@@ -390,7 +390,7 @@ public class DatabaseModelTests
             .OrderBy(c => c.Column, StringComparer.Ordinal).ToArray();
         Assert.Equal(new[]
         {
-            "meeting_minutes.content", "meeting_minutes.rejection_reason", "meeting_summaries.content",
+            "meeting_minutes.content", "meeting_minutes.rejection_reason", "meeting_summaries.ai_input", "meeting_summaries.content",
             "vote_choices.voting_option", "voting_options.ballot_count", "voting_sessions.conclusion",
             "voting_sessions.conclusion_note",
         }, encrypted.Select(c => c.Column).ToArray());

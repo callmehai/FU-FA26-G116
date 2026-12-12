@@ -20,8 +20,11 @@ public sealed record MeetingFacts(string Title, IReadOnlyList<AgendaFacts> Agend
 /// those parts and the conclusions the Chair recorded. The vote results never go through the model: they are copied
 /// from the data, as eCab's <c>grounded</c> re-inserts them, because the tally is legally operative.
 /// </summary>
-public sealed partial class SummaryWriter(ILanguageModel model)
+public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? clock = null)
 {
+    private readonly TimeProvider time = clock ?? TimeProvider.System;
+    private readonly List<SummaryCall> calls = [];
+
     public const string ObjectivesHeading = "I. Mục tiêu và phạm vi cuộc họp";
     public const string DiscussionHeading = "II. Nội dung thảo luận và đánh giá";
     public const string ConclusionsHeading = "III. Kết luận và phân công thực hiện";
@@ -66,6 +69,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
 
     public async Task<SummaryDraft> WriteAsync(MeetingFacts facts, CancellationToken ct)
     {
+        calls.Clear();
         var parts = Split(facts);
         var discussion = new StringBuilder();
         var written = new List<(string Title, string Text)>();
@@ -92,6 +96,32 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             p.Lines.Count > 0 ? p.Lines[0].At : null, p.Lines.Count > 0 ? p.Lines[^1].At : null, p.Lines.Count)).ToList();
         return new(Tidy(objectives), Tidy(discussion.ToString()), Tidy(third.ToString()), sources);
     }
+
+    /// <summary>The step of the call that writes sections I and III from the parts.</summary>
+    internal const string OverviewStep = "Viết mục I và III";
+
+    /// <summary>
+    /// One call to the model, kept with what it was asked and what it answered, word for word, before any tidying: the
+    /// draft can then be shown next to exactly what the AI was given (Hải 12/12/2026, a teacher asked how the AI reached
+    /// its text).
+    /// </summary>
+    private async Task<string> AskAsync(string step, MeetingFacts facts, string prompt, CancellationToken ct)
+    {
+        var started = time.GetTimestamp();
+        var answer = await model.CompleteAsync(RulesFor(facts.Lines), prompt, ct);
+        calls.Add(new(step, prompt, answer, (long)time.GetElapsedTime(started).TotalMilliseconds));
+        return answer;
+    }
+
+    /// <summary>
+    /// What the last <see cref="WriteAsync"/> gave the AI: the records it drew on, counted, the rules every call carried and
+    /// each call in order. The vote results are listed although they never go through the model, so the page can say so.
+    /// </summary>
+    public SummaryInput Input(MeetingFacts facts) => new(RulesFor(facts.Lines), new SummaryInputFacts(
+        facts.Title, facts.Agenda.Count, facts.Agenda.Count(a => !string.IsNullOrWhiteSpace(a.Conclusion)), facts.Lines.Count,
+        [.. facts.Lines.Select(l => l.Speaker).Distinct()], facts.Lines.Count > 0 ? facts.Lines.Min(l => l.At) : null,
+        facts.Lines.Count > 0 ? facts.Lines.Max(l => l.At) : null, facts.Documents, facts.Votes,
+        TaskGrounding.HandOutLines(facts).Count), [.. calls]);
 
     private sealed record Part(Guid? AgendaItemId, string Title, string? Presenter, IReadOnlyList<TranscriptLine> Lines);
 
@@ -185,7 +215,8 @@ public sealed partial class SummaryWriter(ILanguageModel model)
                 .AppendLine(noAgenda ? IssueRule
                     : chunk.Sum(l => l.Text.Length) < FewWords ? $"Nếu bản ghi không nói gì về nội dung này, chỉ trả lời đúng câu: {NoDiscussion}"
                     : "");
-            var answer = Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct));
+            var step = chunks.Count > 1 ? $"Tóm tắt “{part.Title}”, phần {pieces.Count + 1}/{chunks.Count}" : $"Tóm tắt “{part.Title}”";
+            var answer = Clean(await AskAsync(step, facts, prompt.ToString(), ct));
             // The model also tacks the "nothing said" sentence onto a real summary; only a bare answer means nothing was said.
             var rest = answer.Replace(NoDiscussion, "").Trim();
             pieces.Add(rest.Length > 40 ? rest : answer);
@@ -201,7 +232,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
         merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp. "
             + ParagraphRule(noAgenda));
         if (noAgenda) merge.AppendLine(IssueRule + " Vấn đề trùng nhau giữa các đoạn thì gộp làm một.");
-        return Clean(await model.CompleteAsync(RulesFor(facts.Lines), merge.ToString(), ct));
+        return Clean(await AskAsync($"Gộp các phần của “{part.Title}”", facts, merge.ToString(), ct));
     }
 
     private async Task<(string Objectives, string Conclusions, string Tasks)> OverviewAsync(MeetingFacts facts,
@@ -234,7 +265,7 @@ public sealed partial class SummaryWriter(ILanguageModel model)
             .AppendLine("NHIỆM VỤ:")
             .AppendLine("Mỗi nhiệm vụ được giao trong cuộc họp một dòng \"- <nhiệm vụ> — <người hoặc đơn vị phụ trách> — <hạn>\". Lấy nhiệm vụ từ mục CÂU GIAO VIỆC TRONG BẢN GHI: mỗi câu giao cho một người cụ thể một việc cụ thể là một dòng, người phụ trách là người được gọi tên hoặc người tự nhận làm, KHÔNG phải người nói câu giao việc; câu chỉ hỏi, kể lại hoặc đùa thì bỏ. Phần <nhiệm vụ> viết lại ngắn gọn (động từ và việc), KHÔNG chép nguyên câu, không ghi tên người và hạn trong phần này. Không có mục đó thì chỉ ghi việc mà phần tóm tắt nói rõ có người được giao hoặc tự nhận làm; ý kiến, đề xuất, nội dung trình bày, tính năng được mô tả KHÔNG phải là nhiệm vụ. Chỉ ghi người hoặc đơn vị mà hồ sơ nói rõ được giao việc đó; người trình bày một nội dung KHÔNG phải là người phụ trách; hồ sơ không nói ai phụ trách thì bỏ phần đó. Phần hạn CHỈ ghi khi trong hồ sơ có người nói rõ thời hạn của chính việc đó, chép nguyên văn lời nói, không tự tính ra ngày khác; hồ sơ không nói hạn thì bỏ hẳn phần hạn, KHÔNG tự đặt hạn. Không có nhiệm vụ nào thì ghi: Không có.")
             .AppendLine("KHÔNG viết kết quả biểu quyết: hệ thống tự chép từ dữ liệu.");
-        var (objectives, conclusions, tasks) = ParseOverview(Clean(await model.CompleteAsync(RulesFor(facts.Lines), prompt.ToString(), ct)));
+        var (objectives, conclusions, tasks) = ParseOverview(Clean(await AskAsync(OverviewStep, facts, prompt.ToString(), ct)));
         // The model still sets deadlines nobody said (Hải, 24/11/2026): a deadline the record does not name is dropped.
         return (objectives, TaskGrounding.Conclusions(WithoutEmptyConclusions(conclusions), facts),
             TaskGrounding.Apply(DeadlineGrounding.Apply(tasks, facts), facts));

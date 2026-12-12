@@ -1669,6 +1669,12 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("AiInput")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ai_input")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "summaries|meeting_summaries.ai_input");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("text")

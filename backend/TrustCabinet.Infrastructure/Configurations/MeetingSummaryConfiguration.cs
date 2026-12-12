@@ -11,6 +11,8 @@ public class MeetingSummaryConfiguration : IEntityTypeConfiguration<MeetingSumma
     {
         // ADR-0105: encrypted at rest; the service keeps the draft within its limit.
         builder.Property(s => s.Content).IsEncryptedAtRest(AtRestKeyRing.Summaries, "meeting_summaries.content");
+        // ADR-0109: the prompts copy the transcript word for word, so they are encrypted as the draft is.
+        builder.Property(s => s.AiInput).IsEncryptedAtRest(AtRestKeyRing.Summaries, "meeting_summaries.ai_input");
         builder.Property(s => s.Model).HasMaxLength(100);
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(s => s.ErrorMessage).HasMaxLength(2000);
