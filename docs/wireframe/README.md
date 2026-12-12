@@ -21,7 +21,7 @@ Chỉ sửa HTML bằng tay. Plugin và ảnh luôn sinh ra từ HTML bằng scr
 | Thành phần | Đường dẫn | Vai trò |
 |---|---|---|
 | HTML | [TrustCabinet-wireframe-v18.html](TrustCabinet-wireframe-v18.html) | Bản thiết kế gốc. |
-| Plugin Figma | [figma-v18/](figma-v18/) (`manifest.json`, `code.js`, `README.md`) | Dựng lại màn trong Figma Desktop. |
+| Plugin Figma | [figma-v18/](figma-v18/) (`manifest.json`, `code.js`) | Dựng lại màn trong Figma Desktop. |
 | Ảnh | [screens/](screens/) | PNG từng màn của v18. |
 | Tool | [_tools/](_tools/) | Sinh plugin và ảnh từ HTML. |
 
@@ -232,6 +232,7 @@ Script làm những việc sau:
 1. So từng màn trong `out\v6.json` với `out\v5.json`. Lệch nhỏ hơn 0,05px do làm tròn được bỏ qua.
 2. Màn **khác** hoặc **mới** được đánh dấu `rb: 1` và dùng dữ liệu vừa trích.
 3. Màn **không đổi** được đánh dấu `rb: 0` và giữ nguyên dữ liệu của `figma-v5/code.js`.
+   Từ v18 `rb` chỉ để tra cứu; plugin quyết định dựng lại theo dấu nội dung của frame (mục 9).
 4. Ghi `figma-v6/code.js`: dòng ghi chú, `const LAYOUT = …`, và phần code dựng màn chép nguyên từ bản cũ.
 5. Ghi `figma-v6/manifest.json`, chép từ bản cũ và chỉ đổi `name` / `id`.
 6. In danh sách **Màn sửa**, **Màn mới** và lệnh chụp ảnh cho bước 7.
@@ -268,14 +269,21 @@ Script làm những việc sau:
 node mock.js ..\figma-v6\code.js
 ```
 
-Lệnh chạy plugin trên một Figma giả lập hai lần. Kết quả mong đợi:
+Lệnh chạy plugin trên một Figma giả lập hai lần, sau mỗi lần so từng màn với `LAYOUT` (section, thứ tự, tên,
+chữ bên trong). Kết quả mong đợi:
 
 ```
-Trang trống : figma v6: dựng lại 58 màn, giữ 0 màn, … (… layer).
-Chạy lần 2  : figma v6: dựng lại <số màn rb:1> màn, giữ <số còn lại> màn, …
+Trang trống : figma v18: dựng lại 136 màn, giữ 0 màn, … (… layer).   đúng mọi màn
+Chạy lần 2  : figma v18: dựng lại 0 màn, giữ 136 màn, … (0 layer).   đúng mọi màn
 ```
 
-Dòng bắt đầu bằng `Lỗi:` nghĩa là `code.js` hỏng: xem lại bước 4–5.
+Thử thêm việc nâng cấp từ file Figma ở bản cũ hơn, nhất là khi có đánh số lại nhóm hoặc màn:
+
+```powershell
+node mock.js ..\figma-v18\code.js ..\figma-v14\code.js
+```
+
+`SAI <n>: …` là các màn lệch. Dòng bắt đầu bằng `Lỗi:` nghĩa là `code.js` hỏng: xem lại bước 4–5.
 
 ## 8. Bước 5 — Cập nhật thư mục `screens/`
 
@@ -304,11 +312,13 @@ node run.mjs shots ..\TrustCabinet-wireframe-v6.html ..\screens 8.5,11.1,11.1b
 Plugin xử lý như sau:
 
 - Mỗi nhóm FE-xx là một section; mỗi màn là một frame tên `<số> <tên màn>`.
-- Màn `rb: 1` bị xoá và dựng lại từ dữ liệu mới, nên **mọi chỉnh tay trong frame đó sẽ mất**. Muốn giữ phần
-  chỉnh tay thì nhân bản frame ra ngoài section trước khi chạy.
-- Màn `rb: 0` đã có trong Figma được giữ nguyên, chỉ xếp lại vị trí. Màn chưa có thì được dựng mới.
+- Từ v18, mỗi frame plugin dựng mang một **dấu nội dung**. Frame có dấu khớp với màn trong bản đang chạy thì được
+  giữ nguyên (kể cả chỉnh tay), chỉ xếp lại vị trí và số. Plugin không đoán màn theo số FE.
+- Màn đã đổi, màn mới và frame chưa có dấu được dựng lại từ dữ liệu mới, nên **mọi chỉnh tay trong frame cũ sẽ mất**.
+  Muốn giữ phần chỉnh tay thì nhân bản frame ra ngoài section trước khi chạy.
+- File Figma do plugin v17 trở về trước dựng chưa có dấu: lần đầu chạy v18 dựng lại toàn bộ màn.
 - Frame của màn đã bỏ khỏi HTML bị xoá.
-- Chạy được trên file đang ở bất kỳ bản cũ nào (v2 → v5), kể cả file trống.
+- Chạy được trên file đang ở bất kỳ bản cũ nào, nhảy cóc phiên bản cũng được, kể cả file trống.
 - Chạy sai thì bấm **Ctrl+Z** để hoàn tác.
 
 Font cần có trong Figma: **Be Vietnam Pro** (Regular, Medium, SemiBold, Bold, ExtraBold, các bản Italic) và
@@ -370,5 +380,6 @@ LAYOUT = [ { code: 'FE-11', name: 'FE-11 · Biểu quyết',
 | v15 | 25/11/2026 | Đánh số lại nhóm chức năng theo Report 1–4: FE-15 Báo cáo thành FE-14, FE-16 Lịch làm việc & tìm giờ họp thành FE-15; màn 15.1, 15.1b thành 14.1, 14.1b và 16.1 → 16.10 thành 15.1 → 15.10. Nội dung các màn không đổi |
 | v16 | 26/11/2026 | Đối chiếu từng màn với web đang chạy (app.trustcabinet.workspace-hub.space). Trang chi tiết: cột phải 360px ở mọi tab kể cả Biên bản, thẻ Ghi chú dưới Lịch sử trạng thái (Chủ toạ “Xem ghi chú”, Thư ký “Mở ghi chú”, khi đang họp hoặc đã kết thúc), Thông tin chung một cột. Thanh lịch dùng nút biểu tượng (4.1–4.2, sửa chip “undefined” ở 4.2); điện thoại thanh trên màu xanh, 4.1p lịch ngày dạng lưới giờ. Vẽ lại 2.1, 3.3, 3.4, 7.3 (nhóm Biểu quyết), 9.1 (trình phát, người nói, lời thoại, nguồn Tổng hợp), 9.4 (lời đồng ý theo VoiceEnrol), 12.1, 13.1, 14.1, 14.1b (khoảng tháng, dải số liệu, bảng theo tháng, Xuất Excel), 15.6, 15.6b, 15.9 (lịch tuần lưới giờ), 15.7 (bộ đếm người dự /10). Thêm 10.2 Dự thảo nội dung (AI) – sửa và duyệt. Sửa 77 màn, thêm 1 màn. Chưa đối chiếu: phòng họp FE-08, màn khách, 6.4 |
 | v17 | 27/11/2026 | Bỏ màn Cấu hình AI ([ADR-0088](../05-decisions/0088-bo-cau-hinh-ai-chi-dung-may-ai-cua-nhom.md)): xoá 3.4, nhóm Quản trị ở sidebar còn Người dùng, Vai trò, Nhật ký hệ thống. Chụp lại 61 màn có sidebar Quản trị viên |
+| v18 | 11/12/2026 | 8.2 lưới video một cột, chip ghi âm lên header; 8.5 bỏ thông báo nổi khi panel Biểu quyết đang mở. 12/12/2026, sửa plugin: file Figma ở v12–v14 có section FE-16 bị hiểu nhầm là đánh số cũ của v2 nên mọi nhóm từ FE-05 lệch một bậc, và nhảy cóc phiên bản thì màn đổi ở bản giữa không được cập nhật. Plugin nay nhận màn theo dấu nội dung; `mock.js` so từng màn với `LAYOUT`. Plugin v15–v17 vẫn còn lỗi này, chỉ dùng v18 |
 
 Ra bản mới thì thêm một dòng vào bảng này.

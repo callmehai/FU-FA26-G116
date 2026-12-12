@@ -21,33 +21,30 @@ function build(n,par){count++;
 (async()=>{try{
  const page=figma.root.children.find(p=>p.name==='Wireframe')||figma.currentPage;
  await figma.setCurrentPageAsync(page);
- // Figma có thể đang ở số FE cũ (v2 hoặc figma v3 lần đầu: còn FE-16 cũ) hoặc đã ở số mới. Từ v12 có FE-16 thật (Lịch làm việc & tìm giờ họp): chỉ section FE-16 mang tên khác mới là số cũ.
- const all=page.findAllWithCriteria({types:['SECTION']});
- const NEW16=(LAYOUT.find(g=>g.code==='FE-16')||{}).name;const OLD=all.some(s=>s.name.startsWith('FE-16 ')&&s.name!==NEW16);
- const snap=new Map();for(const s of all){const c=s.name.slice(0,5);if(/^FE-\d\d$/.test(c)&&!snap.has(c))snap.set(c,s)}
- const pad=n=>(n<10?'0':'')+n;
- const oldCode=c=>{const n=+c.slice(3);return OLD&&n>=5?'FE-'+pad(n+1):c};
- const oldNo=no=>{const [g,k]=no.split('.');return OLD&&+g>=5?(+g+1)+'.'+k:no};
- const used=new Set();const plan=LAYOUT.map(g=>{const sec=snap.get(oldCode(g.code))||null;if(sec)used.add(sec.id);
-  return {g,sec,items:g.screens.map(s=>({s,ex:sec?sec.children.filter(c=>c.name.startsWith(oldNo(s.no)+' ')):[]}))}});
- let delsec=0;for(const s of all)if(!used.has(s.id)&&/^FE-\d\d /.test(s.name)){s.remove();delsec++}
+ // Không suy ra màn từ số: số FE đã đổi nhiều lần (v3, v15). Mỗi frame plugin dựng mang dấu nội dung; chỉ frame có dấu khớp bản này mới được giữ,
+ // còn lại dựng lại. Nhờ vậy nhảy cóc phiên bản hay đánh số lại nhóm đều ra đúng màn. Frame do plugin trước v18 dựng không có dấu nên dựng lại một lần.
+ const sign=s=>{const t=JSON.stringify(Object.assign({},s.root,{n:''}));let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return a.toString(36)+b.toString(36)};
+ const isScreen=c=>/^\d+\.\d+[a-z]? /.test(c.name);
+ const all=page.findAllWithCriteria({types:['SECTION']}).filter(s=>/^FE-\d\d /.test(s.name));
+ const snap=new Map(),have=new Map();
+ for(const s of all){const c=s.name.slice(0,5);if(!snap.has(c))snap.set(c,s);
+  for(const f of s.children){const k=isScreen(f)&&f.getSharedPluginData('tcwf','sig');if(k&&!have.has(k))have.set(k,f)}}
+ const plan=LAYOUT.map(g=>({g,items:g.screens.map(s=>{const sig=sign(s),ex=have.get(sig)||null;have.delete(sig);return {s,sig,ex}})}));
  const need=new Map();const scan=n=>{if(n.t==='T'){const f=fam(n);need.set(f.family+f.style,f)}(n.ch||[]).forEach(scan)};
- for(const p of plan)for(const it of p.items)if(it.s.rb||!it.ex.length){if(!it.s.root)throw new Error('thiếu dữ liệu màn '+it.s.no+' – hãy báo lại');scan(it.s.root)}
+ for(const p of plan)for(const it of p.items)if(!it.ex)scan(it.s.root);
  await Promise.all([...need.values()].map(f=>figma.loadFontAsync(f)));
- let y=0,rebuilt=0,moved=0,removed=0,patched=0;
- // v4: màn giữ lại vẫn còn mục sidebar vẽ nét đứt kèm nhãn "ĐỀ XUẤT" → bỏ nhãn, bỏ nét đứt, giữ mọi chỉnh sửa khác.
- const unprop=fr=>{let k=0;for(const t of fr.findAll(n=>n.type==='TEXT'&&n.characters.trim().toUpperCase()==='ĐỀ XUẤT')){const p=t.parent;if(p&&p.type==='FRAME'){p.strokes=[];p.dashPattern=[];p.opacity=1;p.name=p.name.replace(/\s*\bprop\b/,'')}t.remove();k++}return k};
+ let y=0,rebuilt=0,moved=0,removed=0,delsec=0;const keep=new Set(),used=new Set();
  for(const p of plan){
-  let sec=p.sec;if(!sec){sec=figma.createSection();page.appendChild(sec)}
-  sec.name=p.g.name;const keep=new Set(),order=[];let x=100,h=0;
-  for(const it of p.items){const s=it.s,ex=it.ex;
-   if(s.rb||!ex.length){ex.forEach(o=>o.remove());build(Object.assign({},s.root,{x,y:100}),sec);const fr=sec.children[sec.children.length-1];fr.name=s.root.n;fr.clipsContent=true;keep.add(fr.id);order.push(fr);rebuilt++}
-   else{const fr=ex[0];fr.x=x;fr.y=100;fr.name=s.no+fr.name.slice(fr.name.indexOf(' '));keep.add(fr.id);order.push(fr);ex.slice(1).forEach(o=>o.remove());moved++;patched+=unprop(fr)}
-   x+=s.w+80;h=Math.max(h,s.h)}
-  order.forEach(fr=>sec.appendChild(fr));
-  for(const c of [...sec.children])if(!keep.has(c.id)&&/^\d+\.\d+[a-z]? /.test(c.name)){c.remove();removed++}
+  let sec=snap.get(p.g.code);if(!sec){sec=figma.createSection();page.appendChild(sec)}
+  used.add(sec.id);sec.name=p.g.name;let x=100,h=0;
+  for(const {s,sig,ex} of p.items){let fr=ex;
+   if(fr){sec.appendChild(fr);moved++}
+   else{build(s.root,sec);fr=sec.children[sec.children.length-1];fr.clipsContent=true;fr.setSharedPluginData('tcwf','sig',sig);rebuilt++}
+   fr.name=s.root.n;fr.x=x;fr.y=100;keep.add(fr.id);x+=s.w+80;h=Math.max(h,s.h)}
   sec.resizeWithoutConstraints(x-80+100,h+200);sec.x=0;sec.y=y;y+=h+200+160}
+ // Xoá sau cùng, khi mọi màn đã về đúng section.
+ for(const s of all)if(used.has(s.id)){for(const c of [...s.children])if(isScreen(c)&&!keep.has(c.id)){c.remove();removed++}}else{s.remove();delsec++}
  for(const k of figma.root.getSharedPluginDataKeys('tcwf'))figma.root.setSharedPluginData('tcwf',k,'');
  const f7=page.findAllWithCriteria({types:['SECTION']}).find(s=>s.name.startsWith('FE-08 '));if(f7)figma.viewport.scrollAndZoomIntoView([f7]);
- figma.closePlugin('figma v18: dựng lại '+rebuilt+' màn, giữ '+moved+' màn, bỏ '+patched+' nhãn "đề xuất" ở sidebar, xoá '+removed+' màn cũ, '+delsec+' section thừa ('+count+' layer).');
+ figma.closePlugin('figma v18: dựng lại '+rebuilt+' màn, giữ '+moved+' màn, xoá '+removed+' màn cũ, '+delsec+' section thừa ('+count+' layer).');
 }catch(e){figma.closePlugin('Lỗi: '+e.message)}})();
