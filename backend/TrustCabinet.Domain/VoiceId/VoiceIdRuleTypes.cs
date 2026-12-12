@@ -15,8 +15,11 @@ public static class VoiceIdRules
     /// who agreed to 1.3 is still recorded in their meetings, and renews before anyone can outside them. 1.5 (ADR-0075):
     /// a meeting's Secretary no longer records anyone; only a holder of "Thu giọng mẫu hộ" does, asking the person before
     /// each take (ADR-0073). Narrower than 1.4, so a consent to 1.4 still allows proxy samples (<see cref="ProxyNoticeVersion"/>).
+    /// 1.6 (ADR-0107): the notice says how long a sample is kept (at most six months, then deleted, with a warning before)
+    /// and that a consent a collector recorded for the person waits for the person's own confirmation. Both apply to every
+    /// consent whatever its version: they only keep less, for less long.
     /// </summary>
-    public const string NoticeVersion = "1.5";
+    public const string NoticeVersion = "1.6";
 
     /// <summary>The first notice under which a sample's recording is kept.</summary>
     public const string AudioNoticeVersion = "1.1";
@@ -38,6 +41,27 @@ public static class VoiceIdRules
 
     public static bool AllowsProxyCollection(string noticeVersion)
         => string.CompareOrdinal(noticeVersion, ProxyNoticeVersion) >= 0;
+
+    /// <summary>
+    /// ADR-0107: a consent a collector recorded for the person (ADR-0104) that the person has not yet confirmed themself.
+    /// Its samples are kept for the confirmation period but never matched, and it ends when the person refuses.
+    /// </summary>
+    public static bool AwaitsConfirmation(VoiceConsent consent)
+        => consent.GrantedById is not null && consent.ConfirmedAt is null && consent.WithdrawnAt is null;
+
+    /// <summary>
+    /// ADR-0107: only the samples of a consent the person gave or confirmed themself name anyone: the collector's word
+    /// alone is not the data subject's consent to processing their biometric data (Luật 91/2025/QH15).
+    /// </summary>
+    public static bool UsableForMatching(VoiceConsent consent) => consent.WithdrawnAt is null && !AwaitsConfirmation(consent);
+
+    /// <summary>ADR-0107: the end of the period an on-behalf consent waits for the person's confirmation.</summary>
+    public static DateTimeOffset ConfirmBy(VoiceConsent consent, int confirmationDays) => consent.GrantedAt.AddDays(confirmationDays);
+
+    /// <summary>ADR-0107: when a sample is deleted, whoever recorded it: a voice changes, and is kept no longer than needed.</summary>
+    public static DateTimeOffset ExpiresAt(VoiceSample sample, int retentionMonths) => ExpiresAt(sample.CreatedAt, retentionMonths);
+
+    public static DateTimeOffset ExpiresAt(DateTimeOffset recordedAt, int retentionMonths) => recordedAt.AddMonths(retentionMonths);
 
     public const string Purpose =
         "Nhận ra người phát biểu trong bản gỡ băng của các cuộc họp tôi tham dự (gợi ý tên, tự điền tên khi giọng khớp "

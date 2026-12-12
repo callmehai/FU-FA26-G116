@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { deleteVoiceSample, getMyVoice, grantVoiceConsent, withdrawVoiceConsent } from '../../api/voice'
+import { deleteVoiceSample, getMyVoice, getVoiceConfirmation, grantVoiceConsent, withdrawVoiceConsent } from '../../api/voice'
 import { Badge } from '../../components/Badge'
+import { BlockedButton } from '../../components/BlockedButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
 import { PageHeader } from '../../components/PageHeader'
 import { useToast } from '../../components/toastContext'
 import { errorMessage } from '../../lib/errors'
 import { formatDate, formatDateTime } from '../../lib/format'
-import type { VoiceProfile } from '../../types/voice'
+import type { VoiceConfirmation, VoiceProfile } from '../../types/voice'
 import { useNotificationRefresh } from '../notifications/useNotificationRefresh'
 import { formatDuration } from '../recordings/format'
 import { PASSAGES } from './passages'
 import { ProxyTab } from './ProxyVoice'
+import { SampleExpiry } from './SampleExpiry'
 import { useSamplePlayer } from './samplePlayer'
+import { VOICE_CONSENT_CHANGED, VoiceConfirmationDialog } from './VoiceConfirmation'
 import { ConsentForm, RecordSampleDialog } from './VoiceEnrol'
 
 /**
@@ -52,7 +55,20 @@ export function VoicePage() {
   }, [load])
 
   // A holder of "Thu giọng mẫu hộ" just recorded a sample for this person (ADR-0071): show it without a reload.
-  useNotificationRefresh((notification) => notification.type === 'VoiceSampleCollected', () => void load())
+  // ADR-0107: so is a sample the retention job deleted, or a consent that lapsed unconfirmed.
+  useNotificationRefresh(
+    (notification) =>
+      notification.type === 'VoiceSampleCollected' ||
+      notification.type === 'VoiceSampleExpired' ||
+      notification.type === 'VoiceConsentLapsed',
+    () => void load(),
+  )
+  // The sign-in prompt answered the confirmation question while this page was open.
+  useEffect(() => {
+    const reload = () => void load()
+    window.addEventListener(VOICE_CONSENT_CHANGED, reload)
+    return () => window.removeEventListener(VOICE_CONSENT_CHANGED, reload)
+  }, [load])
 
   return (
     <div className="form-page voice-page">
@@ -73,7 +89,8 @@ export function VoicePage() {
       {state.kind === 'loaded' && !state.profile.consent && <ConsentCard profile={state.profile} onChange={change} />}
       {state.kind === 'loaded' && state.profile.consent && (
         <>
-          {state.profile.consent.noticeVersion !== state.profile.noticeVersion && (
+          {state.profile.consent.awaitsConfirmation && <AwaitingConfirmation profile={state.profile} />}
+          {!state.profile.consent.awaitsConfirmation && state.profile.consent.noticeVersion !== state.profile.noticeVersion && (
             <RenewNotice profile={state.profile} onChange={change} />
           )}
           <div className="tabs" role="tablist" aria-label="Bộ giọng mẫu">
@@ -135,6 +152,8 @@ function Enrolled({
   // UC-56e step 2: a sample is erased for good, so the person confirms first. Holds its number in the list.
   const [erasing, setErasing] = useState<{ id: string; n: number } | null>(null)
   const full = profile.samples.length >= profile.maxSamples
+  // ADR-0107: a consent a collector gave is the person's own only once they confirm it.
+  const awaiting = profile.consent!.awaitsConfirmation
   const player = useSamplePlayer()
 
   const remove = async (sampleId: string) => {
@@ -186,6 +205,7 @@ function Enrolled({
                   {formatDuration(sample.speechMs)} · {formatDate(sample.createdAt)}
                 </span>
               </span>
+              <SampleExpiry expiresAt={sample.expiresAt} months={profile.retentionMonths} />
               {sample.playable && (
                 <button
                   type="button"
@@ -217,16 +237,21 @@ function Enrolled({
         <button type="button" className="btn btn-danger" onClick={() => setWithdrawing(true)}>
           Tắt và xoá giọng mẫu
         </button>
-        <button
-          type="button"
+        {/* Blocked rather than disabled: a finger reaches the reason with a tap (BlockedButton). */}
+        <BlockedButton
           className="btn btn-primary"
           onClick={() => setRecording(true)}
-          disabled={full}
-          data-tooltip={full ? `Đã đủ ${profile.maxSamples} giọng mẫu — xoá bớt để ghi lại` : undefined}
+          blocked={
+            awaiting
+              ? 'Xác nhận đồng ý trước khi tự ghi'
+              : full
+                ? `Đã đủ ${profile.maxSamples} giọng mẫu — xoá bớt để ghi lại`
+                : null
+          }
         >
           <Icon name="mic" size={18} />
           Ghi giọng mẫu
-        </button>
+        </BlockedButton>
       </div>
 
       {recording && (
@@ -286,7 +311,8 @@ function Enrolled({
  * The notice changed since the person agreed: 1.1 keeps the sample recording for its owner to hear back (ADR-0042), 1.2
  * lets the machine fill in their name on a sure match (ADR-0048), 1.3 lets their meetings' Secretary record samples on
  * the room's mic (ADR-0060), 1.4 lets a holder of "Thu giọng mẫu hộ" record them with no meeting (ADR-0071), 1.5 takes
- * the meeting Secretary out (ADR-0075) and says each take is asked first (ADR-0073). Until they renew, nothing new
+ * the meeting Secretary out (ADR-0075) and says each take is asked first (ADR-0073), 1.6 says how long a sample is kept and
+ * that a consent given on the person's behalf waits for them (ADR-0107). Until they renew, nothing new
  * applies to them; 1.5 only narrows 1.4, so a person on 1.4 can still be recorded by a holder of the capability.
  */
 function RenewNotice({ profile, onChange }: { profile: VoiceProfile; onChange: (profile: VoiceProfile) => void }) {
@@ -298,6 +324,8 @@ function RenewNotice({ profile, onChange }: { profile: VoiceProfile; onChange: (
     agreed < '1.2' && 'Máy tự điền tên bạn khi giọng khớp rõ, Thư ký vẫn sửa được.',
     agreed < '1.4' && 'Người được giao quyền "Thu giọng mẫu hộ" thu được giọng mẫu của bạn bất kỳ lúc nào, không cần cuộc họp.',
     agreed < '1.5' && 'Thư ký cuộc họp không còn thu giọng mẫu hộ. Người thu hộ hỏi ý bạn trước mỗi lần thu.',
+    agreed < '1.6' &&
+      `Mỗi giọng mẫu lưu tối đa ${profile.retentionMonths} tháng rồi tự xoá, có báo trước để thu lại. Đồng ý do người thu hộ ghi thay phải được bạn tự xác nhận trong ${profile.confirmationDays} ngày.`,
   ].filter((change): change is string => Boolean(change))
   // One line on the page; what changed is read in full in the dialog, before agreeing to it.
   return (
@@ -328,6 +356,36 @@ function RenewNotice({ profile, onChange }: { profile: VoiceProfile; onChange: (
           <span className="voice-renew-keep">Chưa đồng ý thì mọi thứ giữ như cũ.</span>
         </ConfirmDialog>
       )}
+    </div>
+  )
+}
+
+/**
+ * ADR-0107 — a collector agreed for this person, who has not confirmed it yet: one line on the page, the notice and the
+ * two answers in the dialog. The sign-in prompt asks the same question; this keeps it reachable after "Để sau".
+ */
+function AwaitingConfirmation({ profile }: { profile: VoiceProfile }) {
+  const toast = useToast()
+  const [confirmation, setConfirmation] = useState<VoiceConfirmation | null>(null)
+  const confirmBy = profile.consent!.confirmBy
+  const open = async () => {
+    try {
+      const result = await getVoiceConfirmation()
+      if (result.pending) setConfirmation(result)
+    } catch (error) {
+      toast.show(errorMessage(error), 'error')
+    }
+  }
+  return (
+    <div className="alert alert-info voice-renew">
+      <p>
+        Người thu hộ đã đồng ý thay bạn{confirmBy && `, chờ bạn xác nhận trước ${formatDate(confirmBy)}`}. Đến lúc đó
+        giọng mẫu chưa được dùng.
+      </p>
+      <button type="button" className="btn btn-outline" onClick={() => void open()}>
+        Xem và trả lời
+      </button>
+      {confirmation && <VoiceConfirmationDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />}
     </div>
   )
 }

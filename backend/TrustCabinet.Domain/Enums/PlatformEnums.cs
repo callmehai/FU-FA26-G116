@@ -36,6 +36,14 @@ public enum NotificationType
 
     /// <summary>ADR-0060: a meeting's Secretary recorded a Voice ID sample for the person. Target "VoiceSample".</summary>
     VoiceSampleCollected,
+
+    // ADR-0107 — Voice ID retention. Target "VoiceId" with the person's own id: opens "Giọng nói của tôi".
+    /// <summary>Some of the person's samples reach the end of their retention period soon: record new ones.</summary>
+    VoiceSampleExpiring,
+    /// <summary>Samples reached the end of their retention period and were deleted.</summary>
+    VoiceSampleExpired,
+    /// <summary>A consent a collector recorded for the person was not confirmed in time; it ended and its samples went.</summary>
+    VoiceConsentLapsed,
 }
 
 /// <summary>Delivery state of a queued email (SCRUM-15).</summary>

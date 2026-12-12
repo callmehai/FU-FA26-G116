@@ -4,6 +4,10 @@ export interface VoiceConsent {
   grantedAt: string
   noticeVersion: string
   purpose: string
+  /** ADR-0107: a collector agreed for the person, who has not confirmed it yet; their samples are not used meanwhile. */
+  awaitsConfirmation: boolean
+  /** ADR-0107: when an unconfirmed on-behalf consent lapses and its samples are deleted; null otherwise. */
+  confirmBy: string | null
 }
 
 export interface VoiceSample {
@@ -12,6 +16,8 @@ export interface VoiceSample {
   speechMs: number
   /** Its recording was kept, so its owner can hear it back; false for a sample taken before that. */
   playable?: boolean
+  /** ADR-0107: when the sample is deleted, at most `retentionMonths` after it was recorded. */
+  expiresAt?: string | null
 }
 
 export interface VoiceProfile {
@@ -26,6 +32,24 @@ export interface VoiceProfile {
   controller: string
   /** ADR-0060, ADR-0071: the second set, recorded for the person by a holder of "Thu giọng mẫu hộ". */
   proxy: ProxyVoiceProfile
+  /** ADR-0107: how long a sample is kept, and how long an on-behalf consent waits for the person. Part of the notice. */
+  retentionMonths: number
+  confirmationDays: number
+}
+
+/** GET /api/me/voice/confirmation — ADR-0107: whether a consent a collector recorded for the caller waits for them. */
+export interface VoiceConfirmation {
+  pending: boolean
+  grantedAt: string | null
+  confirmBy: string | null
+  sampleCount: number
+  /** Who recorded the samples for them. */
+  collectedBy: string[]
+  noticeVersion: string
+  purpose: string
+  controller: string
+  retentionMonths: number
+  confirmationDays: number
 }
 
 /** The samples Secretaries took for the person, under the same one Voice ID consent (ADR-0060). */
@@ -57,6 +81,10 @@ export interface PersonVoiceCollection {
   controller: string
   /** Every sample anyone took for them, in a meeting or not. */
   samples: ProxySample[]
+  /** ADR-0107: their consent was given by a collector and they have not confirmed it; their samples are not used yet. */
+  awaitsConfirmation: boolean
+  retentionMonths: number
+  confirmationDays: number
 }
 
 export interface VoiceMutation<T> {

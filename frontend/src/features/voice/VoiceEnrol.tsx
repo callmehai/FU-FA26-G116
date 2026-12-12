@@ -24,7 +24,17 @@ const MAX_SAMPLE_MS = 30000
  * The Voice ID notice, in the first person as the purpose the server sends is: read by the person before agreeing, or read
  * to them by a collector who agrees for them (ADR-0104).
  */
-function VoiceNotice({ purpose, controller }: { purpose: string; controller: string }) {
+export function VoiceNotice({
+  purpose,
+  controller,
+  retentionMonths,
+  confirmationDays,
+}: {
+  purpose: string
+  controller: string
+  retentionMonths: number
+  confirmationDays: number
+}) {
   return (
     <ul className="voice-notice">
       <li>
@@ -37,6 +47,11 @@ function VoiceNotice({ purpose, controller }: { purpose: string; controller: str
       <li>
         <strong>Lưu gì:</strong> bản ghi giọng mẫu và đặc trưng giọng (một dãy số), cả hai đã mã hoá. Chỉ tôi nghe lại
         được mọi mẫu; người có quyền "Thu giọng mẫu hộ" nghe được mẫu thu hộ, mỗi lần nghe đều ghi nhật ký.
+      </li>
+      <li>
+        <strong>Lưu bao lâu:</strong> mỗi giọng mẫu tối đa {retentionMonths} tháng kể từ lúc thu rồi tự xoá; tôi được báo
+        trước để thu lại. Nếu người thu hộ đồng ý thay tôi, tôi tự xác nhận trong {confirmationDays} ngày: chưa xác nhận
+        thì giọng mẫu chưa được dùng, quá hạn hoặc từ chối thì bị xoá.
       </li>
       <li>
         <strong>Dùng ở đâu:</strong> chỉ so với giọng trong bản ghi các cuộc họp tôi tham dự. Máy gợi ý tên người nói,
@@ -86,7 +101,12 @@ export function ConsentForm({
   return (
     <>
       {/* In the first person throughout, as the purpose the server sends and the box ticked under it are. */}
-      <VoiceNotice purpose={profile.purpose} controller={profile.controller} />
+      <VoiceNotice
+        purpose={profile.purpose}
+        controller={profile.controller}
+        retentionMonths={profile.retentionMonths}
+        confirmationDays={profile.confirmationDays}
+      />
       <p className="field-hint">
         Giọng nói dùng để nhận ra bạn là dữ liệu sinh trắc học, thuộc dữ liệu cá nhân nhạy cảm (Luật Bảo vệ dữ liệu cá
         nhân 2025). Không bật thì bạn vẫn dùng được mọi chức năng khác.
@@ -144,7 +164,7 @@ export function RecordSampleDialog({
    * ADR-0104 — the person never agreed to Voice ID: the notice the collector reads to them, and the tick becomes their
    * consent to it as well as to this take.
    */
-  noticeFor?: { purpose: string; controller: string }
+  noticeFor?: { purpose: string; controller: string; retentionMonths: number; confirmationDays: number }
 }) {
   const recorder = useRecorder()
   // The mic the meetings are recorded with: a sample from another one matches their voices less well.
@@ -254,7 +274,7 @@ export function RecordSampleDialog({
       {askConsentOf !== undefined && noticeFor && (
         <>
           <p className="field-hint">Đọc cho {askConsentOf} nghe điều khoản Voice ID:</p>
-          <VoiceNotice purpose={noticeFor.purpose} controller={noticeFor.controller} />
+          <VoiceNotice {...noticeFor} />
         </>
       )}
       {askConsentOf !== undefined && (
@@ -268,7 +288,9 @@ export function RecordSampleDialog({
           {noticeFor ? (
             <span>
               Đã đọc điều khoản, {askConsentOf} đồng ý dùng Voice ID và cho thu giọng mẫu lần này
-              <InfoTip text="Bạn xác nhận đồng ý thay họ. Họ nhận thông báo, và rút đồng ý được bất cứ lúc nào ở trang Giọng nói của tôi; rút thì mọi giọng mẫu bị xoá." />
+              <InfoTip
+                text={`Bạn xác nhận đồng ý thay họ, tạm thời: họ tự xác nhận hoặc từ chối trong ${noticeFor.confirmationDays} ngày khi đăng nhập. Chưa xác nhận thì giọng mẫu chưa được dùng; quá hạn hoặc từ chối thì mọi giọng mẫu bị xoá.`}
+              />
             </span>
           ) : (
             <span>

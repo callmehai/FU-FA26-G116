@@ -2599,6 +2599,10 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -2606,6 +2610,10 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("GrantedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("granted_at");
+
+                    b.Property<Guid?>("GrantedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("granted_by_id");
 
                     b.Property<string>("NoticeVersion")
                         .IsRequired()
@@ -2633,6 +2641,9 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_voice_consents");
+
+                    b.HasIndex("GrantedById")
+                        .HasDatabaseName("ix_voice_consents_granted_by_id");
 
                     b.HasIndex("UserId")
                         .IsUnique()
@@ -2679,6 +2690,10 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("embedding_model");
+
+                    b.Property<DateTimeOffset?>("ExpiryWarnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expiry_warned_at");
 
                     b.Property<Guid?>("MeetingId")
                         .HasColumnType("uuid")
@@ -3925,12 +3940,20 @@ namespace TrustCabinet.Infrastructure.Migrations
 
             modelBuilder.Entity("TrustCabinet.Domain.Entities.VoiceConsent", b =>
                 {
+                    b.HasOne("TrustCabinet.Domain.Entities.User", "GrantedBy")
+                        .WithMany()
+                        .HasForeignKey("GrantedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_voice_consents_users_granted_by_id");
+
                     b.HasOne("TrustCabinet.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_voice_consents_users_user_id");
+
+                    b.Navigation("GrantedBy");
 
                     b.Navigation("User");
                 });
