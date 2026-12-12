@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { deleteVoiceSample, getMyVoice, getVoiceConfirmation, grantVoiceConsent, withdrawVoiceConsent } from '../../api/voice'
 import { Badge } from '../../components/Badge'
+import { BlockedButton } from '../../components/BlockedButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
 import { PageHeader } from '../../components/PageHeader'
@@ -236,22 +237,21 @@ function Enrolled({
         <button type="button" className="btn btn-danger" onClick={() => setWithdrawing(true)}>
           Tắt và xoá giọng mẫu
         </button>
-        <button
-          type="button"
+        {/* Blocked rather than disabled: a finger reaches the reason with a tap (BlockedButton). */}
+        <BlockedButton
           className="btn btn-primary"
           onClick={() => setRecording(true)}
-          disabled={full || awaiting}
-          data-tooltip={
+          blocked={
             awaiting
               ? 'Xác nhận đồng ý trước khi tự ghi'
               : full
                 ? `Đã đủ ${profile.maxSamples} giọng mẫu — xoá bớt để ghi lại`
-                : undefined
+                : null
           }
         >
           <Icon name="mic" size={18} />
           Ghi giọng mẫu
-        </button>
+        </BlockedButton>
       </div>
 
       {recording && (

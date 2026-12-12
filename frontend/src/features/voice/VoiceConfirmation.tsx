@@ -5,6 +5,8 @@ import { useToast } from '../../components/toastContext'
 import { errorMessage } from '../../lib/errors'
 import { formatDate } from '../../lib/format'
 import type { VoiceConfirmation } from '../../types/voice'
+import { useAuth } from '../auth/useAuth'
+import { isVoiceConfirmationPostponed, postponeVoiceConfirmation } from './confirmationLater'
 import { VoiceNotice } from './VoiceEnrol'
 
 /** Fired after the person confirms or refuses, so an open "Giọng nói của tôi" page reads itself again. */
@@ -99,9 +101,12 @@ export function VoiceConfirmationDialog({
  * leaves the question on "Giọng nói của tôi" until the deadline.
  */
 export function VoiceConfirmationPrompt() {
+  const { user } = useAuth()
+  const userId = user?.id
   const [confirmation, setConfirmation] = useState<VoiceConfirmation | null>(null)
 
   useEffect(() => {
+    if (!userId || isVoiceConfirmationPostponed(userId)) return
     let live = true
     getVoiceConfirmation()
       .then((result) => {
@@ -112,7 +117,17 @@ export function VoiceConfirmationPrompt() {
     return () => {
       live = false
     }
-  }, [])
+  }, [userId])
 
-  return confirmation ? <VoiceConfirmationDialog confirmation={confirmation} onClose={() => setConfirmation(null)} /> : null
+  if (!confirmation || !userId) return null
+  return (
+    <VoiceConfirmationDialog
+      confirmation={confirmation}
+      onClose={() => {
+        // "Để sau" (or an answer, after which nothing is pending): not again in this sign-in, a reload included.
+        postponeVoiceConfirmation(userId)
+        setConfirmation(null)
+      }}
+    />
+  )
 }
