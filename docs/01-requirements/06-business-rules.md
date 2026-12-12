@@ -156,7 +156,7 @@ thông báo `MSG`.
 | `BR-133` | The system does not track assignees, due dates or task progress; the Tasks section is plain text. |
 | `BR-134` | Only the Secretary writes meeting notes, from InProgress until the minutes draft is built; the Chair can read them. |
 | `BR-135` | Only the Secretary submits the minutes for approval, only after the Meeting is Ended. |
-| `BR-136` | Only the Chair approves or returns the minutes; returning them requires a reason. |
+| `BR-136` | Only the Chair approves or returns the minutes. The Chair may approve and issue them at any time after the Meeting is Ended, submitted or not; returning them requires a reason. |
 | `BR-137` | Approval issues the minutes immediately; the Meeting stays Ended. |
 | `BR-138` | Issued minutes never change; a correction creates a revision from the issued version, with at most one revision not yet issued. |
 | `BR-139` | Issued and superseded minutes are read and downloaded by everyone who can read the Meeting except Guests; drafts only by the Chair and the Secretary. |

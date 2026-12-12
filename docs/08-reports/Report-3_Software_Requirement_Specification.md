@@ -33,6 +33,8 @@ Table of Contents
 | 12/12/2026 | A, M | LocHD | Files, minutes, AI drafts and Vote results are stored encrypted (3.3 and NFR Security); ERD redrawn from the current schema, and the voting and minutes entities follow it (SCRUM-291, SCRUM-292). |
 | 12/12/2026 | A, M | LocHD | Entities VoteDocument, DocumentReadConfirmation, GuestVerificationChallenge and CalendarShare added; 15 entity tables follow the current schema. |
 | 12/12/2026 | A, M | LocHD | UC-35b EX-6 and BR-157: a Secret Meeting document is viewed as a watermarked copy; MSG488 when it cannot be made (SCRUM-286). |
+| 12/12/2026 | M, D | LocHD | UC-72, UC-73, BR-136, MSG426 and Screen 12.1: the Chair may issue the minutes at any time after the Meeting has Ended, submitted or not; field LastEditedById removed and the ERD redrawn (SCRUM-33). |
+| 12/12/2026 | A, M | LocHD | VoiceConsent gains GrantedById and ConfirmedAt, VoiceSample gains ExpiryWarnedAt; ERD redrawn to match (SCRUM-35). |
 
 *A - Added M - Modified D - Deleted
 
@@ -586,7 +588,7 @@ The AI draft of a Meeting's content, written from the transcript, the agenda and
 
 Entity 26: MeetingMinutes
 
-One revision of a Meeting's formal minutes, built from the fixed template and the Meeting's records. The Secretary submits it; the Chair approves it, which issues it, or returns it with a reason. An issued revision is never edited: a correction is a new revision.
+One revision of a Meeting's formal minutes, built from the fixed template and the Meeting's records. The Secretary may submit it; the Chair issues it, submitted or not, once the Meeting has Ended, or returns a submitted one with a reason. An issued revision is never edited: a correction is a new revision.
 
 | No | Field | Data Type | Key | Nullable | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -598,15 +600,14 @@ One revision of a Meeting's formal minutes, built from the fixed template and th
 | 6 | BuiltFromDraftAt | timestamptz |  | Yes | Last change of the AI draft the content was built from; null when built without one. |
 | 7 | Status | enum |  | No | Approval state of the revision. Values: Draft, WaitingApproval, Rejected, Issued, Superseded. |
 | 8 | CreatedById | uuid | FK | No | User who prepared the revision (references User). |
-| 9 | LastEditedById | uuid | FK | Yes | User who last wrote the content of the revision: built, rebuilt, saved or opened it as a correction (references User). When it is the Chair, the Chair may issue the revision without the Secretary submitting it first. |
-| 10 | SubmittedById | uuid | FK | Yes | Secretary who last submitted the revision for approval (references User). |
-| 11 | SubmittedAt | timestamptz |  | Yes | Date and time the revision was last submitted for approval. |
-| 12 | ApprovedById | uuid | FK | Yes | Chair who approved the revision, which issued it (references User). |
-| 13 | ApprovedAt | timestamptz |  | Yes | Date and time the revision was approved. |
-| 14 | RejectionReason | string |  | No | Reason the Chair gave when returning the revision, up to 2,000 characters; empty otherwise. Stored encrypted. |
-| 15 | ReturnedById | uuid | FK | Yes | Chair who last returned the revision (references User). |
-| 16 | ReturnedAt | timestamptz |  | Yes | Date and time the revision was last returned. |
-| 17 | IssuedAt | timestamptz |  | Yes | Date and time the revision was issued; from then on it is locked. |
+| 9 | SubmittedById | uuid | FK | Yes | Secretary who last submitted the revision for approval (references User). |
+| 10 | SubmittedAt | timestamptz |  | Yes | Date and time the revision was last submitted for approval. |
+| 11 | ApprovedById | uuid | FK | Yes | Chair who approved the revision, which issued it (references User). |
+| 12 | ApprovedAt | timestamptz |  | Yes | Date and time the revision was approved. |
+| 13 | RejectionReason | string |  | No | Reason the Chair gave when returning the revision, up to 2,000 characters; empty otherwise. Stored encrypted. |
+| 14 | ReturnedById | uuid | FK | Yes | Chair who last returned the revision (references User). |
+| 15 | ReturnedAt | timestamptz |  | Yes | Date and time the revision was last returned. |
+| 16 | IssuedAt | timestamptz |  | Yes | Date and time the revision was issued; from then on it is locked. |
 
 Entity 27: Notification
 
@@ -734,7 +735,7 @@ One sentence a person said into their own microphone in an online or hybrid Meet
 
 Entity 33: VoiceConsent
 
-A person's consent to Voice ID, under which the system keeps their voice samples and uses them to suggest their name for a voice. It is separate from consent to recording, is given by the person themself, and is stored with the notice version and purpose they accepted. A voice used to recognise someone is sensitive personal data.
+A person's consent to Voice ID, under which the system keeps their voice samples and uses them to suggest their name for a voice. It is separate from consent to recording, is given by the person themself, or recorded for them by a collector and then confirmed by the person within 30 days, and is stored with the notice version and purpose they accepted. A voice used to recognise someone is sensitive personal data.
 
 | No | Field | Data Type | Key | Nullable | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -744,10 +745,12 @@ A person's consent to Voice ID, under which the system keeps their voice samples
 | 4 | NoticeVersion | string |  | No | Which wording of the notice was shown, so a later change of wording does not rewrite what was agreed. |
 | 5 | Purpose | string |  | No | Purpose the person agreed to: suggesting their name for a voice in meetings they attend. |
 | 6 | WithdrawnAt | timestamptz |  | Yes | Time the consent was withdrawn; a withdrawn consent is never revived and every sample of that person is erased. |
+| 7 | GrantedById | uuid | FK | Yes | Collector who recorded the consent for the person (references User). Null when the person gave it. |
+| 8 | ConfirmedAt | timestamptz |  | Yes | Time the person confirmed a consent recorded for them. Until then no sample is used to recognise their voice, and after 30 days the consent ends. |
 
 Entity 34: VoiceSample
 
-One encrypted sample of a person's voice, used to suggest that person's name in the Meetings they attend; the recording is also kept encrypted so its owner can play it back. All samples are erased when the person withdraws consent. A collected sample records who collected it; the Meeting is filled in only for samples collected at a Meeting before 21/11/2026.
+One encrypted sample of a person's voice, used to suggest that person's name in the Meetings they attend; the recording is also kept encrypted so its owner can play it back. All samples are erased when the person withdraws consent, and each sample is deleted six months after it was recorded. A collected sample records who collected it; the Meeting is filled in only for samples collected at a Meeting before 21/11/2026.
 
 | No | Field | Data Type | Key | Nullable | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -761,6 +764,7 @@ One encrypted sample of a person's voice, used to suggest that person's name in 
 | 8 | AudioContentType | string |  | Yes | Media type of the recording, to play it back as it was sent. |
 | 9 | CollectedById | uuid | FK | Yes | Holder of the Voice sample collection permission who collected this sample for the person; null for a sample the person recorded. |
 | 10 | MeetingId | uuid | FK | Yes | Only kept for a sample collected at a Meeting before 21/11/2026; null for every new sample. |
+| 11 | ExpiryWarnedAt | timestamptz |  | Yes | Time the person was told that the sample is about to expire. A sample is deleted six months after it was recorded. |
 
 Entity 35: CalendarShare
 
@@ -2494,23 +2498,23 @@ Scope: the current Chair or the current Secretary may prepare Vote drafts while 
 
 | Primary Actors | Secretary | Secondary Actors | Chair (notified) |
 | --- | --- | --- | --- |
-| Description | Allows the current Secretary to send the finished minutes to the current Chair for approval. From then on nobody can correct or rebuild the revision until the Chair approves or returns it. The Secretary cannot take back a revision once it is waiting for approval (out of scope). (BR-135, BR-136) A draft or returned revision last edited by the current Chair may be issued directly through UC-73 AF-2. |  |  |
+| Description | Allows the current Secretary to send the finished minutes to the current Chair for approval. From then on nobody can correct or rebuild the revision until the Chair approves or returns it. The Secretary cannot take back a revision once it is waiting for approval (out of scope). (BR-135, BR-136) Submission is not required: the Chair may issue a draft or returned revision at any time after the Meeting has Ended (UC-73 AF-2). |  |  |
 | Preconditions | ● PRE-1: The actor is signed in and is the current Secretary of the Meeting. (BR-135, BR-136)<br>● PRE-2: The Meeting has Ended. (BR-135, BR-136)<br>● PRE-3: The latest revision of the minutes is a draft or was returned by the Chair. (BR-135, BR-136) |  |  |
 | Postconditions | ● POST-1: The revision is waiting for approval, with who submitted it and when.<br>● POST-2: The revision can no longer be corrected or rebuilt.<br>● POST-3: The current Chair is notified.<br>● POST-4: The Meeting status is unchanged. (BR-137, BR-138)<br>● POST-5: If the submission fails, nothing changes and nobody is notified. |  |  |
 | Normal Flow | Submit Meeting Minutes for Approval<br>1. The actor opens the minutes, chooses to submit them for approval and confirms.<br>2. The system checks the assignment, that the Meeting has Ended, that the latest revision is a draft or was returned, and that it is the copy the actor read. (BR-135, BR-136)<br>3. The system marks the revision as waiting for approval, records who submitted it and when, and notifies the current Chair.<br>4. The system displays MSG424 – “Minutes submitted to the Chair for approval.” |  |  |
 | Alternative Flows | AF-1 – Places are still left blank<br>1. At Step 1, the text still holds “……” where the Secretary was to write.<br>2. The system warns that some places are still blank and asks for confirmation; blanks do not block the submission.<br>3. The actor confirms and the flow resumes at Step 2 of the Normal Flow.<br>AF-2 – Submit again after the Chair returned the minutes<br>1. At Step 1, the latest revision was returned; the system shows the Chair's reason with the minutes. (BR-135, BR-136)<br>2. The actor corrects the text (UC-71) or submits it unchanged.<br>3. The flow resumes at Step 2 of the Normal Flow. |  |  |
-| Exception Flows | EX-1 – Actor is the current Chair, not the Secretary<br>1. At Step 2, the actor is the current Chair but not the current Secretary. (BR-135, BR-136)<br>2. The revision stays as it is. The system displays MSG425 – “Only the Secretary may submit the minutes for approval.”<br>3. The use case ends.<br>EX-2 – Meeting has not ended<br>1. At Step 2, the Meeting is still InProgress. (BR-135, BR-136)<br>2. The revision stays a draft. The system displays MSG426 – “The minutes can be submitted only after the meeting has ended.”<br>3. The use case ends.<br>EX-3 – Revision was already submitted or issued<br>1. At Step 2, the latest revision is waiting for approval or has been issued.<br>2. Nothing changes. The system displays MSG400 – “The minutes have been submitted or issued and can no longer be changed.”<br>3. The use case ends. |  |  |
+| Exception Flows | EX-1 – Actor is the current Chair, not the Secretary<br>1. At Step 2, the actor is the current Chair but not the current Secretary. (BR-135, BR-136)<br>2. The revision stays as it is. The system displays MSG425 – “Only the Secretary may submit the minutes for approval.”<br>3. The use case ends.<br>EX-2 – Meeting has not ended<br>1. At Step 2, the Meeting is still InProgress. (BR-135, BR-136)<br>2. The revision stays a draft. The system displays MSG426 – “The minutes can be submitted or issued only after the meeting has ended.”<br>3. The use case ends.<br>EX-3 – Revision was already submitted or issued<br>1. At Step 2, the latest revision is waiting for approval or has been issued.<br>2. Nothing changes. The system displays MSG400 – “The minutes have been submitted or issued and can no longer be changed.”<br>3. The use case ends. |  |  |
 
 #### 12.5 UC-73 – Approve and Issue Meeting Minutes
 
 | Primary Actors | Chair | Secondary Actors | Secretary, and everyone who may read the issued minutes (notified) |
 | --- | --- | --- | --- |
-| Description | Allows the current Chair to approve the minutes waiting for approval or to issue an eligible draft or returned revision directly. Approval issues them at once: they are locked, the people who may read the Meeting are notified, and the issue is recorded in the audit log. (BR-135, BR-136, BR-137, BR-138, BR-010) |  |  |
-| Preconditions | ● PRE-1: The actor is signed in and is the current Chair of the Meeting. (BR-135, BR-136)<br>● PRE-2: The latest revision is waiting for approval, or it qualifies for direct issue under AF-2. |  |  |
+| Description | Allows the current Chair to approve and issue the minutes at any time after the Meeting has Ended, whether or not the Secretary has submitted them. Approval issues them at once: they are locked, the people who may read the Meeting are notified, and the issue is recorded in the audit log. (BR-135, BR-136, BR-137, BR-138, BR-010) |  |  |
+| Preconditions | ● PRE-1: The actor is signed in and is the current Chair of the Meeting. (BR-135, BR-136)<br>● PRE-2: The Meeting has Ended and the latest revision is waiting for approval, is a draft or was returned. (BR-135, BR-136) |  |  |
 | Postconditions | ● POST-1: The revision is issued, with who approved it and when, and can never be changed again. (BR-137, BR-138)<br>● POST-2: When the revision corrects an earlier issued one, the earlier one is marked superseded and stays readable. (BR-137, BR-138)<br>● POST-3: Everyone who may read the issued minutes except the Chair who issued them is notified. (BR-139)<br>● POST-4: The issue is recorded in the audit log with who issued it. (BR-010)<br>● POST-5: The Meeting stays Ended. (BR-137, BR-138) |  |  |
-| Normal Flow | Approve and Issue Meeting Minutes<br>1. The actor opens the minutes waiting for approval, from the notification or the Meeting, and reads them as they will be printed.<br>2. The actor confirms they have read the minutes and chooses to approve and issue them.<br>3. The system checks the assignment, that the revision is still waiting for approval that it is the copy the actor read, and that the actor has confirmed reading. (BR-135, BR-136)<br>4. The system marks the revision as issued and records who approved it and when. (BR-137, BR-138)<br>5. The system records the issue in the audit log with who issued it. (BR-010)<br>6. The system notifies everyone who may read the issued minutes, except the Chair who issued them and Guests, in the application and by email; a correction states its number. (BR-139)<br>7. The system displays MSG427 – “Minutes approved and issued.” |  |  |
-| Alternative Flows | AF-1 – Issue a correction<br>1. At Step 4, the revision corrects an earlier issued revision.<br>2. The system marks the earlier revision as superseded; it stays readable in the list of revisions. (BR-137, BR-138)<br>3. The flow resumes at Step 5 of the Normal Flow.<br>AF-2 – Issue a revision directly<br>1. The current Chair opens and reads the latest draft or returned revision after the meeting has ended. The Chair must be the last person who edited it.<br>2. The Chair chooses to approve and issue it and confirms that they have read it.<br>3. The system verifies the Chair’s assignment, the meeting status, who last edited the revision, that the revision still matches the copy the Chair read, and that the Chair has confirmed reading.<br>4. The flow resumes at Step 4 of the Normal Flow. If this revision corrects an earlier one, AF-1 applies. |  |  |
-| Exception Flows | EX-1 – Actor is the current Secretary, not the Chair<br>1. At Step 3, the actor is the current Secretary but not the current Chair. (BR-135, BR-136)<br>2. The revision stays as it is. The system displays MSG428 – “Only the Chair may approve or return the minutes.”<br>3. The use case ends.<br>EX-2 – Minutes are not eligible for issuance<br>1. At Step 3, the revision has already been issued or is neither waiting for approval nor eligible for direct issue under AF-2.<br>2. Nothing changes. The system displays MSG429 – “These minutes are not waiting for approval.”<br>3. The use case ends.<br>EX-3 – Minutes changed after the actor opened them<br>1. At Step 3, the revision is not the copy the actor read.<br>2. Nothing is issued. The system displays MSG401 – “The minutes were just changed by someone else. Reload to see the latest version.”<br>3. The flow resumes at Step 1 of the Normal Flow.<br>EX-4 – The Chair has not confirmed reading<br>1. At Step 3 of the Normal Flow or AF-2, the Chair has not confirmed reading the minutes.<br>2. Nothing is issued and nobody is notified. The system displays MSG486 – “Confirm that you have read the content before approving.”<br>3. The use case ends. |  |  |
+| Normal Flow | Approve and Issue Meeting Minutes<br>1. The actor opens the minutes waiting for approval, from the notification or the Meeting, and reads them as they will be printed.<br>2. The actor confirms they have read the minutes and chooses to approve and issue them.<br>3. The system checks the assignment, that the Meeting has Ended, that the revision is not issued or superseded yet, that it is the copy the actor read, and that the actor has confirmed reading. (BR-135, BR-136)<br>4. The system marks the revision as issued and records who approved it and when. (BR-137, BR-138)<br>5. The system records the issue in the audit log with who issued it. (BR-010)<br>6. The system notifies everyone who may read the issued minutes, except the Chair who issued them and Guests, in the application and by email; a correction states its number. (BR-139)<br>7. The system displays MSG427 – “Minutes approved and issued.” |  |  |
+| Alternative Flows | AF-1 – Issue a correction<br>1. At Step 4, the revision corrects an earlier issued revision.<br>2. The system marks the earlier revision as superseded; it stays readable in the list of revisions. (BR-137, BR-138)<br>3. The flow resumes at Step 5 of the Normal Flow.<br>AF-2 – Issue without the Secretary’s submission<br>1. At Step 1, the latest revision is a draft or was returned, and the Meeting has Ended. The actor opens and reads it, whoever edited it last. (BR-136)<br>2. The actor confirms they have read the minutes and chooses to approve and issue them.<br>3. The system makes the checks of Step 3 of the Normal Flow.<br>4. The flow resumes at Step 4 of the Normal Flow. If this revision corrects an earlier one, AF-1 applies. |  |  |
+| Exception Flows | EX-1 – Actor is the current Secretary, not the Chair<br>1. At Step 3, the actor is the current Secretary but not the current Chair. (BR-135, BR-136)<br>2. The revision stays as it is. The system displays MSG428 – “Only the Chair may approve or return the minutes.”<br>3. The use case ends.<br>EX-2 – Revision was already issued or superseded<br>1. At Step 3, the revision has already been issued or superseded by a correction.<br>2. Nothing changes. The system displays MSG429 – “These minutes are not waiting for approval.”<br>3. The use case ends.<br>EX-3 – Minutes changed after the actor opened them<br>1. At Step 3, the revision is not the copy the actor read.<br>2. Nothing is issued. The system displays MSG401 – “The minutes were just changed by someone else. Reload to see the latest version.”<br>3. The flow resumes at Step 1 of the Normal Flow.<br>EX-4 – The Chair has not confirmed reading<br>1. At Step 3 of the Normal Flow or AF-2, the Chair has not confirmed reading the minutes.<br>2. Nothing is issued and nobody is notified. The system displays MSG486 – “Confirm that you have read the content before approving.”<br>3. The use case ends.<br>EX-5 – Meeting has not ended<br>1. At Step 3 of the Normal Flow or AF-2, the Meeting is still InProgress. (BR-136)<br>2. Nothing is issued. The system displays MSG426 – “The minutes can be submitted or issued only after the meeting has ended.”<br>3. The use case ends. |  |  |
 
 #### 12.6 UC-74 – Return Meeting Minutes for Revision
 
@@ -4549,7 +4553,7 @@ Field Description
 
 Figure 79: Minutes Editor
 
-The Minutes Editor is the Minutes tab of an InProgress or Ended Meeting as seen by its current Chair or Secretary. It has two cards. “Content draft” holds sections I–III that the local language model writes from the transcript, for the Chair or the Secretary to review and approve. “Minutes” is filled from one fixed template — meeting minutes, Form 1.4 of Decree 30/2020/ND-CP — with the Meeting’s information, attendance, each agenda item’s recorded conclusion, the Vote results and conclusions, and the content draft as it stands; a notice warns when that draft is not approved yet. The text is edited in a word-processor editor and saved explicitly; the Secretary sends the minutes to the Chair for approval; the Chair approves and issues them, or returns them with a reason. The right column keeps the Status history and the Notes card.
+The Minutes Editor is the Minutes tab of an InProgress or Ended Meeting as seen by its current Chair or Secretary. It has two cards. “Content draft” holds sections I–III that the local language model writes from the transcript, for the Chair or the Secretary to review and approve. “Minutes” is filled from one fixed template — meeting minutes, Form 1.4 of Decree 30/2020/ND-CP — with the Meeting’s information, attendance, each agenda item’s recorded conclusion, the Vote results and conclusions, and the content draft as it stands; a notice warns when that draft is not approved yet. The text is edited in a word-processor editor and saved explicitly; the Secretary can send the minutes to the Chair for approval; the Chair approves and issues them at any time after the Meeting has Ended, sent or not, or returns submitted ones with a reason. The right column keeps the Status history and the Notes card.
 
 This screen allows the current Chair and the current Secretary to:
 
@@ -4569,6 +4573,8 @@ This screen allows the current Chair and the current Secretary to:
 
 - Submit for Approval: the Secretary clicks “Submit for approval” to send the minutes to the Chair.
 
+- Approve and Issue: the Chair clicks “Approve and issue” to issue the latest draft, returned or submitted revision once the Meeting has Ended.
+
 Related UC: UC-58, UC-59, UC-61, UC-69, UC-70, UC-71, UC-72, UC-73, UC-74
 
 Field Description
@@ -4580,7 +4586,7 @@ Field Description
 | Approve / Create draft / Regenerate | Buttons of the Content draft card; Regenerate asks before overwriting the current draft. |
 | Assign speaker names | Button that opens a side sheet to name each voice the transcript could not identify. |
 | Minutes | Card “Minutes” with the status chip Draft, Waiting for approval, Returned or Issued, and a version dropdown when there are revisions. |
-| Minutes toolbar | Buttons Download (Word, PDF), Rebuild, Edit and Submit for approval, or only “Create draft minutes” when there are no minutes yet. |
+| Minutes toolbar | Buttons Download (Word, PDF), Rebuild, Edit, Submit for approval (Secretary), Return and Approve and issue (Chair), as the state of the minutes allows, or only “Create draft minutes” when there are no minutes yet. |
 | Paper | Read-only page laid out as it will print, with the heading, sections I–III and the Secretary and Chair name block. |
 | Editor | Word-processor editor opened by Edit, with Cancel and Save and no auto-save. |
 | Visibility rule | Read-only note that only the Chair and Secretary see and correct a draft before issuing. |
@@ -5206,7 +5212,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | BR-133 | The system does not track assignees, due dates or task progress; the Tasks section is plain text. |
 | BR-134 | Only the Secretary writes meeting notes, from InProgress until the minutes draft is built; the Chair can read them. |
 | BR-135 | Only the Secretary submits the minutes for approval, only after the Meeting is Ended. |
-| BR-136 | Only the Chair approves or returns the minutes; returning them requires a reason. |
+| BR-136 | Only the Chair approves or returns the minutes. The Chair may approve and issue them at any time after the Meeting is Ended, submitted or not; returning them requires a reason. |
 | BR-137 | Approval issues the minutes immediately; the Meeting stays Ended. |
 | BR-138 | Issued minutes never change; a correction creates a revision from the issued version, with at most one revision not yet issued. |
 | BR-139 | Issued and superseded minutes are read and downloaded by everyone who can read the Meeting except Guests; drafts only by the Chair and the Secretary. |
@@ -5615,7 +5621,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 380 | MSG407 | Toast | UC-55b / AF-2 | The speaker of this sentence has been changed. |
 | 381 | MSG424 | Toast | UC-72 / Normal Flow | Minutes submitted to the Chair for approval. |
 | 382 | MSG425 | Form error | UC-72 / EX-1 | Only the Secretary may submit the minutes for approval. |
-| 383 | MSG426 | Form error | UC-72 / EX-2 | The minutes can be submitted only after the meeting has ended. |
+| 383 | MSG426 | Form error | UC-72 / EX-2; UC-73 / EX-5 | The minutes can be submitted or issued only after the meeting has ended. |
 | 384 | MSG427 | Toast | UC-73 / Normal Flow | Minutes approved and issued. |
 | 385 | MSG428 | Form error | UC-73 / EX-1; UC-74 / EX-1 | Only the Chair may approve or return the minutes. |
 | 386 | MSG429 | Form error | UC-73 / EX-2; UC-74 / EX-2 | These minutes are not waiting for approval. |

@@ -239,10 +239,10 @@ def fill_database(r: Report):
                  "SpeechClip: one spoken sentence with its audio for replay, exactly one of SpeakerId/GuestInvitationId."),
                 ("meeting_minutes",
                  "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML, stored encrypted), Status "
-                 "(Draft/WaitingApproval/Rejected/Issued/Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, IssuedAt, "
+                 "(Draft/WaitingApproval/Rejected/Issued/Superseded), SubmittedBy/At, ApprovedBy/At, IssuedAt, "
                  "RejectionReason (max 2,000), ReturnedBy/At, SupersedesId (correction points at the replaced "
-                 "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision; Chair self-edits "
-                 "approve immediately."),
+                 "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision; the Chair may "
+                 "issue a revision nobody submitted once the meeting has ended."),
                 ("meeting_summaries",
                  "AI draft loop. MeetingSummary: one row per meeting doubling as the job queue "
                  "(RequestedBy/At, Status Queued/Running/Ready/Failed, ErrorMessage, GeneratedAt), Content (JSON of "
@@ -289,7 +289,7 @@ def fill_functional(r: Report):
             ["Class", "Responsibility"],
             [
                 ("MeetingMinutes (Domain entity)", "One revision of the minutes: MeetingId, RevisionNumber, Content, Status "
-                 "(Draft, WaitingApproval, Rejected, Issued, Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, "
+                 "(Draft, WaitingApproval, Rejected, Issued, Superseded), SubmittedBy/At, ApprovedBy/At, "
                  "RejectionReason, ReturnedBy/At, IssuedAt, SupersedesId pointing at the replaced revision, BuiltFromDraftAt."),
                 ("MeetingSummary (Domain entity)", "The AI draft the minutes are built from (UC-58 to UC-61); one row "
                  "per meeting; the Chair or Secretary reviews it (UC-61), and the minutes take the current draft reviewed or not (BR-129)."),
@@ -329,7 +329,7 @@ def fill_functional(r: Report):
                  "only the allow-listed HTML.", "Stays Draft (or Rejected); only Draft or Rejected revisions are editable."),
                 ("4. Submit (UC-72)", "Secretary sends the revision to the Chair; the Chair is notified.",
                  "Draft/Rejected becomes WaitingApproval; SubmittedBy/At recorded."),
-                ("5a. Approve and issue (UC-73)", "Chair approves (or creates/edits directly and approves immediately); "
+                ("5a. Approve and issue (UC-73)", "Once the meeting has ended, the Chair approves the latest revision, submitted or not; "
                  "earlier issued revisions become Superseded; readers are notified in-app and by email and the issue is audited (BR-010).",
                  "Becomes Issued immediately; IssuedAt and ApprovedBy/At recorded; content locked."),
                 ("5b. Return (UC-74)", "Chair returns the revision with a reason; the Secretary is notified.",
@@ -340,7 +340,7 @@ def fill_functional(r: Report):
             [1.2, 2.9, 2.2]),
         r.text("Key design decisions", bold=True),
         *r.bullets([
-            "One approver: only the Chair issues or returns; the Secretary submits, and Chair self-edits approve immediately without waiting for submission.",
+            "One approver: only the Chair issues or returns. The Secretary may submit, but the Chair may issue at any time after the meeting has ended, submitted or not.",
             "Issued text is immutable: a correction is a new revision with SupersedesId, so what was issued at the time "
             "survives as evidence (BR-138).",
             "Draft confidentiality: until issued, a revision is visible only to the Chair and the Secretary (BR-131, BR-139).",
