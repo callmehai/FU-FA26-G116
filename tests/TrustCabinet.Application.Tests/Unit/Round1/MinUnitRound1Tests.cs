@@ -261,7 +261,7 @@ public sealed class MinUnitRound1Tests
         Assert.Empty(_logger.Records);
     }
 
-    // MinutesService.ApproveAsync (Minutes.Approve/UTC001-UTC006)
+    // MinutesService.ApproveAsync (Minutes.Approve/UTC001-UTC010)
 
     [Fact(DisplayName = "MinutesService.ApproveAsync/UTC001 chair issues the waiting revision")]
     [Trait("UTC", "MinutesService.ApproveAsync/UTC001")]
@@ -333,15 +333,14 @@ public sealed class MinUnitRound1Tests
         Assert.Empty(_logger.Records);
     }
 
-    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC005 chair issues a draft they saved last without it being sent")]
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC005 chair issues a draft nobody sent once the meeting has ended")]
     [Trait("UTC", "MinutesService.ApproveAsync/UTC005")]
     [Trait("Trait", "UTC")]
-    public async Task Approve_DraftTheChairSavedLastIsIssued()
+    public async Task Approve_DraftNeverSubmittedIsIssued()
     {
-        // ADR-0101 (Hải 03/12/2026): no sending the draft to oneself first.
+        // ADR-0106 (PO 12/12/2026): the Chair issues at any time after the meeting, whoever wrote the draft last.
         _sources.ActiveUsers.UnionWith([_secretary, _member]);
         var row = Revision(MinutesStatus.Draft);
-        row.LastEditedById = _chair;
 
         var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
 
@@ -367,6 +366,65 @@ public sealed class MinUnitRound1Tests
         Assert.Empty(_notifications.Added);
         Assert.Empty(_changes.MinutesChanged);
         Assert.Empty(_logger.Records);
+    }
+
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC007 chair may not issue before the meeting has ended")]
+    [Trait("UTC", "MinutesService.ApproveAsync/UTC007")]
+    [Trait("Trait", "UTC")]
+    public async Task Approve_RunningMeetingRefused()
+    {
+        _meetings.Meetings[0].Status = MeetingStatus.InProgress;
+        var row = Revision(MinutesStatus.Draft);
+
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
+
+        Assert.Equal(MinutesFailure.MeetingNotEnded, outcome.Failure);
+        Assert.Equal((MinutesStatus.Draft, (Guid?)null), (row.Status, row.ApprovedById));
+        Assert.Empty(_audit.Rows);
+        Assert.Empty(_notifications.Added);
+        Assert.Empty(_changes.MinutesChanged);
+    }
+
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC008 only the chair issues a draft nobody sent")]
+    [Trait("UTC", "MinutesService.ApproveAsync/UTC008")]
+    [Trait("Trait", "UTC")]
+    public async Task Approve_DraftByNonChairRefused()
+    {
+        var row = Revision(MinutesStatus.Draft);
+
+        Assert.Equal(MinutesFailure.NotChair,
+            (await Service().ApproveAsync(row.Id, _secretary, row.UpdatedAt, confirmed: true)).Failure);
+        Assert.Equal(MinutesFailure.NotFound,
+            (await Service().ApproveAsync(row.Id, _member, row.UpdatedAt, confirmed: true)).Failure);
+        Assert.Equal(MinutesStatus.Draft, row.Status);
+        Assert.Empty(_audit.Rows);
+    }
+
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC009 chair issues a revision they returned without it being sent again")]
+    [Trait("UTC", "MinutesService.ApproveAsync/UTC009")]
+    [Trait("Trait", "UTC")]
+    public async Task Approve_ReturnedRevisionIssued()
+    {
+        var row = Revision(MinutesStatus.Rejected);
+
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
+
+        Assert.Equal(MinutesFailure.None, outcome.Failure);
+        Assert.Equal((MinutesStatus.Issued, _chair), (row.Status, row.ApprovedById));
+        Assert.Equal(AuditActions.MinutesIssued, Assert.Single(_audit.Rows).Action);
+    }
+
+    [Fact(DisplayName = "MinutesService.ApproveAsync/UTC010 an issued revision is not issued again")]
+    [Trait("UTC", "MinutesService.ApproveAsync/UTC010")]
+    [Trait("Trait", "UTC")]
+    public async Task Approve_IssuedRevisionRefused()
+    {
+        var row = Revision(MinutesStatus.Issued);
+
+        var outcome = await Service().ApproveAsync(row.Id, _chair, row.UpdatedAt, confirmed: true);
+
+        Assert.Equal(MinutesFailure.NotWaiting, outcome.Failure);
+        Assert.Empty(_audit.Rows);
     }
 
     // MinutesService.ReturnAsync (Minutes.Return/UTC001-UTC006)

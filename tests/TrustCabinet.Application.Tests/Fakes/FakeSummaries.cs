@@ -152,7 +152,7 @@ public sealed class FakeMeetingMinutesRepository : IMeetingMinutesRepository
             .OrderByDescending(m => m.RevisionNumber)
             .Select(m => new MinutesRevisionRow(m.Id, m.RevisionNumber, m.Status, m.IssuedAt))]);
 
-    public Task<int> SaveContentAsync(Guid minutesId, string content, Guid editorId, DateTimeOffset from, DateTimeOffset to,
+    public Task<int> SaveContentAsync(Guid minutesId, string content, DateTimeOffset from, DateTimeOffset to,
         DateTimeOffset now, CancellationToken ct)
     {
         if (Fail is { } failure) return Task.FromException<int>(failure);
@@ -160,7 +160,6 @@ public sealed class FakeMeetingMinutesRepository : IMeetingMinutesRepository
             && m.UpdatedAt >= from && m.UpdatedAt <= to);
         if (row is null) return Task.FromResult(0);
         row.Content = content;
-        row.LastEditedById = editorId;
         row.UpdatedAt = now;
         return Task.FromResult(1);
     }

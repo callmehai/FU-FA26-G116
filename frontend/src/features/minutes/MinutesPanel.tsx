@@ -528,7 +528,8 @@ type MinutesDialog = 'rebuild' | 'submit' | 'approve' | 'return' | 'correct'
 
 /**
  * The minutes (SCRUM-32) and their approval (SCRUM-33): the Secretary sends the draft to the Chair once the meeting has
- * ended, the Chair issues it or returns it with a reason, and issued text is corrected only by a new revision. Which of
+ * ended, the Chair issues it or returns it with a reason, and issued text is corrected only by a new revision. The Chair
+ * may also issue a draft nobody sent them, at any time after the meeting (ADR-0106). Which of
  * the two officers the caller is comes from the server (`canSubmit`, `canApprove`); the states decide the rest.
  */
 function MinutesCard({
@@ -584,7 +585,7 @@ function MinutesCard({
   const canBuild = canManage && ended && (!minutes || (editable && !minutes.supersedesId))
   const waiting = !!minutes && latest && minutes.status === 'WaitingApproval'
   const issued = !!minutes && latest && minutes.status === 'Issued'
-  // A Chair who built or edited the draft last approves it themselves: no sending it to themselves first (Hải 03/12/2026).
+  // The Chair issues a draft, or one they returned, without it being sent first, whoever wrote it last (ADR-0106).
   const selfIssue = editable && canIssue
   // Issued text, and what it replaced, downloads for every reader; a draft only for the two officers (BR-139).
   const canDownload = !!minutes && meeting.sensitivity !== 'Secret'

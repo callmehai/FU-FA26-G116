@@ -678,10 +678,10 @@ cho cùng tình huống: `MSG295` (sửa chữ mà không phải Thư ký), `MSG
 |---|---|---|---|---|---|
 | `MSG424` | 200 | `POST /api/minutes/{id}/submit` | Thư ký gửi bản nháp hoặc bản bị trả lại cho Chủ toạ duyệt (UC-72) | `Đã gửi biên bản cho Chủ toạ duyệt.` | BE |
 | `MSG425` | 403 | `POST /api/minutes/{id}/submit` | Chủ toạ bấm gửi duyệt: chỉ Thư ký gửi (BR-135, BR-136); người không phải Chủ toạ, Thư ký nhận `404` | `Chỉ Thư ký được gửi duyệt biên bản.` | BE |
-| `MSG426` | 409 | `POST /api/minutes/{id}/submit` | Cuộc họp chưa kết thúc (BR-135, BR-136) | `Chỉ gửi duyệt biên bản sau khi cuộc họp kết thúc.` | BE |
+| `MSG426` | 409 | `POST /api/minutes/{id}/submit`, `…/approve` | Cuộc họp chưa kết thúc: chưa gửi duyệt, chưa ban hành được (BR-135, BR-136; ADR-0106) | `Chỉ gửi duyệt hoặc ban hành biên bản sau khi cuộc họp kết thúc.` | BE |
 | `MSG427` | 200 | `POST /api/minutes/{id}/approve` | Chủ toạ duyệt: ban hành ngay, khoá; bản bị đính chính thành `Superseded` (UC-73) | `Đã duyệt và ban hành biên bản.` | BE |
 | `MSG428` | 403 | `POST /api/minutes/{id}/approve`, `…/reject` | Thư ký bấm duyệt hoặc trả lại: chỉ Chủ toạ làm (BR-135, BR-136); người không phải Chủ toạ, Thư ký nhận `404` | `Chỉ Chủ toạ được duyệt hoặc trả lại biên bản.` | BE |
-| `MSG429` | 409 | `POST /api/minutes/{id}/approve`, `…/reject` | Bản không ở trạng thái chờ duyệt | `Biên bản không ở trạng thái chờ duyệt.` | BE |
+| `MSG429` | 409 | `POST /api/minutes/{id}/approve`, `…/reject` | Trả lại một bản không chờ duyệt, hoặc duyệt một bản đã ban hành hay đã bị thay (bản nháp, bản bị trả lại Chủ toạ duyệt thẳng được, ADR-0106) | `Biên bản không ở trạng thái chờ duyệt.` | BE |
 | `MSG430` | 200 | `POST /api/minutes/{id}/reject` | Chủ toạ trả lại kèm lý do (UC-74) | `Đã trả lại biên bản cho Thư ký.` | BE |
 | `MSG431` | 400 | `POST /api/minutes/{id}/reject` | Lý do trống (sau khi bỏ khoảng trắng) hoặc quá 2.000 ký tự (BR-135, BR-136) | `Nhập lý do trả lại, tối đa 2.000 ký tự.` | BE |
 | `MSG432` | 201 | `POST /api/minutes/{id}/corrections` | Tạo bản đính chính từ bản đã ban hành (UC-75) | `Đã tạo bản đính chính.` | BE |

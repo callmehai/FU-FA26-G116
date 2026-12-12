@@ -106,9 +106,9 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   `GET /api/minutes/{id}` của một bản họ không được thấy trả `404`, không có mã.
 - **`canSubmit`, `canApprove`:** người gọi đang là Thư ký (gửi duyệt) hay Chủ toạ (duyệt, trả lại) của cuộc họp, để màn
   hình hiện đúng nút. Người kiêm cả hai nhận cả hai `true`. Trạng thái biên bản và cuộc họp vẫn do server kiểm khi bấm.
-- **`canIssue`:** người gọi là Chủ toạ và là người tạo, tạo lại, lưu hoặc mở bản đính chính này sau cùng, biên bản còn
-  `Draft` hoặc `Rejected` và cuộc họp đã kết thúc: màn hình hiện nút "Duyệt và ban hành" thay cho "Gửi duyệt"
-  ([ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md)).
+- **`canIssue`:** người gọi là Chủ toạ, cuộc họp đã kết thúc và bản đang xem là bản mới nhất, còn `Draft` hoặc
+  `Rejected`: màn hình hiện nút "Duyệt và ban hành" dù Thư ký chưa gửi duyệt, ai sửa sau cùng cũng vậy
+  ([ADR-0106](../05-decisions/0106-chu-toa-ban-hanh-bien-ban-sau-hop.md)).
 - **`updatedAt`:** chính là giá trị server trả về lần đọc trước. Nếu đã có người lưu sau lần đó, server trả `409`
   `MSG401`, không ghi đè.
 - **Mục I–III:** lấy từ dự thảo hiện có, kể cả khi chưa duyệt. Biên bản nháp cũng chỉ Chủ toạ và Thư ký xem, nên không
@@ -184,7 +184,7 @@ Cuộc họp giữ `Ended` suốt luồng này. Không ký số: PO bỏ hẳn n
 | Method | Đường dẫn | Ai | Kết quả |
 |---|---|---|---|
 | `POST` | `/api/minutes/{minutesId}/submit` | Thư ký hiện tại | `200` `MSG424`. Body `{ updatedAt }`. `Draft` hoặc `Rejected` → `WaitingApproval`; Chủ toạ nhận thông báo `MinutesWaitingApproval` |
-| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt, confirmed: true }` — Chủ toạ đã tích "đã đọc và đồng ý ban hành"; thiếu hoặc `false` → `400` `MSG486`, kiểm tra sau bản cũ (`updatedAt`) (Lộc 30/11/2026). `WaitingApproval` → `Issued`; `Draft` hoặc `Rejected` mà Chủ toạ là người viết sau cùng cũng → `Issued`, không qua gửi duyệt ([ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md)), còn lại → `409` `MSG429`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
+| `POST` | `/api/minutes/{minutesId}/approve` | Chủ toạ hiện tại | `200` `MSG427`. Body `{ updatedAt, confirmed: true }` — Chủ toạ đã tích "đã đọc và đồng ý ban hành"; thiếu hoặc `false` → `400` `MSG486`, kiểm tra sau bản cũ (`updatedAt`) (Lộc 30/11/2026). `WaitingApproval`, `Draft` hoặc `Rejected` → `Issued`: Chủ toạ ban hành bất cứ lúc nào sau khi họp kết thúc, Thư ký gửi duyệt hay chưa, ai sửa sau cùng cũng vậy ([ADR-0106](../05-decisions/0106-chu-toa-ban-hanh-bien-ban-sau-hop.md)); cuộc họp chưa kết thúc → `409` `MSG426`; bản `Issued` hoặc `Superseded` → `409` `MSG429`; bản nó đính chính → `Superseded`. Mọi người đọc được cuộc họp (trừ Chủ toạ vừa duyệt) nhận thông báo `MinutesIssued` |
 | `POST` | `/api/minutes/{minutesId}/reject` | Chủ toạ hiện tại | `200` `MSG430`. Body `{ reason, updatedAt }`. `WaitingApproval` → `Rejected`; Thư ký nhận thông báo `MinutesReturned` |
 | `POST` | `/api/minutes/{minutesId}/corrections` | Chủ toạ, Thư ký hiện tại | `201` `MSG432`. `minutesId` là bản `Issued` được chọn. Tạo bản `Draft` mới: nội dung của bản đó, `revisionNumber + 1`, `supersedesId` trỏ về bản đó. Không ai nhận thông báo tới khi bản mới ban hành |
 
@@ -203,9 +203,10 @@ Cả bốn trả cùng dạng với `POST …/minutes`: `{ code, message, minute
 - **Thông báo** trỏ tới cuộc họp (`targetType: "Meeting"`), như các thông báo cuộc họp khác. Chỉ trong ứng dụng, không
   gửi email.
 - **Lỗi:**
-  - `403` `MSG425` khi Chủ toạ gửi duyệt; `409` `MSG426` khi cuộc họp chưa kết thúc; `409` `MSG400` khi bản đã gửi
+  - `403` `MSG425` khi Chủ toạ gửi duyệt; `409` `MSG426` khi cuộc họp chưa kết thúc (gửi duyệt hoặc duyệt); `409` `MSG400` khi bản đã gửi
     duyệt hoặc đã ban hành.
-  - `403` `MSG428` khi Thư ký duyệt hay trả lại; `409` `MSG429` khi bản không chờ duyệt; `400` `MSG431` khi lý do sai.
+  - `403` `MSG428` khi Thư ký duyệt hay trả lại; `409` `MSG429` khi trả lại bản không chờ duyệt, hoặc duyệt bản đã ban
+    hành hay đã bị thay; `400` `MSG431` khi lý do sai.
   - `403` `MSG397` khi người đọc được bản đã ban hành xin đính chính; `409` `MSG433` khi bản được chọn không phải bản
     `Issued` (kể cả bản `Superseded`); `409` `MSG434` khi bản đó đã có bản đính chính chưa ban hành.
   - `409` `MSG401` khi `updatedAt` cũ, `503` `MSG404` khi lỗi lưu.
