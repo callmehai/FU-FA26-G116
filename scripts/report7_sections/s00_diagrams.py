@@ -23,6 +23,7 @@ CONTEXT = DOCS / "11-contextdiagram" / "trustcabinet-context.drawio.png"
 SCREEN_FLOW = DOCS / "12-screenflow" / "TrustCabinet-screen-flow.png"
 ERD = DOCS / "13-erd" / "muc-tieu" / "trustcabinet-erd-muc-tieu.drawio.png"
 ARCH = DOCS / "16-architecture-diagram" / "kien-truc-phan-mem.png"
+BF_MAX_H_IN = 7.4  # 10.2 in of page minus the headings, the trigger line and the caption
 
 BFS = [
     ("BF-01", "System Access & Administration",
@@ -179,7 +180,7 @@ def _wide_picture(r: Report, path, width_in: float):
 
 
 def _replace_first_image_landscape(r: Report, heading, path, chapter: int, text: str):
-    """Like Report.replace_first_image, but the wide figure is turned 90 degrees on its own portrait page.
+    """Like Report.replace_first_image, but the ERD opens a new page under its heading, upright at full column width.
 
     The section break lives inside the heading's and the caption's own pPr
     (not in standalone paragraphs), so later fillers that drop empty
@@ -223,12 +224,13 @@ def _replace_first_image_landscape(r: Report, heading, path, chapter: int, text:
                 r.body.remove(kill)
                 continue
         break
-    # Every page stays A4 portrait: the wide diagram is turned 90 degrees and fills the page instead of
-    # sitting in a landscape section (no section break, so no page changes orientation).
-    rot = prepare_image(path, rotate=True)
-    iw, ih = PILImage.open(rot).size
+    # Every page stays A4 portrait and the diagram stays upright, read without turning the page. The ERD is
+    # nearly square (5117 x 4687 px), so a landscape page (6.8 in tall) would not print it any larger than the
+    # full 6.3 in column width of a portrait page does.
+    img = prepare_image(path)
+    iw, ih = PILImage.open(img).size
     width_in = min(CONTENT_W_IN, CONTENT_H_IN * iw / ih)
-    pic = _wide_picture(r, rot, width_in)
+    pic = _wide_picture(r, img, width_in)
     cap = r.caption(chapter, text)
     slot.addnext(pic)
     pic.addnext(cap)
@@ -236,7 +238,7 @@ def _replace_first_image_landscape(r: Report, heading, path, chapter: int, text:
     cpPr = _pPr(cap)
     for old in cpPr.findall(qn("w:sectPr")):
         cpPr.remove(old)
-    # the turned diagram fills a page: start that page with the heading, so the heading is never left alone
+    # the diagram takes most of a page: start that page with the heading, so the heading is never left alone
     # at the foot of the page before
     for old in hpPr.findall(qn("w:pageBreakBefore")):
         hpPr.remove(old)
@@ -260,9 +262,11 @@ def fill_chapter3(r: Report):
         r.body.remove(el)
     anchor = h
     for i, (code, name, desc, file) in enumerate(BFS, 1):
-        els = [r.new_para(f"1.2.{i} {name} ({code})", style="Heading 4"),
-               r.new_para(desc)]
-        els += r.figure(3, DOCS / "09-bussinessflow" / file, f"Swimlane of {code} {name}")
+        lead = r.new_para(desc)
+        Paragraph(lead, None).paragraph_format.keep_with_next = True
+        els = [r.new_para(f"1.2.{i} {name} ({code})", style="Heading 4"), lead]
+        # heading, trigger line, swimlane and caption on one page: the swimlane leaves room for the 1.2 heading too
+        els += r.figure(3, DOCS / "09-bussinessflow" / file, f"Swimlane of {code} {name}", max_h_in=BF_MAX_H_IN)
         for el in els:
             anchor.addnext(el)
             anchor = el

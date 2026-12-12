@@ -598,15 +598,14 @@ One revision of a Meeting's formal minutes, built from the fixed template and th
 | 6 | BuiltFromDraftAt | timestamptz |  | Yes | Last change of the AI draft the content was built from; null when built without one. |
 | 7 | Status | enum |  | No | Approval state of the revision. Values: Draft, WaitingApproval, Rejected, Issued, Superseded. |
 | 8 | CreatedById | uuid | FK | No | User who prepared the revision (references User). |
-| 9 | LastEditedById | uuid | FK | Yes | User who last wrote the content of the revision: built, rebuilt, saved or opened it as a correction (references User). When it is the Chair, the Chair may issue the revision without the Secretary submitting it first. |
-| 10 | SubmittedById | uuid | FK | Yes | Secretary who last submitted the revision for approval (references User). |
-| 11 | SubmittedAt | timestamptz |  | Yes | Date and time the revision was last submitted for approval. |
-| 12 | ApprovedById | uuid | FK | Yes | Chair who approved the revision, which issued it (references User). |
-| 13 | ApprovedAt | timestamptz |  | Yes | Date and time the revision was approved. |
-| 14 | RejectionReason | string |  | No | Reason the Chair gave when returning the revision, up to 2,000 characters; empty otherwise. Stored encrypted. |
-| 15 | ReturnedById | uuid | FK | Yes | Chair who last returned the revision (references User). |
-| 16 | ReturnedAt | timestamptz |  | Yes | Date and time the revision was last returned. |
-| 17 | IssuedAt | timestamptz |  | Yes | Date and time the revision was issued; from then on it is locked. |
+| 9 | SubmittedById | uuid | FK | Yes | Secretary who last submitted the revision for approval (references User). |
+| 10 | SubmittedAt | timestamptz |  | Yes | Date and time the revision was last submitted for approval. |
+| 11 | ApprovedById | uuid | FK | Yes | Chair who approved the revision, which issued it (references User). |
+| 12 | ApprovedAt | timestamptz |  | Yes | Date and time the revision was approved. |
+| 13 | RejectionReason | string |  | No | Reason the Chair gave when returning the revision, up to 2,000 characters; empty otherwise. Stored encrypted. |
+| 14 | ReturnedById | uuid | FK | Yes | Chair who last returned the revision (references User). |
+| 15 | ReturnedAt | timestamptz |  | Yes | Date and time the revision was last returned. |
+| 16 | IssuedAt | timestamptz |  | Yes | Date and time the revision was issued; from then on it is locked. |
 
 Entity 27: Notification
 

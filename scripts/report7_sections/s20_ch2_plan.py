@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from report7_lib import Report, _text, is_heading
+from report7_lib import DOCS, Report, _text, is_heading
+
+# Report 2, Figure 1 (and the defence slide): the phases every iteration runs through
+ITERATIVE_MODEL = DOCS / "08-reports" / "source" / "figures" / "report2-iterative-model.png"
 
 
 def fill(r: Report):
@@ -94,6 +97,7 @@ def methodology(r: Report):
                "single sequential pass, each iteration executes six standard phases - Planning, Requirements, "
                "Analysis & Design, Implementation, Testing, and Evaluation - adding a verified working increment "
                "onto the previous baseline."),
+        *r.figure(2, ITERATIVE_MODEL, "Phases of the Iterative Incremental Model", max_h_in=3.6),
         r.text("This model fits TrustCabinet for two reasons. First, technically uncertain components (the "
                "built-in online meeting room and speaker-attributed Vietnamese transcription) cannot be estimated "
                "reliably upfront and are validated early through working increments. Second, detailed requirements "
@@ -221,7 +225,7 @@ def risks(r: Report):
          "Mitigated: Secretary reviews and edits transcripts and speaker labels; AI drafts are editable and human-approved."],
         ["R03", "Self-hosted speech-processing and AI summarization models may exceed the memory or compute capacity of the primary server.", "Low / High",
          "Decouple AI and speech services behind internal interfaces so workers can run on dedicated hosts with fallback nodes, and degrade gracefully when unavailable.",
-         "Mitigated: models run behind internal OpenAI-compatible interfaces with graceful fallback."],
+         "Mitigated: models run behind internal interfaces on in-house machines, with a fallback node."],
         ["R04", "Planned scope across the 15-week schedule may exceed available team capacity when coursework reduces effective hours.", "High / High",
          "Prioritize features with the Product Owner into must-have and should-have tiers, reserve a 20% capacity buffer, and manage scope through formal change control.",
          "Mitigated: non-essential items were removed with PO approval and core features finished on schedule."],

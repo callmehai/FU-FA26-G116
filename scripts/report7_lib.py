@@ -224,10 +224,10 @@ class Report:
         self.body.remove(el)
         return el
 
-    def picture_para(self, path: Path):
+    def picture_para(self, path: Path, max_h_in: float = CONTENT_H_IN):
         path = prepare_image(path)
         w, h = Image.open(path).size
-        width_in = min(CONTENT_W_IN, CONTENT_H_IN * w / h)
+        width_in = min(CONTENT_W_IN, max_h_in * w / h)
         p = self.doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next = True
@@ -243,10 +243,11 @@ class Report:
         return self.new_para(f"Figure {chapter}.{self.fig[1]}: {text}",
                              align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size=10)
 
-    def figure(self, chapter: int, path: Path, text: str):
+    def figure(self, chapter: int, path: Path, text: str, max_h_in: float = CONTENT_H_IN):
+        """Picture and caption. Lower `max_h_in` when a heading and text must share the page with the picture."""
         if not path.exists():
             sys.exit(f"missing diagram: {path}")
-        return [self.picture_para(path), self.caption(chapter, text)]
+        return [self.picture_para(path, max_h_in), self.caption(chapter, text)]
 
     # ---- placement
     def replace_section(self, heading, new_elements):
