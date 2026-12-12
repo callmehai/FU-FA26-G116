@@ -8,6 +8,7 @@ participant ":Meeting Repository" as MeetingRepository
 participant ":Transcript Reader" as TranscriptReader
 participant ":AI Client" as AiClient
 participant ":Meeting Summary Repository" as MeetingSummaryRepository
+participant ":Audit Log Repository" as AuditLogRepository
 database ":Database" as Database
 participant ":AI Server" as AiServer
 
@@ -50,6 +51,14 @@ else Request accepted
     deactivate Database
     MeetingSummaryRepository-->SummaryService: Saved
     deactivate MeetingSummaryRepository
+    SummaryService->AuditLogRepository: Record the draft request, without the AI input (BR-010)
+    activate AuditLogRepository
+    AuditLogRepository->Database: Insert the audit entry in the same transaction
+    activate Database
+    Database-->AuditLogRepository: Saved
+    deactivate Database
+    AuditLogRepository-->SummaryService: Saved
+    deactivate AuditLogRepository
 
     SummaryService-->SummaryController: State
     SummaryController-->DraftCard: MSG384 - The request was sent.
@@ -95,9 +104,9 @@ opt Background worker - SummaryWorker
     AiClient-->SummaryService: Sections I and III
     deactivate AiClient
 
-    SummaryService->MeetingSummaryRepository: Store the finished draft
+    SummaryService->MeetingSummaryRepository: Store the finished draft with its AI input
     activate MeetingSummaryRepository
-    MeetingSummaryRepository->Database: Store Ready with the text
+    MeetingSummaryRepository->Database: Store Ready with the text and the AI input, both encrypted
     activate Database
     Database-->MeetingSummaryRepository: Saved
     deactivate Database

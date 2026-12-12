@@ -30,9 +30,9 @@ thông báo `MSG`.
 | `BR-007` | Only capabilities defined by the system can be granted to a role. |
 | `BR-008` | A change to a role's capabilities or to a user's role takes effect from the user's next action, without ending the session. |
 | `BR-009` | Account and role administration changes and every sign-in are recorded in the audit log. |
-| `BR-010` | Issuing minutes, approving the AI draft of a meeting summary, viewing a document or listening to a room recording of a Secret Meeting, downloading a document or minutes of an Internal Meeting, exporting a report and sharing a calendar are recorded in the audit log. |
+| `BR-010` | Issuing minutes, requesting or approving the AI draft of a meeting summary, viewing a document or listening to a room recording of a Secret Meeting, downloading a document or minutes of an Internal Meeting, exporting a report and sharing a calendar are recorded in the audit log. |
 | `BR-011` | Recording, playing or deleting a voice sample, and reading a deactivated account's library, are recorded in the audit log. |
-| `BR-012` | Only a role with the user-administration capability views the audit log; the audit log is read-only and nobody can edit or delete it. |
+| `BR-012` | Only a role with the user-administration capability views the audit log and, from it, the AI input of a draft, which is never shown for a Secret Meeting; the audit log is read-only and nobody can edit or delete it. |
 | `BR-013` | A new Meeting starts in Draft; its planned start is later than now and its planned end is later than its planned start. |
 | `BR-014` | Meeting information can be edited only in Draft or Rejected; editing does not change the status. |
 | `BR-015` | For a Published Meeting, only the Member who created it changes the schedule or the location; the new start must be later than now. |
@@ -139,7 +139,7 @@ thông báo `MSG`.
 | `BR-116` | Voice ID needs its own consent, separate from recording consent; a changed notice requires consent again. |
 | `BR-117` | Withdrawing consent or deactivating the account deletes all voice samples, suggestions and names filled in by the system; names the Secretary assigned stay. |
 | `BR-118` | Each person has two voice sample sets under one consent, up to 5 self-recorded and up to 5 collected on their behalf; only the owner plays the self-recorded samples. |
-| `BR-119` | A holder of the collection right records, plays and deletes collected samples, only of people who consented, and asks the person at each collection. |
+| `BR-119` | A holder of the collection right records, plays and deletes collected samples, only under the person's own consent or an on-behalf consent (BR-158), and asks the person at each collection. |
 | `BR-120` | Speaker suggestions compare only consenting people on the current list, are shown only to the Secretary, never suggest a Guest, and are assigned only to people on the list. |
 | `BR-121` | Audio and voice samples are processed inside the system and never sent to an outside service. |
 | `BR-122` | The combined recording is only for listening and downloading, and is never transcribed. |

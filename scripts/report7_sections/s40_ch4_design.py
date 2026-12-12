@@ -395,15 +395,16 @@ def fill_nfr(r: Report):
                  "the ciphertext to the person, the sample and the model, so a copied value cannot be moved to another row. "
                  "Sample audio is encrypted the same way. Stored nowhere else.", "Between the back-end and the speech worker only; the worker stores nothing."),
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
-                 "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account ends "
-                 "Voice ID. Recordings and speech clips are erased after the retention period.", "-"),
+                 "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account, or "
+                 "leaving an on-behalf consent unconfirmed for 30 days, ends Voice ID the same way. Voice samples are "
+                 "deleted after 6 months. Recordings and speech clips are erased after the retention period.", "-"),
                 ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX). "
                  "Encrypted with AES-256-GCM before they are written to the store.", "Streamed through the API after the access check. "
                  "Secret documents are view-only and sent as a watermarked copy; Internal downloads are audited."),
                 ("Recordings", "Audio and lightweight MP3 playback copies on a server volume, encrypted with AES-256-CTR, which allows "
                  "seeking. Transcripts are not encrypted, because they are searched and corrected sentence by sentence.",
                  "WebRTC (DTLS-SRTP) between browser and LiveKit; playback through a signed link valid for 5 minutes."),
-                ("Minutes, AI drafts, vote results", "Text of the minutes and the AI draft, vote conclusions, ballot counters and the "
+                ("Minutes, AI drafts, vote results", "Text of the minutes and the AI draft, the input the AI was given, vote conclusions, ballot counters and the "
                  "choices of public votes are encrypted in their columns with AES-256-GCM; each value is bound to its place, so it "
                  "cannot be copied elsewhere.", "HTTPS, after the access check."),
                 ("Encryption key", "One 32-byte key (ENCRYPTION_KEY) in the server environment; the application does not start "
@@ -521,6 +522,7 @@ def fill_other(r: Report):
                 ("CallRoomJanitor", "Reconciles call rooms with LiveKit every 30 s."),
                 ("MeetingOverdueWorker", "Cancels a Published meeting nobody started 24 h after its planned start and ends a forgotten InProgress one."),
                 ("RecordingRetentionWorker and periodic clean-up", "Erases recordings and speech clips after the retention period; read notifications after 90 days, others after 180; email bodies after 30 days; orphan files after a 24 h grace."),
+                ("VoiceIdRetentionWorker", "Every 60 minutes: deletes voice samples older than 6 months, warns their owners 14 days before, and ends on-behalf Voice ID consents left unconfirmed for 30 days."),
             ],
             [2.3, 4.0]),
     ]

@@ -16,37 +16,43 @@ alt Confirm on-behalf Voice ID consent - AF-2 (BR-158)
     VoiceController->VoiceService: confirm(actorId, noticeVersion)
     activate VoiceService
 
-    VoiceService->VoiceRepository: Lock the actor's on-behalf consent
-    activate VoiceRepository
-    VoiceRepository->Database: Retrieve active consent for update
-    activate Database
-    Database-->VoiceRepository: Consent / None
-    deactivate Database
-    VoiceRepository-->VoiceService: Consent / None
-    deactivate VoiceRepository
-
-    alt No on-behalf consent awaiting confirmation - EX-1 (BR-158)
-        VoiceService-->VoiceController: MSG491 - There is no Voice ID consent awaiting your confirmation.
-        VoiceController-->VoicePage: MSG491 - There is no Voice ID consent awaiting your confirmation.
-        VoicePage-->Actor: MSG491 - There is no Voice ID consent awaiting your confirmation.
-    else On-behalf consent awaits confirmation
-        VoiceService->VoiceRepository: Record confirmation under the current notice so consent and samples are kept (BR-116, BR-124, BR-158)
+    alt Notice version read is not the current one - EX-2 (BR-116, BR-124)
+        VoiceService-->VoiceController: MSG313 - Invalid submission data.
+        VoiceController-->VoicePage: MSG313 - Invalid submission data.
+        VoicePage-->Actor: MSG313 - Invalid submission data.
+    else Notice version is current
+        VoiceService->VoiceRepository: Lock the actor's on-behalf consent
         activate VoiceRepository
-        VoiceRepository->Database: Update consent
+        VoiceRepository->Database: Retrieve active consent for update
         activate Database
-        Database-->VoiceRepository: Saved
+        Database-->VoiceRepository: Consent / None
         deactivate Database
-        VoiceRepository-->VoiceService: Saved
+        VoiceRepository-->VoiceService: Consent / None
         deactivate VoiceRepository
 
-        VoiceService->AuditService: Record consent confirmation with collector reference
-        activate AuditService
-        AuditService-->VoiceService: Entry saved
-        deactivate AuditService
+        alt No on-behalf consent awaiting confirmation - EX-1 (BR-158)
+            VoiceService-->VoiceController: MSG491 - There is no Voice ID consent awaiting your confirmation.
+            VoiceController-->VoicePage: MSG491 - There is no Voice ID consent awaiting your confirmation.
+            VoicePage-->Actor: MSG491 - There is no Voice ID consent awaiting your confirmation.
+        else On-behalf consent awaits confirmation
+            VoiceService->VoiceRepository: Record confirmation under the current notice so consent and samples are kept (BR-116, BR-124, BR-158)
+            activate VoiceRepository
+            VoiceRepository->Database: Update consent
+            activate Database
+            Database-->VoiceRepository: Saved
+            deactivate Database
+            VoiceRepository-->VoiceService: Saved
+            deactivate VoiceRepository
 
-        VoiceService-->VoiceController: MSG489 - Voice ID consent confirmed. Your voice samples can now be used to recognise you.
-        VoiceController-->VoicePage: MSG489 - Voice ID consent confirmed. Your voice samples can now be used to recognise you.
-        VoicePage-->Actor: MSG489 - Voice ID consent confirmed. Your voice samples can now be used to recognise you.
+            VoiceService->AuditService: Record consent confirmation with collector reference
+            activate AuditService
+            AuditService-->VoiceService: Entry saved
+            deactivate AuditService
+
+            VoiceService-->VoiceController: MSG489 - Voice ID consent confirmed. Your voice samples can now be used to recognise you.
+            VoiceController-->VoicePage: MSG489 - Voice ID consent confirmed. Your voice samples can now be used to recognise you.
+            VoicePage-->Actor: MSG489 - Voice ID consent confirmed. Your voice samples can now be used to recognise you.
+        end
     end
 
     deactivate VoiceService
@@ -106,47 +112,53 @@ else Give consent or accept updated notice (Normal Flow / AF-1)
     VoiceController->VoiceService: grant(actorId, noticeVersion)
     activate VoiceService
 
-    VoiceService->VoiceRepository: Lock the actor's standing consent
-    activate VoiceRepository
-    VoiceRepository->Database: Retrieve consent not withdrawn for update
-    activate Database
-    Database-->VoiceRepository: Consent / None
-    deactivate Database
-    VoiceRepository-->VoiceService: Consent / None
-    deactivate VoiceRepository
+    alt Notice version read is not the current one - EX-2 (BR-116, BR-124)
+        VoiceService-->VoiceController: MSG313 - Invalid submission data.
+        VoiceController-->VoicePage: MSG313 - Invalid submission data.
+        VoicePage-->Actor: MSG313 - Invalid submission data.
+    else Notice version is current
+        VoiceService->VoiceRepository: Lock the actor's standing consent
+        activate VoiceRepository
+        VoiceRepository->Database: Retrieve consent not withdrawn for update
+        activate Database
+        Database-->VoiceRepository: Consent / None
+        deactivate Database
+        VoiceRepository-->VoiceService: Consent / None
+        deactivate VoiceRepository
 
-    alt Consent given to an older notice version - AF-1
-        VoiceService->VoiceRepository: Renew consent in place to the current notice and purpose (BR-116, BR-124)
-        activate VoiceRepository
-        VoiceRepository->Database: Update consent
-        activate Database
-        Database-->VoiceRepository: Saved
-        deactivate Database
-        VoiceRepository-->VoiceService: Saved
-        deactivate VoiceRepository
-        VoiceService->AuditService: Record the renewal with the previous and current notice versions
-        activate AuditService
-        AuditService-->VoiceService: Entry saved
-        deactivate AuditService
-    else No consent yet
-        VoiceService->VoiceRepository: Add a separate Voice ID consent with time, current notice and purpose (BR-116, BR-124, BR-159)
-        activate VoiceRepository
-        VoiceRepository->Database: Insert consent
-        activate Database
-        Database-->VoiceRepository: Saved
-        deactivate Database
-        VoiceRepository-->VoiceService: Saved
-        deactivate VoiceRepository
-        VoiceService->AuditService: Record the consent with its notice version and purpose
-        activate AuditService
-        AuditService-->VoiceService: Entry saved
-        deactivate AuditService
-    else Consent to the current notice already given
+        alt Consent given to an older notice version - AF-1
+            VoiceService->VoiceRepository: Renew consent in place to the current notice and purpose (BR-116, BR-124)
+            activate VoiceRepository
+            VoiceRepository->Database: Update consent
+            activate Database
+            Database-->VoiceRepository: Saved
+            deactivate Database
+            VoiceRepository-->VoiceService: Saved
+            deactivate VoiceRepository
+            VoiceService->AuditService: Record the renewal with the previous and current notice versions
+            activate AuditService
+            AuditService-->VoiceService: Entry saved
+            deactivate AuditService
+        else No consent yet
+            VoiceService->VoiceRepository: Add a separate Voice ID consent with time, current notice and purpose (BR-116, BR-124, BR-159)
+            activate VoiceRepository
+            VoiceRepository->Database: Insert consent
+            activate Database
+            Database-->VoiceRepository: Saved
+            deactivate Database
+            VoiceRepository-->VoiceService: Saved
+            deactivate VoiceRepository
+            VoiceService->AuditService: Record the consent with its notice version and purpose
+            activate AuditService
+            AuditService-->VoiceService: Entry saved
+            deactivate AuditService
+        else Consent to the current notice already given
+        end
+
+        VoiceService-->VoiceController: MSG305 - Voice identification enabled for your account.
+        VoiceController-->VoicePage: MSG305 - Voice identification enabled for your account.
+        VoicePage-->Actor: MSG305 - Voice identification enabled for your account.
     end
-
-    VoiceService-->VoiceController: MSG305 - Voice identification enabled for your account.
-    VoiceController-->VoicePage: MSG305 - Voice identification enabled for your account.
-    VoicePage-->Actor: MSG305 - Voice identification enabled for your account.
 
     deactivate VoiceService
     deactivate VoiceController

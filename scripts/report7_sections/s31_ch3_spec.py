@@ -525,8 +525,10 @@ def sec_appendix(r: Report, d3: R3Doc):
              "erased after 180 days (BR-109, BR-110). Erasing a recording removes its audio and transcript and keeps an audit "
              "record that it existed (BR-110)."],
             ["Voice ID consent",
-             "Voice recognition of a person needs that person's own separate consent, never combined with recording "
-             "consent and never pre-selected; withdrawing it deletes all the person's voice samples (BR-116, BR-117). "
+             "Voice recognition of a person needs a separate consent, never combined with recording consent and never "
+             "pre-selected; withdrawing it deletes all the person's voice samples (BR-116, BR-117). A consent a collector "
+             "records on the person's behalf ends, with its samples, unless the person confirms it within 30 days (BR-158). "
+             "Every voice sample is deleted after 6 months (BR-159). "
              "Personal data handling follows Law 91/2025/QH15 and Decree 356/2025/ND-CP."],
             ["Issued minutes", "Minutes are issued by the Chair's approval with a full audit trail (BR-137). "
              "Electronic and CA-issued digital signatures are out of scope in this version."],

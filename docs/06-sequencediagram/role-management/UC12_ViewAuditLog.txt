@@ -5,6 +5,10 @@ boundary "Audit Log Page" as AuditLogPage
 control ":Audit Log Endpoints" as AuditLogEndpoints
 control ":Audit Log Query Service" as AuditLogQueryService
 participant ":Audit Log Query" as AuditLogQuery
+control ":Summary Service" as SummaryService
+participant ":Audit Log Repository" as AuditLogRepository
+participant ":Meeting Repository" as MeetingRepository
+participant ":Meeting Summary Repository" as MeetingSummaryRepository
 database ":Database" as Database
 
 Admin->AuditLogPage: Open Nhật ký hệ thống with a period, filters and page
@@ -66,6 +70,63 @@ else The permission is held
 
         deactivate AuditLogQueryService
     end
+end
+
+opt View the AI input of an AI draft request - AF-4
+    Admin->AuditLogPage: Open the AI input from the details of an AI draft request entry
+    AuditLogPage->AuditLogEndpoints: GET /api/audit-log/{id}/ai-input
+    AuditLogEndpoints->SummaryService: getInputForAudit(entryId)
+    activate SummaryService
+
+    SummaryService->AuditLogRepository: find(entryId)
+    activate AuditLogRepository
+    AuditLogRepository->Database: Retrieve the audit entry
+    activate Database
+    Database-->AuditLogRepository: Entry / None
+    deactivate Database
+    AuditLogRepository-->SummaryService: Entry / None
+    deactivate AuditLogRepository
+
+    alt No such entry, or the entry records something else
+        SummaryService-->AuditLogEndpoints: Not found
+        AuditLogEndpoints-->AuditLogPage: 404, no code
+        AuditLogPage-->Admin: The AI input is not shown
+    else The entry records an AI draft request
+        SummaryService->MeetingRepository: findWorkflow(meetingId)
+        activate MeetingRepository
+        MeetingRepository->Database: Retrieve the Meeting
+        activate Database
+        Database-->MeetingRepository: Meeting
+        deactivate Database
+        MeetingRepository-->SummaryService: Meeting
+        deactivate MeetingRepository
+
+        alt Secret Meeting
+            SummaryService-->AuditLogEndpoints: 200 state secret, no input
+            AuditLogEndpoints-->AuditLogPage: 200 state secret, no input
+            AuditLogPage-->Admin: The AI input of a Secret Meeting is never shown
+        else Normal or Internal Meeting
+            SummaryService->MeetingSummaryRepository: findByMeeting(meetingId)
+            activate MeetingSummaryRepository
+            MeetingSummaryRepository->Database: Retrieve the AI draft with its encrypted AI input
+            activate Database
+            Database-->MeetingSummaryRepository: Draft / None
+            deactivate Database
+            MeetingSummaryRepository-->SummaryService: Draft / None
+            deactivate MeetingSummaryRepository
+
+            alt Draft replaced by a later request, still being written, failed, or kept without its input
+                SummaryService-->AuditLogEndpoints: 200 state replaced, pending, failed or not-kept, no input
+                AuditLogEndpoints-->AuditLogPage: 200 state replaced, pending, failed or not-kept, no input
+                AuditLogPage-->Admin: Why there is no AI input to show
+            else The draft of this request is ready
+                SummaryService-->AuditLogEndpoints: 200 state ready with the system prompt, each prompt and answer, and the records used
+                AuditLogEndpoints-->AuditLogPage: 200 state ready with the system prompt, each prompt and answer, and the records used
+                AuditLogPage-->Admin: The AI input, read-only
+            end
+        end
+    end
+    deactivate SummaryService
 end
 
 deactivate AuditLogEndpoints
