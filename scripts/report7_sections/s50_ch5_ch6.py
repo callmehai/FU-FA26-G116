@@ -209,20 +209,7 @@ def fill_ch5(r: Report):
             ],
             widths_in=[1.7, 2.6, 2.0], size=10),
     ])
-    _fill(r, "4.2 Test Artefacts", [
-        r.table(
-            ["Item", "File", "Description"],
-            [
-                ["Test documentation", "Report5.0_Test_Documentation.docx", "Scope, strategy, plan, test cases, coverage and test reports."],
-                ["Unit Test", "Report5.1_Unit_Test.xlsx (v2.3)", "149 function sheets, 626 UTC (617 Passed, 9 Failed)."],
-                ["Integration Test (UI)", "Report5.2_Integration_Test.xlsx (v2.4)", "561 UI cases across 15 feature sheets FE-01..FE-15 (560 Passed, 1 Failed)."],
-                ["Integration Test (API)", "Report5.2.2_Integration_Test_API_Test.xlsx (v2.6)", "831 API cases across 15 feature sheets FE-01..FE-15 (827 Passed, 4 Failed)."],
-                ["System Test (FRs)", "Report5.3_System_Test_FRs.xlsx (v1.4)", "10 workflows (WF-01..WF-10) covering BF-01..BF-05, 57 cases (57 Passed)."],
-                ["System Test (NFRs)", "Report5.4_System_Test_NFRs.xlsx (v1.1)", "41 NFR cases across 5 quality attributes (32 Pass, 1 Fail, 4 Blocked, 4 Skip)."],
-                ["Acceptance Test", "Report5.5_Acceptance_Test.xlsx (v1.3)", "8 UAT criteria (8 Passed), 2 reviewer feedbacks (5.0/5) and the Product Owner's acceptance."],
-            ],
-            widths_in=[1.5, 2.6, 2.2], size=10),
-    ])
+    _drop_section(r, "4.2 Test Artefacts")
 
     # 5 Known issues --------------------------------------------------------
     _drop_section(r, "5.1 Open Defects Accepted for Release")
