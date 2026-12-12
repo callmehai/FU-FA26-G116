@@ -215,6 +215,8 @@ public static class DependencyInjection
     {
         services.AddScoped<IVoiceIdErasure, VoiceIdErasure>();
         services.AddScoped<IVoiceIdService, VoiceIdService>();
+        // ADR-0107: unconfirmed on-behalf consents and samples past their retention period; run by VoiceIdRetentionWorker.
+        services.AddScoped<IVoiceIdRetentionService, VoiceIdRetentionService>();
         services.AddScoped<IVoiceCollectionService, VoiceCollectionService>();
     }
 

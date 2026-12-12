@@ -73,6 +73,7 @@ builder.Services.AddHostedService<PlaybackCopyWorker>();
 builder.Services.AddHostedService<MeetingOverdueWorker>();
 // ADR-0067: orphaned audio, drafts of cancelled meetings, old notifications, guest codes and email bodies.
 builder.Services.AddHostedService<DataRetentionWorker>();
+builder.Services.AddHostedService<VoiceIdRetentionWorker>();
 builder.Services.AddHostedService<TranscriptionWorker>();
 builder.Services.AddHostedService<SummaryWorker>();
 
