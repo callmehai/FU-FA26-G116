@@ -172,6 +172,12 @@ public static class AuditActions
     public const string TranscriptExported = "transcript.exported";
     public const string RecordingDownloaded = "recording.downloaded";
 
+    /// <summary>
+    /// SCRUM-290 — a link to listen to a Secret meeting's recording was handed out: the audio is fetched by the browser
+    /// without a token, so this is the only trace of who listened. Once per listener, recording and link lifetime.
+    /// </summary>
+    public const string RecordingPlayed = "recording.played";
+
     /// <summary>A Secretary corrected a transcript segment, or queued a finished transcript to be made again.</summary>
     public const string TranscriptSegmentEdited = "transcript.segment_edited";
     public const string TranscriptRerun = "transcript.rerun";

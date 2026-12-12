@@ -88,6 +88,7 @@ public static class AuditEventCatalog
         new(AuditActions.RecordingTakeSaved, "Lưu đoạn ghi", Recordings),
         new(AuditActions.RecordingTakeDeleted, "Xoá đoạn ghi", Recordings),
         new(AuditActions.RecordingDownloaded, "Tải về bản ghi", Recordings),
+        new(AuditActions.RecordingPlayed, "Nghe bản ghi cuộc họp Mật", Recordings),
         new(AuditActions.TranscriptSpeakerAssigned, "Gán người nói", Recordings),
         new(AuditActions.TranscriptSegmentSpeakerAssigned, "Gán người nói cho một đoạn", Recordings),
         new(AuditActions.TranscriptSegmentEdited, "Sửa đoạn gỡ băng", Recordings),

@@ -22,6 +22,4 @@ public class VotingOption : Entity
     /// counters of all the vote's options and never touches <c>UpdatedAt</c>, so the rows do not show which one moved.
     /// </summary>
     public int BallotCount { get; set; }
-
-    public ICollection<VoteChoice> Choices { get; set; } = [];
 }

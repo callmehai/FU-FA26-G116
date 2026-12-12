@@ -14,8 +14,8 @@ public static class DocumentServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddTrustCabinetDocuments(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
-        services.AddSingleton<IFileStorage, S3FileStorage>();
+        services.AddDocumentFileStore(configuration);
+        services.AddSingleton<IFileStorage>(provider => provider.GetRequiredService<S3FileStorage>());
         services.AddScoped<IMeetingDocumentRepository, MeetingDocumentRepository>();
         services.AddScoped<IPersonalLibraryRepository, PersonalLibraryRepository>();
         services.AddScoped<IStoredFileRepository, StoredFileRepository>();
@@ -23,5 +23,12 @@ public static class DocumentServiceCollectionExtensions
         services.AddScoped<IOrphanFilePurger, OrphanFilePurger>();
         services.AddHostedService<OrphanFilePurgeWorker>();
         return services;
+    }
+
+    /// <summary>The file store alone, which <c>--encrypt-existing</c> runs on without the rest of the module.</summary>
+    internal static IServiceCollection AddDocumentFileStore(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
+        return services.AddSingleton<S3FileStorage>();
     }
 }

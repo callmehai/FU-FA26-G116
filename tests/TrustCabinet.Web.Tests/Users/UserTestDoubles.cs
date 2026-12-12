@@ -231,6 +231,10 @@ internal sealed class FakeAuditService : IAuditService
         return Task.CompletedTask;
     }
 
+    public Task<bool> RecordedWithinAsync(string action, Guid objectId, Guid actorId, TimeSpan window,
+        CancellationToken ct = default)
+        => Task.FromResult(Records.Any(r => r.Action == action && r.ObjectId == objectId && r.ActorId == actorId));
+
     internal sealed record AuditRecord(
         string Action, string ObjectType, Guid? ObjectId, Guid? ActorId, object? Details);
 }

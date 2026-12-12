@@ -15,8 +15,11 @@ public class VoteChoice : Entity
     public Guid VotingSessionId { get; set; }
     public VotingSession VotingSession { get; set; } = null!;
 
+    /// <summary>
+    /// The option chosen. Stored encrypted and bound to this vote and voter (ADR-0105), so the database holds no link from
+    /// the choice to the option row.
+    /// </summary>
     public Guid VotingOptionId { get; set; }
-    public VotingOption VotingOption { get; set; } = null!;
 
     /// <summary>The internal user who chose it. Exactly one of this and <see cref="GuestInvitationId"/> is set.</summary>
     public Guid? VoterId { get; set; }

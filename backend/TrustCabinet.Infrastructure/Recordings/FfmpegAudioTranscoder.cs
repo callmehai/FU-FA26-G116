@@ -56,6 +56,9 @@ public sealed class FfmpegAudioTranscoder(IOptions<RecordingOptions> options, IL
 
     public async Task<Stream> OpenMp3Async(Stream source, CancellationToken ct, int? kbps = null)
     {
+        // ADR-0105: an encrypted file goes through a pipe, which an MP4 whose index sits at its end cannot be read from.
+        // That one alone is decrypted into a temporary file, deleted with the conversion.
+        if (source is not FileStream && source.CanSeek && await IsMp4Async(source, ct)) source = await SpillAsync(source, ct);
         // A file is handed to ffmpeg by name: an m4a whose index sits at its end cannot be read through a pipe.
         var path = source is FileStream file ? file.Name : null;
         List<string> arguments = ["-hide_banner", "-loglevel", "error"];
@@ -108,6 +111,55 @@ public sealed class FfmpegAudioTranscoder(IOptions<RecordingOptions> options, IL
             throw new AudioTranscodeException($"ffmpeg produced no MP3 (exit {code}).");
         }
         return new Mp3Stream(process, source, first, read, errors, logger);
+    }
+
+    private static async Task<bool> IsMp4Async(Stream source, CancellationToken ct)
+    {
+        var head = new byte[8];
+        var read = await source.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, ct);
+        source.Position = 0;
+        return read == head.Length && head.AsSpan(4).SequenceEqual("ftyp"u8);
+    }
+
+    private static async Task<Stream> SpillAsync(Stream source, CancellationToken ct)
+    {
+        var spill = new TemporaryFile(Path.Combine(Path.GetTempPath(), $"trustcabinet-{Guid.NewGuid():N}.m4a"));
+        try
+        {
+            await using (source) await source.CopyToAsync(spill, ct);
+            spill.Position = 0;
+            return spill;
+        }
+        catch
+        {
+            await spill.DisposeAsync();
+            throw;
+        }
+    }
+
+    /// <summary>A file deleted when it is closed: ffmpeg opens it by name, so it cannot be opened delete-on-close.</summary>
+    private sealed class TemporaryFile(string path)
+        : FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read, 81920, true)
+    {
+        private readonly string path = path;
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing) Delete();
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            await base.DisposeAsync();
+            Delete();
+        }
+
+        private void Delete()
+        {
+            try { File.Delete(path); }
+            catch (IOException) { } // still open by an ffmpeg being killed; the temp folder is cleared by the OS
+        }
     }
 
     private Process Prepare(IEnumerable<string> arguments, bool input)

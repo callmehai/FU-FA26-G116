@@ -1330,9 +1330,9 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasMaxLength(300000)
-                        .HasColumnType("character varying(300000)")
-                        .HasColumnName("content");
+                        .HasColumnType("text")
+                        .HasColumnName("content")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "minutes|meeting_minutes.content");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1356,9 +1356,9 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.Property<string>("RejectionReason")
                         .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("rejection_reason");
+                        .HasColumnType("text")
+                        .HasColumnName("rejection_reason")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "minutes|meeting_minutes.rejection_reason");
 
                     b.Property<DateTimeOffset?>("ReturnedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1678,9 +1678,9 @@ namespace TrustCabinet.Infrastructure.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasMaxLength(50000)
-                        .HasColumnType("character varying(50000)")
-                        .HasColumnName("content");
+                        .HasColumnType("text")
+                        .HasColumnName("content")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "summaries|meeting_summaries.content");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2739,6 +2739,12 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("guest_invitation_id");
 
+                    b.Property<string>("SealedOption")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("voting_option")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "votes|vote_choices.voting_option");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2746,10 +2752,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Property<Guid?>("VoterId")
                         .HasColumnType("uuid")
                         .HasColumnName("voter_id");
-
-                    b.Property<Guid>("VotingOptionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("voting_option_id");
 
                     b.Property<Guid>("VotingSessionId")
                         .HasColumnType("uuid")
@@ -2764,11 +2766,8 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.HasIndex("VoterId")
                         .HasDatabaseName("ix_vote_choices_voter_id");
 
-                    b.HasIndex("VotingOptionId")
-                        .HasDatabaseName("ix_vote_choices_voting_option_id");
-
-                    b.HasIndex("VotingSessionId", "VotingOptionId")
-                        .HasDatabaseName("ix_vote_choices_voting_session_id_voting_option_id");
+                    b.HasIndex("VotingSessionId")
+                        .HasDatabaseName("ix_vote_choices_voting_session_id");
 
                     b.ToTable("vote_choices", null, t =>
                         {
@@ -2910,9 +2909,11 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("BallotCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("ballot_count");
+                    b.Property<string>("BallotCount")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ballot_count")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "votes|voting_options.ballot_count");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2943,10 +2944,7 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_voting_options_voting_session_id_position");
 
-                    b.ToTable("voting_options", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_voting_options_ballot_count", "ballot_count >= 0");
-                        });
+                    b.ToTable("voting_options", (string)null);
                 });
 
             modelBuilder.Entity("TrustCabinet.Domain.Entities.VotingSession", b =>
@@ -2969,15 +2967,15 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .HasColumnName("concluded_by_id");
 
                     b.Property<string>("Conclusion")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("conclusion");
+                        .HasColumnType("text")
+                        .HasColumnName("conclusion")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "votes|voting_sessions.conclusion");
 
                     b.Property<string>("ConclusionNote")
                         .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("conclusion_note");
+                        .HasColumnType("text")
+                        .HasColumnName("conclusion_note")
+                        .HasAnnotation("TrustCabinet:EncryptedAtRest", "votes|voting_sessions.conclusion_note");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -4003,13 +4001,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_vote_choices_users_voter_id");
 
-                    b.HasOne("TrustCabinet.Domain.Entities.VotingOption", "VotingOption")
-                        .WithMany("Choices")
-                        .HasForeignKey("VotingOptionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_vote_choices_voting_options_voting_option_id");
-
                     b.HasOne("TrustCabinet.Domain.Entities.VotingSession", "VotingSession")
                         .WithMany("Choices")
                         .HasForeignKey("VotingSessionId")
@@ -4020,8 +4011,6 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Navigation("GuestInvitation");
 
                     b.Navigation("Voter");
-
-                    b.Navigation("VotingOption");
 
                     b.Navigation("VotingSession");
                 });
@@ -4208,11 +4197,6 @@ namespace TrustCabinet.Infrastructure.Migrations
             modelBuilder.Entity("TrustCabinet.Domain.Entities.User", b =>
                 {
                     b.Navigation("Participations");
-                });
-
-            modelBuilder.Entity("TrustCabinet.Domain.Entities.VotingOption", b =>
-                {
-                    b.Navigation("Choices");
                 });
 
             modelBuilder.Entity("TrustCabinet.Domain.Entities.VotingSession", b =>

@@ -180,6 +180,8 @@ jobs:
             git fetch -q origin
             git checkout -q -B $BRANCH $SHA
             grep -q '^LIVEKIT_API_SECRET=.' deploy/.env || echo \"LIVEKIT_API_SECRET=\$(openssl rand -hex 32)\" >> deploy/.env
+            # ADR-0105: sinh một lần, không bao giờ đổi. Không in ra log; người giữ khoá chép nó ra theo deploy/README.md.
+            grep -q '^ENCRYPTION_KEY=.' deploy/.env || { echo \"ENCRYPTION_KEY=\$(openssl rand -base64 32)\" >> deploy/.env; echo '::warning::Vừa sinh ENCRYPTION_KEY trong deploy/.env: chép nó vào trình quản lý mật khẩu ngay (deploy/README.md, Khoá mã hoá dữ liệu)'; }
             if \$changed; then
               docker tag trustcabinet-app:$APP_TAG trustcabinet-app:latest
               $compose run --rm -T app --migrate
@@ -210,6 +212,16 @@ jobs:
           done
           echo "::error::Sau 150 giây: /api/health trả $health (cần 200), /rtc/validate trả $rtc (cần 401 của LiveKit)"
           exit 1
+
+      - name: Mã hoá dữ liệu cũ
+        if: steps.server.outputs.skip != 'true'
+        # ADR-0105: chỉ sau Kiểm tra, vì bản trước không đọc được dữ liệu đã mã hoá. Chạy lần nào cũng được (bỏ qua cái
+        # đã mã hoá) cho tới khi một lần xong hết; chưa xong (mã 3: tệp âm thanh vừa ghi) hay lỗi thì cảnh báo, không đỏ.
+        run: |
+          ssh "$SERVER" "cd ~/TrustCabinet
+            [ -e ~/.trustcabinet-encrypted-at-rest ] && { echo 'Dữ liệu cũ đã mã hoá xong từ trước'; exit 0; }
+            docker compose -f deploy/docker-compose.yml run --rm -T app --encrypt-existing && { touch ~/.trustcabinet-encrypted-at-rest; exit 0; }
+            echo '::warning::Chưa mã hoá xong dữ liệu cũ, lần deploy sau chạy tiếp. Xem deploy/README.md, Khoá mã hoá dữ liệu'"
 
       - name: Dọn image cũ
         if: steps.server.outputs.skip != 'true'

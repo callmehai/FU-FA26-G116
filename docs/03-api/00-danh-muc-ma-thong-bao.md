@@ -536,7 +536,7 @@ hoặc hết hạn cũng là `404` không body.
 | `MSG367` | 409 | `DELETE /api/recordings/{id}/takes/{take}` | Bản ghi chỉ còn một lượt: xoá lượt đó là xoá cả bản ghi, dùng `DELETE /api/recordings/{id}` | `Bản ghi chỉ còn một lượt ghi. Xoá cả bản ghi nếu muốn bỏ lượt này.` | BE |
 | `MSG295` | 403 | `POST …/recordings`, `POST …/recordings/takes`, `POST /api/recordings/{id}/complete`, `DELETE /api/recordings/{id}` | Người trong cuộc họp nhưng không phải Thư ký hiện tại (đóng hộ một lượt mic phòng cũng chỉ Thư ký) | `Chỉ Thư ký cuộc họp được quản lý bản ghi.` | BE |
 | `MSG296` | 200 | `DELETE /api/recordings/{id}` | Đã xoá audio và transcript; dòng bản ghi giữ lại làm bằng chứng. Gọi lại trên bản đã xoá vẫn trả mã này | `Đã xoá bản ghi.` | BE |
-| `MSG297` | 500 | `GET …/recordings`, `GET /api/recordings/{id}/playback`, `GET /api/speech-clips/{id}/playback` | Lỗi database khi đọc | `Không tải được danh sách bản ghi.` | BE |
+| `MSG297` | 500 | `GET …/recordings`, `GET /api/recordings/{id}/playback`, `GET /api/speech-clips/{id}/playback` | Lỗi database khi đọc; với `…/playback` của cuộc họp Mật, cả khi không ghi được `recording.played` (SCRUM-290) | `Không tải được danh sách bản ghi.` | BE |
 | `MSG298` | 503 | `POST …/recordings`, `DELETE /api/recordings/{id}`, các endpoint mic phòng | Lỗi database hoặc đĩa khi lưu; tệp vừa tải lên bị xoá theo, phần mic phòng chưa nhận thì trình duyệt gửi lại | `Không lưu được thay đổi bản ghi. Vui lòng thử lại.` | BE |
 
 ### Gỡ băng — SCRUM-31 (`/api/recordings/{id}/transcript`, `/api/transcript-segments/{id}`)

@@ -86,6 +86,9 @@ App không tự migrate khi khởi động. Khi image app đổi, workflow làm 
 3. **Đổi container** sang image mới, rồi **kiểm tra** `/api/health` (có kiểm database) và LiveKit.
 4. Kiểm tra đỏ hoặc migrate lỗi thì **quay lại**: tag `latest` về image trước, code trên server về commit trước,
    chạy lại. Job vẫn đỏ. Image cũ chỉ bị xoá khi bản mới đã qua kiểm tra.
+5. **Mã hoá dữ liệu cũ** (ADR-0105), chỉ khi bản mới đã qua kiểm tra: `docker compose run --rm app --encrypt-existing`,
+   lần nào cũng chạy cho tới khi một lần xong hết (đánh dấu bằng tệp `~/.trustcabinet-encrypted-at-rest`). Chưa xong thì
+   cảnh báo vàng, không quay lại. Mục *Khoá mã hoá dữ liệu*.
 
 Quay lại chỉ đổi code, **không hoàn tác migration** đã chạy. Code cũ không chạy được trên schema mới thì khôi phục
 database bằng tay (mục *Khôi phục database*).
@@ -200,6 +203,33 @@ do migration mới tạo vẫn còn và lần migrate sau sẽ báo bảng đã 
 cho tới khi nhánh của server đã có bản sửa: deploy lại cùng commit là chạy lại đúng migration đó. Cách được ưu tiên vẫn là
 sửa tiến: một PR mới với migration sửa lỗi.
 
+### Khoá mã hoá dữ liệu
+
+Tài liệu (SeaweedFS), tệp âm thanh (`recordings`) và nội dung biên bản, dự thảo AI, kết quả biểu quyết trong database được mã
+hoá bằng `ENCRYPTION_KEY` trong `deploy/.env` ([ADR-0105](../docs/05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)). Nó chống lộ
+**bản backup, snapshot, volume và bản dump**; nó không chống người có root trên server đang chạy (khoá nằm trong biến môi
+trường của container app).
+
+- **Sinh một lần.** Workflow deploy tự thêm `ENCRYPTION_KEY=$(openssl rand -base64 32)` vào `deploy/.env` nếu chưa có.
+  Dựng server bằng tay thì làm ở §6. Không bao giờ đổi hay xoá dòng này: **đổi khoá là mất mọi dữ liệu đã mã hoá**, app vẫn chạy
+  nhưng biên bản, phiếu, tài liệu và bản ghi cũ báo lỗi khi mở.
+- **Cất giữ, ngay sau lần deploy đầu có dòng này:** `grep ENCRYPTION_KEY ~/TrustCabinet/deploy/.env`, chép vào trình quản lý mật
+  khẩu của nhóm, mục *TrustCabinet app — ENCRYPTION_KEY*, chia sẻ cho **đúng hai người**. Không lưu cạnh bản backup
+  (`~/backups`, snapshot, nơi chép backup ra ngoài), không gửi qua chat hay email. GitHub secret **không** tính là một bản: không
+  đọc lại được.
+- **Khôi phục ở máy khác** (từ snapshot hoặc `pg_dump` + volume): đặt lại đúng `ENCRYPTION_KEY` cũ vào `deploy/.env` trước khi
+  `up -d`. Thiếu khoá thì app không khởi động (log: `Encryption:Key is not set`).
+- **Dữ liệu lưu trước bản mã hoá** vẫn đọc được; bước 5 của deploy mã hoá nó. Chạy tay (dừng giữa chừng và chạy lại được):
+  ```bash
+  cd ~/TrustCabinet
+  docker compose -f deploy/docker-compose.yml run --rm -T app --encrypt-existing; echo "exit $?"
+  ```
+  `exit 0` là xong; `exit 3` là còn tệp âm thanh vừa ghi trong một giờ qua, chạy lại sau; `exit 1` là lỗi, xem log.
+- **Không quay lại được bản trước ADR-0105.** Bản cũ không đọc được dữ liệu đã mã hoá, và migration `EncryptMeetingDataAtRest`
+  đổi cột `vote_choices`, `voting_options` khiến bản cũ lỗi ngay. Bước *Quay lại bản trước* của workflow chỉ cứu được khi lần deploy
+  hỏng là lần deploy bản này mà dữ liệu chưa mã hoá: khi đó khôi phục database từ backup ngay trước lần deploy (mục trên). Đã mã hoá
+  rồi thì chỉ còn sửa tiến.
+
 ### Xoá sạch dữ liệu, seed lại từ đầu
 
 ```bash
@@ -311,6 +341,7 @@ SITE_ADDRESS=trustcabinet.workspace-hub.space
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 SIGNING_KEY=$(openssl rand -hex 32)
 LIVEKIT_API_SECRET=$(openssl rand -hex 32)
+ENCRYPTION_KEY=$(openssl rand -base64 32)
 EOF
 chmod 600 deploy/.env
 docker compose -f deploy/docker-compose.yml build app
@@ -324,6 +355,8 @@ docker compose -f deploy/docker-compose.yml up -d
   (UC-04) chết theo vì link ký bằng khoá suy ra từ nó — Thư ký phải mời lại từng Khách.
 - `LIVEKIT_API_SECRET` — khoá để backend ký vé vào phòng họp. Quên dòng này cũng không sao: workflow
   deploy tự sinh và thêm vào `deploy/.env` nếu chưa có.
+- `ENCRYPTION_KEY` — khoá mã hoá dữ liệu lúc lưu. Workflow cũng tự sinh nếu thiếu, nhưng **phải chép ra trình quản lý mật khẩu
+  ngay** và không bao giờ đổi: mục *Khoá mã hoá dữ liệu*.
 
 Lần đầu build trên server mất 15–20 phút; các lần sau GitHub Actions build hộ. Xong khi `logs caddy`
 có `certificate obtained successfully`. Cuối cùng làm phần **Tự động deploy → Thiết lập một lần**.

@@ -331,6 +331,25 @@ PostgreSQL. Service ghi và đọc trong `IUnitOfWork.ExecuteAsync`; chỉ `Pers
 [ADR-0064](../05-decisions/0064-backend-bon-project-clean-architecture.md), quy chuẩn ở
 [11-quy-chuan-clean-architecture.md](11-quy-chuan-clean-architecture.md).
 
+## Mã hoá lúc lưu (ADR-0105)
+
+Tệp tài liệu trong SeaweedFS, tệp âm thanh trong `Recordings:StorageRoot` và bảy cột nội dung họp và kết quả biểu quyết
+được mã hoá ở tầng ứng dụng ([ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md), SCRUM-291, SCRUM-292). Bản gỡ băng
+không mã hoá.
+
+- **Khoá.** `Encryption:Key`, base64 của 32 byte. Ở Development **không cần đặt**: khoá suy ra từ `Authentication:SigningKey`.
+  Muốn thử đúng như server thì `dotnet user-secrets set "Encryption:Key" "$(openssl rand -base64 32)" --project backend/TrustCabinet.Web`;
+  đổi khoá sau khi đã có dữ liệu là mất dữ liệu đó (xoá database và `App_Data/recordings` để làm lại). Ngoài Development thiếu
+  khoá thì app không khởi động. Test tự đặt một khoá cố định (`tests/TrustCabinet.Web.Tests/TestEncryption.cs`).
+- **Cột mã hoá** lưu `enc:v1:<base64>`: `meeting_summaries.content`, `meeting_minutes.content`, `meeting_minutes.rejection_reason`,
+  `voting_sessions.conclusion`, `voting_sessions.conclusion_note`, `voting_options.ballot_count`, `vote_choices.voting_option`.
+  Xem bằng DBeaver chỉ thấy bản mã; đọc qua app. Không viết `WHERE`, `ORDER BY` hay `SUM` lên các cột này: database chỉ thấy bản mã.
+  Cột mới cần mã hoá thì cấu hình bằng `.IsEncryptedAtRest(...)` và thêm vào danh sách trong `DatabaseModelTests`.
+- **Tệp** bắt đầu bằng dấu `89 54 43 45 4E 43 0D 0A` (`\x89TCENC\r\n`). Mở tệp âm thanh trên đĩa bằng trình phát sẽ không nghe được;
+  nghe qua app.
+- **Dữ liệu cũ** (lưu trước bản này, không có tiền tố hay dấu nhận dạng) vẫn đọc được.
+  `dotnet run --project backend/TrustCabinet.Web -- --encrypt-existing` mã hoá nó một lần; chạy lại được, cái đã mã hoá thì bỏ qua.
+
 ## Dọn dữ liệu định kỳ
 
 [ADR-0067](../05-decisions/0067-don-du-lieu-dinh-ky.md) — `DataRetentionWorker` chạy lúc khởi động rồi mỗi `Retention:IntervalMinutes` phút. Không cần
