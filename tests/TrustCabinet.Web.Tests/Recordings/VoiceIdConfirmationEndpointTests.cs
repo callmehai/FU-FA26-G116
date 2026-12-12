@@ -11,8 +11,8 @@ using TrustCabinet.Domain.VoiceId;
 namespace TrustCabinet.Web.Tests.Recordings;
 
 /// <summary>
-/// ADR-0107 (PO 12/12/2026) — a consent a collector recorded for a person who never had one is provisional: only the
-/// person confirms or refuses it, on <c>/api/me/voice/confirmation</c>; unanswered for 30 days it lapses, and every sample
+/// ADR-0107 (PO 12/12/2026) — a consent a collector recorded for a person who never had one is provisional (used straight
+/// away since ADR-0110, but deleted unless confirmed): only the person confirms or refuses it, on <c>/api/me/voice/confirmation</c>; unanswered for 30 days it lapses, and every sample
 /// is deleted 6 months after it was recorded, with a warning 14 days before. On PostgreSQL, through the real repository.
 /// </summary>
 public sealed class VoiceIdConfirmationEndpointTests(RecordingFixture fixture) : IClassFixture<RecordingFixture>

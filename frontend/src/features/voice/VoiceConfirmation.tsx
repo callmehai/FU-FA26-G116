@@ -79,7 +79,7 @@ export function VoiceConfirmationDialog({
       <p className="dialog-text">
         {who} đã thu {confirmation.sampleCount} giọng mẫu của bạn và đồng ý điều khoản thay bạn.
         {confirmation.confirmBy &&
-          ` Giọng mẫu chưa được dùng cho tới khi bạn xác nhận; quá ngày ${formatDate(confirmation.confirmBy)} thì tự xoá.`}
+          ` Giọng mẫu đã được dùng để nhận giọng; quá ngày ${formatDate(confirmation.confirmBy)} chưa xác nhận thì tự xoá.`}
       </p>
       <VoiceNotice
         purpose={confirmation.purpose}
