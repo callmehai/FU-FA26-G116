@@ -30,6 +30,7 @@ ACRONYMS = [
     ("API", "Application Programming Interface"),
     ("ASR", "Automatic Speech Recognition - converts speech to text"),
     ("BA", "Business Analyst"),
+    ("BF", "Business Flow - the five main flows BF-01 to BF-05 (Chapter 3, section 1.2)"),
     ("BR", "Business Rule"),
     ("Chair", "The person who presides over a meeting, starts and ends it, and approves its minutes"),
     ("Diarization", "Splitting a recording into segments by speaker (\"Speaker 1, 2, 3...\")"),
@@ -257,7 +258,7 @@ def fill_ch1(r: Report):
             ("Formal minutes, approval and issue", "Recaps", "Summaries", "Docs", "Manual", "Yes (approved & issued)"),
             ("Task / action-item tracking", "Notes only", "Via integrations", "Yes", "Asana", "No (out of scope)"),
             ("Cost model", "Subscription", "Subscription", "Subscription", "Multiple subscriptions", "Hosting only"),
-        ], [1.5, 0.85, 0.9, 0.85, 1.05, 1.15], size=9),
+        ], [1.5, 0.85, 0.9, 0.85, 1.05, 1.15], size=10),
         r.text("Summary: Existing meeting-intelligence and productivity products address capture, summaries, "
                "collaboration and task follow-up, while document-governance platforms emphasize approvals and "
                "access control. TrustCabinet combines meeting preparation and approval, a browser-based meeting "

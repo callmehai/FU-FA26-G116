@@ -6,8 +6,8 @@
   "environment": "1. TrustCabinet test server (Staging build of app) or local build of the same commit. Round 1 (23-24/11/2026): QA runner on a local build of app 6baba24f (+docs); hand runs on the app server — 23/11 daytime Staging app e7dc0e7a (deployed 04:12Z, Deployments 7990246591), 24/11 Staging app 1acb600a (deployed 09:00Z, Deployments 8023165204); changed on app since: room mic takes of 30 minutes (ADR-0080), transcription progress bar (#504)\n2. Database: PostgreSQL 17\n3. LiveKit server, speech worker, local language model for the AI steps\n4. Google Chrome (latest) and Microsoft Edge on desktop; Chrome on an Android phone (390px)\n5. Mailbox the tester can read for invitation and notification emails",
   "cover": {
     "creator": "Nguyễn Trường Huy",
-    "issueDate": "2026-12-07",
-    "version": "1.3",
+    "issueDate": "2026-12-12",
+    "version": "1.4",
     "changes": [
       {
         "date": "22/11/2026",
@@ -40,6 +40,14 @@
         "type": "M",
         "description": "Round 2 on app 65a059e6 for SYS_WF04_TC07, SYS_WF04_TC08 (confirmation tick added) and SYS_WF05_TC03, all Passed; WorkFlow4 Report 5.2 cross-references matched to the cases they check.",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "12/12/2026",
+        "version": "1.4",
+        "item": "WorkFlow8",
+        "type": "M",
+        "description": "WorkFlow8 traced to BF-05 (Meeting Document Sharing & Review), the flow added to Report 3 on 28/11/2026; the ten workflows cover BF-01 to BF-05. No case or result changed.",
+        "reference": "Report 3 Software Requirement Specification"
       }
     ]
   },
@@ -161,7 +169,7 @@
       "id": "WF-08",
       "sheet": "WorkFlow8",
       "name": "Documents Across the Meeting",
-      "bf": "BF-02",
+      "bf": "BF-05",
       "description": "A user uploads to the personal library, attaches the file to a meeting, participants comment, and sensitivity limits who can see the file.",
       "precondition": "Organizer and two members; a PDF and a DOCX file; one Secret (Mật) meeting",
       "groups": [

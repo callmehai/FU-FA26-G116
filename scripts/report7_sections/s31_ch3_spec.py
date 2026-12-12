@@ -237,7 +237,7 @@ def shade(cell, fill):
     cell._tc.get_or_add_tcPr().append(shd)
 
 
-def put(cell, lines, size=9, bold=False):
+def put(cell, lines, size=10, bold=False):
     cell.text = ""
     first = True
     for ln in lines:
@@ -275,7 +275,7 @@ def uc_table(r: Report, src: Table):
     return el
 
 
-def simple_table(r: Report, header, rows, widths, size=9.5):
+def simple_table(r: Report, header, rows, widths, size=10):
     return r.table(header, rows, widths_in=widths, size=size)
 
 
@@ -340,7 +340,7 @@ def sec_screens(r: Report, d3: R3Doc):
             c = unique_cells(row)
             rows.append([scrub(cell_text(c[0])), clip(cell_text(c[1]), 400)])
         els.append(r.text("Main components:", bold=True))
-        els.append(r.table(["Component", "Description"], rows, widths_in=[1.7, 4.6], size=9.5))
+        els.append(r.table(["Component", "Description"], rows, widths_in=[1.7, 4.6], size=10))
         els.append(r.new_para("", size=4))
     r.replace_until(h3, h4, els)
 
@@ -415,7 +415,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                                                    "Concurrent users", "Online meeting room capacity",
                                                    "Report generation and export",
                                                    "Speaker recognition and transcript clean-up"])],
-                widths_in=[1.4, 3.1, 1.8], size=9.5),
+                widths_in=[1.4, 3.1, 1.8], size=10),
         r.heading("4.2.2 Security", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.3 Security", ["Authentication required", "Password policy and protection",
@@ -427,7 +427,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                                               "Personal data protection and recording consent (Law 91/2025/QH15, Decree 356/2025/ND-CP)",
                                               "Integrity of issued minutes, vote conclusions and stored documents",
                                               "Upload safety"]),
-                widths_in=W2, size=9.5),
+                widths_in=W2, size=10),
         r.heading("4.2.3 Usability", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.1 Usability", ["Learnability and training time", "Vietnamese user interface",
@@ -435,14 +435,14 @@ def sec_nfr(r: Report, d3: R3Doc):
                                                "Accessibility basics", "Clear error messages with codes",
                                                "Confirmation of destructive and irreversible actions",
                                                "Feedback on long-running operations"]),
-                widths_in=W2, size=9.5),
+                widths_in=W2, size=10),
         r.heading("4.2.4 Reliability and Availability", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.4 Reliability", ["No loss of committed data", "Reliable asynchronous delivery",
                                                  "Recoverable AI processing", "Defect target"])
                 + nfr_rows(d3, "2.5 Availability", ["Service availability", "Recovery time and data loss",
                                                     "Graceful degradation", "Health monitoring"]),
-                widths_in=W2, size=9.5),
+                widths_in=W2, size=10),
         r.heading("4.2.5 Maintainability, Portability and Compliance", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.6 Maintainability", ["Layered, replaceable design", "Code quality and test coverage",
@@ -452,7 +452,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                                                                    "Single deployable application",
                                                                    "Environment independence"])
                 + nfr_rows(d3, "2.8 Compliance", ["Personal data protection", "Issued minutes and records", "Licensing"]),
-                widths_in=W2, size=9.5),
+                widths_in=W2, size=10),
     ]
     r.replace_until(h4, h5, els)
 
@@ -495,12 +495,12 @@ def sec_appendix(r: Report, d3: R3Doc):
         r.text(f"{len(BRS)} representative cross-cutting rules are listed below covering access, authentication, "
                "meeting and minutes lifecycles, guests, documents, recordings and audit logging."),
         r.table(["BR-ID", "Rule Statement"], br_rows,
-                widths_in=[0.8, 5.5], size=9),
+                widths_in=[0.8, 5.5], size=10),
         r.heading("5.2 System Messages", 3),
         r.text(f"{len(MSGS)} representative messages are listed below. Every message has one global code MSGnn "
                "with a fixed meaning across the system."),
         r.table(["#", "Message code", "Message Type", "Context", "Content"], msg_rows,
-                widths_in=[0.3, 0.8, 1.0, 1.7, 2.5], size=9),
+                widths_in=[0.3, 0.8, 1.0, 1.7, 2.5], size=10),
         r.heading("5.3 Other Requirements", 3),
         r.table(["Topic", "Requirement"], [
             ["Recording notice and retention",
@@ -518,7 +518,7 @@ def sec_appendix(r: Report, d3: R3Doc):
             ["Language and locale", "Vietnamese only in this version; dd/MM/yyyy dates, 24-hour time, Vietnam time (UTC+7)."],
             ["Retired rules", "A retired business rule or message code stays in the catalogue marked as retired and "
              "its number is never reused."],
-        ], widths_in=[1.6, 4.7], size=9.5),
+        ], widths_in=[1.6, 4.7], size=10),
     ]
     r.replace_until(h5, ch4, els)
 

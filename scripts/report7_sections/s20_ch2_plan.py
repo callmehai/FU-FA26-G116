@@ -38,7 +38,7 @@ def objectives(r: Report):
                 ["9", "Unit Test Code Coverage", "%", "70", "72", "Line coverage measured on core backend business logic."],
             ],
             widths_in=[0.35, 1.35, 0.7, 0.65, 0.6, 2.65],
-            size=9.5,
+            size=10,
         ),
     ]
     r.replace_section(h, els)
@@ -205,7 +205,7 @@ def schedule(r: Report):
         r.text("Table 2.1 summarizes planned versus actual milestones across the fifteen-week capstone schedule "
                "(W1 = 07/09/2026)."),
         r.table(["Milestone", "Planned", "Actual", "Evidence / note", "Owner(s)"], rows,
-                widths_in=[1.6, 0.85, 0.65, 2.35, 0.85], size=9),
+                widths_in=[1.6, 0.85, 0.65, 2.35, 0.85], size=10),
     ]
     r.replace_section(h, els)
 
@@ -236,7 +236,7 @@ def risks(r: Report):
         r.text("Risks are reviewed at the end of every iteration. Probability and impact are re-assessed based "
                "on observed progress, and materialized risks are converted into tracked issues."),
         r.table(["#", "Risk", "Prob / Impact", "Mitigation", "Outcome"], rows,
-                widths_in=[0.45, 1.65, 0.7, 1.9, 1.6], size=9),
+                widths_in=[0.45, 1.65, 0.7, 1.9, 1.6], size=10),
     ]
     r.replace_section(h, els)
 
@@ -283,7 +283,7 @@ def raci(r: Report):
                "Nguyen Truong Huy (Test Lead, QA). The Supervisor (Nguyen Quang Hung) and the Product Owner "
                "(Dinh Van Toi) sit outside the chart.",
                italic=True),
-        r.table(["Area", "Work package"] + M, rows, widths_in=[1.0, 2.5, 0.55, 0.65, 0.55, 0.55, 0.5], size=9),
+        r.table(["Area", "Work package"] + M, rows, widths_in=[1.0, 2.5, 0.55, 0.65, 0.55, 0.55, 0.5], size=10),
     ]
     r.replace_section(h, els)
     ch3 = r.find_heading("Chapter 3 - Requirements Analysis")

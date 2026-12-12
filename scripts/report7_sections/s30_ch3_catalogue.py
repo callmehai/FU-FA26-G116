@@ -157,7 +157,7 @@ def _num_key(s: str):
     return (int(parts.group(1)), int(parts.group(2)), parts.group(3))
 
 
-def tbl(r: Report, header, rows, widths, size=9):
+def tbl(r: Report, header, rows, widths, size=10):
     """r.table with the column widths also written to the grid and a fixed layout, so Word and LibreOffice honour them."""
     el = r.table(header, rows, widths, size)
     grid = el.find(qn("w:tblGrid"))
@@ -192,7 +192,7 @@ def fill(r: Report):
     drop_instructions(r, h)
     sec = r.section(h)
     anchor = next((e for e in sec if _text(e).strip() == "Entity Purposes"), None)
-    els = [tbl(r, ["Entity", "Purpose"], entities, [1.6, 4.7], size=9.5)]
+    els = [tbl(r, ["Entity", "Purpose"], entities, [1.6, 4.7], size=10)]
     if anchor is None:
         anchor = sec[-1]
         els.insert(0, r.text("Entity Purposes", bold=True))
@@ -214,7 +214,7 @@ def fill(r: Report):
     r.replace_section(h, [
         r.text(f"The system defines {len(rows)} top-level use cases across 15 features (FE-01 to FE-15). "
                "Sub-use cases (e.g., UC-06a, UC-11a, UC-80a–e) are grouped under their parent use case."),
-        tbl(r, ["ID", "Use Case", "Feature", "Description"], rows, [0.55, 1.65, 1.35, 2.75], size=9),
+        tbl(r, ["ID", "Use Case", "Feature", "Description"], rows, [0.55, 1.65, 1.35, 2.75], size=10),
     ])
 
     # 1.5 overview
@@ -245,7 +245,7 @@ def fill(r: Report):
         rows.append((num, name, f"{code} {FEATURES[code]}", desc))
     rows.sort(key=lambda x: _num_key(x[0]))
     h = r.find_heading("b. Descriptions")
-    r.replace_section(h, [tbl(r, ["#", "Screen Name", "Feature", "Description"], rows, [0.4, 1.5, 1.5, 2.9], size=9)])
+    r.replace_section(h, [tbl(r, ["#", "Screen Name", "Feature", "Description"], rows, [0.4, 1.5, 1.5, 2.9], size=10)])
 
     # 1.5.2 external services
     h = r.find_heading("1.5.2 External API Inventory")
