@@ -54,6 +54,8 @@ Trên server test:
 
 ## Kết quả 12/12/2026 (server 4 vCPU, 8 GB)
 
+Bản HTML để đọc nhanh: [ket-qua-2026-12-12.html](ket-qua-2026-12-12.html) (tải về rồi mở bằng trình duyệt).
+
 Hội đồng hỏi: server chịu được bao nhiêu cuộc họp trực tuyến cùng lúc, mỗi cuộc 5–8 người, và bao nhiêu người chia sẻ
 màn hình cùng lúc. Đo trên server test Lightsail 4 vCPU, 8 GB, commit `26280b6a`, LiveKit `v1.13.7`, LiveKit CLI
 `3.0.1`. App, PostgreSQL và máy chuyển chữ vẫn chạy nhưng không có ai họp thật; máy chuyển chữ rảnh trong lúc đo.
