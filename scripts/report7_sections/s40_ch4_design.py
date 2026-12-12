@@ -8,13 +8,17 @@ backend/appsettings.json and the authentication code.
 
 from __future__ import annotations
 
+import re
+import sys
+
+import docx
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
-from report7_lib import DOCS, Report, _text
+from report7_lib import DOCS, Report, _style, _text, is_heading
 
 W = 6.3
 
-DEPLOY_ARCH = DOCS / "16-architecture-diagram" / "trien-khai-vat-ly.png"
 CLASS_FE04 = DOCS / "07-classdiagram" / "feature-04-meeting-management-class-diagram.drawio.png"
 CLASS_FE07 = DOCS / "07-classdiagram" / "feature-07-document-management-class-diagram.drawio.png"
 CLASS_FE08 = DOCS / "07-classdiagram" / "feature-08-online-meeting-room-class-diagram.drawio.png"
@@ -29,11 +33,7 @@ SEQ_UC58 = DOCS / "06-sequencediagram" / "transcription-voice-id" / "UC58_Genera
 SEQ_UC65 = DOCS / "06-sequencediagram" / "voting-management" / "UC65_CastVote.png"
 SEQ_UC72 = DOCS / "06-sequencediagram" / "minutes-management" / "UC72_SubmitMeetingMinutesForApproval.png"
 SEQ_UC73 = DOCS / "06-sequencediagram" / "minutes-management" / "UC73_ApproveAndIssueMeetingMinutes.png"
-SM_MEETING = DOCS / "10-statemachine" / "SM-01_Meeting.png"
-SM_AGENDA = DOCS / "10-statemachine" / "SM-02_Agenda.png"
-SM_VOTING = DOCS / "10-statemachine" / "SM-08_Voting.png"
-SM_SUMMARY = DOCS / "10-statemachine" / "SM-12_MeetingSummary.png"
-SM_MINUTES = DOCS / "10-statemachine" / "SM-13_Minutes.png"
+R4 = DOCS / "08-reports" / "source" / "Report-4_Software Design Specification.docx"
 
 
 def _keep_figures(r: Report, h):
@@ -107,8 +107,8 @@ def fill_architecture(r: Report):
                  "delivery webhook."),
             ],
             [0.8, 1.9, 3.6]),
-        r.text("Physical deployment on the staging server (Docker Compose behind Caddy, with Tailscale link to the team's speech/AI host):", bold=True),
-        *r.figure(4, DEPLOY_ARCH, "Physical Deployment Architecture of TrustCabinet (staging server and AI/speech nodes)"),
+        # Report 7 keeps the deployment short; the physical deployment diagram stays in Report 4 only
+        r.text("The physical deployment (server, containers and network links) is described in Report 4, Figure I.1.2."),
     ]
     _append(r, anchor, els)
 
@@ -149,119 +149,69 @@ def fill_intro(r: Report):
     r.replace_section(h, els)
 
 
+# Tables whose columns Report 7 prints in full: the core business records. Join, technical and supporting tables
+# are listed by name with a pointer to Report 4 section 3, which keeps the full data dictionary (page budget).
+CORE_TABLES = [
+    "User", "Role", "Meeting", "MeetingParticipant", "MeetingGuestInvitation", "AgendaItem",
+    "VotingSession", "VotingOption", "VoteReceipt", "Document", "MeetingDocument", "DocumentComment",
+    "Recording", "Transcript", "TranscriptSegment", "MeetingSummary", "MeetingMinutes", "Notification",
+]
+
+
+def _dictionary_table(r: Report, rows):
+    widths = [0.35, 1.35, 0.75, 0.45, 0.75, 2.65]
+    el = r.table(rows[0], rows[1:], widths, size=10)
+    # fixed grid so Word keeps the description column wide instead of autofitting it narrow
+    for col, w in zip(el.find(qn("w:tblGrid")).findall(qn("w:gridCol")), widths):
+        col.set(qn("w:w"), str(int(w * 1440)))
+    pr = el.find(qn("w:tblPr"))
+    for old in pr.findall(qn("w:tblLayout")):
+        pr.remove(old)
+    lay = OxmlElement("w:tblLayout")
+    lay.set(qn("w:type"), "fixed")
+    pr.append(lay)
+    return el
+
+
+def _data_dictionary(r: Report):
+    """Report 4 section 3 in its own format (No, Field, Data Type, Key, Nullable, Description) for the core tables,
+    numbered 2.x here, then one line naming the other tables and pointing to Report 4."""
+    d4 = docx.Document(str(R4))
+    kids = list(d4.element.body.iterchildren())
+    start = next(i for i, e in enumerate(kids) if _text(e).strip().startswith("Figure I.3"))
+    tables, name = {}, None
+    for e in kids[start + 1:]:
+        style = _style(e).lower()
+        if e.tag == qn("w:p") and style in ("heading1", "heading2"):
+            break
+        if e.tag == qn("w:p") and style == "heading3":
+            name = re.sub(r"^\d+(\.\d+)*\.?\s*", "", _text(e).strip())
+        elif e.tag == qn("w:tbl") and name:
+            tables[name] = [[_text(tc).strip() for tc in tr.findall(qn("w:tc"))] for tr in e.findall(qn("w:tr"))]
+    missing = [t for t in CORE_TABLES if t not in tables]
+    if missing:
+        sys.exit(f"Report 4 data dictionary lacks {missing}")
+    others = [t for t in tables if t not in CORE_TABLES]
+    out = []
+    for n, t in enumerate(CORE_TABLES, 1):
+        out += [r.heading(f"2.{n} {t}", 3), _dictionary_table(r, tables[t])]
+    out += [r.heading(f"2.{len(CORE_TABLES) + 1} Other Tables", 3),
+            r.text(f"The other {len(others)} tables are join, technical and supporting tables: " + ", ".join(others)
+                   + ". Their columns are listed in full in Report 4, section 3 (Database Design).")]
+    return out
+
+
 def fill_database(r: Report):
     h = r.find_heading("2. Database Design")
+    # a previous run left the 2.x table headings: clear them with their tables, keep the ERD and its caption
+    kids = r.children()
+    i = kids.index(h) + 1
+    while i < len(kids) and not (is_heading(kids[i]) and _style(kids[i]).lower() in ("heading1", "heading2")):
+        if is_heading(kids[i]):
+            r.body.remove(kids[i])
+        i += 1
     anchor = _keep_figures(r, h)
-    els = [
-        r.text("The database is PostgreSQL 17 through EF Core 10, code-first: the model is C# code and the schema comes "
-               "from migrations; nobody edits the schema by hand. The schema has 41 tables: 35 business entities, four join tables "
-               "(MeetingDocumentAgendaItem, VoteEligibleVoter, VoteDocument, DocumentReadConfirmation) and two technical tables, "
-               "GuestVerificationChallenge (guest one-time codes) and MeetingInvitationDispatch (the outgoing invitation queue). "
-               "Figure 4.8 draws 40 of them; the invitation queue is technical and left out of the diagram. "
-               "The tables below state the conventions that apply across the model and summarize each core table group."),
-        r.text("General conventions", bold=True),
-        r.table(
-            ["Convention", "Decision and reason"],
-            [
-                ("Keys", "Guid.CreateVersion7(): time-ordered, so inserts stay index-friendly and ids need no round trip."),
-                ("Enums", "Stored as strings, readable in the database and safe against reordering of the enum."),
-                ("Users", "Deactivated, never deleted, so historical records stay attributable."),
-                ("E-mail", "citext column with a unique index: case-insensitive sign-in without lower-casing in queries."),
-                ("Concurrency and uniqueness", "Rules the application depends on are enforced by the database: filtered unique "
-                 "indexes (one Chair per meeting, one open vote per meeting, one open speaking request per person) and "
-                 "check constraints (exactly one of member or guest on votes, comments and speech clips)."),
-                ("Evidence", "MeetingStatusHistory and the audit log are append-only: the application never updates or deletes a row."),
-                ("Migrations", "A migration that reached the main branch is immutable and corrected by a new one. "
-                 "Outside Development the app never migrates at start-up; the deploy runs TrustCabinet.Web.dll --migrate "
-                 "after a pg_dump backup."),
-            ],
-            [1.6, 4.7]),
-        r.text("Core tables in detail (14 groups)", bold=True),
-        r.table(
-            ["Table(s)", "Purpose, key columns and integrity rules"],
-            [
-                ("users, roles, role_capabilities",
-                 "Access. User: FullName, Email (citext, unique, case-insensitive sign-in), PasswordHash "
-                 "(nullable for Google-only accounts), RoleId, IsActive. Users are deactivated, never deleted. "
-                 "Roles are data; three built-in roles have fixed ids; capabilities are checked per "
-                 "request, not stored on the token beyond claims."),
-                ("meetings",
-                 "One row per meeting: Title, Status (Draft..Cancelled), Sensitivity, Mode, Location, "
-                 "OnlineLink, PlannedStartTime/PlannedEndTime, ActualStartedAt/ActualEndedAt, cancellation fields, "
-                 "CreatedById, AssignedApproverId."),
-                ("meeting_status_history",
-                 "Append-only lifecycle evidence: MeetingId, Action, FromStatus/ToStatus, ActorId (null = system), "
-                 "Reason (required on reject/cancel), OccurredAt. Never updated or deleted."),
-                ("meeting_participants, meeting_guest_invitations (+ guest_sessions)",
-                 "Two rosters. Participants: MeetingId, UserId, Role (Chair/Secretary/Member), "
-                 "Response vs Attendance (separate questions), AssignmentStatus Current/Removed with "
-                 "RemovedAt/By (history kept); filtered unique index keeps one Chair per meeting. Guests have no "
-                 "User/role: InvitedName, Email, SensitivityAtInvitation, Response, RevokedAt/By, self-declared "
-                 "name/job title. A verified guest holds one GuestSession row (12 h, per device, revoked on "
-                 "sign-out or invitation revoke); invitations store no token (HMAC-derived link)."),
-                ("agenda_items",
-                 "MeetingId, Position, Title, Description, Status (Pending/InProgress/Done), presenter as member "
-                 "(PresenterId) or guest (PresenterGuestInvitationId, never both), Conclusion + ConclusionUpdatedBy/At "
-                 "(max 2,000 chars), ActualStartedAt/EndedAt."),
-                ("stored_files, documents, folders",
-                 "Immutable file objects + personal library. StoredFile: StorageKey (SeaweedFS S3 object), OriginalFileName, "
-                 "ContentType (from content, PDF/DOCX/XLSX), ByteSize, ContentSha256, PageCount (PDF only), UploadedById/At, "
-                 "PurgedAt. Document: OwnerId, FolderId (null = library root), StoredFileId, FileName. Folder: OwnerId, "
-                 "ParentId (max 5 levels), MeetingId for auto-created upload folders. No versioning; "
-                 "an orphan-file job purges unreferenced objects; total system quota 250 GB."),
-                ("meeting_documents (+ meeting_document_agenda_items), document_comments",
-                 "Meeting's view of files. MeetingDocument: MeetingId, StoredFileId, DocumentId (nullable source row, "
-                 "SetNull), FileName, AddedBy/At, RemovedAt/By (soft remove); unique (MeetingId, StoredFileId) while "
-                 "active. Join table links one file to many agenda items. DocumentComment: MeetingDocumentId, exactly "
-                 "one of AuthorId (member) / GuestInvitationId, PageNumber, Body, IsResolved; one reply level (BR-317)."),
-                ("voting_sessions, voting_options (+ vote_eligible_voters, vote_documents)",
-                 "One vote per meeting, open only while InProgress. Session: Title, IsAnonymous, "
-                 "EligibleRoles (Chair/Secretary/Member/Guest), Status (Draft/Open/Closed), OpenedAt/ClosedAt, "
-                 "EligibleCount frozen at open, Conclusion (Passed/NotPassed/Deferred) + ConcludedBy/At. Option: "
-                 "Position, Label, BallotCount tally (stored encrypted, like Conclusion and its note). Filtered unique index allows one Open vote per meeting. "
-                 "Eligible voters and attached documents are frozen when the vote opens."),
-                ("vote_receipts, vote_choices (+ document_read_confirmations)",
-                 "Ballots. Receipt: exactly one of VoterId/GuestInvitationId, unique per session (one person, one "
-                 "vote, enforced by the database). Choice rows exist only for public ballots; secret ballots live "
-                 "only in VotingOption.BallotCount, so no row links voter to choice. The chosen "
-                 "option is stored encrypted and bound to the vote and the voter, so it is not a foreign key. Read confirmations (UC-74) bind "
-                 "a reader to a meeting document, independent of any vote."),
-                ("recordings",
-                 "Secretary-uploaded audio: MeetingId, UploadedById, Source (BrowserCapture/Upload/CallRoom/Combined), "
-                 "Status, StoragePath on a server volume, DurationMs, ConsentObtainedAt + ConsentPurpose (required "
-                 "before recording), RetainUntil/DeletedAt for the retention purge. Audio files are encrypted. Personal data: erased after retention."),
-                ("transcripts, transcript_segments, transcript_speakers (+ speech_clips)",
-                 "Transcript: one per recording (RecordingId unique), Status, Provider, Language, ProgressPercent, "
-                 "ErrorMessage. Segment: Position, StartMs/EndMs, Text, WordStartsMs/WordConfidence arrays (per-word "
-                 "timing and confidence, nulled when the Secretary edits the text), SpeakerLabel, EditedById, "
-                 "SpeakerAssignedBy/At (Secretary stays the decision maker). Speaker: Label, SpeechMs, machine "
-                 "suggestion (SuggestedUserId + score) apart from assignment (AssignedUserId or AssignedGuestId). "
-                 "SpeechClip: one spoken sentence with its audio for replay, exactly one of SpeakerId/GuestInvitationId."),
-                ("meeting_minutes",
-                 "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML, stored encrypted), Status "
-                 "(Draft/WaitingApproval/Rejected/Issued/Superseded), SubmittedBy/At, ApprovedBy/At, IssuedAt, "
-                 "RejectionReason (max 2,000), ReturnedBy/At, SupersedesId (correction points at the replaced "
-                 "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision; the Chair may "
-                 "issue a revision nobody submitted once the meeting has ended."),
-                ("meeting_summaries",
-                 "AI draft loop. MeetingSummary: one row per meeting doubling as the job queue "
-                 "(RequestedBy/At, Status Queued/Running/Ready/Failed, ErrorMessage, GeneratedAt), Content (JSON of "
-                 "the three fixed sections, stored encrypted), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's "
-                 "self-hosted AI server."),
-                ("notifications, email_messages",
-                 "Notifications: UserId (exactly one owner), MeetingId (nullable context), TargetType/TargetId "
-                 "(API builds the action URL; routes are not stored), ReadAt (null = unread), DeduplicationKey "
-                 "(unique, e.g. meeting-starting-soon), PushedAt (worker push state). EmailMessage: outbox with "
-                 "DeduplicationKey per send event, Status/AttemptCount, provider message id and webhook delivery "
-                 "state; sending never blocks a request."),
-                ("audit_log_entries (+ call_sessions, call_participants, calendar_shares)",
-                 "AuditLogEntry: append-only business evidence (ActorId nullable, Action, ObjectType/ObjectId, "
-                 "IpAddress, Details JSON, OccurredAt). Minor tables in one line: call_sessions/call_participants "
-                 "(one open stint per person, member = UserId xor guest = GuestSessionId), calendar_shares "
-                 "(owner, viewer, level, date range, status; busy times computed at read, never stored)."),
-            ],
-            [1.9, 4.4]),
-    ]
+    els = _data_dictionary(r)  # ERD then one table per entity, as in Report 4
     _append(r, anchor, els)
 
 
@@ -274,7 +224,7 @@ def fill_functional(r: Report):
                "the Secretary (or Chair) drafts the minutes from the meeting records, the Chair approves and issues them, "
                "and an issued revision is never edited \u2014 a correction is a new revision. It is the feature that closes "
                "the meeting loop: TrustCabinet stops at the approved minutes. Below are the representative class and "
-               "sequence diagrams, three core state machine diagrams, and the key design decisions."),
+               "sequence diagrams and the key design decisions."),
         H("3.1 Class Diagram", 3),
         r.text("Representative class diagrams covering the main domains: Meeting Management (FE-04), Document Management (FE-07), "
                "Online Meeting Room (FE-08), Transcription & Voice ID (FE-10), Voting (FE-11) and Meeting Minutes (FE-12)."),
@@ -329,7 +279,7 @@ def fill_functional(r: Report):
                  "only the allow-listed HTML.", "Stays Draft (or Rejected); only Draft or Rejected revisions are editable."),
                 ("4. Submit (UC-72)", "Secretary sends the revision to the Chair; the Chair is notified.",
                  "Draft/Rejected becomes WaitingApproval; SubmittedBy/At recorded."),
-                ("5a. Approve and issue (UC-73)", "Once the meeting has ended, the Chair approves the latest revision, submitted or not; "
+                ("5a. Approve and issue (UC-73)", "Chair issues the revision any time after the meeting has ended, submitted by the Secretary or not; "
                  "earlier issued revisions become Superseded; readers are notified in-app and by email and the issue is audited (BR-010).",
                  "Becomes Issued immediately; IssuedAt and ApprovedBy/At recorded; content locked."),
                 ("5b. Return (UC-74)", "Chair returns the revision with a reason; the Secretary is notified.",
@@ -340,21 +290,14 @@ def fill_functional(r: Report):
             [1.2, 2.9, 2.2]),
         r.text("Key design decisions", bold=True),
         *r.bullets([
-            "One approver: only the Chair issues or returns. The Secretary may submit, but the Chair may issue at any time after the meeting has ended, submitted or not.",
+            "One approver: only the Chair issues or returns. Once the meeting has ended the Chair may issue a Draft, Rejected "
+            "or submitted revision, whether or not the Secretary has sent it.",
             "Issued text is immutable: a correction is a new revision with SupersedesId, so what was issued at the time "
             "survives as evidence (BR-138).",
             "Draft confidentiality: until issued, a revision is visible only to the Chair and the Secretary (BR-131, BR-139).",
             "Notifications are part of the transaction: the state change and the bell notification are saved in one unit of work.",
             "Export (Word/PDF) renders the locked issued content through MinutesRenderer; Internal downloads are audited and Secret downloads are blocked (BR-010, BR-132).",
         ]),
-        H("3.3 Key State Machine Diagrams", 3),
-        r.text("Five core business lifecycles govern the system end to end: Meeting, "
-               "Agenda Item, in-meeting Voting, AI Meeting Summary, and Meeting Minutes revisions."),
-        *r.figure(4, SM_MEETING, "State Machine Diagram of Meeting Lifecycle (SM-01)"),
-        *r.figure(4, SM_AGENDA, "State Machine Diagram of Agenda Item Lifecycle (SM-02)"),
-        *r.figure(4, SM_VOTING, "State Machine Diagram of Voting Lifecycle (SM-08)"),
-        *r.figure(4, SM_SUMMARY, "State Machine Diagram of AI Meeting Summary Lifecycle (SM-12)"),
-        *r.figure(4, SM_MINUTES, "State Machine Diagram of Meeting Minutes Lifecycle (SM-13)"),
     ]
     r.replace_until(h, end, els)
 
@@ -433,15 +376,16 @@ def fill_nfr(r: Report):
                  "the ciphertext to the person, the sample and the model, so a copied value cannot be moved to another row. "
                  "Sample audio is encrypted the same way. Stored nowhere else.", "Between the back-end and the speech worker only; the worker stores nothing."),
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
-                 "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account ends "
-                 "Voice ID. Recordings and speech clips are erased after the retention period.", "-"),
+                 "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account, or "
+                 "leaving an on-behalf consent unconfirmed for 30 days, ends Voice ID the same way. Voice samples are "
+                 "deleted after 6 months. Recordings and speech clips are erased after the retention period.", "-"),
                 ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX). "
                  "Encrypted with AES-256-GCM before they are written to the store.", "Streamed through the API after the access check. "
                  "Secret documents are view-only and sent as a watermarked copy; Internal downloads are audited."),
                 ("Recordings", "Audio and lightweight MP3 playback copies on a server volume, encrypted with AES-256-CTR, which allows "
                  "seeking. Transcripts are not encrypted, because they are searched and corrected sentence by sentence.",
                  "WebRTC (DTLS-SRTP) between browser and LiveKit; playback through a signed link valid for 5 minutes."),
-                ("Minutes, AI drafts, vote results", "Text of the minutes and the AI draft, vote conclusions, ballot counters and the "
+                ("Minutes, AI drafts, vote results", "Text of the minutes and the AI draft, the input the AI was given, vote conclusions, ballot counters and the "
                  "choices of public votes are encrypted in their columns with AES-256-GCM; each value is bound to its place, so it "
                  "cannot be copied elsewhere.", "HTTPS, after the access check."),
                 ("Encryption key", "One 32-byte key (ENCRYPTION_KEY) in the server environment; the application does not start "
@@ -497,8 +441,8 @@ def fill_nfr(r: Report):
             ],
             [1.7, 4.6]),
         H("4.2.3 Scaling Approach", 4),
-        r.text("Current deployment is one Lightsail machine (4 vCPU) running all Compose services; scale-out is "
-               "not implemented. Earlier load checks were measured with the team's load-test scripts on the 2 vCPU / 4 GB server (3 Nov 2026):"),
+        r.text("The system runs on one server (4 vCPU) with every service in a container; scale-out is not implemented. "
+               "Load checks on a smaller 2 vCPU / 4 GB server gave:"),
         r.table(
             ["Aspect", "Measured or designed behaviour"],
             [
@@ -531,13 +475,14 @@ def fill_other(r: Report):
                  "passes Caddy at /rtc, media goes straight to ports 7881/7882; a worker reconciles rooms every 30 s.",
                  "Call endpoints answer 503; the rest of the system works."),
                 ("Speech worker (Python, sherpa-onnx & pyannote, CPU)", "Vietnamese transcription, word-level speaker separation, voice vectors",
-                 "In-house HTTP service with an API key, reached over the Docker network or Tailscale; keeps no data and "
+                 "In-house HTTP service with an API key, reached over the internal network; keeps no data and "
                  "calls no outside AI. Transcription runs one recording at a time; pyannote refines speaker turns per word.",
                  "Transcription and Voice ID answer 503 / MSG312; browsers keep and resend the speech clips."),
                 ("Local language model", "AI draft of the minutes",
-                 "OpenAI-compatible chat completions API served exclusively by the team's own AI machine (for example Ollama) over Tailscale; "
-                 "transcript cut per agenda item, temperature 0, spoken numbers converted and conclusions/speakers verified by code; "
-                 "output is always labelled as AI and visible only to the Chair and Secretary until approved; a second local machine is the fallback.",
+                 "A language model that runs only on the team's own AI machine, reached over a private network; no meeting "
+                 "content leaves the team's infrastructure. The transcript is sent one agenda item at a time and the draft is "
+                 "checked by code (numbers, conclusions, speakers); it is always labelled as AI and visible only to the Chair "
+                 "and Secretary until approved. A second in-house machine is the fallback.",
                  "Draft button reports an error; the rest works."),
                 ("Resend (email API)", "Invitations, reminders, password reset",
                  "Outbox table with de-duplication key; a worker sends with retry (8 attempts, 60 s apart); a signed webhook "
@@ -558,6 +503,7 @@ def fill_other(r: Report):
                 ("CallRoomJanitor", "Reconciles call rooms with LiveKit every 30 s."),
                 ("MeetingOverdueWorker", "Cancels a Published meeting nobody started 24 h after its planned start and ends a forgotten InProgress one."),
                 ("RecordingRetentionWorker and periodic clean-up", "Erases recordings and speech clips after the retention period; read notifications after 90 days, others after 180; email bodies after 30 days; orphan files after a 24 h grace."),
+                ("VoiceIdRetentionWorker", "Every 60 minutes: deletes voice samples older than 6 months, warns their owners 14 days before, and ends on-behalf Voice ID consents left unconfirmed for 30 days."),
             ],
             [2.3, 4.0]),
     ]

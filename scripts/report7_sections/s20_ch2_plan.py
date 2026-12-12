@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from report7_lib import Report, _text, is_heading
+from report7_lib import DOCS, Report, _text, is_heading
+
+# Report 2, Figure 1 (and the defence slide): the phases every iteration runs through
+ITERATIVE_MODEL = DOCS / "08-reports" / "source" / "figures" / "report2-iterative-model.png"
 
 
 def fill(r: Report):
@@ -28,11 +31,11 @@ def objectives(r: Report):
             ["#", "Metric", "Unit", "Planned", "Actual", "Notes"],
             [
                 ["1", "Effort Usage", "Person-day", "300", "300", "Total effective working capacity distributed across planned work packages."],
-                ["2", "Review Defects", "Defects", "30", "142", "Defects caught during document and pull-request reviews before testing."],
-                ["3", "Unit Test Defects", "Defects", "40", "1", "Defects found during developer-written unit testing."],
-                ["4", "Integration Test Defects", "Defects", "30", "9", "Defects found when integrating frontend, backend APIs and services."],
-                ["5", "System Test Defects", "Defects", "15", "1", "Defects found during end-to-end functional and non-functional system testing."],
-                ["6", "Acceptance Test Defects", "Defects", "5", "0", "Acceptance testing with the Product Owner; no critical defect open at closure."],
+                ["2", "Review Defects", "Defects", "30", "167", "Must-fix findings from document and pull-request reviews. Rows 2 to 6 count each defect once, at the level that found it, up to 12/12/2026."],
+                ["3", "Unit Test Defects", "Defects", "40", "2", "Defects found during developer-written unit testing."],
+                ["4", "Integration Test Defects", "Defects", "30", "11", "Defects found when integrating frontend, backend APIs and services."],
+                ["5", "System Test Defects", "Defects", "15", "49", "Defects found during system testing and the team’s trial use of the running system; 48 of them came from trial use."],
+                ["6", "Acceptance Test Defects", "Defects", "5", "1", "Acceptance testing with the Product Owner; no critical defect open at closure."],
                 ["7", "Timeliness", "%", "90", "70", "Ratio of deliverables completed on or before their scheduled due date."],
                 ["8", "Requirement Completeness", "%", "90", "93", "Ratio of implemented and accepted requirements to baselined requirements (threshold: > 75%)."],
                 ["9", "Unit Test Code Coverage", "%", "70", "72", "Line coverage measured on core backend business logic."],
@@ -94,17 +97,12 @@ def methodology(r: Report):
                "single sequential pass, each iteration executes six standard phases - Planning, Requirements, "
                "Analysis & Design, Implementation, Testing, and Evaluation - adding a verified working increment "
                "onto the previous baseline."),
+        *r.figure(2, ITERATIVE_MODEL, "Phases of the Iterative Incremental Model", max_h_in=3.6),
         r.text("This model fits TrustCabinet for two reasons. First, technically uncertain components (the "
                "built-in online meeting room and speaker-attributed Vietnamese transcription) cannot be estimated "
                "reliably upfront and are validated early through working increments. Second, detailed requirements "
                "are progressively refined as stakeholders review each increment."),
-        r.text("Execution and quality control. Within each iteration, work is tracked in Jira sprints and each "
-               "Use Case moves through a consistent pipeline: Requirement, Business Analyst, Backend, Frontend, "
-               "BA Final Review, and independent QA Testing. Every code change enters through a peer-reviewed "
-               "pull request with automated CI builds (warnings treated as errors) and automated tests, followed "
-               "by automatic deployment to the staging server. Weekly progress reviews are held with the "
-               "Supervisor, and requirement and acceptance decisions are confirmed with the Product Owner."),
-        r.text("Team organization (Supervisor: Nguyen Quang Hung; Product Owner: Dinh Van Toi, TrustSoft):", bold=True),
+        r.text("Team organization:", bold=True),
         r.table(
             ["Area", "Owner(s)", "Integration point"],
             [
@@ -221,7 +219,7 @@ def risks(r: Report):
          "Mitigated: Secretary reviews and edits transcripts and speaker labels; AI drafts are editable and human-approved."],
         ["R03", "Self-hosted speech-processing and AI summarization models may exceed the memory or compute capacity of the primary server.", "Low / High",
          "Decouple AI and speech services behind internal interfaces so workers can run on dedicated hosts with fallback nodes, and degrade gracefully when unavailable.",
-         "Mitigated: models run behind internal OpenAI-compatible interfaces with graceful fallback."],
+         "Mitigated: models run behind internal interfaces on in-house machines, with a fallback node."],
         ["R04", "Planned scope across the 15-week schedule may exceed available team capacity when coursework reduces effective hours.", "High / High",
          "Prioritize features with the Product Owner into must-have and should-have tiers, reserve a 20% capacity buffer, and manage scope through formal change control.",
          "Mitigated: non-essential items were removed with PO approval and core features finished on schedule."],

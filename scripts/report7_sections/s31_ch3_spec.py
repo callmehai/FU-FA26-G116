@@ -382,27 +382,44 @@ def sec_nfr(r: Report, d3: R3Doc):
     W2 = [1.7, 4.6]
     els = [r.heading("4.1 External Interfaces", 3)]
     els += [
-        r.text("User interface: a single-page web application opened in a standard web browser; no installation, plug-in "
-               "or extension is needed. Every screen, label, message, notification and email is in Vietnamese. Dates are "
-               "shown as dd/MM/yyyy and times in 24-hour format, Vietnam time (UTC+7). The layout is desktop-first "
-               "(1280 px or wider, usable at 1024 px); guest invitation and verification, invitation response, voting, "
-               "notifications and document viewing also work on a phone browser of 360 px or wider. A native mobile app "
-               "is out of scope."),
-        r.text("Hardware interface: no special hardware. Clients are PCs, laptops, tablets or phones with a supported "
-               "browser; joining the online room needs a microphone and speaker or headset and optionally a camera, "
-               "granted by the user. The system never switches on a microphone or camera by itself. Server: one Linux "
-               "host inside the organisation, baseline 8 vCPU, 16 GB RAM and 500 GB of storage for documents and audio."),
-        r.text("Software interfaces: (1) a relational database for business data, the audit log and delivery queues; "
-               "(2) a short-lived credential store for sessions and password-reset links; (3) an outbound email service "
-               "for invitations (with a calendar attachment), reminders, approval and password-reset emails; (4) Google "
-               "sign-in for internal users whose Google email is linked to an account, with password sign-in always "
-               "available; (5) a real-time media service for audio, video and screen sharing in the online room; "
-               "(6) speech recognition and draft-minutes generation that run on the organisation's own infrastructure and "
-               "produce a speaker-attributed Vietnamese transcript and a draft of the minutes; (7) a file store for "
-               "documents and recordings. No other third-party system (HR, ERP, calendar, chat, eOffice) is integrated."),
-        r.text("Communication interfaces: all traffic between browser and server is encrypted and uses one origin; data "
-               "is exchanged as JSON. Notifications, agenda and vote updates are pushed over a real-time channel that "
-               "reconnects by itself when it drops. Meeting media is encrypted in transit."),
+        # one point per bullet, under a bold lead line per interface
+        r.text("User interface", bold=True),
+        *r.bullets([
+            "A single-page web application opened in a standard web browser; no installation, plug-in or extension is needed.",
+            "Every screen, label, message, notification and email is in Vietnamese.",
+            "Dates are shown as dd/MM/yyyy and times in 24-hour format, Vietnam time (UTC+7).",
+            "Desktop-first layout: 1280 px or wider, usable at 1024 px.",
+            "Guest invitation and verification, invitation response, voting, notifications and document viewing also "
+            "work on a phone browser of 360 px or wider.",
+            "A native mobile app is out of scope.",
+        ]),
+        r.text("Hardware interface", bold=True),
+        *r.bullets([
+            "No special hardware: clients are PCs, laptops, tablets or phones with a supported browser.",
+            "Joining the online room needs a microphone and a speaker or headset, and optionally a camera, granted by the "
+            "user; the system never switches on a microphone or camera by itself.",
+            "Server: one Linux host inside the organisation, baseline 8 vCPU, 16 GB RAM and 500 GB of storage for "
+            "documents and audio.",
+        ]),
+        r.text("Software interfaces", bold=True),
+        *r.bullets([
+            "A relational database for business data, the audit log and delivery queues.",
+            "A short-lived credential store for sessions and password-reset links.",
+            "An outbound email service for invitations (with a calendar attachment), reminders, approval and "
+            "password-reset emails.",
+            "Google sign-in for internal users whose Google email is linked to an account; password sign-in is always available.",
+            "A real-time media service for audio, video and screen sharing in the online room.",
+            "Speech recognition and draft-minutes generation on the organisation's own infrastructure, producing a "
+            "speaker-attributed Vietnamese transcript and a draft of the minutes.",
+            "A file store for documents and recordings.",
+            "No other third-party system (HR, ERP, calendar, chat, eOffice) is integrated.",
+        ]),
+        r.text("Communication interfaces", bold=True),
+        *r.bullets([
+            "All traffic between browser and server is encrypted and uses one origin; data is exchanged as JSON.",
+            "Notifications, agenda and vote updates are pushed over a real-time channel that reconnects by itself when it drops.",
+            "Meeting media is encrypted in transit.",
+        ]),
         r.heading("4.2 Quality Attributes", 3),
         r.text("Targets are for one organisation of about 200 internal users."),
         r.heading("4.2.1 Performance", 4),
@@ -508,8 +525,10 @@ def sec_appendix(r: Report, d3: R3Doc):
              "erased after 180 days (BR-109, BR-110). Erasing a recording removes its audio and transcript and keeps an audit "
              "record that it existed (BR-110)."],
             ["Voice ID consent",
-             "Voice recognition of a person needs that person's own separate consent, never combined with recording "
-             "consent and never pre-selected; withdrawing it deletes all the person's voice samples (BR-116, BR-117). "
+             "Voice recognition of a person needs a separate consent, never combined with recording consent and never "
+             "pre-selected; withdrawing it deletes all the person's voice samples (BR-116, BR-117). A consent a collector "
+             "records on the person's behalf ends, with its samples, unless the person confirms it within 30 days (BR-158). "
+             "Every voice sample is deleted after 6 months (BR-159). "
              "Personal data handling follows Law 91/2025/QH15 and Decree 356/2025/ND-CP."],
             ["Issued minutes", "Minutes are issued by the Chair's approval with a full audit trail (BR-137). "
              "Electronic and CA-issued digital signatures are out of scope in this version."],

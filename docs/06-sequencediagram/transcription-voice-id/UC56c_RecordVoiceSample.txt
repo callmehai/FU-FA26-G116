@@ -28,10 +28,10 @@ deactivate Database
 VoiceRepository-->VoiceService: Consent and samples
 deactivate VoiceRepository
 
-alt No standing consent - EX-1
-    VoiceService-->VoiceController: MSG308 - Voice identification consent is required.
-    VoiceController-->VoicePage: MSG308 - Voice identification consent is required.
-    VoicePage-->Actor: MSG308 - Voice identification consent is required.
+alt No standing consent or on-behalf consent awaits confirmation - EX-1 (BR-116, BR-158)
+    VoiceService-->VoiceController: MSG308 - Voice identification consent is required before recording a voice sample.
+    VoiceController-->VoicePage: MSG308 - Voice identification consent is required before recording a voice sample.
+    VoicePage-->Actor: MSG308 - Voice identification consent is required before recording a voice sample.
 else Sample limit reached - EX-3
     VoiceService-->VoiceController: MSG310 - You have reached the sample limit.
     VoiceController-->VoicePage: MSG310 - You have reached the sample limit.

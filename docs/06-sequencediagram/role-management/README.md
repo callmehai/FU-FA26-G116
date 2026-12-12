@@ -27,3 +27,4 @@ Cập nhật đúng tab UC trong file draw.io gộp theo hướng dẫn ở READ
 ## Cập nhật theo kiến trúc
 
 - **17/11/2026 — CA-19 (SCRUM-184):** service không còn gọi thẳng `:Database` (backend bốn project, [ADR-0064](../../05-decisions/0064-backend-bon-project-clean-architecture.md)); chèn lifeline `:Audit Log Repository` (UC-10, UC-11a/b/c), `:Notification Repository` (UC-10) và `:Audit Log Query` (`IAuditLogQuery`, UC-12: `count`, `findPage`, `findNames`). Message tới `:Database` giữ nguyên nội dung; luồng, nhánh `MSG`/`BR` và actor không đổi.
+- **12/12/2026 — SCRUM-36 ([ADR-0109](../../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)):** UC-12 thêm khối `opt` cho AF-4 (xem hồ sơ đầu vào AI từ dòng "Tạo dự thảo AI"). Một lần bấm là một request riêng nên sơ đồ có thêm `:Summary Service`, `:Meeting Repository` và `:Meeting Summary Repository`; cuộc họp Mật chỉ trả lời chú không hiện nội dung.

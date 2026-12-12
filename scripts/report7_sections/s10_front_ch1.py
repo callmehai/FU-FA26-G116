@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from report7_lib import Report, tnr
+from report7_lib import DOCS, Report, tnr
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -134,6 +134,61 @@ TOBE = [
 ]
 
 
+BKAV_FIGURE = DOCS / "08-reports" / "source" / "figures" / "bkav-ecabinet.png"
+
+# (name, lead sentence, item rows) - Report 1 Section III, one table per product as there
+PRODUCTS = [
+    ("Fellow",
+     "Fellow is an AI meeting assistant that records live or uploaded meetings and turns them into transcripts, "
+     "summaries, key decisions and other meeting outcomes.",
+     [("Website / Link", "https://fellow.ai"),
+      ("Target users", "Teams and organizations that need AI-assisted meeting capture, documentation and follow-up"),
+      ("Core features", "Meeting recording; audio/video upload; transcription; editable AI summaries; key-decision "
+                        "extraction; collaborative meeting notes; searchable meeting history"),
+      ("Strengths", "Mature capture-and-recap workflow for live and uploaded recordings"),
+      ("Weaknesses", "Voting is handled through reactions and informal pulse checks, not structured voting sessions "
+                     "with recorded outcomes"),
+      ("Gap for this project", "GAP-04, GAP-05: TrustCabinet turns the speaker-attributed transcript, decisions and "
+                               "structured votes into one approved meeting record.")]),
+    ("Fireflies.ai",
+     "Fireflies.ai records, transcribes and analyzes conversations across several video conferencing platforms.",
+     [("Website / Link", "https://fireflies.ai"),
+      ("Target users", "Remote teams, sales professionals and project managers"),
+      ("Core features", "Automated recording and transcription, AI summaries, sentiment analysis, conversation "
+                        "intelligence, CRM and task integrations"),
+      ("Strengths", "Multi-platform integration (Zoom, Teams, Google Meet), transcription accuracy, conversational search"),
+      ("Weaknesses", "Confidential audio is processed on a third-party cloud; recurring subscription; limited document workflow"),
+      ("Gap for this project", "GAP-01, GAP-05, GAP-06: no self-hosted, end-to-end document-governance and voting workflow.")]),
+    ("Asana + Zoom + AI Studio",
+     "A toolchain that project teams assemble from separate products.",
+     [("Website / Link", "https://asana.com / https://zoom.us"),
+      ("Target users", "Tech-savvy project teams combining separate tools"),
+      ("Core features", "Video conferencing in Zoom, custom script processing in AI Studio, task tracking in Asana"),
+      ("Strengths", "Flexible, powerful standalone tools for each step"),
+      ("Weaknesses", "Manual effort to bridge data across platforms, fragmented experience, several SaaS subscriptions"),
+      ("Gap for this project", "GAP-01, GAP-03, GAP-05: data silos and no unified role-based access or audit logging.")]),
+    ("ClickUp",
+     "ClickUp is an all-in-one productivity platform that joins task management, documents and AI meeting tools.",
+     [("Website / Link", "https://clickup.com"),
+      ("Target users", "Cross-functional teams, project managers and agile organizations"),
+      ("Core features", "ClickUp Brain (transcript analysis, automatic follow-up tasks, AI Notetaker, Action Item "
+                        "Extractor) and Docs"),
+      ("Strengths", "One workspace for tasks and documents with strong automation"),
+      ("Weaknesses", "High platform complexity, recurring subscription, no specialized internal governance workflow"),
+      ("Gap for this project", "GAP-01, GAP-05, GAP-06: no self-hosted deployment and no formal minutes approval workflow.")]),
+    ("Bkav eCabinet",
+     "Bkav eCabinet is a Vietnamese paperless-meeting suite: the agenda, the meeting documents, voting and "
+     "requests to speak are handled on screen instead of on paper.",
+     [("Vendor", "Bkav, Vietnam"),
+      ("Target users", "Organizations holding paperless meetings"),
+      ("Core features", "Meeting organization; agenda; meeting documents; voting and opinion polls; meeting "
+                        "operation and registration to speak"),
+      ("Strengths", "Covers the full meeting flow; Vietnamese vendor with on-site deployment support"),
+      ("Weaknesses", "Costly: 624 million VND per unit per year, or 12.48 million VND per user per year"),
+      ("Gap for this project", "GAP-04, GAP-06: no transcripts and no locally AI-drafted minutes.")]),
+]
+
+
 def fill_ch1(r: Report):
     h1 = r.find_heading("1. Project Overview")
     h2 = r.find_heading("2. Rationale/Background")
@@ -192,7 +247,9 @@ def fill_ch1(r: Report):
                "clouds with recurring subscriptions. Combining separate tools (Asana + Zoom + AI Studio) leaves "
                "data silos and manual synchronization. Document-governance platforms handle approval and access "
                "control but treat meetings only as calendar entries. Six core gaps (GAP-01 to GAP-06) remain "
-               "unaddressed by existing tools, and every feature of TrustCabinet closes at least one of them."),
+               "unaddressed by existing tools, and every feature of TrustCabinet closes at least one of them. "
+               "Vietnamese paperless-meeting suites (Bkav eCabinet) cover the in-room flow but cost a licence per "
+               "unit and offer no transcripts or AI-drafted minutes."),
         r.table(["ID", "Gap"], GAPS, widths_in=[0.8, 5.5], size=10),
         r.text("Opportunity. As speech recognition and automatic summarization technologies have matured, it has "
                "become practical to connect what is prepared before a meeting, discussed and decided during it, "
@@ -208,7 +265,7 @@ def fill_ch1(r: Report):
         r.table(["As-is step", "Pain point and impact"], ASIS, [3.1, 3.2], size=10),
         r.heading("3.2 Feasibility Study", 3),
         r.table(["Dimension", "Finding"], [
-            ("Technical", "Feasible with open-source components. A proof of concept for the online room and Vietnamese transcription was validated during initial planning. The room runs on a self-hosted LiveKit SFU; transcription and speaker separation run on CPU in an in-house speech worker; the AI draft of the minutes runs on a self-hosted language model behind an OpenAI-compatible API."),
+            ("Technical", "Feasible with open-source components. A proof of concept for the online room and Vietnamese transcription was validated during initial planning. The room runs on a self-hosted LiveKit SFU; transcription and speaker separation run on CPU in an in-house speech worker; the AI draft of the minutes runs on a self-hosted language model."),
             ("Economic", "No external project budget; only free, open-source or student-licensed tools are used. The shared test server runs on one AWS Lightsail instance (4 vCPU) funded by student credits; document storage uses self-hosted SeaweedFS inside the Docker network with a 250 GB system limit. Ongoing customer cost is hosting only, with no per-user subscription fees."),
             ("Operational", "TrustSoft already holds the meetings this system supports, and its Product Owner confirmed the scope and accepted every iteration. Staff use a standard web browser with email or Google sign-in, requiring no client installation. Machine-generated transcripts are always reviewed by the Secretary, and recordings and voice vectors are handled under explicit consent and deletion rules (Law 91/2025/QH15)."),
         ], [1.1, 5.2], size=10),
@@ -220,45 +277,31 @@ def fill_ch1(r: Report):
         r.table(["To-be step", "Change relative to as-is"], TOBE, [3.6, 2.7], size=10),
     ])
 
-    # 4. Related / Comparable Products (aligned directly with Report 1 Section III - NO AI-eCabinet)
-    r.replace_until(h4, h5, [
-        r.text("Four representative market solutions were reviewed to identify capability gaps: Fellow, "
-               "Fireflies.ai, and ClickUp are cloud SaaS platforms, while Asana + Zoom + AI Studio represents "
-               "a combined toolchain assembled by project teams."),
-        r.text("Fellow (https://fellow.ai) is an AI meeting assistant for teams that need AI-assisted capture, "
-               "documentation and follow-up. Its core features include live or uploaded audio/video recording, "
-               "transcription, editable AI-generated summaries, key-decision extraction, collaborative meeting "
-               "notes and searchable meeting history. Its strength is a mature capture-and-recap workflow. Its "
-               "weakness is formal governance: voting is handled mainly through informal reactions rather than "
-               "structured voting sessions with recorded Chair conclusions (GAP-04, GAP-05)."),
-        r.text("Fireflies.ai (https://fireflies.ai) targets remote teams, sales professionals and project "
-               "managers with automated recording and transcription across Zoom, Teams and Google Meet, AI "
-               "summaries, sentiment analysis, conversation intelligence and CRM/task integrations. Its strengths "
-               "are multi-platform integration, transcription accuracy and conversational search. Its drawbacks "
-               "are third-party cloud processing of confidential audio with recurring subscriptions (GAP-01) "
-               "and lack of a complete self-hosted document-governance and voting workflow (GAP-05, GAP-06)."),
-        r.text("Asana + Zoom + AI Studio (https://asana.com / https://zoom.us) is a combination of separate "
-               "tools used by tech-savvy teams: video conferencing via Zoom, custom script processing via AI "
-               "Studio and task tracking in Asana. While each standalone tool is flexible and powerful, "
-               "combining separate platforms causes fragmented user experience, manual effort to bridge data "
-               "across silos, multiple SaaS subscriptions and no unified role-based access or audit logging "
-               "(GAP-01, GAP-03, GAP-05)."),
-        r.text("ClickUp (https://clickup.com) is an all-in-one productivity platform combining task management, "
-               "Docs and AI meeting tools (ClickUp Brain transcript analysis, automatic follow-up tasks, AI "
-               "Notetaker and Action Item Extractor). Its strength is a unified task-and-document workspace with "
-               "strong automation. Its drawbacks for TrustSoft are high platform complexity, recurring "
-               "subscription costs, no self-hosted deployment (GAP-01), and no specialized internal meeting "
-               "governance or formal minutes approval workflow (GAP-05, GAP-06)."),
-        r.table(["Capability", "Fellow", "Fireflies.ai", "ClickUp", "Asana + Zoom + AI Studio", "TrustCabinet"], [
-            ("Built-in meeting room", "No", "No", "No", "Zoom (external)", "Yes (LiveKit)"),
-            ("Transcript and AI summary", "Yes", "Yes", "Yes", "Via AI Studio scripts", "Yes (Vietnamese, local)"),
-            ("Self-hosted / data in-house", "No", "No", "No", "No", "Yes, single server"),
-            ("Meeting approval and roles", "No", "No", "Limited", "No", "Yes (RBAC + workflow)"),
-            ("Structured voting and Chair conclusion", "Reactions only", "No", "No", "No", "Yes"),
-            ("Formal minutes, approval and issue", "Recaps", "Summaries", "Docs", "Manual", "Yes (approved & issued)"),
-            ("Task / action-item tracking", "Notes only", "Via integrations", "Yes", "Asana", "No (out of scope)"),
-            ("Cost model", "Subscription", "Subscription", "Subscription", "Multiple subscriptions", "Hosting only"),
-        ], [1.5, 0.85, 0.9, 0.85, 1.05, 1.15], size=10),
+    # 4. Related / Comparable Products (aligned with Report 1 Section III; Bkav eCabinet from the defence slides)
+    els = [r.text("Five representative market solutions were reviewed to identify capability gaps: Fellow, "
+                  "Fireflies.ai and ClickUp are cloud SaaS platforms, Asana + Zoom + AI Studio is a combined "
+                  "toolchain assembled by project teams, and Bkav eCabinet is a Vietnamese paperless-meeting suite.")]
+    for i, (name, lead, rows) in enumerate(PRODUCTS, 1):
+        els.append(r.heading(f"4.{i} {name}", 3))
+        if lead:
+            els.append(r.text(lead))
+        if name == "Bkav eCabinet":
+            els += r.figure(1, BKAV_FIGURE, "Main functions of Bkav eCabinet (vendor material)", max_h_in=2.6)
+        els.append(r.table(["Item", "Content"], rows, [1.5, 4.8], size=10))
+    els.append(r.heading(f"4.{len(PRODUCTS) + 1} Comparison", 3))
+    r.replace_until(h4, h5, els + [
+        r.table(["Capability", "Fellow", "Fireflies.ai", "ClickUp", "Asana + Zoom + AI Studio", "Bkav eCabinet",
+                 "TrustCabinet"], [
+            ("Built-in meeting room", "No", "No", "No", "Zoom (external)", "-", "Yes (LiveKit)"),
+            ("Transcript and AI summary", "Yes", "Yes", "Yes", "Via AI Studio scripts", "No", "Yes (Vietnamese, local)"),
+            ("Self-hosted / data in-house", "No", "No", "No", "No", "On-site deployment", "Yes, single server"),
+            ("Meeting approval and roles", "No", "No", "Limited", "No", "-", "Yes (RBAC + workflow)"),
+            ("Structured voting and Chair conclusion", "Reactions only", "No", "No", "No", "Voting, opinion polls", "Yes"),
+            ("Formal minutes, approval and issue", "Recaps", "Summaries", "Docs", "Manual", "No AI draft", "Yes (approved & issued)"),
+            ("Task / action-item tracking", "Notes only", "Via integrations", "Yes", "Asana", "-", "No (out of scope)"),
+            ("Cost model", "Subscription", "Subscription", "Subscription", "Multiple subscriptions", "Licence per unit or user", "Hosting only"),
+        ], [1.2, 0.75, 0.8, 0.75, 0.9, 0.9, 1.0], size=10),
+        r.text("A dash means the vendor's public material does not say."),
         r.text("Summary: Existing meeting-intelligence and productivity products address capture, summaries, "
                "collaboration and task follow-up, while document-governance platforms emphasize approvals and "
                "access control. TrustCabinet combines meeting preparation and approval, a browser-based meeting "
@@ -292,7 +335,7 @@ def fill_ch1(r: Report):
             ("LiveKit server v1.13 (SFU, self-hosted)", "Audio, video, screen sharing in the room", "Proven, Apache-2.0, includes TURN. Alternative: peer-to-peer mesh, which does not scale."),
             ("Python worker with sherpa-onnx & pyannote (CPU)", "Vietnamese speech to text, word-level speaker separation, voice vectors, MP3 playback", "Audio never leaves the team's server; pyannote refines speaker turns."),
             ("Gipformer 1.5 (RNN-T), 3D-Speaker ERes2Net, Silero VAD, viBERT-capu", "Transcription, speaker embeddings, silence filter, punctuation", "Open licences (MIT, Apache-2.0, CC BY-SA); hashes verified on startup."),
-            ("Local LLM through an OpenAI-compatible API (default Ollama, qwen2.5:7b-instruct)", "AI draft of the minutes", "Runs only on the team's self-hosted AI server (with fallback); no external AI API."),
+            ("Self-hosted language model (default qwen2.5:7b-instruct)", "AI draft of the minutes", "Runs only on the team's self-hosted AI server (with fallback); no external AI API."),
         ], [2.1, 1.9, 2.3], size=10),
         r.heading("5.4 Delivery and quality tools", 3),
         r.table(["Tool", "Used for"], [

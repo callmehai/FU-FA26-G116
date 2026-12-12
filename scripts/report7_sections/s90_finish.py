@@ -113,8 +113,10 @@ def _one_page_sequence(r: Report):
             del pg.attrib[qn("w:start")]
 
 
-# One empty line (about 12 pt) above every heading, so a heading never sits tight under the text before it.
-HEADING_SPACE_PT = {"Heading 1": 24, "Heading 2": 18, "Heading 3": 12, "Heading 4": 12, "Heading 5": 12}
+# Space above each heading, in step with Reports 1-4 and 6 (Heading 1 12 pt, lower levels a few points): the
+# 8 pt a body paragraph leaves below it already separates the heading, and 24/18 pt made Report 7 look gappy.
+HEADING_SPACE_PT = {"Heading 1": 12, "Heading 2": 6, "Heading 3": 6, "Heading 4": 6, "Heading 5": 6}
+HEADING_AFTER_PT = 3  # a little air between a heading and its first line, the same on every level
 
 
 def _heading_spacing(r: Report):
@@ -126,9 +128,13 @@ def _heading_spacing(r: Report):
         except KeyError:
             continue
         style.paragraph_format.space_before = Pt(pt)
+        style.paragraph_format.space_after = Pt(HEADING_AFTER_PT)
     for p in r.doc.paragraphs:
         if p.style is not None and p.style.name in HEADING_SPACE_PT:
             p.paragraph_format.space_before = None
+            # a colour left on a run by the template (dark blue on "3. Future Work") would set one heading apart
+            for color in list(p._p.iter(qn("w:color"))):
+                color.getparent().remove(color)
 
 
 def _break_paragraphs_to_headings(r: Report) -> int:

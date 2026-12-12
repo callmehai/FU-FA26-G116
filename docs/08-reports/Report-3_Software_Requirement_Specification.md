@@ -35,6 +35,10 @@ Table of Contents
 | 12/12/2026 | A, M | LocHD | UC-35b EX-6 and BR-157: a Secret Meeting document is viewed as a watermarked copy; MSG488 when it cannot be made (SCRUM-286). |
 | 12/12/2026 | M, D | LocHD | UC-72, UC-73, BR-136, MSG426 and Screen 12.1: the Chair may issue the minutes at any time after the Meeting has Ended, submitted or not; field LastEditedById removed and the ERD redrawn (SCRUM-33). |
 | 12/12/2026 | A, M | LocHD | VoiceConsent gains GrantedById and ConfirmedAt, VoiceSample gains ExpiryWarnedAt; ERD redrawn to match (SCRUM-35). |
+| 12/12/2026 | A, M | KhanhPG | SCRUM-35: on-behalf Voice ID samples are used straight away and deleted after 30 days if unconfirmed (notice 1.7); all samples expire after 6 months (14-day warning); updated UC-56a–c, UC-57a–b, BR-124, added BR-158–159, MSG489–491, screens 9.4 and 10.3. |
+| 12/12/2026 | M | LocHD | SCRUM-35: UC-56b EX-2 (MSG313) restored; UC-56a and BR-119 follow on-behalf collection. |
+| 12/12/2026 | A, M | LocHD | SCRUM-36: the AI input of a draft is kept encrypted (MeetingSummary.AiInput, ERD redrawn) and viewed only from the audit log (UC-12 AF-4, UC-58, BR-010, BR-012, screen 3.3 and its wireframe). |
+| 12/12/2026 | M | LocHD | Appendix messages: 18 messages of UC-12, UC-36a–d, UC-38, UC-79a and UC-79b are implemented and now carry their message type instead of "Reserved, not implemented". |
 
 *A - Added M - Modified D - Deleted
 
@@ -575,16 +579,17 @@ The AI draft of a Meeting's content, written from the transcript, the agenda and
 | 1 | Id | uuid | PK | No | Unique identifier of the summary. |
 | 2 | MeetingId | uuid | FK, UK | No | Meeting summarized (references Meeting); unique, one summary per meeting. |
 | 3 | Content | string |  | No | Content of the summary. Stored encrypted. |
-| 4 | Model | string |  | No | AI model that generated the summary. |
-| 5 | Status | enum |  | No | State of the AI run. Values: Queued, Running, Ready, Failed. Approval is shown by ReviewedAt. |
-| 6 | ErrorMessage | string |  | No | Why the last run failed; empty otherwise. |
-| 7 | RequestedById | uuid | FK | No | User who asked for the summary (references User). |
-| 8 | RequestedAt | timestamptz |  | No | Date and time the summary was asked for. |
-| 9 | GeneratedAt | timestamptz |  | No | Date and time the summary was generated. |
-| 10 | EditedById | uuid | FK | Yes | User who last changed the text by hand (references User). |
-| 11 | EditedAt | timestamptz |  | Yes | Date and time the text was last changed by hand. |
-| 12 | ReviewedById | uuid | FK | Yes | Chair or Secretary who reviewed and approved the summary (references User). |
-| 13 | ReviewedAt | timestamptz |  | Yes | Date and time the summary was approved. Until then it is marked as AI-written and not reviewed. |
+| 4 | AiInput | string |  | No | What the AI was given for this draft: the instructions, each prompt with the AI's answer, and the records used. Replaced together with Content when the draft is written again. Stored encrypted; empty for a draft written before this was kept. |
+| 5 | Model | string |  | No | AI model that generated the summary. |
+| 6 | Status | enum |  | No | State of the AI run. Values: Queued, Running, Ready, Failed. Approval is shown by ReviewedAt. |
+| 7 | ErrorMessage | string |  | No | Why the last run failed; empty otherwise. |
+| 8 | RequestedById | uuid | FK | No | User who asked for the summary (references User). |
+| 9 | RequestedAt | timestamptz |  | No | Date and time the summary was asked for. |
+| 10 | GeneratedAt | timestamptz |  | No | Date and time the summary was generated. |
+| 11 | EditedById | uuid | FK | Yes | User who last changed the text by hand (references User). |
+| 12 | EditedAt | timestamptz |  | Yes | Date and time the text was last changed by hand. |
+| 13 | ReviewedById | uuid | FK | Yes | Chair or Secretary who reviewed and approved the summary (references User). |
+| 14 | ReviewedAt | timestamptz |  | Yes | Date and time the summary was approved. Until then it is marked as AI-written and not reviewed. |
 
 Entity 26: MeetingMinutes
 
@@ -746,7 +751,7 @@ A person's consent to Voice ID, under which the system keeps their voice samples
 | 5 | Purpose | string |  | No | Purpose the person agreed to: suggesting their name for a voice in meetings they attend. |
 | 6 | WithdrawnAt | timestamptz |  | Yes | Time the consent was withdrawn; a withdrawn consent is never revived and every sample of that person is erased. |
 | 7 | GrantedById | uuid | FK | Yes | Collector who recorded the consent for the person (references User). Null when the person gave it. |
-| 8 | ConfirmedAt | timestamptz |  | Yes | Time the person confirmed a consent recorded for them. Until then no sample is used to recognise their voice, and after 30 days the consent ends. |
+| 8 | ConfirmedAt | timestamptz |  | Yes | Time the person confirmed a consent recorded for them. Samples are used straight away; if not confirmed within 30 days, the consent ends and all samples, suggestions and auto-assigned names are erased. |
 
 Entity 34: VoiceSample
 
@@ -804,7 +809,7 @@ One user letting one Meeting Organizer see when they are busy. The direction cou
 | Append-only history | Meeting status history and the audit log are only added to, never changed or deleted. | Meeting lifecycle; audit |
 | Stored files | An uploaded file never changes. Library documents and Meeting documents point to it, and it is deleted only when nothing points to it. | Document upload and cleanup |
 | Voice data | A voice embedding is kept only encrypted, in VoiceSample, and is erased when the person withdraws Voice ID consent. | Voice ID |
-| Encrypted at rest | Document files, meeting audio, the content of the AI draft and the minutes, the return reason, Vote results and Public Vote choices are stored encrypted. Transcripts are not, because they are searched and corrected sentence by sentence. | Data storage |
+| Encrypted at rest | Document files, meeting audio, the content and the AI input of the AI draft, the content of the minutes, the return reason, Vote results and Public Vote choices are stored encrypted. Transcripts are not, because they are searched and corrected sentence by sentence. | Data storage |
 
 ### 4. User Requirements
 
@@ -1379,9 +1384,9 @@ View the full-size image on Google Drive
 | --- | --- | --- | --- |
 | Description | Allows the System Admin to review the recorded business and security events — who did what, to which object, when and from which access address — for accountability and investigation. The audit log is read-only. (BR-012) |  |  |
 | Preconditions | ● PRE-1: The System Admin is signed in.<br>● PRE-2: The System Admin's role holds the User administration permission. (BR-012) |  |  |
-| Postconditions | ● POST-1: The audit entries matching the chosen period and filters are displayed, newest first.<br>● POST-2: No audit entry is changed or deleted. (BR-012)<br>● POST-3: The System Admin gains no access to the Meetings, documents or minutes the entries are about, even though the entries name their objects. |  |  |
+| Postconditions | ● POST-1: The audit entries matching the chosen period and filters are displayed, newest first.<br>● POST-2: No audit entry is changed or deleted. (BR-012)<br>● POST-3: The System Admin gains no access to the Meetings, documents or minutes the entries are about, even though the entries name their objects; the only content shown is the AI input of a draft request (AF-4). |  |  |
 | Normal Flow | View Audit Log<br>1. The System Admin opens Audit Log from the Administration menu.<br>2. The system checks that the System Admin's role holds the User administration permission. (BR-012)<br>3. The system retrieves the audit entries, newest first, one page at a time.<br>4. The system displays, for each entry, the time, the actor (a user account, a Guest or the system), the event, the object and the access address. The object is shown by its name, or only as “Secret meeting” for anything of a Secret meeting.<br>5. The System Admin browses the pages; the chosen period and filters are kept across pages. |  |  |
-| Alternative Flows | AF-1 – Filter the audit log<br>1. At Step 4 of the Normal Flow, the System Admin chooses a period, an actor (a user account, Guests or the system), an event type, or enters a keyword; the keyword matches the object id, the object name — except the name of anything of a Secret meeting — and the recorded details, ignoring case and Vietnamese marks.<br>2. The system retrieves the entries that match all the chosen criteria.<br>3. The flow resumes at Step 4 of the Normal Flow.<br>AF-2 – View the details of an entry<br>1. At Step 4 of the Normal Flow, the System Admin selects an entry.<br>2. The system displays the details recorded with that entry, read-only; the fields differ between event types.<br>3. The flow resumes at Step 5 of the Normal Flow.<br>AF-3 – No entry matches<br>1. At Step 3 of the Normal Flow, no audit entry matches the period and filters.<br>2. The system displays an empty list and a no-results message.<br>3. The System Admin may change the period or the filters; the flow resumes at Step 1 of AF-1. |  |  |
+| Alternative Flows | AF-1 – Filter the audit log<br>1. At Step 4 of the Normal Flow, the System Admin chooses a period, an actor (a user account, Guests or the system), an event type, or enters a keyword; the keyword matches the object id, the object name — except the name of anything of a Secret meeting — and the recorded details, ignoring case and Vietnamese marks.<br>2. The system retrieves the entries that match all the chosen criteria.<br>3. The flow resumes at Step 4 of the Normal Flow.<br>AF-2 – View the details of an entry<br>1. At Step 4 of the Normal Flow, the System Admin selects an entry.<br>2. The system displays the details recorded with that entry, read-only; the fields differ between event types.<br>3. The flow resumes at Step 5 of the Normal Flow.<br>AF-3 – No entry matches<br>1. At Step 3 of the Normal Flow, no audit entry matches the period and filters.<br>2. The system displays an empty list and a no-results message.<br>3. The System Admin may change the period or the filters; the flow resumes at Step 1 of AF-1.<br>AF-4 – View the AI input of a draft request<br>1. At Step 2 of AF-2, the entry records that the Chair or the Secretary asked the AI for a draft of a Meeting, and the System Admin opens its AI input.<br>2. The system displays, read-only, the records the draft was built from, the instructions sent to the AI and each prompt with the AI's answer. (BR-012)<br>3. When the Meeting is Secret, the draft is still being written, has failed, was replaced by a later request or has no input kept, the system displays the reason instead. (BR-012)<br>4. The flow resumes at Step 5 of the Normal Flow. |  |  |
 | Exception Flows | EX-1 – The System Admin's role does not hold the User administration permission<br>1. At Step 2 of the Normal Flow, the System Admin's role does not hold the User administration permission, or no longer holds it.<br>2. The system returns no audit entry and the Audit Log page is not shown.<br>3. The use case ends.<br>EX-2 – The chosen period or filters are not valid<br>1. At Step 3 of the Normal Flow, the start of the period is after its end, or a filter value is not valid.<br>2. No entry is retrieved. The system displays MSG469 – “The audit log filter is invalid. Check the period and the selected values.”<br>3. The flow resumes at Step 1 of AF-1. |  |  |
 
 ### 4. FE-04 – Meeting Management
@@ -2200,34 +2205,34 @@ Sixteen detailed Document use cases. UC-36b links an existing Meeting document t
 
 | Primary Actors | System Admin, Member, Approver, Chair, Secretary, Participant | Secondary Actors | None |
 | --- | --- | --- | --- |
-| Description | Allows an internal user to see his or her own Voice ID: whether consent is active, when it was given and which voice samples it holds, both those the actor recorded and those recorded for the actor on a meeting room microphone. Voice ID belongs to internal users only: a Guest never has a voice profile and is never suggested as a speaker by voice. Deactivating the account ends Voice ID the same way withdrawing does (UC-06c, BR-117). |  |  |
+| Description | Allows an internal user to see his or her own Voice ID: whether consent is active, when it was given and which voice samples it holds, both those the actor recorded and those collected on the actor's behalf. Voice ID belongs to internal users only: a Guest never has a voice profile and is never suggested as a speaker by voice. Deactivating the account ends Voice ID the same way withdrawing does (UC-06c, BR-117). |  |  |
 | Preconditions | ● PRE-1: The actor is signed in as an internal user. |  |  |
 | Postconditions | ● POST-1: The actor sees the consent status, the consent date when active and the list of voice samples. Nothing is changed. |  |  |
-| Normal Flow | View My Voice ID<br>1. The actor opens the My voice page.<br>2. The system loads the actor's consent and voice samples.<br>3. The system shows the consent status, the consent date when active, the voice samples the actor recorded (length and date recorded) and, while fewer than 5 samples exist, the option to record a new one. (BR-116, BR-124, BR-118, BR-119) |  |  |
-| Alternative Flows | AF-1 – Notice has been updated<br>1. At Step 3, the actor consented under an earlier version of the notice than the current one.<br>2. The system tells the actor that the terms have changed and offers to accept the new terms (UC-56b). Until the actor accepts, the actor's name is only suggested, never filled in automatically. (BR-116, BR-124)<br>3. The flow resumes at Step 3 of the Normal Flow.<br>AF-2 – View samples recorded by a Secretary<br>1. At Step 3, the actor chooses to view the samples recorded by Secretaries, or opens the My voice page from the notification that a Secretary recorded a sample.<br>2. The system shows the samples that Secretaries recorded for the actor on the meeting room microphone, each with its Meeting, the Secretary who recorded it, its length and date, and how many of the allowed samples are used. The actor cannot record a sample there. (BR-118, BR-119)<br>3. The flow resumes at Step 3 of the Normal Flow. |  |  |
+| Normal Flow | View My Voice ID<br>1. The actor opens the My voice page.<br>2. The system loads the actor's consent and voice samples.<br>3. The system shows the consent status (including whether an on-behalf consent awaits confirmation with its 30-day deadline), the consent date when active, the voice samples the actor recorded (length, date recorded and remaining days chip before 6-month expiry) and, when consent is confirmed and fewer than 5 samples exist, the option to record a new one. (BR-116, BR-124, BR-118, BR-119, BR-158, BR-159) |  |  |
+| Alternative Flows | AF-1 – Notice has been updated<br>1. At Step 3, the actor consented under an earlier version of the notice than the current one.<br>2. The system tells the actor that the terms have changed and offers to accept the new terms (UC-56b). Until the actor accepts, new terms introduced in later notices do not apply yet. (BR-116, BR-124)<br>3. The flow resumes at Step 3 of the Normal Flow.<br>AF-2 – View samples collected for the actor<br>1. At Step 3, the actor chooses to view the samples collected on the actor's behalf, or opens the My voice page from the notification that a sample was collected.<br>2. The system shows the samples collected for the actor, each with who collected it, its length, date recorded, remaining days chip before 6-month expiry, and how many of the 5 allowed collected samples are used. The actor cannot record a sample there. (BR-118, BR-119, BR-159)<br>3. The flow resumes at Step 3 of the Normal Flow. |  |  |
 | Exception Flows | N/A |  |  |
 
 ##### 10.3.2 UC-56b – Give Voice ID Consent
 
 | Primary Actors | System Admin, Member, Approver, Chair, Secretary, Participant | Secondary Actors | None |
 | --- | --- | --- | --- |
-| Description | Allows an internal user to give separate, explicit consent to Voice ID, or to accept the current version of the notice when it changed. This consent is not part of the consent to recording. |  |  |
-| Preconditions | ● PRE-1: The actor is signed in as an internal user and is on the My voice page.<br>● PRE-2: The actor has not consented yet, or consented under an earlier version of the notice. (BR-116, BR-124) |  |  |
-| Postconditions | ● POST-1: The consent is recorded with the version of the notice the actor accepted, the purpose and the time. (BR-116, BR-124) |  |  |
-| Normal Flow | Give Voice ID Consent<br>1. On the My voice page, the actor reads the Voice ID notice: its purpose (suggesting the person's name, and filling it in when the voice matches clearly, including from samples collected for the person), the voice data that is kept, who controls it, the actor's rights including withdrawal, and that voice data is sensitive personal data. (BR-116, BR-121, BR-118, BR-119, BR-124)<br>2. The actor gives consent explicitly; nothing is selected by default.<br>3. The system records the consent with the current version of the notice and the time, and records it in the audit log. (BR-116, BR-124)<br>4. The system displays MSG305 – “Voice identification enabled for your account.” |  |  |
-| Alternative Flows | AF-1 – Accept the updated notice<br>1. At Step 1, the actor consented under an earlier version of the notice.<br>2. The actor reads the current notice and accepts it.<br>3. The system renews the consent on the current version of the notice and keeps the voice samples already recorded. The new terms apply from then on, including names filled in automatically and samples collected for the actor (UC-57b). (BR-116, BR-124, BR-120, BR-123, BR-118, BR-119)<br>4. The flow resumes at Step 4 of the Normal Flow. |  |  |
-| Exception Flows | EX-1 – Notice version read is not the current one<br>1. At Step 3, the version of the notice the actor read is not the current one. (BR-116, BR-124)<br>2. No consent is recorded. The system displays MSG313 – “Invalid submission data.”<br>3. The use case ends. |  |  |
+| Description | Allows an internal user to give separate, explicit consent to Voice ID, to accept the current Voice ID notice when it changed, or to confirm or refuse a consent recorded on the actor's behalf by a collector. This consent is not part of the consent to recording. |  |  |
+| Preconditions | ● PRE-1: The actor is signed in as an internal user (on the My voice page, or in the confirmation dialog shown after signing in).<br>● PRE-2: The actor has not consented yet, consented under an earlier version of the notice, or has an on-behalf consent awaiting confirmation. (BR-116, BR-124, BR-158) |  |  |
+| Postconditions | ● POST-1: The consent is recorded or confirmed with the current Voice ID notice, the purpose and the time. (BR-116, BR-124, BR-158)<br>● POST-2: If the actor refuses an on-behalf consent, the consent ends as withdrawn and all collected voice samples, speaker suggestions and names filled in automatically for the actor are permanently deleted. (BR-117, BR-158) |  |  |
+| Normal Flow | Give Voice ID Consent<br>1. On the My voice page, the actor reads the current Voice ID notice: its purpose (suggesting the person's name, and filling it in when the voice matches clearly, including from samples collected for the person), the voice data that is kept, how long samples are kept (at most 6 months with a 14-day warning before deletion), that on-behalf samples are used straight away and deleted after 30 days if unconfirmed, who controls the data, the actor's rights including withdrawal, and that voice data is sensitive personal data. (BR-116, BR-121, BR-118, BR-119, BR-124, BR-158, BR-159)<br>2. The actor gives consent explicitly; nothing is selected by default.<br>3. The system records the consent with the current Voice ID notice and the time, and records it in the audit log. (BR-116, BR-124)<br>4. The system displays MSG305 – “Voice identification enabled for your account.” |  |  |
+| Alternative Flows | AF-1 – Accept the updated notice<br>1. At Step 1, the actor consented under an earlier version of the notice.<br>2. The actor reads the current notice and accepts it.<br>3. The system renews the consent on the current notice and keeps the voice samples already recorded. The new terms apply from then on, including names filled in automatically and samples collected for the actor (UC-57b). (BR-116, BR-124, BR-120, BR-123, BR-118, BR-119)<br>4. The flow resumes at Step 4 of the Normal Flow.<br>AF-2 – Confirm on-behalf Voice ID consent<br>1. After signing in (in the confirmation dialog shown once per sign-in) or on the My voice page, the actor sees the on-behalf consent awaiting confirmation (who collected, sample count, 30-day deadline before automatic deletion) and the current notice. (BR-158)<br>2. The actor reads the notice and selects Confirm.<br>3. The system verifies that the notice is current and that an on-behalf consent awaits confirmation, records the actor's confirmation under the current notice so the consent and samples are kept, and logs it in the audit log. (BR-116, BR-124, BR-158)<br>4. The system displays MSG489 – “Voice ID consent confirmed. Your voice samples can now be used to recognise you.”<br>5. The use case ends.<br>AF-3 – Refuse on-behalf Voice ID consent<br>1. In the confirmation dialog after signing in or on the My voice page, the actor selects Refuse. (BR-158)<br>2. The system verifies that an on-behalf consent awaits confirmation, ends the consent as withdrawn, permanently deletes all voice samples, speaker suggestions and names filled in automatically for the actor, and records the refusal in the audit log. (BR-117, BR-158)<br>3. The system displays MSG490 – “Voice ID refused and all voice samples collected for you have been deleted.”<br>4. The use case ends. |  |  |
+| Exception Flows | EX-1 – No on-behalf consent awaiting confirmation<br>1. At Step 3 of AF-2 or Step 2 of AF-3, there is no on-behalf consent awaiting confirmation (none exists, self-given, already confirmed, already refused, or lapsed after 30 days). (BR-158)<br>2. Nothing is changed. The system displays MSG491 – “There is no Voice ID consent awaiting your confirmation.”<br>3. The use case ends.<br>EX-2 – Notice version read is not the current one<br>1. At Step 3 of the Normal Flow, Step 3 of AF-1 or Step 3 of AF-2, the version of the notice the actor read is not the current one. (BR-116, BR-124)<br>2. No consent is recorded, renewed or confirmed. The system displays MSG313 – “Invalid submission data.”<br>3. The use case ends. |  |  |
 
 ##### 10.3.3 UC-56c – Record Voice Sample
 
 | Primary Actors | System Admin, Member, Approver, Chair, Secretary, Participant | Secondary Actors | None |
 | --- | --- | --- | --- |
 | Description | Allows an internal user with Voice ID consent to record a short reading, listen to it and save it, so that the system can suggest his or her name, and fill it in when the voice matches clearly, when the Secretary names the speakers of a transcript. (BR-120, BR-123) |  |  |
-| Preconditions | ● PRE-1: The actor has given Voice ID consent and has not withdrawn it. (BR-116)<br>● PRE-2: The actor has fewer than 5 voice samples the actor recorded. Samples collected for the actor are counted separately toward their own limit of fifty. (BR-118, BR-119) |  |  |
-| Postconditions | ● POST-1: A new voice sample is stored protected and the features of the voice are kept for matching. (BR-118, BR-119, BR-121) |  |  |
+| Preconditions | ● PRE-1: The actor has given or confirmed active Voice ID consent and has not withdrawn it. (BR-116, BR-158)<br>● PRE-2: The actor has fewer than 5 voice samples the actor recorded. Samples collected for the actor are counted separately toward their own limit of 5. (BR-118, BR-119) |  |  |
+| Postconditions | ● POST-1: A new voice sample is stored protected (kept for at most 6 months) and the features of the voice are kept for matching. (BR-118, BR-119, BR-121, BR-159) |  |  |
 | Normal Flow | Record Voice Sample<br>1. On the My voice page, the actor selects Record sample.<br>2. The system shows a passage to read and asks the actor to read it aloud.<br>3. The actor selects Start recording, reads the passage and selects Stop. Nothing is sent yet: the system plays the recording back, and the actor either selects Save sample or Record again.<br>4. When the actor saves, the system receives the recording.<br>5. The system checks that the recording has 6 to 60 seconds of clear speech from one person. (BR-118, BR-119)<br>6. The system learns the features of the voice from the recording and the system stores the sample protected. (BR-118, BR-119, BR-121)<br>7. The system displays MSG307 – “Voice sample saved.” |  |  |
 | Alternative Flows | N/A |  |  |
-| Exception Flows | EX-1 – No standing consent<br>1. At Step 4, the actor has no active Voice ID consent. (BR-116)<br>2. The sample is not kept. The system displays MSG308 – “Voice identification consent is required before recording a voice sample.”<br>3. The use case ends.<br>EX-2 – Audio is unsupported or fails the quality rules<br>1. At Step 5, the recording is too short, too long, too quiet, distorted or has more than one speaker. (BR-118, BR-119) Or the recording is not of a supported audio type.<br>2. The sample is not kept. The system displays MSG309 – “Voice sample did not meet quality requirements. Please read the full sample text clearly.” An unsupported audio type shows MSG292 – “Unsupported audio format. Use MP3, M4A, WAV, WebM, or OGG.”<br>3. The flow resumes at Step 2 of the Normal Flow.<br>EX-3 – Sample limit reached<br>1. At Step 1, the actor already has 5 voice samples the actor recorded. (BR-118, BR-119)<br>2. No recording starts. The system displays MSG310 – “Maximum of 5 voice samples reached. Delete an existing sample before recording a new one.”<br>3. The use case ends. |  |  |
+| Exception Flows | EX-1 – No standing confirmed consent<br>1. At Step 4, the actor has no active Voice ID consent, or has an on-behalf consent that has not yet been confirmed. (BR-116, BR-158)<br>2. The sample is not kept. The system displays MSG308 – “Voice identification consent is required before recording a voice sample.”<br>3. The use case ends.<br>EX-2 – Audio is unsupported or fails the quality rules<br>1. At Step 5, the recording is too short, too long, too quiet, distorted or has more than one speaker. (BR-118, BR-119) Or the recording is not of a supported audio type.<br>2. The sample is not kept. The system displays MSG309 – “Voice sample did not meet quality requirements. Please read the full sample text clearly.” An unsupported audio type shows MSG292 – “Unsupported audio format. Use MP3, M4A, WAV, WebM, or OGG.”<br>3. The flow resumes at Step 2 of the Normal Flow.<br>EX-3 – Sample limit reached<br>1. At Step 1, the actor already has 5 voice samples the actor recorded. (BR-118, BR-119)<br>2. No recording starts. The system displays MSG310 – “Maximum of 5 voice samples reached. Delete an existing sample before recording a new one.”<br>3. The use case ends. |  |  |
 
 ##### 10.3.4 UC-56d – Play Voice Sample
 
@@ -2271,7 +2276,7 @@ Sixteen detailed Document use cases. UC-36b links an existing Meeting document t
 | Description | Allows a holder of the Voice sample collection permission to see, for each person, whether the person agreed to Voice ID and which samples were collected for the person. |  |  |
 | Preconditions | ● PRE-1: The actor holds the Voice sample collection permission. (BR-118, BR-119) |  |  |
 | Postconditions | ● POST-1: The actor sees the collection list. Nothing is changed. |  |  |
-| Normal Flow | View Voice Collection<br>1. On the Users screen, the actor opens voice collection for a person.<br>2. The system checks the actor. (BR-118, BR-119)<br>3. The system shows the person’s standing consent and the samples collected for the person. Record is available only with current consent and fewer than 5 collected samples. |  |  |
+| Normal Flow | View Voice Collection<br>1. On the Users screen, the actor opens voice collection for a person.<br>2. The system checks the actor. (BR-118, BR-119)<br>3. The system shows the person’s consent status (including whether an on-behalf consent awaits confirmation within 30 days) and the samples collected for the person with each sample's remaining days chip before 6-month expiry. Record is available when the person has standing consent covering proxy collection or has never consented before (on-behalf consent recorded on first take under the current notice), and fewer than 5 collected samples. (BR-118, BR-119, BR-124, BR-158, BR-159) |  |  |
 | Alternative Flows | N/A |  |  |
 | Exception Flows | EX-1 – No access: no Voice sample collection permission<br>1. At Step 2, the actor lacks the permission.<br>2. Nothing is done and the system answers as if the person did not exist. (BR-118, BR-119)<br>3. The use case ends. |  |  |
 
@@ -2279,12 +2284,12 @@ Sixteen detailed Document use cases. UC-36b links an existing Meeting document t
 
 | Primary Actors | Voice sample collection permission holder (by default, Administrator) | Secondary Actors | None |
 | --- | --- | --- | --- |
-| Description | Allows a holder of the Voice sample collection permission to record a voice sample for a person on the Users screen, under that person’s own Voice ID consent and with per-take agreement. |  |  |
-| Preconditions | ● PRE-1: The actor holds the Voice sample collection permission. (BR-118, BR-119)<br>● PRE-2: The person has standing Voice ID consent 1.4 or later. (BR-118, BR-119, BR-124) |  |  |
+| Description | Allows a holder of the Voice sample collection permission to record a voice sample for a person on the Users screen, under that person’s standing Voice ID consent (or by recording an on-behalf consent for a person who has never consented before) and with per-take agreement. |  |  |
+| Preconditions | ● PRE-1: The actor holds the Voice sample collection permission. (BR-118, BR-119)<br>● PRE-2: The person has standing Voice ID consent covering proxy collection, or has never consented before so the collector can record an on-behalf consent under the current notice (used straight away, deleted after 30 days if unconfirmed). (BR-118, BR-119, BR-124, BR-158) |  |  |
 | Postconditions | ● POST-1: A new voice sample is stored protected for the person, with the collector and the per-take agreement, and the person is notified. (BR-118, BR-119, BR-011) |  |  |
-| Normal Flow | Record Voice Sample for Attendee<br>1. Next to a person, the actor chooses to record a sample.<br>2. The system shows a passage to read.<br>3. The actor confirms that the person agreed to this take, and the person reads the passage while the actor records. Nothing is sent yet: the system plays the recording back, and the actor saves the sample or records again.<br>4. When the actor saves, the system receives the recording.<br>5. The system checks the actor, that the person agreed under notice 1.4 or later with per-take agreement, and that fewer than 5 samples were collected for the person. (BR-118, BR-119, BR-124)<br>6. The system checks that the recording has 6 to 60 seconds of clear speech from one person. (BR-118, BR-119)<br>7. The system learns the features of the voice and stores the sample protected, as the person’s own data, with the collector and the per-take agreement. (BR-118, BR-119, BR-121)<br>8. The system notifies the person and records the sample in the audit log. (BR-011)<br>9. The system displays MSG473 – “Voice sample recorded for the attendee.” |  |  |
+| Normal Flow | Record Voice Sample for Attendee<br>1. Next to a person, the actor chooses to record a sample.<br>2. The system shows a passage to read (and the current Voice ID notice to read aloud when the person has never consented before).<br>3. The actor confirms that the person agreed to this take, and the person reads the passage while the actor records. Nothing is sent yet: the system plays the recording back, and the actor saves the sample or records again.<br>4. When the actor saves, the system receives the recording.<br>5. The system checks the actor, that the person has standing consent covering proxy collection — or has never consented before, in which case the system records an on-behalf consent under the current notice whose samples are used straight away and deleted after 30 days if unconfirmed — with per-take agreement, and that fewer than 5 samples were collected for the person. (BR-118, BR-119, BR-124, BR-158)<br>6. The system checks that the recording has 6 to 60 seconds of clear speech from one person. (BR-118, BR-119)<br>7. The system learns the features of the voice and stores the sample protected (kept for at most 6 months), as the person’s own data, with the collector and the per-take agreement. (BR-118, BR-119, BR-121, BR-159)<br>8. The system notifies the person (including the 30-day confirmation deadline when consent awaits confirmation) and records the sample in the audit log. (BR-011, BR-158)<br>9. The system displays MSG473 – “Voice sample recorded for the attendee.” |  |  |
 | Alternative Flows | N/A |  |  |
-| Exception Flows | EX-1 – Person has not agreed under the current terms<br>1. At Step 5, the person has no active consent under notice 1.4 or later. (BR-118, BR-119, BR-124)<br>2. The sample is not kept. The system displays MSG475 – “This person has not agreed to Voice ID under the current terms. They can enable it on the My voice page.”<br>3. The use case ends.<br>EX-2 – Person already has 5 collected samples<br>1. At Step 5, 5 samples were already collected for the person. (BR-118, BR-119)<br>2. The sample is not kept. The system displays MSG476 – “This person already has 5 collected voice samples. Delete a collected sample before recording a new one.”<br>3. The use case ends.<br>EX-3 – Audio is unsupported or fails the quality rules<br>1. At Step 4, the recording is not of a supported audio type. Or the recording is too short, too long, too quiet, distorted or has more than one speaker.<br>2. The sample is not kept. The system displays MSG292 – “Unsupported audio format. Use MP3, M4A, WAV, WebM, or OGG.” A recording that fails the quality rules shows MSG309 – “Voice sample did not meet quality requirements. Please read the full sample text clearly.”<br>3. The flow resumes at Step 1 of the Normal Flow.<br>EX-4 – Agreement for this take was not confirmed<br>1. At Step 5, the collector has not confirmed that the person agreed to this recording.<br>2. The system displays MSG483 – “Confirm the person agreed to this recording.” The sample is not processed or stored, and no notification is sent.<br>3. The use case ends.<br>EX-5 – Speech recognition service is unavailable<br>1. At Step 6 or Step 7, the speech recognition service is unavailable.<br>2. The system displays MSG312 – “Speech recognition service is currently unavailable. Please try again later.” No sample is stored.<br>3. The use case ends. |  |  |
+| Exception Flows | EX-1 – Person has not agreed under the current terms<br>1. At Step 5, the person previously had Voice ID consent that no longer covers proxy collection (agreed to an earlier notice without proxy collection, withdrawn, refused, lapsed after 30 days, or ended by account deactivation); they must consent again under the current notice on the My voice page. (BR-118, BR-119, BR-124, BR-158)<br>2. The sample is not kept. The system displays MSG475 – “This person has not agreed to Voice ID under the current terms. They can enable it on the My voice page.”<br>3. The use case ends.<br>EX-2 – Person already has 5 collected samples<br>1. At Step 5, 5 samples were already collected for the person. (BR-118, BR-119)<br>2. The sample is not kept. The system displays MSG476 – “This person already has 5 collected voice samples. Delete a collected sample before recording a new one.”<br>3. The use case ends.<br>EX-3 – Audio is unsupported or fails the quality rules<br>1. At Step 4, the recording is not of a supported audio type. Or the recording is too short, too long, too quiet, distorted or has more than one speaker.<br>2. The sample is not kept. The system displays MSG292 – “Unsupported audio format. Use MP3, M4A, WAV, WebM, or OGG.” A recording that fails the quality rules shows MSG309 – “Voice sample did not meet quality requirements. Please read the full sample text clearly.”<br>3. The flow resumes at Step 1 of the Normal Flow.<br>EX-4 – Agreement for this take was not confirmed<br>1. At Step 5, the collector has not confirmed that the person agreed to this recording.<br>2. The system displays MSG483 – “Confirm the person agreed to this recording.” The sample is not processed or stored, and no notification is sent.<br>3. The use case ends.<br>EX-5 – Speech recognition service is unavailable<br>1. At Step 6 or Step 7, the speech recognition service is unavailable.<br>2. The system displays MSG312 – “Speech recognition service is currently unavailable. Please try again later.” No sample is stored.<br>3. The use case ends. |  |  |
 
 ##### 10.4.3 UC-57c – Play Collected Voice Sample
 
@@ -2314,8 +2319,8 @@ Sixteen detailed Document use cases. UC-36b links an existing Meeting document t
 | --- | --- | --- | --- |
 | Description | Allows the current Chair or the current Secretary to ask the system to write a first draft of the meeting's content in three sections — I. Objectives and scope of the meeting, II. Discussion and assessment, III. Conclusions and assignments — from the meeting's own record. The draft is written by AI and is a proposal only: a person reviews it before it is used. |  |  |
 | Preconditions | ● PRE-1: The actor is signed in and is the current Chair or the current Secretary of the Meeting. (BR-126, BR-127)<br>● PRE-2: The Meeting has Ended. (BR-126, BR-127)<br>● PRE-3: The in-house language model is available.<br>● PRE-4: No draft of this Meeting is waiting to be written or being written. |  |  |
-| Postconditions | ● POST-1: The request is accepted; any earlier draft stays readable until the new one is ready.<br>● POST-2: A draft of the three sections exists, marked as written by AI, with the time the AI read the transcript and the person who asked for it.<br>● POST-3: The new draft replaces the earlier one whole; its corrections and its review are cleared.<br>● POST-4: Attendance, votes and every other Meeting record are unchanged; the vote results in section III are copied from the closed votes. (BR-128) |  |  |
-| Normal Flow | Generate Meeting Summary<br>1. The Chair or the Secretary opens the draft of the Meeting's minutes. (BR-126, BR-127)<br>2. The system checks the current assignment and the Meeting status and shows what a draft would be based on: sentences recorded, voices not yet named, transcripts still running or failed, agenda items and how many were timed, and closed votes. (BR-126, BR-127, BR-128)<br>3. The actor asks for a draft, or for a new one when a draft already exists.<br>4. The system accepts the request, keeps the earlier draft readable and displays MSG384 – “The request was sent. The draft appears when the AI has written it.”<br>5. The system writes the three sections from the transcript, the agenda items and the conclusions the Chair recorded; section II follows the agenda items, and the result of each closed vote is copied as recorded, not written by AI. (BR-128)<br>6. The system marks the draft as written by AI, clears any earlier review and shows the draft as soon as it is ready. |  |  |
+| Postconditions | ● POST-1: The request is accepted; any earlier draft stays readable until the new one is ready.<br>● POST-2: A draft of the three sections exists, marked as written by AI, with the time the AI read the transcript and the person who asked for it; what the AI was given is kept with it, encrypted, until the draft is replaced.<br>● POST-3: The new draft replaces the earlier one whole; its corrections and its review are cleared.<br>● POST-4: Attendance, votes and every other Meeting record are unchanged; the vote results in section III are copied from the closed votes. (BR-128) |  |  |
+| Normal Flow | Generate Meeting Summary<br>1. The Chair or the Secretary opens the draft of the Meeting's minutes. (BR-126, BR-127)<br>2. The system checks the current assignment and the Meeting status and shows what a draft would be based on: sentences recorded, voices not yet named, transcripts still running or failed, agenda items and how many were timed, and closed votes. (BR-126, BR-127, BR-128)<br>3. The actor asks for a draft, or for a new one when a draft already exists.<br>4. The system accepts the request, records it in the audit log (BR-010), keeps the earlier draft readable and displays MSG384 – “The request was sent. The draft appears when the AI has written it.”<br>5. The system writes the three sections from the transcript, the agenda items and the conclusions the Chair recorded; section II follows the agenda items, and the result of each closed vote is copied as recorded, not written by AI. (BR-128)<br>6. The system marks the draft as written by AI, clears any earlier review and shows the draft as soon as it is ready. |  |  |
 | Alternative Flows | AF-1 – First draft<br>1. At Step 3, no draft exists yet.<br>2. The system accepts the request and the flow resumes at Step 4 of the Normal Flow.<br>AF-2 – Regenerate and replace<br>1. At Step 3, a draft already exists, including a reviewed one.<br>2. The system asks the actor to confirm that the new draft will replace the current text and its review.<br>3. The actor confirms and the flow resumes at Step 4 of the Normal Flow; the earlier draft stays readable until the new one is ready.<br>AF-3 – No agenda, or items never timed<br>1. At Step 5, the Meeting has no agenda, or none of its items was started.<br>2. The system writes section II from the whole transcript instead of by agenda item.<br>3. The flow resumes at Step 6 of the Normal Flow.<br>AF-4 – Little recorded<br>1. At Step 5, the Meeting has only a sentence or two.<br>2. The system still writes a draft from what was recorded, rather than inventing content. (BR-128)<br>3. The flow resumes at Step 6 of the Normal Flow. |  |  |
 | Exception Flows | EX-1 – Actor is not the current Chair or Secretary<br>1. At Step 2, the actor may read the Meeting but is neither its current Chair nor its current Secretary. (BR-126, BR-127)<br>2. No request is queued. The system displays MSG385 – “Only the Chair or Secretary may create, edit and review the draft.”<br>3. The use case ends.<br>EX-2 – The Meeting has not ended<br>1. At Step 2, the Meeting has not Ended. (BR-126, BR-127)<br>2. No request is queued. The system displays MSG386 – “A draft can be created only after the meeting has ended.”<br>3. The use case ends.<br>EX-3 – A draft is already being written<br>1. At Step 4, a request is waiting or the AI is writing.<br>2. The earlier draft stays as it is and no second request is queued. The system displays MSG387 – “The AI is writing the draft, please wait.”<br>3. The use case ends. |  |  |
 
@@ -3023,6 +3028,8 @@ This screen allows the System Admin to:
 
 - View Event Details: click a row to open a right-side panel with the actor, event code, object, IP address and the details recorded with the entry.
 
+- View AI Input: in the details of an AI draft request, open the AI input: the records used, the instructions and each prompt with the AI's answer; for a Secret meeting only a note that it is not shown.
+
 Related UC: UC-12
 
 Field Description
@@ -3041,6 +3048,7 @@ Field Description
 | IP address | Column showing the IP address of the request. |
 | Detail panel | Read-only drawer opened by the eye button or by clicking a row, showing the details recorded with the entry. |
 | Pagination | Paging controls with a rows-per-page selector and page-number buttons, and a message when no event matches. |
+| AI input button | Icon button beside the title of the details of an AI draft request; opens the read-only “AI input” panel with the records used and each prompt with the AI's answer. |
 
 ### 4. FE-04 – Meeting Management
 
@@ -4288,6 +4296,8 @@ This screen allows every signed-in internal user to:
 
 - Withdraw Consent: turn Voice ID off; every sample is deleted.
 
+- Confirm or Refuse On-Behalf Consent: when a collector recorded provisional consent, confirm or refuse it in the dialog shown once after sign-in or on this page.
+
 Related UC: UC-56, UC-56b, UC-56c, UC-56d, UC-56e, UC-56f
 
 Field Description
@@ -4298,9 +4308,10 @@ Field Description
 | Consent card | Consent card shown before consent: the notice in the first person, an unticked checkbox and “Turn on Voice ID” enabled once ticked. |
 | Tabs | Tabs “Recorded by me” and “Recorded for me by others”, each with its count. |
 | Notice changed | Yellow banner shown when the notice version changed, asking to read and accept again. |
-| Voice samples | Voice sample cards with status chip, count and Play/Delete buttons. |
+| Voice samples | Voice sample cards with status chip, count, remaining-days chip (“Còn N ngày”, exact deletion date in tooltip; samples expire after 6 months) and Play/Delete buttons. |
 | Record voice sample | Dialog with the reading passage; the button counts down until the minimum length, then offers Save sample or Record again. |
 | Turn off and delete samples | Red button “Turn off and delete samples” asking for confirmation and deleting all samples. |
+| On-behalf confirmation dialog | Dialog shown once after sign-in (and banner on this page if deferred with “Để sau”) showing who collected samples, sample count, 30-day deadline before automatic deletion and the current Voice ID notice, with Confirm and Refuse actions. |
 
 ### 10. FE-10 – Transcription, Speaker Identification & Meeting Summary
 
@@ -4402,10 +4413,10 @@ Field Description
 
 | Field Name | Description |
 | --- | --- |
-| Person | Row showing the person’s name, email and consent status; recording is impossible without current consent. |
+| Person | Row showing the person’s name, email and consent status (including “Awaiting confirmation” when consent was recorded on their behalf — samples are used straight away and deleted after 30 days if unconfirmed); recording is allowed with standing consent covering proxy collection or for a person who has never consented before. |
 | Agreement for this take | Required checkbox “Agreement for this take” ticked before each recording. |
 | Passage and recorder | Passage to read with “Start”/“Stop”, play back, “Save sample” or “Record again”; 6–60 seconds of clear speech, at most 5 collected samples per person, separate from the 5 self-recorded samples. |
-| Collected samples | List of collected samples with date and collector, Play and Delete on each. |
+| Collected samples | List of collected samples with date, collector, remaining-days chip (“Còn N ngày”, exact deletion date in tooltip; samples expire after 6 months), Play and Delete on each. |
 
 ### 11. FE-11 – Voting Management
 
@@ -5086,9 +5097,9 @@ The quality attributes below are stated as measurable targets for a single-organ
 | BR-007 | Only capabilities defined by the system can be granted to a role. |
 | BR-008 | A change to a role's capabilities or to a user's role takes effect from the user's next action, without ending the session. |
 | BR-009 | Account and role administration changes and every sign-in are recorded in the audit log. |
-| BR-010 | Issuing minutes, approving the AI draft of a meeting summary, viewing a document or listening to a room recording of a Secret Meeting, downloading a document or minutes of an Internal Meeting, exporting a report and sharing a calendar are recorded in the audit log. |
+| BR-010 | Issuing minutes, requesting or approving the AI draft of a meeting summary, viewing a document or listening to a room recording of a Secret Meeting, downloading a document or minutes of an Internal Meeting, exporting a report and sharing a calendar are recorded in the audit log. |
 | BR-011 | Recording, playing or deleting a voice sample, and reading a deactivated account's library, are recorded in the audit log. |
-| BR-012 | Only a role with the user-administration capability views the audit log; the audit log is read-only and nobody can edit or delete it. |
+| BR-012 | Only a role with the user-administration capability views the audit log and, from it, the AI input of a draft, which is never shown for a Secret Meeting; the audit log is read-only and nobody can edit or delete it. |
 | BR-013 | A new Meeting starts in Draft; its planned start is later than now and its planned end is later than its planned start. |
 | BR-014 | Meeting information can be edited only in Draft or Rejected; editing does not change the status. |
 | BR-015 | For a Published Meeting, only the Member who created it changes the schedule or the location; the new start must be later than now. |
@@ -5195,12 +5206,12 @@ The quality attributes below are stated as measurable targets for a single-organ
 | BR-116 | Voice ID needs its own consent, separate from recording consent; a changed notice requires consent again. |
 | BR-117 | Withdrawing consent or deactivating the account deletes all voice samples, suggestions and names filled in by the system; names the Secretary assigned stay. |
 | BR-118 | Each person has two voice sample sets under one consent, up to 5 self-recorded and up to 5 collected on their behalf; only the owner plays the self-recorded samples. |
-| BR-119 | A holder of the collection right records, plays and deletes collected samples, only of people who consented, and asks the person at each collection. |
+| BR-119 | A holder of the collection right records, plays and deletes collected samples, only under the person's own consent or an on-behalf consent (BR-158), and asks the person at each collection. |
 | BR-120 | Speaker suggestions compare only consenting people on the current list, are shown only to the Secretary, never suggest a Guest, and are assigned only to people on the list. |
 | BR-121 | Audio and voice samples are processed inside the system and never sent to an outside service. |
 | BR-122 | The combined recording is only for listening and downloading, and is never transcribed. |
 | BR-123 | The system fills in a name when a voice clearly matches a consenting person on the current list. |
-| BR-124 | Only people who consented to notice version 1.2 or later have names filled in automatically, others are only suggested; collection on someone's behalf needs version 1.4. |
+| BR-124 | When the Voice ID notice changes, users who consented to an earlier version are asked to accept the updated notice; until they do, capabilities introduced in later notices (such as automatic name assignment or proxy voice collection) do not apply to them. |
 | BR-125 | When transcription runs again, hand-assigned names, corrected text and moved sentences carry over to the matching sentence or voice. |
 | BR-126 | Only the Chair or the Secretary requests, edits and reviews the AI draft, only when the Meeting is Ended and has at least one recorded sentence. |
 | BR-127 | Other people read the AI draft only after it has been reviewed. |
@@ -5234,6 +5245,8 @@ The quality attributes below are stated as measurable targets for a single-organ
 | BR-155 | When a Published Meeting starts within 15 minutes, each current internal participant with an active account gets one in-app reminder and one reminder email, and each Guest whose invitation is not revoked gets one reminder email, whatever their invitation response; a rescheduled Meeting is reminded again, and a person invited inside those 15 minutes gets no reminder email. |
 | BR-156 | Data that has outlived its purpose is removed automatically: read notifications 90 days and all notifications 180 days after they are created, a Guest verification code one day after it expires, the body of a sent or failed email 30 days after it is queued, Draft Votes of a Cancelled Meeting, and audio no recording uses 24 hours after it was last written. |
 | BR-157 | Every Meeting document carries a watermark with the reader's name, email and the time: across the document while it is read online, in a copy made for each download, and in the copy sent for viewing a Secret Meeting document. The stored file is never changed, and a download, or the view of a Secret Meeting document, that cannot be watermarked is refused rather than handed over without a watermark. |
+| BR-158 | Voice samples collected under a Voice ID consent recorded on a person's behalf (first-time users only) are used for speaker recognition straight away, while the person still cannot record samples themselves until they confirm. If the person refuses or does not confirm within 30 days, the consent ends as withdrawn and all voice samples, speaker suggestions and names filled in automatically are permanently deleted; afterwards, no collector can consent on their behalf again. |
+| BR-159 | Every voice sample, whether self-recorded or collected on a person's behalf, is kept for at most 6 months from the time it was recorded and is then deleted automatically. The system notifies the person in-app 14 days before expiry and when the sample is deleted; the Voice ID consent remains active so the person only needs to record new samples. |
 
 ### 2. System Messages
 
@@ -5437,19 +5450,19 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 196 | MSG234 | Form error | UC-67 / EX-3 | Only the current Chair can record a conclusion for a Closed vote while the meeting is InProgress or Ended. |
 | 197 | MSG235 | Notification | UC-67 / Normal Flow | Vote conclusion recorded successfully. |
 | 198 | MSG236 | Form error | UC-67 / EX-4 | Unable to record the vote conclusion. No conclusion was recorded. Please try again. |
-| 199 | MSG238 | Reserved, not implemented | UC-36b / Normal Flow | Documents attached to the Agenda Item successfully. |
-| 200 | MSG239 | Reserved, not implemented | UC-36d / Normal Flow | Document detached from the Agenda Item successfully. |
-| 201 | MSG240 | Reserved, not implemented | UC-36b / EX-1 | You no longer have permission to link documents in this Meeting. |
-| 202 | MSG241 | Reserved, not implemented | UC-36d / EX-1 | You no longer have permission to unlink documents in this Meeting. |
-| 203 | MSG242 | Reserved, not implemented | UC-36b, UC-36d / EX-3 | Select an available Agenda Item in this Meeting. |
-| 204 | MSG243 | Reserved, not implemented | UC-36b / EX-4 | One or more selected documents are already attached to the Agenda Item. |
-| 205 | MSG244 | Reserved, not implemented | UC-36b / EX-5 | Unable to link the document. No links were changed. Please try again. |
-| 206 | MSG245 | Reserved, not implemented | UC-36d / EX-5 | Unable to unlink the document. No links were changed. Please try again. |
-| 207 | MSG246 | Reserved, not implemented | UC-36d / EX-4 | This document is no longer linked to the selected Agenda Item. Refresh the document list. |
-| 208 | MSG247 | Reserved, not implemented | UC-36b, UC-36d / EX-6 | Document links cannot be changed after the Meeting has ended. |
-| 209 | MSG248 | Reserved, not implemented | UC-36c / EX-1 | Documents cannot be removed after the Meeting has ended. |
-| 210 | MSG249 | Reserved, not implemented | UC-36a / EX-2 | Select one or more available documents from your personal library. |
-| 211 | MSG251 | Reserved, not implemented | UC-38 / EX-5 | Comments are read-only after the Meeting has ended. |
+| 199 | MSG238 | Toast | UC-36b / Normal Flow | Documents attached to the Agenda Item successfully. |
+| 200 | MSG239 | Toast | UC-36d / Normal Flow | Document detached from the Agenda Item successfully. |
+| 201 | MSG240 | Toast | UC-36b / EX-1 | You no longer have permission to link documents in this Meeting. |
+| 202 | MSG241 | Toast | UC-36d / EX-1 | You no longer have permission to unlink documents in this Meeting. |
+| 203 | MSG242 | Toast | UC-36b, UC-36d / EX-3 | Select an available Agenda Item in this Meeting. |
+| 204 | MSG243 | Form error | UC-36b / EX-4 | One or more selected documents are already attached to the Agenda Item. |
+| 205 | MSG244 | Form error | UC-36b / EX-5 | Unable to link the document. No links were changed. Please try again. |
+| 206 | MSG245 | Dialog | UC-36d / EX-5 | Unable to unlink the document. No links were changed. Please try again. |
+| 207 | MSG246 | Toast | UC-36d / EX-4 | This document is no longer linked to the selected Agenda Item. Refresh the document list. |
+| 208 | MSG247 | Toast | UC-36b, UC-36d / EX-6 | Document links cannot be changed after the Meeting has ended. |
+| 209 | MSG248 | Toast | UC-36c / EX-1 | Documents cannot be removed after the Meeting has ended. |
+| 210 | MSG249 | Form error | UC-36a / EX-2 | Select one or more available documents from your personal library. |
+| 211 | MSG251 | Form error | UC-38 / EX-5 | Comments are read-only after the Meeting has ended. |
 | 212 | MSG252 | Form error | UC-65 / EX-8 | Confirm that you have read all vote documents before casting your ballot. |
 | 213 | MSG253 | Toast | UC-42 / Normal Flow | Document read confirmed. |
 | 214 | MSG254 | Form error | UC-42 / EX-1 | Scroll to the last page of the document before confirming that you have read it. |
@@ -5554,7 +5567,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 313 | MSG310 | Inline error | UC-56c / EX-4 | Maximum of 5 voice samples reached. Delete an existing sample before recording a new one. |
 | 314 | MSG311 | Toast / Inline success | UC-56e / Normal Flow | Voice sample deleted. |
 | 315 | MSG312 | Inline error | UC-45a / EX-4, UC-56c / EX-5, UC-57b / EX-5 | Speech recognition service is currently unavailable. Please try again later. |
-| 316 | MSG313 | Inline error | UC-56b / EX-1, UC-56c / EX-6 | Invalid submission data. |
+| 316 | MSG313 | Inline error | UC-56b / EX-2, UC-56c / EX-6 | Invalid submission data. |
 | 317 | MSG314 | Inline error | UC-56a / EX-1 | Unable to load voice profile information. |
 | 318 | MSG315 | Inline error | UC-56b / EX-2, UC-56c / EX-7, UC-56e / EX-1, UC-56f / EX-1, UC-57d / EX-2 | Unable to save changes. Please try again. |
 | 319 | MSG316 | Toast / Inline success | UC-55b / Normal Flow | Speaker assigned. |
@@ -5657,14 +5670,14 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 416 | MSG453 | Page | UC-80f / EX-1, UC-81a / EX-3, UC-81b / EX-3, UC-81c / EX-1 | Unable to load the calendar sharing data. Please try again. |
 | 417 | MSG454 | Toast | UC-80d / Normal Flow | Calendar share change request sent. |
 | 418 | MSG455 | Form error | UC-80b / EX-1 | This person cannot receive a calendar share. |
-| 419 | MSG463 | Reserved, not implemented | UC-79a / EX-1, UC-79b / EX-1 | The report period is invalid. Choose up to 24 months, with the start month not after the end month. |
-| 420 | MSG464 | Reserved, not implemented | UC-79a / EX-2 | Unable to load the report. Please try again. |
-| 421 | MSG465 | Reserved, not implemented | UC-79b / EX-2 | Unable to export the report. Please try again. |
+| 419 | MSG463 | Field error | UC-79a / EX-1, UC-79b / EX-1 | The report period is invalid. Choose up to 24 months, with the start month not after the end month. |
+| 420 | MSG464 | Page / Table message | UC-79a / EX-2 | Unable to load the report. Please try again. |
+| 421 | MSG465 | Toast | UC-79b / EX-2 | Unable to export the report. Please try again. |
 | 422 | MSG466 | Table message | UC-79a / AF-2 | There are no meetings you can view in this period. |
 | 423 | MSG467 | Form error | UC-80a / EX-6, UC-80b / EX-6 | Unable to load the candidate list. |
 | 424 | MSG468 | Toast | UC-80c / EX-5 | The sender's account has been deactivated. You cannot accept this share. |
-| 425 | MSG469 | Reserved, not implemented | UC-12 / EX-1 | The audit log filter is invalid. Check the period and the selected values. |
-| 426 | MSG470 | Reserved, not implemented | UC-12 / EX-2 | Unable to load the audit log. Please try again. |
+| 425 | MSG469 | Table message | UC-12 / EX-1 | The audit log filter is invalid. Check the period and the selected values. |
+| 426 | MSG470 | Table message | UC-12 / EX-2 | Unable to load the audit log. Please try again. |
 | 427 | MSG473 | Toast / Inline success | UC-57b / Normal Flow | Voice sample recorded for the attendee. |
 | 428 | MSG474 | Toast / Inline success | UC-57d / Normal Flow | Voice sample deleted. |
 | 429 | MSG475 | Inline error | UC-57b / EX-1 | This person has not agreed to Voice ID under the current terms. They can enable it on the My voice page. |
@@ -5690,11 +5703,14 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 449 | MSG486 | Inline error | UC-61 / EX-4; UC-73 / EX-4 | Confirm that you have read the content before approving. |
 | 450 | MSG487 | Form error | UC-35b / EX-5 | The watermark cannot be added to this document, so it cannot be downloaded. You can still view it online. |
 | 451 | MSG488 | Form error | UC-35b / EX-6 | The watermark cannot be added to this document, so it cannot be opened. |
+| 452 | MSG489 | Toast / Inline success | UC-56b / AF-2 | Voice ID consent confirmed. Your voice samples can now be used to recognise you. |
+| 453 | MSG490 | Toast / Inline success | UC-56b / AF-3 | Voice ID refused and all voice samples collected for you have been deleted. |
+| 454 | MSG491 | Inline error | UC-56b / EX-1 | There is no Voice ID consent awaiting your confirmation. |
 
 ### 3. Other Requirements
 
 One organisation: the system serves a single organisation. It has no departments or organisational units, and no data is shared with another organisation.
 
-Data retention: recordings and recorded speech are erased 180 days after they are made; notifications, guest verification codes and the bodies of sent emails are removed once they are no longer needed. Read notifications are removed after 90 days and all notifications after 180 days, guest verification codes after one day and the bodies of sent emails after 30 days. Audio no recording uses, Draft votes of Cancelled Meetings and uploaded files no document uses any more are also removed automatically. Issued minutes, vote conclusions and status histories are kept as immutable records.
+Data retention: recordings and recorded speech are erased 180 days after they are made; voice samples are deleted 6 months after they are recorded (with an in-app warning 14 days before) and unconfirmed on-behalf Voice ID consents expire with their samples after 30 days; notifications, guest verification codes and the bodies of sent emails are removed once they are no longer needed. Read notifications are removed after 90 days and all notifications after 180 days, guest verification codes after one day and the bodies of sent emails after 30 days. Audio no recording uses, Draft votes of Cancelled Meetings and uploaded files no document uses any more are also removed automatically. Issued minutes, vote conclusions and status histories are kept as immutable records.
 
 Out of scope in this version: tracking tasks or action items after the meeting, signing the minutes electronically, connecting to eOffice or another document system, and native mobile apps.
