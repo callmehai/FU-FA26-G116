@@ -109,30 +109,33 @@ def fill_ch5(r: Report):
         r.table(
             ["Metric", "Review", "UT", "IT", "ST", "AT", "Total", "Note"],
             [
-                ["Total Defects", "6", "0", "7", "4", "1", "18",
-                 "16 product defects resolved and verified; 2 minor, non-critical items remain."],
+                ["Total Defects", "167", "2", "11", "49", "1", "230",
+                 "228 resolved; 2 remain open. 93 are in the software, the others in documents."],
                 ["Open Defects (Critical)", "0", "0", "0", "0", "0", "0", "0 Critical defects open."],
-                ["Open Defects (Major/Minor)", "0", "0", "1", "1", "0", "2", "Two minor, non-critical items."],
+                ["Open Defects (Major/Minor)", "0", "0", "1", "1", "0", "2", "A recording tooltip that does not open on phones; backups that are not yet daily and off-host."],
             ],
             widths_in=[1.4, 0.55, 0.4, 0.4, 0.4, 0.4, 0.5, 2.25], size=10),
-        r.text("Planned defect budgets were 30 / 40 / 30 / 15 / 5 across Review / UT / IT / ST / AT; "
-               "additional defects found during code review were resolved prior to integration.",
+        r.text("Each defect is counted once, at the level that found it; the totals are those of the project objectives "
+               "in Chapter 2. The plan expected 30 / 40 / 30 / 15 / 5 defects across Review / UT / IT / ST / AT. Review "
+               "found far more because documents and code were reviewed in pull requests before merging. System test "
+               "includes 48 defects the team reported while using the running system.",
                italic=True),
     ])
     _fill(r, "1.3 Work Product’s Defects", [
         r.table(
             ["Work Product", "Review", "UT", "IT", "ST", "AT", "Total", "Note"],
             [
-                ["Software Package (BE, FE, Speech)", "6", "0", "7", "4", "1", "18", "16 resolved product defects and 2 minor open items."],
-                ["Project Introduction", "2", "-", "-", "-", "-", "2", "Resolved during peer and supervisor review rounds."],
-                ["Project Management Plan", "3", "-", "-", "-", "-", "3", "Resolved during supervisor and council review rounds."],
-                ["Software Requirement Specification (SRS)", "7", "-", "-", "-", "-", "7", "Resolved during BA, supervisor and council review rounds."],
-                ["Software Design Specification (SDS)", "6", "-", "-", "-", "-", "6", "Resolved during supervisor review and diagram audits."],
-                ["Test Documentation & Workbooks", "5", "-", "-", "-", "-", "5", "Resolved during council review rounds."],
-                ["Software User Guides", "2", "-", "-", "-", "-", "2", "Resolved during peer review and style synchronization."],
+                ["Software Package (BE, FE, Speech)", "30", "2", "11", "49", "1", "93", "91 resolved, 2 open."],
+                ["Project Introduction", "1", "-", "-", "-", "-", "1", "Resolved."],
+                ["Project Management Plan", "1", "-", "-", "-", "-", "1", "Resolved."],
+                ["Software Requirement Specification (SRS)", "80", "-", "-", "-", "-", "80", "Resolved. Includes use cases, business rules and wireframes."],
+                ["Software Design Specification (SDS)", "11", "-", "-", "-", "-", "11", "Resolved. Includes the ERD, class and sequence diagrams."],
+                ["Test Documentation & Workbooks", "37", "-", "-", "-", "-", "37", "Resolved. Includes test cases and recorded results."],
+                ["Software User Guides", "0", "-", "-", "-", "-", "0", "No must-fix finding was raised."],
+                ["Final Project Document", "7", "-", "-", "-", "-", "7", "Resolved."],
             ],
             widths_in=[1.85, 0.5, 0.35, 0.35, 0.35, 0.35, 0.45, 2.1], size=10),
-        r.text("Document defect counts reflect review findings resolved across council, supervisor and peer reviews.", italic=True),
+        r.text("Review counts are the must-fix findings the reviewers raised on each work product. Comments from the supervisor and the council are handled separately and are not counted here.", italic=True),
     ])
 
     # 1.4 UAT ---------------------------------------------------------------
@@ -280,7 +283,7 @@ def fill_ch6(r: Report):
                 ["Integration tests (UI & API)", "Run all increments", "Round 1: UI 560/561 Passed; API 827/831 Passed", "Across all 15 features; the 4 failed API cases come from the same defect as the unit tests."],
                 ["System tests (FR & NFR)", "Run staging E2E", "Round 1: FR 57/57 Passed; NFR 32/41 Pass", "The FR workflows cover BF-01 to BF-05."],
                 ["Acceptance & UAT", "PO sign-off & 8 UATs", "8/8 Passed; PO Accepted (5.0/5)", "UAT-01 to UAT-08 Passed; reviewer survey 5.0/5; accepted by the Product Owner."],
-                ["Defect control", "No Critical open", "0 Critical open", "All product defects resolved; two minor, non-critical items remain."],
+                ["Defect control", "No Critical open", "0 Critical open", "91 of 93 software defects resolved; two non-critical items remain."],
                 ["Effort & timeliness", "300 pds / 90%", "300 pds; 70% on time", "Effort fully used; several iterations finished after their planned dates."],
                 ["Transcription quality threshold", "Agreed threshold", "Tuned and benchmarked",
                  "Speech and AI benchmarks verified; word-level pyannote diarization integrated."],
