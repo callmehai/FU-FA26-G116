@@ -115,6 +115,19 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Meeting InProgress; actor is the current Chair.",
+            "Vote Open with three options: \"Đồng ý\", \"Không đồng ý\", \"Ý kiến khác\"."
+          ],
+          "inputs": "operation: Update; Options: [\"Đồng ý\", \"Không đồng ý\"] (drops \"Ý kiến khác\").",
+          "return": "Failure DraftDenied; 409 MSG213; no option is removed. Only a Draft vote may lose an option.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-63 · BR-089 · MSG213"
         }
       ]
     }

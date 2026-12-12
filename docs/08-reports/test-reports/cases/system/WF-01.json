@@ -300,6 +300,29 @@
           "tester2": "Nguyễn Trường Huy"
         }
       ]
+    },
+    {
+      "title": "Audit Log and Sign Out",
+      "cases": [
+        {
+          "id": "SYS_WF01_TC11",
+          "description": "The Administrator reads the account's history in Nhật ký hệ thống; the user signs out and the signed-in screens are closed to them.",
+          "procedure": [
+            "As the Administrator open \"Nhật ký hệ thống\" (/mgmt/admin/audit-log) and filter on the account from TC01.",
+            "Open one entry.",
+            "As the user, click \"Đăng xuất\" and confirm; then press the browser's Back button and open /mgmt/meetings directly."
+          ],
+          "expected": [
+            "The log lists the account's creation, the role change, the deactivation, the reactivation and the password reset of TC01–TC10, newest first, each with its actor and time.",
+            "The entry sheet shows the details with Vietnamese field names.",
+            "After \"Đăng xuất\" the sign-in page shows; Back and the direct URL both land on the sign-in page, not on a signed-in screen."
+          ],
+          "preconditions": [
+            "TC10 passed; the Administrator holds \"Xem nhật ký hệ thống\"."
+          ],
+          "aiNote": "BF-01 · UC-03, UC-87 · BR-010 · 5.2: RBAC_FT20, AUTH_FT16"
+        }
+      ]
     }
   ]
 }

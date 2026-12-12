@@ -1885,7 +1885,7 @@ export default {
       id: 'AC32',
       role: 'member',
       devices: ['desktop', 'phone'],
-      title: 'Nút xác nhận chỉ mở ở trang cuối: "Đọc tới trang cuối" khoá, cuộn hết thì "Xác nhận đã đọc", bấm xong 200 MSG253 (DOC_FT51)',
+      title: 'Nút xác nhận chỉ mở ở trang cuối: "Đọc tới trang cuối" khoá, cuộn hết thì "Xác nhận đã đọc", bấm xong 200 MSG253 (DOC_FT62)',
       steps: [
         'chutoa@ thêm một PDF vào cuộc họp đang diễn ra, gắn vào biểu quyết đang mở; thanhvien@ mở tab, chọn phương án',
         'thanhvien@ bấm tài liệu (trình xem phủ trên tab mở với ?read=1), đọc nút ở đầu trước khi cuộn',

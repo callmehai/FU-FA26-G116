@@ -38,12 +38,20 @@
         "type": "M",
         "description": "Round 2 run on app 65a059e6, 626/626 Passed; added Minutes.Approve UTC005 (Chair issues their own draft, ADR-0101), Minutes.Approve UTC006 and Summary.Review UTC004 (read confirmation missing, MSG486).",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "12/12/2026",
+        "version": "2.4",
+        "item": "FE-07, FE-09, FE-10, FE-11, FE-12",
+        "type": "A",
+        "description": "Code under test moved to app 26280b6a (relinked). +23 UTCs: MeetingDocument.OpenContent +8 (watermark, MSG487/MSG488, audit), new sheet DocumentWatermark.Text +3, Recording.Playback +3 (Mật listening log, 5-minute link), VoiceCollection.Add +3 (ADR-0104), Minutes.Approve +3 (ADR-0106), Minutes.Export +1, Summary.Review +1, Vote.Mutate +1; Recording.Playback UTC001, VoiceCollection.Add UTC002 and Minutes.Approve UTC005 rewritten to the current code. New UTCs are Pending.",
+        "reference": "Report 5.0 Test Documentation"
       }
     ],
     "creator": "Phạm Gia Khánh",
     "reviewer": "Nguyễn Trường Huy",
-    "issueDate": "2026-12-07",
-    "version": "2.3"
+    "issueDate": "2026-12-12",
+    "version": "2.4"
   },
   "inventory": {
     "infrastructure": [
@@ -856,7 +864,7 @@
         {
           "decides": "Valid PDF/DOCX files pass with SHA-256 and page counts; access, file count, total and per-file sizes, type mismatches and hostile PDFs are refused per file with an index.",
           "file": "backend/TrustCabinet.Domain/Documents/DocumentFileRules.cs",
-          "line": 94,
+          "line": 103,
           "method": "DocumentFileRules.ValidateAsync",
           "layer": "Domain"
         }
@@ -872,7 +880,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 168,
+          "line": 222,
           "method": "MeetingDocumentService.UploadAsync",
           "layer": "Application"
         }
@@ -888,7 +896,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 182,
+          "line": 236,
           "method": "MeetingDocumentService.AddFromLibraryAsync",
           "layer": "Application"
         }
@@ -904,7 +912,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 187,
+          "line": 241,
           "method": "MeetingDocumentService.RemoveAsync",
           "layer": "Application"
         }
@@ -920,7 +928,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 202,
+          "line": 256,
           "method": "MeetingDocumentService.AttachAsync",
           "layer": "Application"
         }
@@ -1040,6 +1048,22 @@
       "module": "DOC",
       "precondition": "Document readable by the actor.",
       "sheet": "DocumentComment.Add"
+    },
+    {
+      "description": "The line a meeting document is stamped with: who took it and when, in Vietnam time.",
+      "feature": "FE-07",
+      "methods": [
+        {
+          "decides": "Builds \"{name} · {email} · HH:mm dd/MM/yyyy\" with the name and email trimmed and the time converted to Vietnam time, whatever the server zone.",
+          "file": "backend/TrustCabinet.Domain/Documents/DocumentWatermark.cs",
+          "line": 12,
+          "method": "DocumentWatermark.Text",
+          "layer": "Domain"
+        }
+      ],
+      "module": "DOC",
+      "precondition": "None: a pure function.",
+      "sheet": "DocumentWatermark.Text"
     },
     {
       "description": "Online room status: whether the call room is open for a meeting status and mode.",
@@ -1272,7 +1296,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 141,
+          "line": 148,
           "method": "RecordingService.DownloadAsync",
           "layer": "Application"
         }
@@ -1288,7 +1312,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 173,
+          "line": 180,
           "method": "RecordingService.EraseAsync",
           "layer": "Application"
         }
@@ -1688,7 +1712,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-          "line": 68,
+          "line": 79,
           "method": "VoiceCollectionService.AddForPersonAsync",
           "layer": "Application"
         }
@@ -1704,7 +1728,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-          "line": 154,
+          "line": 182,
           "method": "VoiceCollectionService.PersonAudioAsync",
           "layer": "Application"
         }
@@ -1720,7 +1744,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-          "line": 176,
+          "line": 204,
           "method": "VoiceCollectionService.DeletePersonSampleAsync",
           "layer": "Application"
         }
@@ -1928,7 +1952,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 108,
+          "line": 107,
           "method": "MinutesService.SaveAsync",
           "layer": "Application"
         }
@@ -1944,7 +1968,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 214,
+          "line": 213,
           "method": "MinutesService.SubmitAsync",
           "layer": "Application"
         }
@@ -1960,7 +1984,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 233,
+          "line": 232,
           "method": "MinutesService.ApproveAsync",
           "layer": "Application"
         }
@@ -2008,7 +2032,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 155,
+          "line": 154,
           "method": "MinutesService.ExportAsync",
           "layer": "Application"
         }
@@ -2024,7 +2048,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 192,
+          "line": 191,
           "method": "MinutesService.GetRevisionAsync",
           "layer": "Application"
         }
@@ -4228,10 +4252,14 @@
       "class": "WordTimings",
       "method": "WordTimings.SaidIn",
       "reason": "Covered indirectly via RoomTake.DeleteTake (UTC005-UTC020, SCRUM-284): which words were said in an erased take."
+    },
+    {
+      "method": "AuditService.RecordedWithinAsync",
+      "reason": "Read-only query with no business rule of its own: it asks the repository whether a row exists since a time; the once-per-link rule it serves is tested under Recording.Playback."
     }
   ],
   "source": {
     "note": "The four-project backend (ADR-0065); read with git show, never from the working tree.",
-    "ref": "65a059e6e4ba0bcc22ad6094f5190ce4bb23c50f"
+    "ref": "26280b6a957f324ce40d0a893b8e7506379b72e5"
   }
 }

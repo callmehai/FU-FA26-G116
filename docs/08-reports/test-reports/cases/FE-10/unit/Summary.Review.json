@@ -94,6 +94,19 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "A Ready draft exists; actor is the current secretary.",
+            "The database fails while the review and its audit row are saved."
+          ],
+          "inputs": "meetingId: a meeting with a Ready draft; actorId: its current secretary; confirmed: true.",
+          "return": "Failure SaveFailed (503, MSG393 \"Không lưu được dự thảo. Vui lòng thử lại.\"); the transaction is rolled back, so the draft is not marked reviewed and no \"summary.reviewed\" row exists.",
+          "exception": "PersistenceException caught.",
+          "log": "Error log \"Could not review the summary of meeting {MeetingId}\".",
+          "type": "Abnormal",
+          "note": "UC-61 · BR-010 · MSG393"
         }
       ]
     }

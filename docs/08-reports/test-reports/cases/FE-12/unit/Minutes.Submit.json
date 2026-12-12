@@ -9,7 +9,7 @@
       "method": "MinutesService.SubmitAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-      "line": 214,
+      "line": 213,
       "cases": [
         {
           "id": "UTC001",

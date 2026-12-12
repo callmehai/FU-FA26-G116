@@ -6,7 +6,7 @@ Precondition: Active person with Voice ID consent; collector holds the Thu giọ
 
 ## VoiceCollectionService.PersonAudioAsync
 
-Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs:154`
+Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs:182`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

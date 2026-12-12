@@ -18,7 +18,7 @@
           "preconditions": [
             "Member C has no Voice ID consent."
           ],
-          "aiNote": "BF-04 · UC-56b · ADR-0027 · MSG305 · 5.2: TRANS_FT42, TRANS_FT43 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
+          "aiNote": "BF-04 · UC-56b · ADR-0027 · MSG305 · 5.2: TRANS_FT43, TRANS_FT44 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
@@ -110,7 +110,7 @@
           "preconditions": [
             "TC01 passed."
           ],
-          "aiNote": "BF-04 · UC-56f · Law 91/2025/QH15 · MSG306 · 5.2: TRANS_FT49 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
+          "aiNote": "BF-04 · UC-56f · Law 91/2025/QH15 · MSG306 · 5.2: TRANS_FT50 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
@@ -120,6 +120,29 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Agree on Behalf of a New Person",
+      "cases": [
+        {
+          "id": "SYS_WF06_TC05",
+          "description": "The Administrator reads the Voice ID notice to a person who never used Voice ID, agrees for them with the take and records a sample; the person is told and can withdraw.",
+          "procedure": [
+            "As the Administrator open \"Quản lý giọng nói thu hộ của <name>\" for a person who never signed in.",
+            "Click \"Thu\", read the notice to them, record them reading the passage, tick \"Đã đọc điều khoản, <name> đồng ý dùng Voice ID và cho thu giọng mẫu lần này\" and click \"Lưu giọng mẫu\".",
+            "As the person, open the notification and \"/mgmt/my-voice\"."
+          ],
+          "expected": [
+            "\"Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác nhận họ đồng ý.\" with the button \"Thu\".",
+            "\"Lưu giọng mẫu\" stays off until the box is ticked; then \"Đã lưu giọng mẫu thu hộ.\"; the log shows \"Đồng ý Voice ID\" made on their behalf by the Administrator.",
+            "The notification says the collector also confirmed their agreement and how to withdraw; Voice ID is on with the sample under \"Người khác thu hộ\"."
+          ],
+          "preconditions": [
+            "TC04 passed; an active person who never signed in; the speech worker is running."
+          ],
+          "aiNote": "BF-04 · UC-57, UC-56b · MSG473 · ADR-0104 · 5.2: TRANS_FT59"
         }
       ]
     }

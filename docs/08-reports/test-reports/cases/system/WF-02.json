@@ -261,6 +261,31 @@
           "tester2": "Nguyễn Trường Huy"
         }
       ]
+    },
+    {
+      "title": "Draft from a Free Slot",
+      "cases": [
+        {
+          "id": "SYS_WF02_TC09",
+          "description": "The Organizer finds a time when the Chair and a member are free and creates a draft meeting from it with the roles chosen in the dialog.",
+          "procedure": [
+            "As the Organizer open \"Tìm giờ họp\" (/calendar/find), add Member A and Member C under \"Người dự chính\" and click \"Tìm giờ\".",
+            "Click a start-time chip and then \"Tạo nháp\".",
+            "Enter \"Tên cuộc họp\" = \"[SYS] Họp từ khung giờ rảnh\", set Member A as \"Chủ toạ\" and keep the Organizer as \"Thư ký\"; click \"Tạo nháp\".",
+            "Open the new draft."
+          ],
+          "expected": [
+            "Free start times are grouped by day; each chip lists who is \"Rảnh\", \"Bận\" or \"Chưa biết\".",
+            "The dialog \"Tạo cuộc họp nháp\" shows \"Giờ theo khung đã chọn\" and a role per person.",
+            "Toast with MSG29; the draft appears in the meeting list with status \"Nháp\".",
+            "The draft has the chosen time, Member A as Chủ toạ, the Organizer as Thư ký and Member C as Thành viên; it can be submitted like the meeting of TC05."
+          ],
+          "preconditions": [
+            "TC01 passed; Member A and Member C share their calendars with the Organizer."
+          ],
+          "aiNote": "BF-02 · UC-81, UC-81b · MSG29 · 5.2: CAL_FT32, CAL_FT39"
+        }
+      ]
     }
   ]
 }

@@ -1126,6 +1126,24 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify fifty ballots sent at the same moment to a secret vote are all counted.",
+          "procedure": [
+            "Fifty eligible Members sign in and each keeps an access token.",
+            "All fifty send POST /api/meetings/{meetingId}/votes/{voteId}/ballots at the same moment, spread over three options.",
+            "Sign in as the Chair and send POST /api/meetings/{meetingId}/votes/{voteId}/close."
+          ],
+          "expected": [
+            "Step 2: every request answers HTTP 200 MSG227.",
+            "Step 3: HTTP 200 MSG229 with result.ballotCount 50 and the option counts 17, 17, 16: no ballot is lost while the encrypted counters are updated."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "An InProgress meeting with fifty Members; an open secret (anonymous) vote with three options."
+          ],
+          "note": "UC-65 · UC-66 · BR-092, BR-093 · MSG227 · MSG229 · ADR-0105 · SCRUM-292 · Automated: tests/TrustCabinet.Web.Tests/Votes/VoteEndpointTests.cs (Fifty_simultaneous_secret_ballots_are_all_counted)",
+          "id": "VOTE_API_IT40"
         }
       ]
     },
@@ -1141,7 +1159,7 @@
             "HTTP 200 OK, body code \"MSG229\" with \"result\": { \"ballotCount\", \"options\": [ { \"count\", \"percentage\" } ] }.",
             "No further ballot is accepted (HTTP 409, code \"MSG225\")."
           ],
-          "id": "VOTE_API_IT40",
+          "id": "VOTE_API_IT41",
           "note": "UC-66 | Automated: tests/TrustCabinet.Web.Tests/Votes/VoteEndpointTests.cs (After_the_meeting_ends_the_chair_still_closes_and_concludes_once)",
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
@@ -1167,7 +1185,7 @@
           "expected": [
             "HTTP 409, body code \"MSG230\"."
           ],
-          "id": "VOTE_API_IT41",
+          "id": "VOTE_API_IT42",
           "note": "UC-66 | Automated: tests/TrustCabinet.Web.Tests/Votes/VoteRound1Tests.cs (VoteClose_ByNonChairIs409)",
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
@@ -1201,7 +1219,7 @@
             "HTTP 200 OK, body code \"MSG235\".",
             "The detail shows the conclusion; recording again answers 409, code \"MSG233\"."
           ],
-          "id": "VOTE_API_IT42",
+          "id": "VOTE_API_IT43",
           "note": "UC-67 | Automated: tests/TrustCabinet.Web.Tests/Votes/VoteEndpointTests.cs (After_the_meeting_ends_the_chair_still_closes_and_concludes_once)",
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
@@ -1229,7 +1247,7 @@
           "expected": [
             "HTTP 400, body code \"MSG232\"."
           ],
-          "id": "VOTE_API_IT43",
+          "id": "VOTE_API_IT44",
           "note": "UC-67 | Automated: tests/TrustCabinet.Web.Tests/Votes/VoteRound1Tests.cs (Conclusion_OutsideAllowedSetIs400)",
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
@@ -1254,7 +1272,7 @@
           "expected": [
             "HTTP 409, body code \"MSG234\"."
           ],
-          "id": "VOTE_API_IT44",
+          "id": "VOTE_API_IT45",
           "note": "UC-67 | Automated: tests/TrustCabinet.Web.Tests/Votes/VoteRound1Tests.cs (Conclusion_OnOpenVoteIs409)",
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",

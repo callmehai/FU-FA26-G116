@@ -184,6 +184,61 @@
       "status": "Pass",
       "date": "2026-11-23",
       "tester": "Nguyễn Trường Huy"
+    },
+    {
+      "id": "TC-SEC-014",
+      "requirement": "Protection of stored data and backups",
+      "scenario": "Meeting documents and recordings are stored encrypted and still open through the app",
+      "role": "Operator",
+      "given": "Encryption:Key set on the server; a PDF uploaded to a meeting and a room-microphone take recorded after the key was set; one document uploaded before it",
+      "when": "Read the stored objects straight from SeaweedFS and the recording file from the server disk; then open the same files through the app",
+      "then": "Each stored file starts with the TrustCabinet encryption marker and cannot be opened (document chunks AES-GCM, recording AES-CTR); a changed, dropped or reordered chunk is refused; through the app every file opens whole, seeks return the same bytes, and the older plain file is still read as it is",
+      "priority": "High",
+      "aiNote": "ADR-0105 · SCRUM-291. Pending: new case, not run yet."
+    },
+    {
+      "id": "TC-SEC-015",
+      "requirement": "Protection of stored data and backups",
+      "scenario": "Minutes, summaries and vote results are encrypted in the database",
+      "role": "Operator",
+      "given": "An issued minutes, an AI summary and a closed secret vote with a conclusion",
+      "when": "Read meeting_summaries.content, meeting_minutes.content and rejection_reason, voting_sessions.conclusion and conclusion_note, voting_options.ballot_count and vote_choices.voting_option with psql",
+      "then": "None of the seven columns holds readable text or numbers; every count and every conclusion has the same stored length, so the size leaks nothing; a value copied into another row or column does not decrypt; the app shows all of them as written",
+      "priority": "High",
+      "aiNote": "ADR-0105 · SCRUM-292. Pending: new case, not run yet."
+    },
+    {
+      "id": "TC-SEC-016",
+      "requirement": "Protection of stored data and backups",
+      "scenario": "The server does not start without the encryption key, and encryption cannot be rolled back",
+      "role": "Operator",
+      "given": "A Staging configuration without ENCRYPTION_KEY; a database where something is already encrypted",
+      "when": "Start the app; then run the encryption migration's Down step",
+      "then": "The app refuses to start and names the missing key (only Development derives a key); the migration refuses to go back while encrypted rows exist; `--encrypt-existing` encrypts what was stored before, once, and leaves it readable",
+      "priority": "High",
+      "aiNote": "ADR-0105 · SCRUM-291, SCRUM-292. Pending: new case, not run yet."
+    },
+    {
+      "id": "TC-SEC-017",
+      "requirement": "Document security levels",
+      "scenario": "Every copy that leaves the system names who took it and when",
+      "role": "Member, Guest",
+      "given": "A Thường meeting with a PDF, a DOCX and an XLSX; a Mật meeting with a PDF; a verified guest",
+      "when": "Download each document as a member and as the guest; view the Mật PDF; open the audit log",
+      "then": "Each downloaded copy carries \"<name> · <email> · <HH:mm dd/MM/yyyy>\" (Vietnam time) on every page or sheet, the guest's copy the invited name; the Mật view is a stamped copy; Nội bộ downloads and Mật views are logged with that line; a file that cannot be stamped is never handed over unstamped (MSG487 for a download, MSG488 for a Mật view)",
+      "priority": "High",
+      "aiNote": "ADR-0103 · SCRUM-286 · BR-157. Pending: new case, not run yet."
+    },
+    {
+      "id": "TC-SEC-018",
+      "requirement": "Upload safety",
+      "scenario": "A document crafted to exhaust the stamper cannot take the server down",
+      "role": "Member",
+      "given": "A DOCX whose XML part unpacks past 64 MB and a PDF built to need more than 512 MB to rewrite; three members downloading at once",
+      "when": "Download each crafted file; then start three downloads of a normal PDF together",
+      "then": "The crafted files answer 422 MSG487 within about 30 seconds and the app keeps answering /api/health; stamping runs in a child process limited to 512 MB and 30 s; at most two stamp at once, a third waits up to 30 s and otherwise answers \"try again\" (MSG160), never a crash",
+      "priority": "Medium",
+      "aiNote": "ADR-0103. Pending: new case, not run yet."
     }
   ]
 }

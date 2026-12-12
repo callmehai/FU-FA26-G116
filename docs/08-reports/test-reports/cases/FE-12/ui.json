@@ -438,6 +438,23 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify downloading the minutes of an Internal meeting is written to the audit log.",
+          "procedure": [
+            "Open the tab \"Biên bản\" and click \"Tải về Word\".",
+            "As the Admin, open Nhật ký hệ thống and filter on \"Tải về biên bản cuộc họp Nội bộ\"."
+          ],
+          "expected": [
+            "Step 1: the Word file is saved.",
+            "Step 2: one row naming the Member and the meeting; a Normal meeting's download writes none."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Signed in as a Member of an Ended Internal meeting with issued minutes; an Admin."
+          ],
+          "note": "UC-69 · BR-010 · BR-011 · Manual only",
+          "id": "MIN_FT16"
         }
       ]
     },
@@ -448,7 +465,7 @@
       ],
       "cases": [
         {
-          "id": "MIN_FT16",
+          "id": "MIN_FT17",
           "description": "Verify the Secretary sends the minutes to the Chair and they lock.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -477,7 +494,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT17",
+          "id": "MIN_FT18",
           "description": "Verify the dialog warns about blanks left in the minutes but still sends.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -504,7 +521,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT18",
+          "id": "MIN_FT19",
           "description": "Verify the minutes cannot be sent before the meeting ends.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} of an ongoing meeting and look at the \"Biên bản\" tab.",
@@ -530,7 +547,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT19",
+          "id": "MIN_FT20",
           "description": "Verify the Chair is not offered \"Gửi duyệt\".",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -555,7 +572,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT20",
+          "id": "MIN_FT21",
           "description": "Verify the Secretary corrects returned minutes and sends them again.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -584,7 +601,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT21",
+          "id": "MIN_FT22",
           "description": "Verify cancelling the dialog sends nothing.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -617,7 +634,7 @@
       ],
       "cases": [
         {
-          "id": "MIN_FT22",
+          "id": "MIN_FT23",
           "description": "Verify the Chair approves and issues the minutes.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -646,7 +663,7 @@
           "tester3": "Nguyễn Trường Huy"
         },
         {
-          "description": "Verify the Chair who saved the draft last issues it directly, without \"Gửi duyệt\".",
+          "description": "Verify the Chair issues a draft directly, without \"Gửi duyệt\", once the meeting has ended.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
             "Click \"Sửa\", change a sentence and save.",
@@ -663,8 +680,8 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as the Chair of an Ended meeting whose Draft minutes were built by the Secretary; the Secretary in a second browser."
           ],
-          "note": "UC-73 | ADR-0101 | Deviation: the Chair issues without UC-72 when they wrote the draft last | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (The_chair_issues_a_draft_they_wrote_last_without_it_being_sent_to_them) · Round1 Passed (2026-12-07, local build 65a059e6): temporary plan, Chair edits then issues · Round3 Passed (2026-12-11, local build, QA runner): tests/qa/out/MANUAL-R1/20261211-150454-ad0daf0d/02-chair-MIN_FT23-desktop-da-ban-hanh.png · Round2 Passed (2026-12-11, local build, QA runner): tests/qa/out/MANUAL-R1/20261211-172308-ad0daf0d/27-chair-MIN_FT23-desktop-da-ban-hanh.png",
-          "id": "MIN_FT23",
+          "note": "UC-73 | ADR-0106 | Deviation: the Chair issues without UC-72 once the meeting has ended | Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (The_chair_issues_a_draft_nobody_sent_once_the_meeting_has_ended) · Round1 Passed (2026-12-07, local build 65a059e6): temporary plan, Chair edits then issues · Round3 Passed (2026-12-11, local build, QA runner): tests/qa/out/MANUAL-R1/20261211-150454-ad0daf0d/02-chair-MIN_FT23-desktop-da-ban-hanh.png · Round2 Passed (2026-12-11, local build, QA runner): tests/qa/out/MANUAL-R1/20261211-172308-ad0daf0d/27-chair-MIN_FT23-desktop-da-ban-hanh.png",
+          "id": "MIN_FT24",
           "round1": "Passed",
           "date1": "2026-12-07",
           "tester1": "Nguyễn Trường Huy",
@@ -676,7 +693,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT24",
+          "id": "MIN_FT25",
           "description": "Verify every reader is told of the issue and the email opens the minutes tab.",
           "procedure": [
             "As the Chair, approve and issue the minutes.",
@@ -703,7 +720,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT25",
+          "id": "MIN_FT26",
           "description": "Verify the Secretary cannot approve.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -726,6 +743,24 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify the Chair issues a returned revision directly, without the Secretary sending it again.",
+          "procedure": [
+            "Return the minutes with a reason (\"Trả lại\").",
+            "Look at the buttons of the card \"Biên bản\".",
+            "Click \"Duyệt và ban hành\", tick the statement and confirm."
+          ],
+          "expected": [
+            "Step 2: the returned revision offers \"Duyệt và ban hành\" to the Chair.",
+            "Step 3: toast \"Đã duyệt và ban hành biên bản.\"; badge \"Đã ban hành\"; readers are notified."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Signed in as the Chair of an Ended meeting whose minutes are waiting for approval."
+          ],
+          "note": "UC-73 · UC-74 · MSG427 · ADR-0106 · Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (The_chair_issues_a_revision_they_returned_without_it_being_sent_again)",
+          "id": "MIN_FT27"
         }
       ]
     },
@@ -736,7 +771,7 @@
       ],
       "cases": [
         {
-          "id": "MIN_FT26",
+          "id": "MIN_FT28",
           "description": "Verify the Chair returns the minutes with a reason the Secretary sees.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -765,7 +800,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT27",
+          "id": "MIN_FT29",
           "description": "Verify the reason is required.",
           "procedure": [
             "Click \"Trả lại\".",
@@ -790,7 +825,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT28",
+          "id": "MIN_FT30",
           "description": "Verify cancelling the return keeps the minutes waiting.",
           "procedure": [
             "Click \"Trả lại\", type a reason, click \"Huỷ\"."
@@ -814,7 +849,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT29",
+          "id": "MIN_FT31",
           "description": "Verify a Member never sees returned minutes or the reason.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\"."
@@ -846,7 +881,7 @@
       ],
       "cases": [
         {
-          "id": "MIN_FT30",
+          "id": "MIN_FT32",
           "description": "Verify the Chair creates a correction that starts from the issued text.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\".",
@@ -874,7 +909,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT31",
+          "id": "MIN_FT33",
           "description": "Verify readers keep reading the issued text while a correction is written.",
           "procedure": [
             "As a Member, open the tab \"Biên bản\"."
@@ -899,7 +934,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT32",
+          "id": "MIN_FT34",
           "description": "Verify an issued correction replaces the original, which stays readable.",
           "procedure": [
             "As the Secretary, edit the correction (\"Đính chính: sửa tên dự án.\"), save and \"Gửi duyệt\".",
@@ -926,7 +961,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "MIN_FT33",
+          "id": "MIN_FT35",
           "description": "Verify a Member is not offered a correction.",
           "procedure": [
             "Open /mgmt/meetings/{meetingId} and click the tab \"Biên bản\"."

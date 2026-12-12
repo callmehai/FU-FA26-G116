@@ -9,7 +9,7 @@
       "method": "RecordingService.EraseAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-      "line": 173,
+      "line": 180,
       "cases": [
         {
           "id": "UTC001",

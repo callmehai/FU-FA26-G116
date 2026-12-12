@@ -898,7 +898,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT18',
+      id: 'MIN_FT19',
       role: 'secretary',
       title: 'Chưa kết thúc họp thì không gửi duyệt biên bản',
       steps: ['Thư ký của cuộc họp Đang diễn ra có bản nháp biên bản mở tab "Biên bản"'],
@@ -936,7 +936,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT19',
+      id: 'MIN_FT20',
       role: 'chair',
       title: 'Chủ toạ không có "Gửi duyệt"',
       steps: ['Chủ toạ mở tab "Biên bản" của cuộc họp Đã kết thúc có bản nháp'],
@@ -956,7 +956,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT21',
+      id: 'MIN_FT22',
       role: 'secretary',
       title: 'Huỷ hộp gửi duyệt thì không gửi gì',
       steps: ['Thư ký bấm "Gửi duyệt" rồi "Huỷ"'],
@@ -981,7 +981,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT23',
+      id: 'MIN_FT24',
       role: 'chair',
       title: 'Ban hành biên bản: người đọc được báo, email mở đúng tab biên bản',
       steps: ['Chủ toạ "Duyệt và ban hành"', 'Thành viên mở chuông', 'Mở thư ban hành, bấm "Xem biên bản"'],
@@ -1025,7 +1025,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT24',
+      id: 'MIN_FT25',
       role: 'secretary',
       title: 'Thư ký không duyệt được',
       steps: ['Thư ký mở tab "Biên bản" có biên bản Chờ duyệt'],
@@ -1041,7 +1041,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT27',
+      id: 'MIN_FT29',
       role: 'chair',
       title: 'Huỷ trả lại thì biên bản vẫn chờ duyệt',
       steps: ['Chủ toạ bấm "Trả lại", nhập lý do, bấm "Huỷ"'],
@@ -1065,7 +1065,7 @@ export default {
       },
     },
     {
-      id: 'MIN_FT31',
+      id: 'MIN_FT33',
       role: 'secretary',
       title: 'Bản đính chính ban hành thay bản gốc, bản gốc vẫn đọc được',
       steps: ['Thư ký sửa bản đính chính, lưu, "Gửi duyệt"', 'Chủ toạ "Duyệt và ban hành"', 'Thành viên mở tab, chọn "Bản gốc"'],
@@ -1245,7 +1245,7 @@ export default {
 
     // ------------------------------------------------------------------------------------------------ FE-09 recording
     {
-      id: 'REC_FT13',
+      id: 'REC_FT14',
       role: 'chair',
       title: 'Không ai tải được bản ghi của cuộc họp Mật',
       steps: ['Chủ toạ mở tab "Bản ghi" của họp Mật có một bản ghi', 'Gọi API tải về'],
@@ -1298,7 +1298,7 @@ export default {
       },
     },
     {
-      id: 'REC_FT36',
+      id: 'REC_FT37',
       role: 'member',
       title: 'Thành viên không có nút xoá lượt',
       steps: ['Bản ghi mic phòng ba lượt đã gỡ băng', 'Thành viên mở tab "Bản ghi"'],
@@ -1325,7 +1325,7 @@ export default {
     },
 
     {
-      id: 'REC_FT35',
+      id: 'REC_FT36',
       role: 'secretary',
       title: 'Thư ký xoá một lượt của bản ghi mic phòng',
       steps: ['Bản ghi mic phòng ba lượt đã gỡ băng', 'Bấm "Xoá lượt 2", trong hộp "Xoá lượt 2?" bấm "Xoá lượt"'],

@@ -1171,6 +1171,22 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify approving the AI draft is written to the audit log with the reviewer.",
+          "procedure": [
+            "Approve the draft (tick the statement, confirm).",
+            "As the Admin, open Nhật ký hệ thống and filter on \"Duyệt dự thảo AI\"."
+          ],
+          "expected": [
+            "One row naming the Secretary as actor and the meeting; its details carry the role, the model, the draft's times and confirmed = true, not the summary text."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Signed in as the Secretary of an Ended meeting with a Ready AI draft; an Admin."
+          ],
+          "note": "UC-61 · BR-010 · Automated: tests/TrustCabinet.Web.Tests/Summaries/SummaryEndpointTests.cs (A_review_is_saved_with_an_audit_row_naming_the_reviewer)",
+          "id": "TRANS_FT42"
         }
       ]
     },
@@ -1181,7 +1197,7 @@
       ],
       "cases": [
         {
-          "id": "TRANS_FT42",
+          "id": "TRANS_FT43",
           "description": "Verify a person reads the notice in full before agreeing and the button needs the tick.",
           "procedure": [
             "Click \"Giọng nói của tôi\" in the sidebar (\"/mgmt/my-voice\")."
@@ -1207,7 +1223,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT43",
+          "id": "TRANS_FT44",
           "description": "Verify agreeing turns Voice ID on.",
           "procedure": [
             "Open \"/mgmt/my-voice\", tick the box and click \"Đồng ý và bật\"."
@@ -1232,7 +1248,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT44",
+          "id": "TRANS_FT45",
           "description": "Verify the person records a sample and hears it before keeping it.",
           "procedure": [
             "Open \"/mgmt/my-voice\" and click \"Ghi giọng mẫu\".",
@@ -1241,7 +1257,7 @@
           ],
           "expected": [
             "The dialog \"Ghi giọng mẫu\" shows the hint \"Ngồi ở nơi yên tĩnh, nói tự nhiên như khi phát biểu, đọc đoạn văn sau:\" and a passage; the stop button reads \"Đọc tiếp… (<n> giây)\" and is disabled until 8 seconds pass; recording stops by itself at 30 seconds.",
-            "After stopping, the player \"Nghe lại giọng mẫu vừa ghi\" appears with \"Ghi lại\" and \"Lưu giọng mẫu\" (\"Đang kiểm tra…\" while saving). The fake microphone only beeps, so no valid reading could be kept through the dialog (a beep is refused as in TRANS_FT45); the kept sample in this run was a QA reading sent via API (same worker pipeline, 201/MSG307 \"Đã lưu giọng mẫu.\"), after which the list shows \"Giọng mẫu 1\" with its length and date, with \"Nghe lại\" and \"Xoá giọng mẫu\" buttons."
+            "After stopping, the player \"Nghe lại giọng mẫu vừa ghi\" appears with \"Ghi lại\" and \"Lưu giọng mẫu\" (\"Đang kiểm tra…\" while saving). The fake microphone only beeps, so no valid reading could be kept through the dialog (a beep is refused as in TRANS_FT46); the kept sample in this run was a QA reading sent via API (same worker pipeline, 201/MSG307 \"Đã lưu giọng mẫu.\"), after which the list shows \"Giọng mẫu 1\" with its length and date, with \"Nghe lại\" and \"Xoá giọng mẫu\" buttons."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
@@ -1259,7 +1275,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT45",
+          "id": "TRANS_FT46",
           "description": "Verify a rejected recording shows the reason and keeps the dialog open.",
           "procedure": [
             "Open \"Ghi giọng mẫu\" and record a take of about 8 seconds (the fake mic only plays a beep), then click \"Lưu giọng mẫu\"."
@@ -1284,7 +1300,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT46",
+          "id": "TRANS_FT47",
           "description": "Verify the sixth sample is blocked at 5.",
           "procedure": [
             "Open \"/mgmt/my-voice\" with 5 samples and look at \"Ghi giọng mẫu\"."
@@ -1308,7 +1324,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT47",
+          "id": "TRANS_FT48",
           "description": "Verify the person plays a saved sample back.",
           "procedure": [
             "Open \"/mgmt/my-voice\" and click \"Nghe lại giọng mẫu 1\"."
@@ -1332,7 +1348,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT48",
+          "id": "TRANS_FT49",
           "description": "Verify deleting one sample asks first and frees a place.",
           "procedure": [
             "Open \"/mgmt/my-voice\" and click \"Xoá giọng mẫu 1\"."
@@ -1357,7 +1373,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT49",
+          "id": "TRANS_FT50",
           "description": "Verify turning Voice ID off erases every sample after a warning.",
           "procedure": [
             "Open \"/mgmt/my-voice\" and click \"Tắt và xoá giọng mẫu\".",
@@ -1383,7 +1399,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT50",
+          "id": "TRANS_FT51",
           "description": "Verify the card \"Người khác thu hộ\" lists what collectors recorded and lets the person hear and delete it.",
           "procedure": [
             "Open \"/mgmt/my-voice\" (or click the notification about a sample recorded for you)."
@@ -1408,7 +1424,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT51",
+          "id": "TRANS_FT52",
           "description": "Verify a person on an older notice is asked to agree again before anything new applies.",
           "procedure": [
             "Open \"/mgmt/my-voice\" and click \"Xem và đồng ý\" in the notice \"Điều khoản Voice ID đã thay đổi.\""
@@ -1442,14 +1458,14 @@
       ],
       "cases": [
         {
-          "id": "TRANS_FT52",
+          "id": "TRANS_FT53",
           "description": "Verify an account with \"Thu giọng mẫu hộ\" opens one person's voice collection from the user list.",
           "procedure": [
             "Open \"/mgmt/admin/users\" and click \"Quản lý giọng nói thu hộ của <name>\" on a row."
           ],
           "expected": [
-            "The dialog \"Giọng nói thu hộ: <name>\" shows \"<n>/5 mẫu thu hộ\" (tooltip \"Mọi mẫu thu hộ của người này\"), the button \"Thu\" only when the person has agreed to the current notice, and each sample as \"Ngoài cuộc họp\" or its meeting with \"<collector> · <date>\".",
-            "For a person who has not agreed: \"Người này chưa đồng ý điều khoản Voice ID mới. Họ bật ở trang Giọng nói của tôi.\" and no \"Thu\" button."
+            "The dialog \"Giọng nói thu hộ: <name>\" shows \"<n>/5 mẫu thu hộ\" (tooltip \"Mọi mẫu thu hộ của người này\"), the button \"Thu\" unless the person must renew their own consent, and each sample as \"Ngoài cuộc họp\" or its meeting with \"<collector> · <date>\".",
+            "For a person who never used Voice ID: \"Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác nhận họ đồng ý.\" with \"Thu\"; for one who withdrew or agreed to an old notice: \"Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi.\" and no \"Thu\" button."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
@@ -1468,7 +1484,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT53",
+          "id": "TRANS_FT54",
           "description": "Verify the collector records a person who agreed, with no meeting involved.",
           "procedure": [
             "In the dialog click \"Thu\", tick \"Đã hỏi, <name> đồng ý cho thu giọng mẫu lần này\".",
@@ -1476,7 +1492,7 @@
           ],
           "expected": [
             "The dialog is titled \"Thu giọng mẫu: <name>\" with the hint about the room microphone; \"Lưu giọng mẫu\" stays off until the box is ticked.",
-            "After stopping, the listen-back player appears. The fake microphone only beeps, so no valid reading could be kept through the dialog (a beep is refused as in TRANS_FT54); the kept sample in this run was a QA reading sent via API (same worker pipeline, 201/MSG473 \"Đã lưu giọng mẫu thu hộ.\"), after which the list shows the new sample as \"Ngoài cuộc họp\" and the count rises.",
+            "After stopping, the listen-back player appears. The fake microphone only beeps, so no valid reading could be kept through the dialog (a beep is refused as in TRANS_FT55); the kept sample in this run was a QA reading sent via API (same worker pipeline, 201/MSG473 \"Đã lưu giọng mẫu thu hộ.\"), after which the list shows the new sample as \"Ngoài cuộc họp\" and the count rises.",
             "The person (second browser) receives a notification about it and sees the sample in the card \"Người khác thu hộ\" of \"/mgmt/my-voice\"."
           ],
           "preconditions": [
@@ -1495,7 +1511,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_FT54",
+          "id": "TRANS_FT55",
           "description": "Verify a rejected take shows the reason in the dialog.",
           "procedure": [
             "Record a take that is too short or too quiet for a person and click \"Lưu giọng mẫu\"."
@@ -1537,7 +1553,7 @@
           "round1": "Passed",
           "date1": "2026-11-01",
           "tester1": "Phạm Gia Khánh",
-          "id": "TRANS_FT55",
+          "id": "TRANS_FT56",
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy",
@@ -1565,7 +1581,7 @@
           "round1": "Passed",
           "date1": "2026-11-01",
           "tester1": "Phạm Gia Khánh",
-          "id": "TRANS_FT56",
+          "id": "TRANS_FT57",
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy",
@@ -1589,7 +1605,7 @@
           "round1": "Passed",
           "date1": "2026-11-01",
           "tester1": "Phạm Gia Khánh",
-          "id": "TRANS_FT57",
+          "id": "TRANS_FT58",
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy",
@@ -1597,6 +1613,43 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify the collector reads the notice to a person who never used Voice ID and agrees for them with the take.",
+          "procedure": [
+            "Open \"Quản lý giọng nói thu hộ của <name>\" for a person who never used Voice ID.",
+            "Click \"Thu\".",
+            "Record the reading, tick \"Đã đọc điều khoản, <name> đồng ý dùng Voice ID và cho thu giọng mẫu lần này\" and click \"Lưu giọng mẫu\".",
+            "As the person, open \"/mgmt/my-voice\"."
+          ],
+          "expected": [
+            "Step 1: \"Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác nhận họ đồng ý.\" and the button \"Thu\".",
+            "Step 2: \"Đọc cho <name> nghe điều khoản Voice ID:\" with the notice; \"Lưu giọng mẫu\" stays off until the box is ticked; (i) reads \"Bạn xác nhận đồng ý thay họ. Họ nhận thông báo, và rút đồng ý được bất cứ lúc nào ở trang Giọng nói của tôi; rút thì mọi giọng mẫu bị xoá.\"",
+            "Step 3: toast \"Đã lưu giọng mẫu thu hộ.\" and the sample is listed.",
+            "Step 4: Voice ID is on with the current notice; the notification says the collector also confirmed their agreement and that withdrawing deletes every sample."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Signed in as an account holding \"Thu giọng mẫu hộ\"; a person who never signed in; the person's account for step 4."
+          ],
+          "note": "UC-57 · UC-56b · MSG473 · ADR-0104 · Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (ADR_0104_a_person_who_never_agreed_is_agreed_for_by_the_collector_with_the_take)",
+          "id": "TRANS_FT59"
+        },
+        {
+          "description": "Verify a person who withdrew, or agreed only to an old notice, cannot be recorded by a collector.",
+          "procedure": [
+            "Open \"Quản lý giọng nói thu hộ của <name>\" for a person who withdrew their consent.",
+            "Do the same for a person who agreed to notice 1.3."
+          ],
+          "expected": [
+            "Both: \"Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi.\" and no \"Thu\" button."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Signed in as an account holding \"Thu giọng mẫu hộ\"; a person who withdrew and one who agreed to notice 1.3."
+          ],
+          "note": "UC-57 · MSG475 · ADR-0104 · Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (ADR_0104_a_consent_to_1_3_is_not_renewed_by_the_collector)",
+          "id": "TRANS_FT60"
         }
       ]
     }

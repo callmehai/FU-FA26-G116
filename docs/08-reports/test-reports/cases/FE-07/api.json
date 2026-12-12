@@ -314,6 +314,26 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify an XLSX goes into the personal library, filters by type and keeps its extension when renamed.",
+          "procedure": [
+            "Sign in as the Owner (POST /api/auth/login) and keep the access token.",
+            "Send POST /api/documents/upload with files = \"Số liệu.xlsx\".",
+            "Send GET /api/documents?type=xlsx.",
+            "Send PUT /api/documents/<id>/name with { \"fileName\": \"Số liệu.docx\" }, then with { \"fileName\": \".xlsx\" }, then with { \"fileName\": \"Số liệu (bản cuối).XLSX\" }."
+          ],
+          "expected": [
+            "Step 2: HTTP 201 MSG177.",
+            "Step 3: only \"Số liệu.xlsx\" is listed, with the XLSX content type (the library's PDF is not).",
+            "Step 4: the first two answer HTTP 400 MSG347 \"Tên tài liệu không hợp lệ. Tên không được trống và phải giữ phần đuôi .pdf, .docx hoặc .xlsx của tệp.\"; the third answers HTTP 200 MSG183."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "Active internal user (the Owner) with a personal library holding one PDF."
+          ],
+          "note": "UC-39 · UC-40b · MSG177 · MSG347 · MSG183 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (An_xlsx_goes_into_the_library_filters_by_type_and_keeps_its_extension)",
+          "id": "DOC_API_IT12"
         }
       ]
     },
@@ -339,7 +359,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A PDF in the library."
           ],
           "note": "UC-37 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Owner_opens_their_document_and_a_missing_object_is_gone_for_good)",
-          "id": "DOC_API_IT12",
+          "id": "DOC_API_IT13",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -364,7 +384,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A PDF in the library."
           ],
           "note": "UC-37 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentRound1GapTests.cs (Owner_downloads_their_own_file_with_the_same_bytes)",
-          "id": "DOC_API_IT13",
+          "id": "DOC_API_IT14",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -390,7 +410,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A document id owned by another user."
           ],
           "note": "UC-37 · BR-083 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Someone_elses_document_is_not_there)",
-          "id": "DOC_API_IT14",
+          "id": "DOC_API_IT15",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -425,7 +445,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A PDF \"Tờ trình.pdf\" also added to a meeting."
           ],
           "note": "UC-40b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Rename_keeps_the_extension_and_leaves_meeting_copies_alone)",
-          "id": "DOC_API_IT15",
+          "id": "DOC_API_IT16",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -451,7 +471,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A PDF document."
           ],
           "note": "UC-40b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Rename_keeps_the_extension_and_leaves_meeting_copies_alone)",
-          "id": "DOC_API_IT16",
+          "id": "DOC_API_IT17",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -476,7 +496,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A PDF document."
           ],
           "note": "UC-40b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Rename_keeps_the_extension_and_leaves_meeting_copies_alone)",
-          "id": "DOC_API_IT17",
+          "id": "DOC_API_IT18",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -501,7 +521,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A PDF document."
           ],
           "note": "UC-40b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Rename_keeps_the_extension_and_leaves_meeting_copies_alone)",
-          "id": "DOC_API_IT18",
+          "id": "DOC_API_IT19",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -536,7 +556,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A document at the root and a folder."
           ],
           "note": "UC-40c · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Move_goes_to_an_owned_folder_or_the_root)",
-          "id": "DOC_API_IT19",
+          "id": "DOC_API_IT20",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -561,7 +581,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A document inside a folder."
           ],
           "note": "UC-40c · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Move_goes_to_an_owned_folder_or_the_root)",
-          "id": "DOC_API_IT20",
+          "id": "DOC_API_IT21",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -596,7 +616,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A document in the library."
           ],
           "note": "UC-40a · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Deleting_from_the_library_leaves_the_meeting_copy_readable)",
-          "id": "DOC_API_IT21",
+          "id": "DOC_API_IT22",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -631,7 +651,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead."
           ],
           "note": "UC-41a · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Owner_creates_nested_folders_with_duplicate_names_and_sees_them_in_the_library)",
-          "id": "DOC_API_IT22",
+          "id": "DOC_API_IT23",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -657,7 +677,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder named \"Hồ sơ họp\"."
           ],
           "note": "UC-41a · UC-41a, UC-41b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Owner_creates_nested_folders_with_duplicate_names_and_sees_them_in_the_library)",
-          "id": "DOC_API_IT23",
+          "id": "DOC_API_IT24",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -683,7 +703,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead."
           ],
           "note": "UC-41a · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Folder_name_must_not_be_blank_or_too_long)",
-          "id": "DOC_API_IT24",
+          "id": "DOC_API_IT25",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -718,7 +738,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder with one document."
           ],
           "note": "UC-41b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Rename_keeps_place_and_contents)",
-          "id": "DOC_API_IT25",
+          "id": "DOC_API_IT26",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -743,7 +763,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder."
           ],
           "note": "UC-41b · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Folder_name_must_not_be_blank_or_too_long)",
-          "id": "DOC_API_IT26",
+          "id": "DOC_API_IT27",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -778,7 +798,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder with a sub-folder and a second, empty target folder."
           ],
           "note": "UC-41c · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (A_folder_cannot_move_into_itself_or_a_subfolder_but_can_move_to_the_root)",
-          "id": "DOC_API_IT27",
+          "id": "DOC_API_IT28",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -803,7 +823,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A nested folder."
           ],
           "note": "UC-41c · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (A_folder_cannot_move_into_itself_or_a_subfolder_but_can_move_to_the_root)",
-          "id": "DOC_API_IT28",
+          "id": "DOC_API_IT29",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -829,7 +849,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder."
           ],
           "note": "UC-41c · BR-084 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (A_folder_cannot_move_into_itself_or_a_subfolder_but_can_move_to_the_root)",
-          "id": "DOC_API_IT29",
+          "id": "DOC_API_IT30",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -854,7 +874,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder with a child and a grandchild."
           ],
           "note": "UC-41c · BR-084 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (A_folder_cannot_move_into_itself_or_a_subfolder_but_can_move_to_the_root)",
-          "id": "DOC_API_IT30",
+          "id": "DOC_API_IT31",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -879,7 +899,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder."
           ],
           "note": "UC-41c · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Someone_elses_folder_is_neither_a_parent_nor_renamable_nor_deletable)",
-          "id": "DOC_API_IT31",
+          "id": "DOC_API_IT32",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -914,7 +934,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. An empty folder."
           ],
           "note": "UC-41d · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Only_an_empty_folder_is_deleted)",
-          "id": "DOC_API_IT32",
+          "id": "DOC_API_IT33",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -940,7 +960,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder with one document."
           ],
           "note": "UC-41d · BR-084 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Only_an_empty_folder_is_deleted)",
-          "id": "DOC_API_IT33",
+          "id": "DOC_API_IT34",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -965,7 +985,7 @@
             "Active internal user (the Owner) with a personal library, account supplied by QA lead. A folder with an empty sub-folder."
           ],
           "note": "UC-41d · BR-084 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Only_an_empty_folder_is_deleted)",
-          "id": "DOC_API_IT34",
+          "id": "DOC_API_IT35",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -999,7 +1019,7 @@
             "A Member account and a deactivated user, supplied by QA lead."
           ],
           "note": "UC-37a · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Nobody_else_reads_an_active_library_and_a_non_administrator_is_refused)",
-          "id": "DOC_API_IT35",
+          "id": "DOC_API_IT36",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1025,7 +1045,7 @@
             "Administrator with AdminUsers and a deactivated user with a folder \"Hồ sơ\" holding \"Bàn giao.pdf\", supplied by QA lead. The deactivated user also uploaded a file into a Secret meeting the Administrator belongs to."
           ],
           "note": "UC-37a · BR-085 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Administrator_does_not_see_files_or_folders_of_a_secret_meeting_even_one_they_can_view)",
-          "id": "DOC_API_IT36",
+          "id": "DOC_API_IT37",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1058,7 +1078,7 @@
             "Administrator with AdminUsers and a deactivated user with a folder \"Hồ sơ\" holding \"Bàn giao.pdf\", supplied by QA lead. The file was uploaded into a Secret meeting."
           ],
           "note": "UC-37a · BR-081 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (Administrator_does_not_see_files_or_folders_of_a_secret_meeting_even_one_they_can_view)",
-          "id": "DOC_API_IT37",
+          "id": "DOC_API_IT38",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1084,7 +1104,7 @@
             "Administrator with AdminUsers and a deactivated user with a folder \"Hồ sơ\" holding \"Bàn giao.pdf\", supplied by QA lead. QA lead can remove an object from the bucket."
           ],
           "note": "UC-37a · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentRound1GapTests.cs (Missing_object_in_a_deactivated_library_is_MSG382_without_audit)",
-          "id": "DOC_API_IT38",
+          "id": "DOC_API_IT39",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1119,7 +1139,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. Published meeting with documents linked to agenda items, one general document and one removed document."
           ],
           "note": "UC-35a · UC-36b · BR-074–BR-076 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Member_sees_documents_grouped_by_agenda_item_in_order_with_general_and_without_removed)",
-          "id": "DOC_API_IT39",
+          "id": "DOC_API_IT40",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1145,7 +1165,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Published meeting with no documents."
           ],
           "note": "UC-35a · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Empty_meeting_has_empty_groups_and_no_current_item)",
-          "id": "DOC_API_IT40",
+          "id": "DOC_API_IT41",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1172,7 +1192,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. InProgress meeting with an Open vote and a Draft vote, each with one document."
           ],
           "note": "UC-35a AF-1 · BR-086, BR-087 · UC-36b, UC-36d · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_vote_document_shows_only_under_its_vote_and_one_only_on_a_draft_is_the_managers)",
-          "id": "DOC_API_IT41",
+          "id": "DOC_API_IT42",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1200,7 +1220,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. InProgress meeting with an Open vote linking two documents."
           ],
           "note": "UC-35a AF-1 · Automated: Votes/VoteReadConfirmationTests.cs (Not_read_is_asked_only_of_a_voter_of_an_open_vote_while_the_meeting_is_in_progress)",
-          "id": "DOC_API_IT42",
+          "id": "DOC_API_IT43",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1228,7 +1248,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Draft meeting where the Member is listed."
           ],
           "note": "UC-35a · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Caller_who_cannot_view_the_meeting_gets_the_same_404_as_a_missing_meeting)",
-          "id": "DOC_API_IT43",
+          "id": "DOC_API_IT44",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1253,7 +1273,7 @@
             "A verified Guest invitation; QA lead can end the meeting and expire the session."
           ],
           "note": "UC-35a · Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestDocumentAccessTests.cs (Logout_revocation_expiry_meeting_end_and_a_missing_profile_each_close_the_documents)",
-          "id": "DOC_API_IT44",
+          "id": "DOC_API_IT45",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1288,7 +1308,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. Two documents in the Secretary's library; the meeting is not Ended or Cancelled."
           ],
           "note": "UC-36a · BR-011 · UC-40b · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Secretary_adds_own_library_documents_as_general_documents_under_their_current_name)",
-          "id": "DOC_API_IT45",
+          "id": "DOC_API_IT46",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1314,7 +1334,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a · BR-072, BR-073 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Library_selection_must_be_the_actors_own_available_and_not_yet_in_the_meeting)",
-          "id": "DOC_API_IT46",
+          "id": "DOC_API_IT47",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1339,7 +1359,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A document id owned by another user."
           ],
           "note": "UC-36a · UC-36a, UC-36b, UC-39 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Library_selection_must_be_the_actors_own_available_and_not_yet_in_the_meeting)",
-          "id": "DOC_API_IT47",
+          "id": "DOC_API_IT48",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1365,7 +1385,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A library document."
           ],
           "note": "UC-36a · BR-072, BR-073 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Library_selection_must_be_the_actors_own_available_and_not_yet_in_the_meeting)",
-          "id": "DOC_API_IT48",
+          "id": "DOC_API_IT49",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1390,7 +1410,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A document in the Chair's library."
           ],
           "note": "UC-36a · BR-070, BR-071 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Adding_from_the_library_is_for_the_current_chair_or_secretary_until_the_meeting_ends)",
-          "id": "DOC_API_IT49",
+          "id": "DOC_API_IT50",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1416,7 +1436,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a · BR-070, BR-071 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Adding_from_the_library_is_for_the_current_chair_or_secretary_until_the_meeting_ends)",
-          "id": "DOC_API_IT50",
+          "id": "DOC_API_IT51",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1441,7 +1461,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Cancelled meeting."
           ],
           "note": "UC-36a · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Every_change_is_refused_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT51",
+          "id": "DOC_API_IT52",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1467,7 +1487,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A verified Guest invitation."
           ],
           "note": "UC-36a · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Changes_are_refused_to_a_removed_manager_another_meetings_chair_and_a_deactivated_account)",
-          "id": "DOC_API_IT52",
+          "id": "DOC_API_IT53",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1500,7 +1520,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a AF-1 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (Chair_may_upload_too)",
-          "id": "DOC_API_IT53",
+          "id": "DOC_API_IT54",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1526,7 +1546,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a AF-1 · BR-069 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (Html_disguised_with_a_pdf_marker_and_mismatched_names_are_rejected)",
-          "id": "DOC_API_IT54",
+          "id": "DOC_API_IT55",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1551,7 +1571,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a AF-1 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (No_file_or_a_body_that_is_not_multipart_is_invalid)",
-          "id": "DOC_API_IT55",
+          "id": "DOC_API_IT56",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1579,7 +1599,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a AF-1 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (Member_and_organizer_without_a_managing_role_are_refused_outsiders_get_404)",
-          "id": "DOC_API_IT56",
+          "id": "DOC_API_IT57",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1604,7 +1624,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36a AF-1 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (A_secretary_who_was_removed_from_the_meeting_loses_access_and_an_inactive_account_gets_403)",
-          "id": "DOC_API_IT57",
+          "id": "DOC_API_IT58",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1629,7 +1649,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. QA lead can end the meeting during the upload."
           ],
           "note": "UC-36a AF-1 · UC-36a · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (Meeting_that_ends_while_files_upload_is_refused_and_its_objects_deleted)",
-          "id": "DOC_API_IT58",
+          "id": "DOC_API_IT59",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1654,7 +1674,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Cancelled meeting."
           ],
           "note": "UC-36a AF-1 · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (Cancelled_meeting_refuses_uploads)",
-          "id": "DOC_API_IT59",
+          "id": "DOC_API_IT60",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1681,7 +1701,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. QA lead can inject a file store failure."
           ],
           "note": "UC-36a AF-1 · UC-36a · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (Store_failure_on_the_second_file_deletes_the_first_and_adds_nothing)",
-          "id": "DOC_API_IT60",
+          "id": "DOC_API_IT61",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1691,6 +1711,65 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify POST /api/meetings/{meetingId}/documents/upload accepts an XLSX workbook and serves it back unchanged.",
+          "procedure": [
+            "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
+            "Send POST /api/meetings/<meetingId>/documents/upload\n   Headers: Authorization: Bearer <accessToken>; Content-Type: multipart/form-data\n   Body: files = \"Số liệu quý 3.xlsx\" (a valid Excel workbook)",
+            "Sign in as a Member and send GET /api/meetings/<meetingId>/documents/<id>/content."
+          ],
+          "expected": [
+            "Step 2: HTTP 201 Created with { \"code\": \"MSG161\" }; the document has contentType \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\" and pageCount null.",
+            "Step 3: HTTP 200 with exactly the uploaded bytes and the XLSX content type (a view of a Normal meeting is not stamped)."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting; a valid .xlsx file under 10 MB."
+          ],
+          "note": "UC-36a · BR-069 · MSG161 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (An_xlsx_is_uploaded_listed_and_served_back_unchanged)",
+          "id": "DOC_API_IT62"
+        },
+        {
+          "description": "Verify POST /api/meetings/{meetingId}/documents/upload refuses .xls, .xlsm, an Excel template and a name that does not match the bytes.",
+          "procedure": [
+            "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
+            "Send the upload once for each file: \"so-lieu.xls\" (old binary Excel), \"so-lieu.xlsm\" (macro-enabled), a workbook saved as an Excel template (.xltx), XLSX bytes named \"so-lieu.docx\", DOCX bytes named \"du-thao.xlsx\".",
+            "Send the upload with XLSX bytes named \"SO-LIEU.XLSX\"."
+          ],
+          "expected": [
+            "Step 2: each answers HTTP 400 with { \"code\": \"MSG164\", \"message\": \"Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.\" }; nothing is stored.",
+            "Step 3: HTTP 201 MSG161: the extension check ignores case."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published meeting; the sample files listed in the procedure."
+          ],
+          "note": "UC-36a · BR-069 · MSG164 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentFileRulesTests.cs (An_xlsx_name_must_agree_with_xlsx_bytes; Xlsx_is_recognised_by_its_bytes_but_not_its_macro_enabled_or_template_kin)",
+          "id": "DOC_API_IT63"
+        },
+        {
+          "description": "Verify an uploaded document is stored encrypted and comes back whole.",
+          "procedure": [
+            "Sign in as the Secretary (POST /api/auth/login) and keep the access token.",
+            "Upload a PDF with POST /api/meetings/<meetingId>/documents/upload.",
+            "Read the stored object directly from the file store (SeaweedFS bucket), as an operator would.",
+            "Send GET /api/meetings/<meetingId>/documents/<id>/content."
+          ],
+          "expected": [
+            "Step 2: HTTP 201 MSG161; byteSize is the size of the original file.",
+            "Step 3: the stored object starts with the TrustCabinet encryption marker and its bytes are not the PDF: it cannot be opened without the key.",
+            "Step 4: HTTP 200 with exactly the uploaded bytes; Content-Length is the original size."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "Encryption:Key configured; access to the file store for the operator check."
+          ],
+          "note": "UC-36a · UC-35b · ADR-0105 · SCRUM-291 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (A_document_comes_back_whole_and_is_stored_unreadable)",
+          "id": "DOC_API_IT64"
         }
       ]
     },
@@ -1716,7 +1795,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. Published meeting with an uploaded PDF."
           ],
           "note": "UC-35b · BR-068 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (View_streams_the_stored_bytes_unchanged_as_an_attachment)",
-          "id": "DOC_API_IT61",
+          "id": "DOC_API_IT65",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1728,22 +1807,22 @@
           "tester3": "Nguyễn Trường Huy"
         },
         {
-          "description": "Verify a Secret meeting's document can be viewed and the view is audited, but cannot be downloaded.",
+          "description": "Verify a Secret meeting's document is viewed as a stamped copy and the view is audited, but cannot be downloaded.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
             "Send GET .../content with Authorization: Bearer <accessToken>.",
             "Send GET .../content?download=true."
           ],
           "expected": [
-            "Step 2: HTTP 200 and one audit row \"document.viewed\" (objectType MeetingDocument, details.meetingId, fileName, sensitivity) is written (BR-011).",
+            "Step 2: HTTP 200 with a copy stamped with the reader's line (not the stored bytes); one audit row \"document.viewed\" (objectType MeetingDocument, details meetingId, fileName, sensitivity and watermark = the line on the copy) is written (BR-011).",
             "Step 3: HTTP 403 Forbidden with { \"code\": \"MSG159\", \"message\": \"Tài liệu của cuộc họp Mật chỉ được xem trực tuyến, không được tải về.\" } (BR-081), also for the Chair; no extra audit row."
           ],
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Secret meeting with an uploaded PDF."
           ],
-          "note": "UC-35b · BR-081 · BR-011 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable)",
-          "id": "DOC_API_IT62",
+          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable)",
+          "id": "DOC_API_IT66",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1770,7 +1849,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A document attached only to a Draft vote."
           ],
           "note": "UC-35b · BR-086, BR-087 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_vote_document_shows_only_under_its_vote_and_one_only_on_a_draft_is_the_managers)",
-          "id": "DOC_API_IT63",
+          "id": "DOC_API_IT67",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1796,7 +1875,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. Verified Guest invitations for a Normal and a Secret meeting."
           ],
           "note": "UC-35b · BR-081 · Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestDocumentAccessTests.cs (Guest_lists_views_and_downloads_every_document_of_the_invited_meeting)",
-          "id": "DOC_API_IT64",
+          "id": "DOC_API_IT68",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1822,7 +1901,7 @@
             "A Published Internal meeting with an uploaded PDF and an internal Member."
           ],
           "note": "UC-35b · BR-010 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Internal_meeting_downloads_are_audited_before_the_file_and_views_are_not)",
-          "id": "DOC_API_IT65",
+          "id": "DOC_API_IT69",
           "round1": "Passed",
           "date1": "2026-11-29",
           "tester1": "Hoàng Đức Lộc",
@@ -1848,7 +1927,7 @@
             "A verified Guest invitation for a Published Internal meeting with an uploaded PDF."
           ],
           "note": "UC-35b · BR-055 · BR-081 · MSG485 · Automated: tests/TrustCabinet.Web.Tests/GuestAccess/GuestDocumentAccessTests.cs (Guest_reads_an_internal_meetings_documents_online_but_cannot_download_them)",
-          "id": "DOC_API_IT66",
+          "id": "DOC_API_IT70",
           "round1": "Passed",
           "date1": "2026-11-27",
           "tester1": "Phạm Gia Khánh",
@@ -1858,6 +1937,260 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify a PDF download is a copy stamped on every page with the reader and the time, the pages kept.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the file in a PDF reader."
+          ],
+          "expected": [
+            "HTTP 200; the body is not the stored file but a copy whose every page carries rows of the line \"<full name> · <email> · <HH:mm dd/MM/yyyy>\" (Vietnam time of the call), grey, diagonal, covering the page.",
+            "The page count, page sizes and orientation (portrait, landscape, rotated pages) are those of the original; nothing is cut in the middle of a page.",
+            "The stored original is unchanged: a second download stamped at another minute differs only in the time."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a 3-page PDF that mixes portrait, landscape and rotated pages."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · SCRUM-286 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (Every_pdf_page_carries_the_line_and_the_pages_stay; The_pdf_watermark_reaches_every_edge_of_pages_of_any_size_and_turn; Page_sizes_come_from_the_page_tree_inherited_cropped_and_turned)",
+          "id": "DOC_API_IT71"
+        },
+        {
+          "description": "Verify a reader with a long name still gets every PDF page stamped alike.",
+          "procedure": [
+            "Sign in as a Member whose full name and email together are longer than 80 characters (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>."
+          ],
+          "expected": [
+            "HTTP 200; every page carries the same rows of the line; the font shrinks (not below 10pt) so the middle row still fits, and no page is left without it."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a multi-page PDF; a Member with a very long name."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_name_long_enough_to_wrap_still_stamps_every_page_alike)",
+          "id": "DOC_API_IT72"
+        },
+        {
+          "description": "Verify a DOCX with no header gets one carrying the watermark.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the file in Microsoft Word."
+          ],
+          "expected": [
+            "HTTP 200; the copy opens in Word; the first section now has a default header holding the Word-style watermark (silver, 50% transparent, 45°, behind the text) with the line \"<full name> · <email> · <HH:mm dd/MM/yyyy>\" (Vietnam time of the call)."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a DOCX that has no header."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_without_headers_gets_one_with_the_watermark)",
+          "id": "DOC_API_IT73"
+        },
+        {
+          "description": "Verify a DOCX keeps its own header text and gains the watermark in every section and header kind.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the file in Word and look at the first, even and later pages of every section."
+          ],
+          "expected": [
+            "HTTP 200; every header in use (default, first page, even page) keeps its text and also carries the watermark; a later section with a first-page header gets it through the first section."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a DOCX of two sections, with default, first-page (titlePg) and even-page headers."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_header_keeps_its_text_and_gains_the_watermark_in_every_section_and_kind; A_later_section_with_a_first_page_header_gets_the_watermark_through_the_first_section)",
+          "id": "DOC_API_IT74"
+        },
+        {
+          "description": "Verify a DOCX watermark is parallel diagonal rows across the whole page, even for a long Guest line.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Repeat as a verified Guest invited with a long name and email.",
+            "Open both copies in Word (A4 portrait and A4 landscape pages)."
+          ],
+          "expected": [
+            "Each page shows several parallel diagonal rows of the line, 150pt apart, covering the page, with one whole copy at the centre; Word draws every row, also for the Guest's long line."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a DOCX; a verified Guest invitation with a long name."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_watermark_is_diagonal_rows_across_the_whole_page; A_guest_line_long_enough_for_word_to_skip_a_wide_shape_still_gets_shapes_word_draws)",
+          "id": "DOC_API_IT75"
+        },
+        {
+          "description": "Verify an XLSX download prints a watermark picture in the header of every worksheet.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the copy in Excel and use Print Preview (or Page Layout) on each worksheet."
+          ],
+          "expected": [
+            "HTTP 200; the centre header of every worksheet is a picture of diagonal rows of the line, sized to the printed area of the sheet, printed behind the cells and covering the page; it does not overlap the title."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with an XLSX of two worksheets with different paper sizes."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (Every_xlsx_worksheet_prints_a_header_picture_where_the_schema_wants_it; The_xlsx_header_picture_is_the_printed_area_and_one_png_per_size)",
+          "id": "DOC_API_IT76"
+        },
+        {
+          "description": "Verify an XLSX download shows the watermark as the background of every worksheet on screen.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the copy in Excel in Normal view at 100% zoom."
+          ],
+          "expected": [
+            "Every worksheet has a background picture of large diagonal rows of the line, tiled over the cells without breaking at the picture edges; cells with a fill colour cover it; the background is not printed."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with an XLSX."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (Every_xlsx_worksheet_shows_the_line_as_its_background_on_screen)",
+          "id": "DOC_API_IT77"
+        },
+        {
+          "description": "Verify a chartsheet, and a worksheet with header pictures of its own, get the line as text in their header.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the copy in Excel and look at the header of the chartsheet and of that worksheet."
+          ],
+          "expected": [
+            "HTTP 200; the copy opens without repair; the chartsheet and the worksheet keep their own pictures and carry the line as text in the centre of the header."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with an XLSX holding a chartsheet and a worksheet that already has a header picture."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_chartsheet_is_stamped_and_the_header_goes_before_excels_alternate_content; A_worksheet_with_header_pictures_of_its_own_gets_the_line_in_its_header)",
+          "id": "DOC_API_IT78"
+        },
+        {
+          "description": "Verify an XLSX header keeps its left and right sections within Excel's 255-character limit.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>.",
+            "Open the copy in Excel and look at the page header."
+          ],
+          "expected": [
+            "The left and right sections (page number, unit name) are kept and the centre carries the watermark; a header full of \"&\" never splits an escape; when the sides are too long to leave room for the line, they give way and the line stays."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with XLSX files whose header has left and right sections, one full of \"&\", one with very long sides."
+          ],
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (An_xlsx_header_keeps_its_left_and_right_sections; A_header_full_of_ampersands_stays_within_excels_limit_and_never_splits_one; Sides_too_long_to_leave_room_for_the_line_give_way_to_it)",
+          "id": "DOC_API_IT79"
+        },
+        {
+          "description": "Verify a file that cannot be stamped is viewable but not downloadable (422 MSG487).",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET .../content (view).",
+            "Send GET .../content?download=true."
+          ],
+          "expected": [
+            "Step 2: HTTP 200 with the stored bytes.",
+            "Step 3: HTTP 422 with { \"code\": \"MSG487\", \"message\": \"Không gắn được watermark vào tài liệu này nên không tải về được. Bạn vẫn xem trực tuyến được.\" }; no unstamped copy is sent."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a document stored as a damaged PDF (\"%PDF-1.7\" followed by text) or a password-protected PDF."
+          ],
+          "note": "UC-35b · BR-157 · MSG487 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_file_that_cannot_be_stamped_is_viewable_but_not_downloadable) · tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_damaged_pdf_or_an_unknown_type_is_not_stamped)",
+          "id": "DOC_API_IT80"
+        },
+        {
+          "description": "Verify a DOCX or XLSX whose XML part unpacks past 64 MB is not stamped (422 MSG487).",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>."
+          ],
+          "expected": [
+            "HTTP 422 MSG487; the part is not rewritten and no copy is sent."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a DOCX whose document.xml unpacks to more than 64 MB."
+          ],
+          "note": "UC-35b · BR-157 · MSG487 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_part_that_unpacks_past_the_limit_is_not_rewritten)",
+          "id": "DOC_API_IT81"
+        },
+        {
+          "description": "Verify a file store failing while the copy is read answers \"try again\" (503 MSG160), not MSG487.",
+          "procedure": [
+            "Sign in as a Member of a Normal meeting (POST /api/auth/login) and keep the access token.",
+            "QA lead makes the file store fail midway through reading the object.",
+            "Send GET /api/meetings/<meetingId>/documents/<meetingDocumentId>/content?download=true with Authorization: Bearer <accessToken>."
+          ],
+          "expected": [
+            "HTTP 503 with { \"code\": \"MSG160\", \"message\": \"Không tải về được tài liệu. Vui lòng thử lại.\" }; after the store is back, the same download answers 200 with a stamped copy."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Normal meeting with a PDF; QA lead can inject a file store failure."
+          ],
+          "note": "UC-35b · MSG160 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_store_that_fails_mid_read_is_not_taken_for_a_file_that_cannot_be_stamped)",
+          "id": "DOC_API_IT82"
+        },
+        {
+          "description": "Verify a Secret meeting's document that cannot be stamped is not shown at all (422 MSG488).",
+          "procedure": [
+            "Sign in as a Member of a Secret meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET .../content (view).",
+            "As the Admin, open the audit log filtered on the document."
+          ],
+          "expected": [
+            "Step 2: HTTP 422 with { \"code\": \"MSG488\", \"message\": \"Không gắn được watermark vào tài liệu này nên không mở được.\" }; the original is not sent either.",
+            "Step 3: no \"document.viewed\" row: nothing was handed over."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A Published Secret meeting with a document stored as a damaged PDF."
+          ],
+          "note": "UC-35b · BR-081 · BR-157 · MSG488 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped)",
+          "id": "DOC_API_IT83"
+        },
+        {
+          "description": "Verify a document stored before encryption was switched on is still read as it is.",
+          "procedure": [
+            "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
+            "Send GET .../content."
+          ],
+          "expected": [
+            "HTTP 200 with the stored bytes: an object without the encryption marker is read unchanged."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
+            "A document uploaded before Encryption:Key was configured (an object with no encryption marker in the store)."
+          ],
+          "note": "UC-35b · ADR-0105 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (A_document_stored_before_encryption_is_read_as_it_is)",
+          "id": "DOC_API_IT84"
         }
       ]
     },
@@ -1883,7 +2216,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A document linked to an agenda item with two comments."
           ],
           "note": "UC-36c · BR-074–BR-076 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Chair_removes_a_document_keeping_its_comments_and_links_out_of_every_list)",
-          "id": "DOC_API_IT67",
+          "id": "DOC_API_IT85",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1908,7 +2241,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36c · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Removing_is_refused_to_others_after_the_end_for_another_meetings_document_and_on_failure)",
-          "id": "DOC_API_IT68",
+          "id": "DOC_API_IT86",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1933,7 +2266,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Cancelled meeting."
           ],
           "note": "UC-36c · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Every_change_is_refused_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT69",
+          "id": "DOC_API_IT87",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1968,7 +2301,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. Two meeting documents and two agenda items; one document already linked to the second item."
           ],
           "note": "UC-36b · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Chair_links_meeting_documents_to_an_item_keeping_their_other_links)",
-          "id": "DOC_API_IT70",
+          "id": "DOC_API_IT88",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -1994,7 +2327,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. One removed document."
           ],
           "note": "UC-36b · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Linking_checks_the_item_and_that_every_document_is_still_in_the_meeting_all_or_none)",
-          "id": "DOC_API_IT71",
+          "id": "DOC_API_IT89",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2021,7 +2354,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36b · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Linking_is_refused_to_others_after_the_end_and_on_failure)",
-          "id": "DOC_API_IT72",
+          "id": "DOC_API_IT90",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2046,7 +2379,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Cancelled meeting."
           ],
           "note": "UC-36b · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Every_change_is_refused_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT73",
+          "id": "DOC_API_IT91",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2081,7 +2414,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A document in the Chair's library."
           ],
           "note": "UC-36b AF-2 · UC-36b · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (From_the_library_adds_to_the_meeting_and_links_in_one_go)",
-          "id": "DOC_API_IT74",
+          "id": "DOC_API_IT92",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2106,7 +2439,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36b AF-2 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (From_the_library_adds_to_the_meeting_and_links_in_one_go)",
-          "id": "DOC_API_IT75",
+          "id": "DOC_API_IT93",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2133,7 +2466,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36b AF-2 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Linking_is_refused_to_others_after_the_end_and_on_failure)",
-          "id": "DOC_API_IT76",
+          "id": "DOC_API_IT94",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2158,7 +2491,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Cancelled meeting."
           ],
           "note": "UC-36b AF-2 · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Every_change_is_refused_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT77",
+          "id": "DOC_API_IT95",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2193,7 +2526,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36b AF-1 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Upload_into_an_item_adds_to_the_library_folder_the_meeting_and_the_item)",
-          "id": "DOC_API_IT78",
+          "id": "DOC_API_IT96",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2218,7 +2551,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36b AF-1 · BR-069 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Upload_into_an_item_adds_to_the_library_folder_the_meeting_and_the_item)",
-          "id": "DOC_API_IT79",
+          "id": "DOC_API_IT97",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2243,7 +2576,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36b AF-1 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Upload_into_an_item_adds_to_the_library_folder_the_meeting_and_the_item)",
-          "id": "DOC_API_IT80",
+          "id": "DOC_API_IT98",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2269,7 +2602,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. One Ended and one Cancelled meeting."
           ],
           "note": "UC-36b AF-1 · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Every_change_is_refused_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT81",
+          "id": "DOC_API_IT99",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2302,7 +2635,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36d · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Unlinking_is_refused_to_others_for_a_removed_document_an_unknown_item_after_the_end_and_on_failure)",
-          "id": "DOC_API_IT82",
+          "id": "DOC_API_IT100",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2328,7 +2661,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-36d · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentChangeEndpointsTests.cs (Every_change_is_refused_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT83",
+          "id": "DOC_API_IT101",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2363,7 +2696,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. InProgress meeting; a document with a comment and a reply."
           ],
           "note": "UC-38 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (A_reply_to_a_reply_joins_the_thread_of_the_top_level_comment)",
-          "id": "DOC_API_IT84",
+          "id": "DOC_API_IT102",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2388,7 +2721,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-38 · BR-079, BR-080 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (Comments_are_read_only_once_the_meeting_has_ended)",
-          "id": "DOC_API_IT85",
+          "id": "DOC_API_IT103",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2423,7 +2756,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. InProgress meeting with a PDF of at least 3 pages."
           ],
           "note": "UC-38 AF-1 · UC-38 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (Member_comments_on_a_pdf_page_and_a_docx_comment_has_no_page)",
-          "id": "DOC_API_IT86",
+          "id": "DOC_API_IT104",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2448,7 +2781,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A document with one comment."
           ],
           "note": "UC-38 AF-2 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (A_reply_to_a_reply_joins_the_thread_of_the_top_level_comment)",
-          "id": "DOC_API_IT87",
+          "id": "DOC_API_IT105",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2474,7 +2807,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead."
           ],
           "note": "UC-38 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (A_comment_must_have_text_within_the_limit)",
-          "id": "DOC_API_IT88",
+          "id": "DOC_API_IT106",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2500,7 +2833,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. An Approver of the meeting."
           ],
           "note": "UC-38 · BR-082 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (Organizer_and_approver_comment_as_anyone_who_views_the_meeting)",
-          "id": "DOC_API_IT89",
+          "id": "DOC_API_IT107",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2525,7 +2858,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Cancelled meeting."
           ],
           "note": "UC-38 · BR-028 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentCommentEndpointsTests.cs (Comments_are_read_only_once_the_meeting_is_cancelled)",
-          "id": "DOC_API_IT90",
+          "id": "DOC_API_IT108",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2561,7 +2894,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. InProgress meeting; an Open vote linking one document; the Member is on the voter list."
           ],
           "note": "UC-42 · Automated: Votes/VoteReadConfirmationTests.cs (A_voter_confirms_each_vote_document_before_the_ballot_is_accepted)",
-          "id": "DOC_API_IT91",
+          "id": "DOC_API_IT109",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2586,7 +2919,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A voter who has confirmed the document."
           ],
           "note": "UC-42 AF-1 · UC-42 · Automated: Votes/VoteReadConfirmationTests.cs (A_voter_confirms_each_vote_document_before_the_ballot_is_accepted)",
-          "id": "DOC_API_IT92",
+          "id": "DOC_API_IT110",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",
@@ -2613,7 +2946,7 @@
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. An Open vote whose fixed voter list excludes this Member."
           ],
           "note": "UC-42 · Automated: Votes/VoteReadConfirmationTests.cs (Only_a_voter_of_an_open_vote_confirms_and_the_confirmation_outlives_a_detach)",
-          "id": "DOC_API_IT93",
+          "id": "DOC_API_IT111",
           "round1": "Passed",
           "date1": "2026-10-17",
           "tester1": "Phạm Gia Khánh",

@@ -9,7 +9,7 @@
       "method": "MinutesService.ExportAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-      "line": 155,
+      "line": 154,
       "cases": [
         {
           "id": "UTC001",
@@ -120,6 +120,20 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Issued revision of an Internal meeting.",
+            "Actor is a Member who reads the meeting.",
+            "The audit log cannot be written."
+          ],
+          "inputs": "minutesId: the Issued revision; actor: the Member; format: Docx.",
+          "return": "Failure ReadFailed (500, MSG403 \"Không tải được biên bản.\"); no file is built for the caller.",
+          "exception": "N/A",
+          "log": "No \"minutes.downloaded\" row.",
+          "type": "Abnormal",
+          "note": "UC-69 · BR-010 · BR-011 · MSG403"
         }
       ]
     }

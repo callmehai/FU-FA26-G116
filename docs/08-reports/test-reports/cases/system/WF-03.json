@@ -113,7 +113,7 @@
           "preconditions": [
             "TC03 passed; the PDF uploaded in SYS_WF02_TC04 is in the meeting."
           ],
-          "aiNote": "BF-03 · UC-64, UC-42 · BR-090, UC-42 · MSG217, MSG253 · 5.2: VOTE_FT12, DOC_FT52 · Turnout is 0/4, not 0/3: the guest invited in WF-02 counts as an eligible voter. · Evidence: QA run SYS-WF03 20261123-065117-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF03 20261211-133547-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF03 20261211-173253-ad0daf0d on a local build of app, Passed.",
+          "aiNote": "BF-03 · UC-64, UC-42 · BR-090, UC-42 · MSG217, MSG253 · 5.2: VOTE_FT12, DOC_FT63 · Turnout is 0/4, not 0/3: the guest invited in WF-02 counts as an eligible voter. · Evidence: QA run SYS-WF03 20261123-065117-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF03 20261211-133547-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF03 20261211-173253-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
           "tester1": "Nguyễn Trường Huy",
@@ -219,6 +219,26 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Meeting Started Email",
+      "cases": [
+        {
+          "id": "SYS_WF03_TC08",
+          "description": "Every member of the meeting started in TC01 receives an email that it has started, with the way in.",
+          "procedure": [
+            "Open Mailpit and find the emails sent when TC01 started the meeting."
+          ],
+          "expected": [
+            "Member B and Member C each received \"Cuộc họp đã bắt đầu: [SYS] Họp giao ban tuần 49\" greeting them by name, with the start time, the place and a button \"Xem cuộc họp\" (or \"Vào phòng họp\" for an Online meeting) that opens the meeting.",
+            "Ending and starting is not repeated: one email per member for this start."
+          ],
+          "preconditions": [
+            "TC01 passed; Mailpit receives the test server's email."
+          ],
+          "aiNote": "BF-03 · UC-20 · BR-024 · 5.2: MEET_FT36"
         }
       ]
     }

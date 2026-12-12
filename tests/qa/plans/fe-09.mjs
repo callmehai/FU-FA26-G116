@@ -2063,7 +2063,7 @@ export default {
     {
       id: 'AC35',
       role: 'secretary',
-      title: 'REC_FT20: Thư ký tắt mic phòng lưu lượt ghi (toast "Đã lưu lượt ghi.", dòng "Mic phòng"); lượt ghi âm tiếng Việt được chuyển chữ ("Có bản gỡ băng")',
+      title: 'REC_FT21: Thư ký tắt mic phòng lưu lượt ghi (toast "Đã lưu lượt ghi.", dòng "Mic phòng"); lượt ghi âm tiếng Việt được chuyển chữ ("Có bản gỡ băng")',
       steps: [
         'Cuộc họp trực tiếp Đang diễn ra, chưa có bản ghi; thuky@ mở tab Bản ghi, bấm "Bật mic phòng" (tích xác nhận), ghi vài giây, bấm "Tắt mic, lưu lượt ghi"',
         'Một lượt ghi âm tiếng Việt (said.wav) qua API vào cùng bản ghi; chờ gỡ băng xong, tải lại tab',
@@ -2114,7 +2114,7 @@ export default {
     {
       id: 'AC36',
       role: 'secretary',
-      title: 'REC_FT24: Thư ký tải tệp ghi âm tiếng Việt lên họp trực tiếp đã kết thúc: hộp xác nhận, 201 MSG290, dòng "Tải lên", chuyển chữ xong "Có bản gỡ băng", tải lại vẫn còn',
+      title: 'REC_FT25: Thư ký tải tệp ghi âm tiếng Việt lên họp trực tiếp đã kết thúc: hộp xác nhận, 201 MSG290, dòng "Tải lên", chuyển chữ xong "Có bản gỡ băng", tải lại vẫn còn',
       steps: [
         'Cuộc họp trực tiếp Đã kết thúc, chưa có bản ghi; thuky@ mở tab Bản ghi, bấm "Tải tệp lên", chọn said.wav (tiếng Việt)',
         'Tích ô đã thông báo, bấm "Tải lên"; chờ gỡ băng xong, tải lại trang',
@@ -2167,7 +2167,7 @@ export default {
     {
       id: 'AC37',
       role: 'member',
-      title: 'REC_FT38: Thành viên vào phòng họp trực tuyến thấy "Đang ghi lời bạn"; hai câu tiếng Việt hiện trên "Bản ghi trực tiếp" dưới tên người nói mà không cần tải lại',
+      title: 'REC_FT39: Thành viên vào phòng họp trực tuyến thấy "Đang ghi lời bạn"; hai câu tiếng Việt hiện trên "Bản ghi trực tiếp" dưới tên người nói mà không cần tải lại',
       steps: [
         'thanhvien@ vào phòng họp trực tuyến Đang diễn ra, bật micro khi cần',
         'Hai câu tiếng Việt (said.wav cắt ở chỗ ngắt) gửi qua API micro của thành viên (200 MSG318 mỗi câu); tab Bản ghi của thành viên mở sẵn',
@@ -2209,7 +2209,7 @@ export default {
     {
       id: 'AC38',
       role: 'chair',
-      title: 'REC_FT39: Chủ toạ bỏ một câu khỏi biên bản rồi khôi phục (200 MSG351/MSG352); thành viên thấy câu trống, nghe 404; xong câu trở lại',
+      title: 'REC_FT40: Chủ toạ bỏ một câu khỏi biên bản rồi khôi phục (200 MSG351/MSG352); thành viên thấy câu trống, nghe 404; xong câu trở lại',
       steps: [
         'Một câu tiếng Việt của thành viên ở họp trực tuyến Đang diễn ra (API); chutoa@ mở tab Bản ghi',
         'Bấm "Bỏ khỏi biên bản" trên câu (một câu duy nhất nên một đoạn, một thanh công cụ, không race); kiểm tra góc nhìn thành viên qua API; bấm "Khôi phục"',
@@ -2253,7 +2253,7 @@ export default {
     {
       id: 'AC39',
       role: 'member',
-      title: 'REC_FT40: Thành viên không có nút "Bỏ khỏi biên bản" và "Sửa nội dung"; gọi API loại câu 403 MSG353',
+      title: 'REC_FT41: Thành viên không có nút "Bỏ khỏi biên bản" và "Sửa nội dung"; gọi API loại câu 403 MSG353',
       steps: ['Một câu tiếng Việt của thành viên ở họp trực tuyến Đang diễn ra (API)', 'thanhvien@ mở tab Bản ghi', 'API: thanhvien@ PUT …/exclusion'],
       expected: 'Câu hiện chữ nhưng không có nút "Bỏ khỏi biên bản" và "Sửa nội dung"; API loại câu 403 MSG353 "Chỉ Chủ toạ hoặc Thư ký được loại câu khỏi bản ghi."',
       run: wrap(async (qa) => {
@@ -2279,7 +2279,7 @@ export default {
     {
       id: 'AC40',
       role: 'secretary',
-      title: 'REC_FT41: Thư ký sửa chữ một câu (toast MSG302), chữ mới hiện cho mọi người, "đã sửa", tải lại vẫn còn',
+      title: 'REC_FT42: Thư ký sửa chữ một câu (toast MSG302), chữ mới hiện cho mọi người, "đã sửa", tải lại vẫn còn',
       steps: ['Một câu tiếng Việt của thành viên ở họp trực tuyến Đang diễn ra (API)', 'thuky@ mở tab Bản ghi, bấm "Sửa nội dung" trên câu, sửa chữ, bấm "Lưu"', 'Tải lại trang; thành viên đọc danh sách qua API'],
       expected: 'Toast "Đã lưu đoạn gỡ băng."; câu hiện chữ mới cho mọi người kèm "đã sửa"; tải lại vẫn chữ mới; API text đúng chữ mới',
       run: wrap(async (qa) => {
@@ -2312,7 +2312,7 @@ export default {
     {
       id: 'AC41',
       role: 'member',
-      title: 'REC_FT42: "Ghi âm của tôi" liệt kê câu chờ gửi ("Chờ gửi lại") và câu đã lưu ("Đã chuyển chữ"), mới nhất trước, kèm giờ nói và độ dài',
+      title: 'REC_FT43: "Ghi âm của tôi" liệt kê câu chờ gửi ("Chờ gửi lại") và câu đã lưu ("Đã chuyển chữ"), mới nhất trước, kèm giờ nói và độ dài',
       steps: [
         'Hai câu tiếng Việt của thanhvien@ đã lên hệ thống (API); một câu thứ ba nằm lại trên máy (IndexedDB) vì mạng gửi lên rớt (chặn PUT)',
         'thanhvien@ mở tab Bản ghi, bấm "Ghi âm của tôi"',
@@ -2380,7 +2380,7 @@ export default {
     {
       id: 'AC42',
       role: 'member',
-      title: 'REC_FT43: Thành viên nghe lại câu của mình ("Nghe lại" → "Dừng nghe") qua link playback ký sẵn',
+      title: 'REC_FT44: Thành viên nghe lại câu của mình ("Nghe lại" → "Dừng nghe") qua link playback ký sẵn',
       steps: ['Một câu tiếng Việt dài của thanhvien@ ở họp trực tuyến Đang diễn ra (API)', 'thanhvien@ mở "Ghi âm của tôi", bấm "Nghe lại", rồi bấm "Dừng nghe"', 'API: thanhvien@ GET …/playback'],
       expected: 'Nút đổi "Nghe lại" → "Dừng nghe" (đang phát) → "Nghe lại" (đã dừng); không có toast lỗi; API playback 200 có link ký sẵn',
       run: wrap(async (qa) => {
@@ -2410,7 +2410,7 @@ export default {
     {
       id: 'AC43',
       role: 'member',
-      title: 'REC_FT44: Chưa nói câu nào thì "Ghi âm của tôi" hiện trạng thái trống ("Chưa có câu nào")',
+      title: 'REC_FT45: Chưa nói câu nào thì "Ghi âm của tôi" hiện trạng thái trống ("Chưa có câu nào")',
       steps: ['Họp trực tuyến Đang diễn ra, thanhvien@ chưa nói câu nào', 'thanhvien@ vào phòng (micro bật, không nói), bấm "Đang ghi lời bạn"'],
       expected: 'Hộp "Ghi âm của tôi" hiện "Chưa có câu nào" và "Phát biểu trong phòng họp trực tuyến, từng câu sẽ hiện ở đây."; API danh sách câu của thành viên trống',
       run: wrap(async (qa) => {

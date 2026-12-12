@@ -2105,7 +2105,7 @@
           ],
           "expected": [
             "Step 2: HTTP 409, body { \"code\": \"MSG308\", \"message\": \"Cần đồng ý nhận diện giọng nói trước khi ghi giọng mẫu.\" }.",
-            "Step 3: HTTP 409, body { \"code\": \"MSG475\", \"message\": \"Người này chưa đồng ý dùng Voice ID theo điều khoản mới. Họ bật ở trang Giọng nói của tôi.\" }."
+            "Step 3: HTTP 409, body { \"code\": \"MSG475\", \"message\": \"Người này đã từng dùng Voice ID nên cần tự đồng ý điều khoản mới ở trang Giọng nói của tôi.\" }."
           ],
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
@@ -2766,21 +2766,21 @@
         },
         {
           "id": "TRANS_API_IT94",
-          "description": "Verify POST /api/users/{userId}/voice-collection/samples refuses a person who has not agreed to the proxy notice.",
+          "description": "Verify POST /api/users/{userId}/voice-collection/samples refuses a person who withdrew their consent or consented to a notice before 1.4 (409 MSG475).",
           "procedure": [
             "Sign in as the collector (POST /api/auth/login) and keep the access token.",
-            "Send POST /api/users/{userId}/voice-collection/samples\nHeaders: Authorization: Bearer <accessToken>; Content-Type: multipart/form-data\nBody: a valid recording and \"personAgreed\" = true, for a person with no Voice ID consent.",
+            "Send POST /api/users/{userId}/voice-collection/samples\nHeaders: Authorization: Bearer <accessToken>; Content-Type: multipart/form-data\nBody: a valid recording and \"personAgreed\" = true, for a person who consented and then withdrew.",
             "Repeat for a person whose consent is to notice 1.3."
           ],
           "expected": [
             "Both steps: HTTP 409 Conflict.",
-            "Body: { \"code\": \"MSG475\", \"message\": \"Người này chưa đồng ý dùng Voice ID theo điều khoản mới. Họ bật ở trang Giọng nói của tôi.\" }.",
-            "Nothing is stored and no notification is sent: a collector can never consent for the person."
+            "Body: { \"code\": \"MSG475\", \"message\": \"Người này đã từng dùng Voice ID nên cần tự đồng ý điều khoản mới ở trang Giọng nói của tôi.\" }.",
+            "Nothing is stored and no notification is sent: only the person renews or gives back a consent they had (ADR-0104)."
           ],
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
             "An active account whose role holds the \"Thu giọng mẫu hộ\" capability (VoiceCollector), in no meeting with the person.",
-            "A person with no Voice ID consent, and one whose consent is to notice 1.3.",
+            "A person who withdrew their Voice ID consent, and one whose consent is to notice 1.3.",
             "The speech worker is running."
           ],
           "note": "UC-57 | ADR-0073 | Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (ADR_0104_a_consent_to_1_3_is_not_renewed_by_the_collector) · Round3 Passed (2026-12-11): tester kiểm thử thủ công phần giọng nói/AI; test tự động đổi tên, đã trỏ lại.",
@@ -2823,6 +2823,28 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify a collector agrees to the Voice ID notice for a person who never agreed, with the take, and only with the tick.",
+          "procedure": [
+            "Sign in as the collector (holds \"Thu giọng mẫu hộ\") (POST /api/auth/login) and keep the access token.",
+            "Send GET /api/users/{userId}/voice-collection for a person who never used Voice ID.",
+            "Send POST /api/users/{userId}/voice-collection/samples with form field \"file\" = a recording of the person and \"personAgreed\" = false.",
+            "Send the same request with \"personAgreed\" = true.",
+            "Sign in as the person and send GET /api/me/voice."
+          ],
+          "expected": [
+            "Step 2: HTTP 200 with \"consented\": false and \"canCollect\": true.",
+            "Step 3: HTTP 400 with { \"code\": \"MSG483\", \"message\": \"Hãy hỏi ý người được thu và xác nhận họ đồng ý cho lần thu này trước khi lưu giọng mẫu.\" }; no consent and no sample exist.",
+            "Step 4: HTTP 201 MSG473; a consent to the current notice is created for the person with audit row \"voice.consent_granted\" (onBehalf true, actor = the collector); the person receives a notification that also says the collector confirmed their agreement to the Voice ID notice.",
+            "Step 5: Voice ID is on with the current notice version and the collected sample is listed under \"Người khác thu hộ\"."
+          ],
+          "preconditions": [
+            "Backend running on the test build (GET /api/health answers 200).",
+            "An active person who never signed in and never had a Voice ID consent; a collector account."
+          ],
+          "note": "UC-57 · UC-56b · MSG483 · MSG473 · ADR-0104 · Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (ADR_0104_a_person_who_never_agreed_is_agreed_for_by_the_collector_with_the_take)",
+          "id": "TRANS_API_IT96"
         }
       ]
     },
@@ -2833,7 +2855,7 @@
       ],
       "cases": [
         {
-          "id": "TRANS_API_IT96",
+          "id": "TRANS_API_IT97",
           "description": "Verify GET /api/users/{userId}/voice-collection/samples/{sampleId}/audio lets the collector hear any proxy sample of the person and audits the play.",
           "procedure": [
             "Sign in as the collector (POST /api/auth/login) and keep the access token.",
@@ -2861,7 +2883,7 @@
           "tester3": "Nguyễn Trường Huy"
         },
         {
-          "id": "TRANS_API_IT97",
+          "id": "TRANS_API_IT98",
           "description": "Verify GET /api/users/{userId}/voice-collection/samples/{sampleId}/audio answers 404 for the person's own sample.",
           "procedure": [
             "Sign in as the collector (POST /api/auth/login) and keep the access token.",
@@ -2896,7 +2918,7 @@
       ],
       "cases": [
         {
-          "id": "TRANS_API_IT98",
+          "id": "TRANS_API_IT99",
           "description": "Verify DELETE /api/users/{userId}/voice-collection/samples/{sampleId} deletes a proxy sample of the person.",
           "procedure": [
             "Sign in as the collector (POST /api/auth/login) and keep the access token.",

@@ -2025,7 +2025,7 @@ export default {
 
     // ------------------------------------------------------------------------------------------- UC-54a playback
     // R1/FE-10 (22/11/2026): AC mới — TRANS_FT02 (bấm mốc giờ thì nghe từ câu đó, tô sáng câu
-    // đang nghe, Tạm dừng) + TRANS_FT49 E2 (người ngoài cuộc họp mở tab Biên bản thì 404).
+    // đang nghe, Tạm dừng) + TRANS_FT50 E2 (người ngoài cuộc họp mở tab Biên bản thì 404).
     {
       id: 'AC23',
       role: 'secretary',
@@ -3092,7 +3092,7 @@ export default {
     {
       id: 'AC46',
       role: 'admin',
-      title: 'Người dùng bật Voice ID: đánh dấu đồng ý, toast MSG305, thẻ "Giọng mẫu — Đang bật", 0/5, hai tab, tải lại vẫn bật (TRANS_FT43)',
+      title: 'Người dùng bật Voice ID: đánh dấu đồng ý, toast MSG305, thẻ "Giọng mẫu — Đang bật", 0/5, hai tab, tải lại vẫn bật (TRANS_FT44)',
       steps: [
         'Rút đồng ý của qa-fe10-a@ (API); đăng nhập qa-fe10-a@, mở "Giọng nói của tôi"',
         'Đánh dấu ô đồng ý, bấm "Đồng ý và bật"; tải lại trang',
@@ -3135,7 +3135,7 @@ export default {
     {
       id: 'AC47',
       role: 'admin',
-      title: 'Người dùng ghi giọng mẫu: hộp thoại đọc đoạn văn, chờ đủ 8 giây, dừng, nghe lại rồi mới giữ (TRANS_FT44)',
+      title: 'Người dùng ghi giọng mẫu: hộp thoại đọc đoạn văn, chờ đủ 8 giây, dừng, nghe lại rồi mới giữ (TRANS_FT45)',
       steps: [
         'qa-fe10-a@ đã đồng ý, chưa mẫu: mở "Ghi giọng mẫu", "Bắt đầu ghi" (micro giả phát tiếng bíp), chờ nút "Dừng" mở, "Dừng", nghe thử, đóng mà không lưu',
         'Giữ một mẫu đọc thật qua API (201 MSG307); tải lại, đọc "Giọng mẫu 1" kèm độ dài, ngày, nút nghe/xoá',
@@ -3191,7 +3191,7 @@ export default {
     {
       id: 'AC48',
       role: 'admin',
-      title: 'Mẫu không đạt bị từ chối: im lặng 9 giây 422 MSG309, micro giả cũng vậy, máy nhận dạng tắt 503 MSG312 (TRANS_FT45)',
+      title: 'Mẫu không đạt bị từ chối: im lặng 9 giây 422 MSG309, micro giả cũng vậy, máy nhận dạng tắt 503 MSG312 (TRANS_FT46)',
       steps: [
         'qa-fe10-a@ đã đồng ý: tải 9 giây im lặng qua API → 422; ghi bằng micro giả trong hộp thoại rồi "Lưu giọng mẫu" → hộp báo đỏ',
         'Dừng container speech, tải mẫu đọc → 503 MSG312; mở lại container, chờ khoẻ, tải lại → 201',
@@ -3262,7 +3262,7 @@ export default {
     {
       id: 'AC49',
       role: 'admin',
-      title: 'Người dùng nghe lại giọng mẫu đã giữ: phát thì thành "Dừng", bấm nữa thì thôi (TRANS_FT47)',
+      title: 'Người dùng nghe lại giọng mẫu đã giữ: phát thì thành "Dừng", bấm nữa thì thôi (TRANS_FT48)',
       steps: [
         'Giữ 1 mẫu đọc thật cho qa-fe10-a@ (API); đăng nhập qa-fe10-a@, mở "Giọng nói của tôi"',
         'Bấm "Nghe lại giọng mẫu 1" rồi bấm lại ("Dừng giọng mẫu 1")',
@@ -3299,7 +3299,7 @@ export default {
       id: 'AC50',
       role: 'admin',
       devices: ['desktop', 'phone'],
-      title: 'Người dùng tắt Voice ID: giữ lại thì không gì đổi, tắt thì xoá hết mẫu hai bộ, bật lại trắng (TRANS_FT49)',
+      title: 'Người dùng tắt Voice ID: giữ lại thì không gì đổi, tắt thì xoá hết mẫu hai bộ, bật lại trắng (TRANS_FT50)',
       steps: [
         'qa-fe10-a@ có 1 mẫu tự thu và 1 mẫu thu hộ; mở "Giọng nói của tôi", bấm "Tắt và xoá giọng mẫu" rồi "Giữ lại"',
         'Bấm lại rồi "Tắt và xoá"; bật lại Voice ID, đọc số mẫu',
@@ -3352,7 +3352,7 @@ export default {
     {
       id: 'AC51',
       role: 'admin',
-      title: 'Người giữ quyền mở sổ thu hộ của một người: đếm "<n>/5", nút "Thu" khi đã đồng ý, vắng khi chưa (TRANS_FT52)',
+      title: 'Người giữ quyền mở sổ thu hộ của một người: đếm "<n>/5", nút "Thu" khi đã đồng ý, vắng khi chưa (TRANS_FT53)',
       steps: [
         'qa-fe10-a@ đã đồng ý (1.5), qa-fe10-b@ chưa; admin mở "/mgmt/admin/users", bấm "Quản lý giọng nói thu hộ" ở dòng từng người',
         'Đối chiếu API GET /api/users/{id}/voice-collection',
@@ -3391,7 +3391,7 @@ export default {
     {
       id: 'AC52',
       role: 'admin',
-      title: 'Người giữ quyền thu cho người đã đồng ý: đánh dấu hỏi ý, ghi, lưu; người đó nhận thông báo và thấy mẫu ở thẻ thu hộ (TRANS_FT53)',
+      title: 'Người giữ quyền thu cho người đã đồng ý: đánh dấu hỏi ý, ghi, lưu; người đó nhận thông báo và thấy mẫu ở thẻ thu hộ (TRANS_FT54)',
       steps: [
         'qa-fe10-a@ đã đồng ý; admin mở sổ thu hộ, bấm "Thu", đánh dấu "Đã hỏi, <name> đồng ý…", ghi micro giả 8 giây, dừng, nghe thử',
         'Lưu mẫu thật qua API (201 MSG473); đọc lại sổ (số lượng tăng, "Ngoài cuộc họp"); phía qa-fe10-a@: thông báo + thẻ "Người khác thu hộ"',
@@ -3448,7 +3448,7 @@ export default {
     {
       id: 'AC53',
       role: 'admin',
-      title: 'Mẫu thu hộ không đạt: quá ngắn 422 MSG309, hộp thoại ở lại cho "Ghi lại" (TRANS_FT54)',
+      title: 'Mẫu thu hộ không đạt: quá ngắn 422 MSG309, hộp thoại ở lại cho "Ghi lại" (TRANS_FT55)',
       steps: [
         'qa-fe10-a@ đã đồng ý; tải mẫu 1 giây qua API thu hộ → 422; trong hộp "Thu giọng mẫu" ghi micro giả rồi "Lưu giọng mẫu"',
       ],
@@ -3494,7 +3494,7 @@ export default {
     {
       id: 'AC54',
       role: 'admin',
-      title: 'Người giữ quyền nghe lại mẫu thu hộ: phát thành "Dừng", bấm nữa thôi, mỗi lượt nghe ghi nhật ký (TRANS_FT55)',
+      title: 'Người giữ quyền nghe lại mẫu thu hộ: phát thành "Dừng", bấm nữa thôi, mỗi lượt nghe ghi nhật ký (TRANS_FT56)',
       steps: [
         'Thu 1 mẫu cho qa-fe10-a@ (API); admin mở sổ, bấm "Nghe lại mẫu 1 của <name>" rồi bấm lại',
         'Đối chiếu nhật ký kiểm toán (action voice.sample_played, người nghe là admin)',
@@ -3531,7 +3531,7 @@ export default {
     {
       id: 'AC55',
       role: 'admin',
-      title: 'Người giữ quyền xoá mẫu thu hộ: "Giữ lại" không đổi, "Xoá" thì mất, vẫn thu tiếp được (TRANS_FT56)',
+      title: 'Người giữ quyền xoá mẫu thu hộ: "Giữ lại" không đổi, "Xoá" thì mất, vẫn thu tiếp được (TRANS_FT57)',
       steps: [
         'Thu 1 mẫu cho qa-fe10-a@ (API); admin mở sổ, bấm thùng rác "Xoá mẫu 1 của <name>" → "Giữ lại"',
         'Bấm rác lại → "Xoá"; đọc lại sổ và số lượng',
@@ -3571,7 +3571,7 @@ export default {
     {
       id: 'AC56',
       role: 'admin',
-      title: 'Tài khoản thiếu "Thu giọng mẫu hộ" mà vẫn quản trị người dùng: dòng người dùng không nút "Giọng nói", gọi thẳng 403 (TRANS_FT57)',
+      title: 'Tài khoản thiếu "Thu giọng mẫu hộ" mà vẫn quản trị người dùng: dòng người dùng không nút "Giọng nói", gọi thẳng 403 (TRANS_FT58)',
       steps: [
         'QA lead gỡ "Thu giọng mẫu hộ" khỏi vai Quản trị viên (API ma trận), khôi phục cuối bài; admin mở "/mgmt/admin/users"',
         'Gọi thẳng GET /api/users/{id}/voice-collection (403); trả quyền, đọc lại sổ thu hộ',
@@ -3610,7 +3610,7 @@ export default {
     {
       id: 'AC57',
       role: 'admin',
-      title: 'Người được thu hộ đọc, nghe và xoá mẫu ở thẻ "Người khác thu hộ": đếm, "Ngoài cuộc họp", hỏi trước khi xoá (TRANS_FT50)',
+      title: 'Người được thu hộ đọc, nghe và xoá mẫu ở thẻ "Người khác thu hộ": đếm, "Ngoài cuộc họp", hỏi trước khi xoá (TRANS_FT51)',
       steps: [
         'Thu 1 mẫu cho qa-fe10-a@ (API, ngoài cuộc họp); đăng nhập qa-fe10-a@, mở "/mgmt/my-voice?tab=proxy"',
         'Bấm "Nghe lại mẫu thu hộ 1", rồi "Xoá mẫu thu hộ 1" (xác nhận); đọc thẻ khi trống',
@@ -3655,7 +3655,7 @@ export default {
     {
       id: 'AC58',
       role: 'admin',
-      title: 'Người đồng ý bản cũ được mời đồng ý lại: đọc thay đổi, "Để sau" giữ nguyên, đồng ý thì giữ mẫu (TRANS_FT51)',
+      title: 'Người đồng ý bản cũ được mời đồng ý lại: đọc thay đổi, "Để sau" giữ nguyên, đồng ý thì giữ mẫu (TRANS_FT52)',
       steps: [
         'Giữ 1 mẫu cho qa-fe10-b@ rồi lùi đồng ý của họ về 1.2 trong DB (điều kiện chỉ dựng được ở DB); đăng nhập qa-fe10-b@, bấm "Xem và đồng ý"',
         'Đọc hộp "Điều khoản Voice ID mới", bấm "Để sau"; mở lại, bấm "Đồng ý điều khoản mới"',

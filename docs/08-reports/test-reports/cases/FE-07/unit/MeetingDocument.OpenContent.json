@@ -157,6 +157,106 @@
           "round3": "Passed",
           "date3": "2026-12-11",
           "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC008",
+          "preconditions": [
+            "Meeting Published (Normal sensitivity); reader is a current Member; M1 is a PDF in the meeting; the file exists in storage.",
+            "Reader account: full name \"Nguyễn Văn An\", email \"an@trustcabinet.local\"; the clock reads 02:15 UTC on 10/12/2026."
+          ],
+          "inputs": "meetingDocumentId: M1; download: true.",
+          "return": "Content stream of a copy of M1 stamped with the line \"Nguyễn Văn An · an@trustcabinet.local · 09:15 10/12/2026\"; file name and content type of M1; size is the size of the stamped copy. The stored original is not written.",
+          "exception": "N/A",
+          "log": "N/A (a Normal meeting audits no download).",
+          "type": "Normal",
+          "note": "UC-35b · BR-157"
+        },
+        {
+          "id": "UTC009",
+          "preconditions": [
+            "Meeting Published (Normal sensitivity); reader is a verified Guest invited as \"Trần Thị Bình\" <binh@example.com> who entered the name \"Bình khách\"; M1 is a PDF in the meeting."
+          ],
+          "inputs": "meetingDocumentId: M1; download: true; reader: the Guest.",
+          "return": "Content stream of a copy of M1 stamped with \"Trần Thị Bình · binh@example.com · <HH:mm dd/MM/yyyy>\": the name and email on the invitation, not the name the Guest typed.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-35b · UC-04 · BR-157"
+        },
+        {
+          "id": "UTC010",
+          "preconditions": [
+            "Meeting InProgress (Secret sensitivity); reader is a current Member with a full name and email; M1 is a PDF in the meeting."
+          ],
+          "inputs": "meetingDocumentId: M1; download: false.",
+          "return": "Content stream of a stamped copy of M1 (not the stored bytes); size is the size of the copy.",
+          "exception": "N/A",
+          "log": "Audit row \"document.viewed\" for M1 recorded before streaming, details carry meetingId, fileName, sensitivity \"Secret\" and watermark = the line stamped on the copy.",
+          "type": "Normal",
+          "note": "UC-35b · BR-010 · BR-011 · BR-157"
+        },
+        {
+          "id": "UTC011",
+          "preconditions": [
+            "Meeting Published (Normal sensitivity); reader is a current Member; M1 is stored as a damaged PDF (\"%PDF-1.7\" followed by text) in the meeting; the file exists in storage."
+          ],
+          "inputs": "meetingDocumentId: M1; download: true.",
+          "return": "Failure WatermarkFailed (HTTP 422, MSG487 \"Không gắn được watermark vào tài liệu này nên không tải về được. Bạn vẫn xem trực tuyến được.\"); no content is returned.",
+          "exception": "N/A",
+          "log": "Warning log \"Could not stamp document {DocumentId} ({ContentType})\".",
+          "type": "Abnormal",
+          "note": "UC-35b · BR-157 · MSG487"
+        },
+        {
+          "id": "UTC012",
+          "preconditions": [
+            "Meeting InProgress (Secret sensitivity); reader is a current Member; M1 is stored as a damaged PDF."
+          ],
+          "inputs": "meetingDocumentId: M1; download: false.",
+          "return": "Failure WatermarkFailed (HTTP 422, MSG488 \"Không gắn được watermark vào tài liệu này nên không mở được.\"); the stored original is not returned either.",
+          "exception": "N/A",
+          "log": "Warning log \"Could not stamp document\"; no \"document.viewed\" audit row.",
+          "type": "Abnormal",
+          "note": "UC-35b · BR-081 · BR-157 · MSG488"
+        },
+        {
+          "id": "UTC013",
+          "preconditions": [
+            "Meeting Published (Normal sensitivity); reader is a current Member; M1 is a PDF in the meeting; the file exists in storage.",
+            "The reader's name and email cannot be found when the copy is about to be stamped."
+          ],
+          "inputs": "meetingDocumentId: M1; download: true.",
+          "return": "Failure WatermarkFailed (HTTP 422, MSG487), not \"try again\": a retry would not find a name either.",
+          "exception": "N/A",
+          "log": "Error log \"No name to stamp document {DocumentId} with for its reader\".",
+          "type": "Abnormal",
+          "note": "UC-35b · BR-157 · MSG487"
+        },
+        {
+          "id": "UTC014",
+          "preconditions": [
+            "Meeting Published (Normal sensitivity); reader is a current Member; M1 is a PDF in the meeting; the file exists in storage.",
+            "The file store fails while the copy is being read for stamping."
+          ],
+          "inputs": "meetingDocumentId: M1; download: true.",
+          "return": "Failure ReadFailed (HTTP 503, MSG160 \"Không tải về được tài liệu. Vui lòng thử lại.\"), not MSG487: the file itself is not at fault.",
+          "exception": "N/A",
+          "log": "Error log \"Failed to read stored object {StorageKey} for document {DocumentId}\".",
+          "type": "Abnormal",
+          "note": "UC-35b · MSG160"
+        },
+        {
+          "id": "UTC015",
+          "preconditions": [
+            "Meeting Published (Internal sensitivity); reader is an internal Member; M1 is a PDF in the meeting.",
+            "The audit log cannot be written."
+          ],
+          "inputs": "meetingDocumentId: M1; download: true.",
+          "return": "Failure ReadFailed (HTTP 503, MSG160); the stamped copy is disposed and no byte is sent.",
+          "exception": "N/A",
+          "log": "Error log \"Failed to audit access to document {DocumentId}\".",
+          "type": "Abnormal",
+          "note": "UC-35b · BR-010 · BR-011 · MSG160"
         }
       ]
     }
