@@ -111,6 +111,9 @@ export interface MinutesState {
   canSubmit: boolean
   /** The caller is the current Chair, who approves or returns them (BR-135, BR-136). */
   canApprove: boolean
-  /** The caller is the Chair and wrote this draft last, so they approve it without it being sent (Hải 03/12/2026). */
+  /**
+   * The caller is the Chair, the meeting has ended and this latest revision is a draft or was returned: they issue it
+   * without the Secretary sending it first, whoever wrote it last (PO 12/12/2026, ADR-0106).
+   */
   canIssue: boolean
 }

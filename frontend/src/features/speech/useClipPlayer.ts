@@ -49,6 +49,8 @@ export interface ClipPlayer {
 const BUCKETS = 400
 /** A link is fetched again this long before it expires. */
 const LINK_MARGIN_MS = 60_000
+/** A signed link refused this soon after a new one was asked for is a broken file, not an expired link (SCRUM-290). */
+export const LINK_RETRY_MS = 30_000
 
 const decode = (peaks: string) => Uint8Array.from(atob(peaks), (c) => c.charCodeAt(0))
 
@@ -73,6 +75,8 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
   // What is loaded into the element: a place on the track, or (`at` null) a sentence out of the record played alone.
   const loaded = useRef<{ clip: SpeechClip; at: number | null } | null>(null)
   const request = useRef(0)
+  // When a refused link was last replaced: a new one refused right after means the sentence itself is broken.
+  const renewedAt = useRef(0)
   const [positionMs, setPositionMs] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [currentId, setCurrentId] = useState<string | null>(null)
@@ -232,14 +236,33 @@ export function useClipPlayer(clips: SpeechClip[]): ClipPlayer {
         if (current?.at != null) setPositionMs(current.at + current.clip.durationMs)
       }
     }
+    // SCRUM-290: a link works for a few minutes only. One refused while its sentence plays is replaced and the sentence
+    // goes on where it was; refused while paused, or again right after, it is dropped and the next play asks for one.
+    const onError = () => {
+      const current = loaded.current
+      if (!current || !el.src) return
+      links.current.delete(current.clip.id)
+      if (!el.paused && Date.now() - renewedAt.current > LINK_RETRY_MS) {
+        renewedAt.current = Date.now()
+        void start(current.clip, current.at, el.currentTime * 1000)
+        return
+      }
+      loaded.current = null
+      if (el.paused) return
+      request.current++
+      setPlaying(false)
+      setError('Không phát được đoạn này. Thử lại sau giây lát.')
+    }
     el.addEventListener('play', onPlay)
     el.addEventListener('pause', onPause)
     el.addEventListener('ended', onEnded)
+    el.addEventListener('error', onError)
     return () => {
       cancelAnimationFrame(frame)
       el.removeEventListener('play', onPlay)
       el.removeEventListener('pause', onPause)
       el.removeEventListener('ended', onEnded)
+      el.removeEventListener('error', onError)
     }
   }, [element, link, start])
 

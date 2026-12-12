@@ -41,13 +41,12 @@ public sealed class MeetingMinutesRepository(TrustCabinetDbContext db) : IMeetin
             .Select(m => new MinutesRevisionRow(m.Id, m.RevisionNumber, m.Status, m.IssuedAt))
             .ToListAsync(ct);
 
-    public Task<int> SaveContentAsync(Guid minutesId, string content, Guid editorId, DateTimeOffset from, DateTimeOffset to,
+    public Task<int> SaveContentAsync(Guid minutesId, string content, DateTimeOffset from, DateTimeOffset to,
         DateTimeOffset now, CancellationToken ct)
         => db.MeetingMinutes
             .Where(m => m.Id == minutesId && (m.Status == MinutesStatus.Draft || m.Status == MinutesStatus.Rejected)
                 && m.UpdatedAt >= from && m.UpdatedAt <= to)
-            .ExecuteUpdateAsync(m => m.SetProperty(x => x.Content, content).SetProperty(x => x.LastEditedById, editorId)
-                .SetProperty(x => x.UpdatedAt, now), ct);
+            .ExecuteUpdateAsync(m => m.SetProperty(x => x.Content, content).SetProperty(x => x.UpdatedAt, now), ct);
 
     public void Add(MeetingMinutes minutes) => db.MeetingMinutes.Add(minutes);
 }

@@ -181,7 +181,8 @@ tài khoản đang hoạt động, **hoặc token Khách** của UC-04 — xem [
 
 ### `GET /api/meetings/{meetingId}/documents/{meetingDocumentId}/content[?download=true]` — UC-35b
 
-Lần **xem** trả **đúng byte đã tải lên**, đọc theo luồng từ kho tệp qua backend, không chuyển đổi (BR-068). Trình
+Lần **xem** trả **đúng byte đã tải lên**, đọc theo luồng từ kho tệp qua backend, không chuyển đổi (BR-068); riêng
+cuộc họp `Secret` lần xem trả **bản sao có watermark** như lần tải về (review tuần 03–10/12/2026, xem dưới). Trình
 duyệt tự dựng bản xem: PDF bằng pdf.js, DOCX bằng `docx-preview`, XLSX bằng bộ đọc của FE (`features/documents/xlsx.ts`),
 và FE phủ lên trên các dòng chéo tên, email người đang xem và giờ mở (watermark,
 [ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md), SCRUM-286).
@@ -200,10 +201,21 @@ tên và email trên lời mời (`InvitedName`, không phải tên tự khai). 
 Không gắn được (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB, hay không tìm được tên người đọc) thì **không** trả bản chưa gắn:
 `422/MSG487`. Lần xem vẫn được. Kho tệp lỗi giữa lúc đọc để gắn thì vẫn là `503/MSG160` (thử lại), không phải `MSG487`.
 
+**Lần xem tài liệu cuộc họp `Secret`** (review tuần 03–10/12/2026): người đọc chỉ được xem, nên byte trình duyệt nhận là
+**bản sao có watermark**, gắn như bản tải về, không còn là tệp gốc. Ai mở DevTools hay gọi thẳng `content` cũng chỉ lấy
+được bản có tên mình. Không gắn được thì `422/MSG488`, không trả tệp gốc và không ghi nhật ký xem. Trình xem không phủ
+lớp chữ lên PDF của cuộc họp Mật nữa, vì trang PDF đã có watermark; DOCX và XLSX vẫn phủ lớp chữ, vì `docx-preview` và
+bộ đọc XLSX không vẽ watermark trong tệp.
+
+**Gắn watermark chạy trong tiến trình con** (`--stamp-document`, như bộ đếm trang PDF của ADR-0044): qpdf là mã native,
+một tệp làm qpdf crash chỉ làm chết tiến trình con. Tiến trình con bị lỗi, vượt 512 MB heap hay quá 30 giây thì coi như
+không gắn được (`MSG487`/`MSG488`). Tối đa 2 lượt gắn cùng lúc; chờ quá 30 giây không có lượt trống thì trả "thử lại"
+(`MSG158`/`MSG160`). Đo trên máy dev: PDF 12 MB, 300 trang gắn xong trong 2,0 giây kể cả khởi động tiến trình con.
+
 | Header | Giá trị |
 |---|---|
 | `Content-Type` | `contentType` đã lưu lúc tải lên (nhận diện theo nội dung) |
-| `Content-Length` | `byteSize` khi xem; độ dài bản sao có watermark khi tải về |
+| `Content-Length` | `byteSize` khi xem tài liệu cuộc họp `Normal`/`Internal`; độ dài bản sao có watermark khi tải về và khi xem tài liệu cuộc họp `Secret` |
 | `Content-Disposition` | luôn `attachment; filename=…; filename*=UTF-8''…` — origin của mình không bao giờ render tệp tải lên thành trang |
 | `Cache-Control` | `private, no-store` |
 | `X-Content-Type-Options` | `nosniff` |
@@ -213,10 +225,10 @@ sau lúc mở trình xem; Khách tải tài liệu của cuộc họp `Internal`
 tải được. Không có tham số (hoặc `download=false`) là lần **xem**. Chỉ nhận `true`/`false`; giá trị khác bị
 ASP.NET Core trả `400` không có `code`.
 
-**Giới hạn của BR-081.** Trình duyệt phải tự dựng bản xem từ tệp gốc, nên lần xem vẫn đưa **đúng byte gốc** tới trình
-duyệt. Với cuộc họp `Secret`, server chặn `download=true` và FE ẩn nút Tải về, nhưng người xem được vẫn có thể lưu
-blob đó (hoặc gọi `content` không có `download`); lần đó được ghi kiểm toán là `document.viewed`, vì server không
-phân biệt được. Đây là rủi ro đã biết khi không chuyển đổi tệp trên server (ADR-0018), không phải lỗ hổng sửa được ở
+**Giới hạn của BR-081.** Với cuộc họp `Secret`, server chặn `download=true` và FE ẩn nút Tải về, nhưng người xem được
+vẫn có thể lưu blob của lần xem (hoặc gọi `content` không có `download`); lần đó được ghi kiểm toán là
+`document.viewed`, vì server không phân biệt được. Từ review tuần 03–10/12/2026 blob đó là bản sao có watermark tên
+người xem, không còn là tệp gốc. Đây là rủi ro đã biết khi không chuyển đổi tệp trên server (ADR-0018), không phải lỗ hổng sửa được ở
 endpoint. PO chấp nhận rủi ro này ngày 2026-10-25 (không chuyển tệp thành ảnh trên server). Từ SCRUM-286 trình xem phủ
 watermark tên người xem lên màn hình, nên ảnh chụp màn hình có tên; blob lưu từ lần xem thì vẫn là tệp gốc không có
 watermark ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)). Cùng giới hạn đó áp cho Khách ở cuộc họp `Internal` (ADR-0089): `download=true` bị `MSG485` và nút Tải về bị ẩn,
@@ -229,7 +241,7 @@ xem thành công — `action` `document.viewed` (tài liệu Mật không tải 
 thành viên nội bộ **tải về** — `action` `document.downloaded` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md), SCRUM-282; xem tài liệu `Internal` không ghi).
 Cả hai dòng có `objectType` `MeetingDocument`,
 `objectId` là MeetingDocument ID, `details` có `meetingId`, `fileName`, `sensitivity` và `watermark` (dòng đã gắn
-vào bản tải về, `null` với lần xem; ADR-0103); Khách đọc thì `actorId` là `null`
+vào bản sao: bản tải về, và lần xem của cuộc họp `Secret`; ADR-0103); Khách đọc thì `actorId` là `null`
 và `details` có thêm `guestInvitationId`. **Lưu ý cho màn nhật ký (SCRUM-16):** `actorId = null` vốn nghĩa là
 hệ thống tự làm (BR-029); dòng có `details.guestInvitationId` là Khách, phải hiện là Khách (tên mời / email của lời
 mời), không phải "Hệ thống". Dòng được ghi sau khi mở được
@@ -247,7 +259,8 @@ cuộc họp `Internal` chỉ ghi lần tải về. Object đã mất (`MSG382`)
 | 403 | `MSG485` | `content?download=true` | Khách tải tài liệu của cuộc họp `Internal` ([ADR-0089](../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)); xem vẫn được, không ghi kiểm toán |
 | 503 | `MSG158` | `content` | Không đưa được tệp, lỗi tạm thời: kho chưa cấu hình hoặc lỗi, DB lỗi, không ghi được nhật ký kiểm toán |
 | 410 | `MSG382` | `content` (xem và tải về) | Dòng tài liệu còn nhưng object đã mất hẳn khỏi kho (`NoSuchKey`, ví dụ ai đó xoá thẳng trong bucket). Trước 02/11/2026 trả `MSG158` "Vui lòng thử lại", thử lại không bao giờ được |
-| 422 | `MSG487` | `content?download=true` | Không gắn được watermark vào bản tải về (PDF hỏng hay có mật khẩu, part XML quá lớn); không trả bản chưa gắn, xem vẫn được ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)) |
+| 422 | `MSG487` | `content?download=true` | Không gắn được watermark vào bản tải về (PDF hỏng hay có mật khẩu, part XML quá lớn, tiến trình con gắn watermark lỗi hay quá giờ); không trả bản chưa gắn, xem vẫn được ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)) |
+| 422 | `MSG488` | `content` (xem) | Cuộc họp `Secret`: không gắn được watermark vào bản xem; không trả tệp gốc, không ghi kiểm toán, FE không hiện nút Thử lại |
 | 503 | `MSG160` | `content?download=true` | Như `MSG158`. Riêng lỗi DB ở bước kiểm tài khoản đang hoạt động (trước khi đọc tham số) luôn trả `MSG158` |
 
 ### Khách đọc tài liệu (SCRUM-123)

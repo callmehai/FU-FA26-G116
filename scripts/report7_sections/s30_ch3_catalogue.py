@@ -86,7 +86,7 @@ JOBS = [
     ("Build combined recording", "Queue", "Every 30 seconds: once the sources of an ended online or hybrid meeting settle, builds the combined recording, one meeting at a time."),
     ("Transcribe recordings", "Queue", "Every 3 seconds: runs waiting transcriptions one at a time, in order."),
     ("Write AI summary drafts", "Queue", "Every 3 seconds: writes queued meeting-content drafts one at a time, in order."),
-    ("Close overdue meetings", "Scheduled", "Every 15 minutes: cancels meetings nobody started a day after their planned start and ends meetings nobody ended 24 hours after their planned end (BR-301)."),
+    ("Close overdue meetings", "Scheduled", "Every 15 minutes: cancels meetings nobody started a day after their planned start and ends meetings nobody ended 24 hours after their planned end (BR-029, BR-027)."),
     ("Erase expired recordings", "Scheduled", "Every 15 minutes: erases recordings and per-microphone sentences whose retention period has run out, and saves a room-microphone take that was left open for hours."),
     ("Apply data retention rules", "Scheduled", "At start-up and then hourly: removes orphaned audio files, vote drafts of cancelled meetings, old notifications, expired guest codes and old email bodies."),
     ("Purge orphaned files", "Scheduled", "At start-up and then hourly, while file storage is configured: deletes stored files no document points at once their 24-hour grace period is over, and writes one audit entry with the count."),
@@ -108,11 +108,22 @@ def scrub(s: str) -> str:
 
 
 def short(s: str, limit: int) -> str:
+    """The first sentence of a Report 3 description, never cut mid-sentence and never ending in '…'.
+
+    A first sentence longer than `limit` is shortened at its last ';' that fits (the clause before a ';' is a
+    complete statement); a second sentence is added while both fit."""
     s = re.sub(r"\s+", " ", s).strip()
-    m = re.match(r"(.+?[.;])(\s|$)", s)
-    first = m.group(1) if m and len(m.group(1)) >= 40 else s
+    sents = [x.strip() for x in re.split(r"(?<=\.)\s+(?=[A-Z])", s) if x.strip()]
+    first = sents[0] if sents else s
     if len(first) > limit:
-        first = first[:limit].rsplit(" ", 1)[0].rstrip(",;:( ") + " …"
+        k = first.rfind(";", 0, limit)
+        if k > 40:
+            first = first[:k] + "."
+    first = first.rstrip(";,: ")
+    if not first.endswith("."):
+        first += "."
+    if len(sents) > 1 and len(first) + 1 + len(sents[1]) <= limit:
+        first = f"{first} {sents[1]}"
     return scrub(first)
 
 
@@ -146,7 +157,7 @@ def _num_key(s: str):
     return (int(parts.group(1)), int(parts.group(2)), parts.group(3))
 
 
-def tbl(r: Report, header, rows, widths, size=9):
+def tbl(r: Report, header, rows, widths, size=10):
     """r.table with the column widths also written to the grid and a fixed layout, so Word and LibreOffice honour them."""
     el = r.table(header, rows, widths, size)
     grid = el.find(qn("w:tblGrid"))
@@ -168,7 +179,7 @@ def drop_instructions(r: Report, h):
         t = _text(el).strip()
         if el.tag == qn("w:tbl") or (el.tag == qn("w:p") and t.startswith("[")):
             r.body.remove(el)
-        elif el.tag == qn("w:p") and t.startswith("Figure ") and t == prev:
+        elif el.tag == qn("w:p") and t.startswith("Figure ") and prev and re.sub(r"^Figure [\d.]+:", "", t) == re.sub(r"^Figure [\d.]+:", "", prev):
             r.body.remove(el)
         prev = t if el.tag == qn("w:p") else None
 
@@ -181,7 +192,7 @@ def fill(r: Report):
     drop_instructions(r, h)
     sec = r.section(h)
     anchor = next((e for e in sec if _text(e).strip() == "Entity Purposes"), None)
-    els = [tbl(r, ["Entity", "Purpose"], entities, [1.6, 4.7], size=8)]
+    els = [tbl(r, ["Entity", "Purpose"], entities, [1.6, 4.7], size=10)]
     if anchor is None:
         anchor = sec[-1]
         els.insert(0, r.text("Entity Purposes", bold=True))
@@ -190,7 +201,7 @@ def fill(r: Report):
     # 1.4.1 actors
     h = r.find_heading("1.4.1 System Actors")
     r.replace_section(h, [tbl(r, ["#", "Actor", "Description"],
-                                  [(i, a, d) for i, (a, d) in enumerate(ACTORS, 1)], [0.3, 1.5, 4.5], size=9)])
+                                  [(i, a, d) for i, (a, d) in enumerate(ACTORS, 1)], [0.3, 1.5, 4.5], size=10)])
 
     # 1.4.3 use case inventory
     h = r.find_heading("1.4.3 Use Case Inventory")
@@ -201,15 +212,21 @@ def fill(r: Report):
         rows.append((uc_id, scrub(name), scrub(feat), short(desc, 170)))
     rows.sort(key=lambda x: (int(re.match(r"UC-(\d+)", x[0]).group(1)), x[0]))
     r.replace_section(h, [
-        r.text(f"The system has {len(rows)} use cases in 15 features. Sub-use cases (UC-06a, UC-11a, UC-80a–e…) are specified "
-               "under their parent in Report 3, Part II."),
-        tbl(r, ["ID", "Use Case", "Feature", "Description"], rows, [0.55, 1.65, 1.35, 2.75], size=8),
+        r.text(f"The system defines {len(rows)} top-level use cases across 15 features (FE-01 to FE-15). "
+               "Sub-use cases (e.g., UC-06a, UC-11a, UC-80a–e) are grouped under their parent use case."),
+        tbl(r, ["ID", "Use Case", "Feature", "Description"], rows, [0.55, 1.65, 1.35, 2.75], size=10),
     ])
 
     # 1.5 overview
     h = r.find_heading("1.5. System Functionalities")
     for el in r.section(h):
         if el.tag == qn("w:p") and _text(el).strip().startswith("["):
+            r.body.remove(el)
+    intro = ("The system offers the functions below through screens for the internal roles, a guest "
+             "view for invited outside people, notification and email channels, and background jobs "
+             "that keep data in line with the rules.")
+    for el in r.section(h):  # an earlier run left its copy: keep the section idempotent
+        if el.tag == qn("w:p") and _text(el).strip() == intro:
             r.body.remove(el)
     r.insert_after(h, [r.text("The system offers the functions below through screens for the internal roles, a guest "
                               "view for invited outside people, notification and email channels, and background jobs "
@@ -228,14 +245,14 @@ def fill(r: Report):
         rows.append((num, name, f"{code} {FEATURES[code]}", desc))
     rows.sort(key=lambda x: _num_key(x[0]))
     h = r.find_heading("b. Descriptions")
-    r.replace_section(h, [tbl(r, ["#", "Screen Name", "Feature", "Description"], rows, [0.4, 1.5, 1.5, 2.9], size=8)])
+    r.replace_section(h, [tbl(r, ["#", "Screen Name", "Feature", "Description"], rows, [0.4, 1.5, 1.5, 2.9], size=10)])
 
     # 1.5.2 external services
     h = r.find_heading("1.5.2 External API Inventory")
     r.replace_section(h, [tbl(r, ["#", "API Name", "Calling Path", "Description"],
-                                  [(i, *x) for i, x in enumerate(EXTERNAL, 1)], [0.3, 1.3, 1.5, 3.2], size=9)])
+                                  [(i, *x) for i, x in enumerate(EXTERNAL, 1)], [0.3, 1.3, 1.5, 3.2], size=10)])
 
     # 1.5.3 background jobs
     h = r.find_heading("1.5.3 Background Job Inventory")
     r.replace_section(h, [tbl(r, ["#", "Job Name", "Group", "Description"],
-                                  [(i, *x) for i, x in enumerate(JOBS, 1)], [0.3, 1.5, 0.9, 3.6], size=9)])
+                                  [(i, *x) for i, x in enumerate(JOBS, 1)], [0.3, 1.5, 0.9, 3.6], size=10)])

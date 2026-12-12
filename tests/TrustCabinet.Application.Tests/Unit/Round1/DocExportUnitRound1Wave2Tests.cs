@@ -111,9 +111,9 @@ public sealed class DocExportUnitRound1Wave2Tests
             => inner.HasLaterRevisionAsync(meetingId, revisionNumber, ct);
         public Task<IReadOnlyList<MinutesRevisionRow>> ListRevisionsAsync(Guid meetingId, bool manages, CancellationToken ct)
             => inner.ListRevisionsAsync(meetingId, manages, ct);
-        public Task<int> SaveContentAsync(Guid minutesId, string content, Guid editorId, DateTimeOffset from,
+        public Task<int> SaveContentAsync(Guid minutesId, string content, DateTimeOffset from,
             DateTimeOffset to, DateTimeOffset now, CancellationToken ct)
-            => inner.SaveContentAsync(minutesId, content, editorId, from, to, now, ct);
+            => inner.SaveContentAsync(minutesId, content, from, to, now, ct);
         public void Add(MeetingMinutes minutes) => inner.Add(minutes);
     }
 }

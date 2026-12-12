@@ -197,12 +197,20 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
         var id = await AddDocument(s.MeetingId, s.Secretary, "Tuyệt mật.pdf", bytes);
         using var client = fixture.Client(s.Member);
 
-        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id)));
+        // Viewing is all a reader gets of a Secret meeting, so the view is a stamped copy, never the clean original
+        // (review 03–10/12/2026, ADR-0103), and the audit row records the line it carries.
+        var copy = await client.GetByteArrayAsync(s.ContentUrl(id));
+        Assert.NotEqual(bytes, copy);
+        string email;
+        await using (var db = fixture.Db()) email = await db.Users.Where(u => u.Id == s.Member).Select(u => u.Email).SingleAsync();
+        using (var pdf = UglyToad.PdfPig.PdfDocument.Open(copy))
+            Assert.Contains(email, pdf.GetPage(1).Text.Replace(" ", ""));
         var viewed = Assert.Single(await Audit(id));
         Assert.Equal(AuditActions.DocumentViewed, viewed.Action);
         Assert.Equal(AuditActions.MeetingDocumentObjectType, viewed.ObjectType);
         Assert.Equal(s.Member, viewed.ActorId);
         Assert.Contains(s.MeetingId.ToString(), viewed.Details);
+        Assert.Contains($" · {email} · ", JsonDocument.Parse(viewed.Details).RootElement.GetProperty("watermark").GetString());
 
         // Also the Chair: no role may download from a Secret meeting (BR-081).
         using var chair = fixture.Client(s.Chair);
@@ -268,6 +276,19 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
         var body = await AssertCode(await client.GetAsync(s.ContentUrl(id, download: true)), 422, "MSG487");
         Assert.Equal("Không gắn được watermark vào tài liệu này nên không tải về được. Bạn vẫn xem trực tuyến được.",
             body.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped()
+    {
+        var s = await fixture.Seed(sensitivity: Sensitivity.Secret);
+        var id = await AddDocument(s.MeetingId, s.Secretary, "Hỏng.pdf", "%PDF-1.7\nnot a real PDF"u8.ToArray());
+        using var client = fixture.Client(s.Member);
+
+        var body = await AssertCode(await client.GetAsync(s.ContentUrl(id)), 422, "MSG488");
+        Assert.Equal("Không gắn được watermark vào tài liệu này nên không mở được.", body.GetProperty("message").GetString());
+        // Nothing handed over, so nothing viewed to audit.
+        Assert.Empty(await Audit(id));
     }
 
     /// <summary>A vote of the meeting linking <paramref name="documents"/>, written straight to the database.</summary>

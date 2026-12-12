@@ -63,48 +63,71 @@ public sealed class MinutesApprovalEndpointTests(SummaryFixture f) : IClassFixtu
     }
 
     [Fact]
-    public async Task The_chair_issues_a_draft_they_wrote_last_without_it_being_sent_to_them()
+    public async Task The_chair_issues_a_draft_nobody_sent_once_the_meeting_has_ended()
     {
-        // Hải 03/12/2026: a Chair who built or edited the draft themselves approves it straight away.
+        // PO 12/12/2026 (ADR-0106): the Chair issues at any time after the meeting, whoever wrote the draft last and
+        // whether the Secretary sent it or not.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
         using var chair = f.Client(s.Chair);
-
-        // The Secretary wrote it last: the Chair still waits for it to be sent.
+        using var member = f.Client(s.Member);
         var draft = await Build(secretary, s);
-        Assert.False((await State(chair, s)).GetProperty("canIssue").GetBoolean());
-        await AssertCode(await Act(chair, Id(draft), "approve", Stamp(draft)), 409, "MSG429");
-
-        // The Chair saves it: now it is theirs to issue, and only theirs.
-        Tick();
-        var saved = (await AssertCode(await chair.PutAsJsonAsync($"/api/minutes/{Id(draft)}",
-            new { content = "<p>Chủ toạ sửa.</p>", updatedAt = Stamp(draft) }), 200, "MSG396"));
-        Assert.True(saved.GetProperty("canIssue").GetBoolean());
+        Assert.True((await State(chair, s)).GetProperty("canIssue").GetBoolean());
         Assert.False((await State(secretary, s)).GetProperty("canIssue").GetBoolean());
+        Assert.False((await State(member, s)).GetProperty("canIssue").GetBoolean());
+
+        // Neither the Secretary nor a member issues it; the read confirmation is still required.
+        await AssertCode(await Act(secretary, Id(draft), "approve", Stamp(draft)), 403, "MSG428");
+        Assert.Equal(HttpStatusCode.NotFound, (await Act(member, Id(draft), "approve", Stamp(draft))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await chair.PostAsJsonAsync($"/api/minutes/{Id(draft)}/approve",
+            new { updatedAt = Stamp(draft), confirmed = false })).StatusCode);
+
         Tick();
-        var issued = (await AssertCode(await Act(chair, Id(draft), "approve", Stamp(saved.GetProperty("minutes"))), 200, "MSG427"))
+        var issued = (await AssertCode(await Act(chair, Id(draft), "approve", Stamp(draft)), 200, "MSG427"))
             .GetProperty("minutes");
         Assert.Equal("Issued", issued.GetProperty("status").GetString());
         Assert.Equal(s.Chair, issued.GetProperty("approvedBy").GetProperty("id").GetGuid());
         Assert.Equal(JsonValueKind.Null, issued.GetProperty("submittedBy").ValueKind);
         Assert.Empty(await Notified(s.MeetingId, NotificationType.MinutesWaitingApproval));
         Assert.Contains(s.Secretary, await Notified(s.MeetingId, NotificationType.MinutesIssued));
+        await using var db = f.Db();
+        Assert.Single(await db.AuditLog.Where(a => a.ObjectId == Id(draft) && a.Action == AuditActions.MinutesIssued).ToListAsync());
+        Assert.False((await State(chair, s)).GetProperty("canIssue").GetBoolean());
     }
 
     [Fact]
-    public async Task A_draft_the_chair_built_is_issued_by_them_until_the_secretary_edits_it()
+    public async Task The_chair_may_not_issue_before_the_meeting_has_ended()
+    {
+        var s = await f.Seed(MeetingStatus.Ended);
+        using var chair = f.Client(s.Chair);
+        var draft = await Build(chair, s);
+        // A draft of a meeting no longer Ended, as one built before 20/11/2026 could be.
+        await using (var db = f.Db())
+            await db.Meetings.Where(m => m.Id == s.MeetingId).ExecuteUpdateAsync(u => u.SetProperty(m => m.Status, MeetingStatus.InProgress));
+
+        Assert.False((await State(chair, s)).GetProperty("canIssue").GetBoolean());
+        await AssertCode(await Act(chair, Id(draft), "approve", Stamp(draft)), 409, "MSG426");
+        await using (var db = f.Db())
+            Assert.Equal(MinutesStatus.Draft, (await db.MeetingMinutes.SingleAsync(m => m.Id == Id(draft))).Status);
+        Assert.Empty(await Notified(s.MeetingId, NotificationType.MinutesIssued));
+    }
+
+    [Fact]
+    public async Task The_chair_issues_a_revision_they_returned_without_it_being_sent_again()
     {
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
         using var chair = f.Client(s.Chair);
-        var draft = await Build(chair, s);
-        Assert.True((await State(chair, s)).GetProperty("canIssue").GetBoolean());
-
+        var draft = await Build(secretary, s);
         Tick();
-        var saved = (await AssertCode(await secretary.PutAsJsonAsync($"/api/minutes/{Id(draft)}",
-            new { content = "<p>Thư ký sửa.</p>", updatedAt = Stamp(draft) }), 200, "MSG396")).GetProperty("minutes");
-        Assert.False((await State(chair, s)).GetProperty("canIssue").GetBoolean());
-        await AssertCode(await Act(chair, Id(draft), "approve", Stamp(saved)), 409, "MSG429");
+        var waiting = (await AssertCode(await Act(secretary, Id(draft), "submit", Stamp(draft)), 200, "MSG424")).GetProperty("minutes");
+        Tick();
+        var returned = await AssertCode(await Return(chair, Id(draft), "Bổ sung kết luận.", Stamp(waiting)), 200, "MSG430");
+        Assert.True(returned.GetProperty("canIssue").GetBoolean());
+        Tick();
+        var issued = (await AssertCode(await Act(chair, Id(draft), "approve", Stamp(returned.GetProperty("minutes"))), 200, "MSG427"))
+            .GetProperty("minutes");
+        Assert.Equal("Issued", issued.GetProperty("status").GetString());
     }
 
     [Fact]
@@ -254,8 +277,7 @@ public sealed class MinutesApprovalEndpointTests(SummaryFixture f) : IClassFixtu
         using var member = f.Client(s.Member);
         var draft = await Build(secretary, s);
 
-        // A draft is not waiting for approval (UC-73 EX-2, UC-74 EX-2).
-        await AssertCode(await Act(chair, Id(draft), "approve", Stamp(draft)), 409, "MSG429");
+        // A draft is not waiting for approval, so it is not returned (UC-74 EX-2); the Chair may issue it (ADR-0106).
         await AssertCode(await Return(chair, Id(draft), "Bổ sung kết luận.", Stamp(draft)), 409, "MSG429");
 
         Tick();

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TrustCabinet.Domain.Entities;
+using TrustCabinet.Infrastructure.Encryption;
 
 namespace TrustCabinet.Infrastructure.Configurations;
 
@@ -8,7 +9,8 @@ public class MeetingSummaryConfiguration : IEntityTypeConfiguration<MeetingSumma
 {
     public void Configure(EntityTypeBuilder<MeetingSummary> builder)
     {
-        builder.Property(s => s.Content).HasMaxLength(50000);
+        // ADR-0105: encrypted at rest; the service keeps the draft within its limit.
+        builder.Property(s => s.Content).IsEncryptedAtRest(AtRestKeyRing.Summaries, "meeting_summaries.content");
         builder.Property(s => s.Model).HasMaxLength(100);
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(s => s.ErrorMessage).HasMaxLength(2000);

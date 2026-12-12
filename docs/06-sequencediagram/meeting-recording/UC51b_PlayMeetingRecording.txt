@@ -9,9 +9,11 @@ control ":Speech Clip Service" as ClipService
 participant ":Meeting Repository" as MeetingRepository
 participant ":Recording Repository" as RecordingRepository
 participant ":Speech Clip Repository" as ClipRepository
+participant ":Audit Service" as AuditService
 participant ":Playback Link Signer" as Signer
 participant ":Playback Copies" as PlaybackCopies
 participant ":Recording Storage" as RecordingStorage
+participant ":Audit Log Repository" as AuditLogRepository
 database ":Database" as Database
 
 Actor->RecordingsTab: Play a room recording or one sentence
@@ -44,21 +46,41 @@ alt Room recording selected
         RecordingController-->RecordingsTab: Recording not found
         RecordingsTab-->Actor: Show the recording as no longer available
     else Recording can be played
-        RecordingService->Signer: Sign a short-lived playback link
-        activate Signer
-        Signer-->RecordingService: Playback link
-        deactivate Signer
-        RecordingService->PlaybackCopies: Check the light playback copy of a WAV recording
-        activate PlaybackCopies
-        PlaybackCopies-->RecordingService: Ready / Preparing (copy queued for the worker) / Not needed
-        deactivate PlaybackCopies
-        RecordingService-->RecordingController: Playback link (to the copy when Ready; marked Preparing otherwise)
-        RecordingController-->RecordingsTab: Playback link
-        RecordingsTab->RecordingStorage: Stream the recording audio through the playback link
-        activate RecordingStorage
-        RecordingStorage-->RecordingsTab: Audio stream
-        deactivate RecordingStorage
-        RecordingsTab-->Actor: Play in the playback bar with pause, seek and speed
+        opt Meeting is Secret and this actor has no entry for the recording within one link lifetime
+            RecordingService->AuditService: Record that the actor listened to the recording (BR-010)
+            activate AuditService
+            AuditService->AuditLogRepository: add(audit entry)
+            activate AuditLogRepository
+            AuditLogRepository->Database: Insert audit entry
+            activate Database
+            Database-->AuditLogRepository: Entry saved / Error
+            deactivate Database
+            AuditLogRepository-->AuditService: Entry saved / Error
+            deactivate AuditLogRepository
+            AuditService-->RecordingService: Entry saved / Error
+            deactivate AuditService
+        end
+        alt The audit entry is required but cannot be saved - EX-2
+            RecordingService-->RecordingController: MSG297 - Unable to load meeting recordings.
+            RecordingController-->RecordingsTab: MSG297 - Unable to load meeting recordings.
+            RecordingsTab-->Actor: MSG297 - Unable to load meeting recordings.
+        else Playback can be prepared
+            RecordingService->Signer: Sign a short-lived playback link
+            activate Signer
+            Signer-->RecordingService: Playback link
+            deactivate Signer
+            RecordingService->PlaybackCopies: Check the light playback copy of a WAV recording
+            activate PlaybackCopies
+            PlaybackCopies-->RecordingService: Ready / Preparing (copy queued for the worker) / Not needed
+            deactivate PlaybackCopies
+            RecordingService-->RecordingController: Playback link (to the copy when Ready; marked Preparing otherwise)
+            RecordingController-->RecordingsTab: Playback link
+            RecordingsTab->RecordingStorage: Stream the recording audio through the playback link
+            activate RecordingStorage
+            RecordingStorage-->RecordingsTab: Audio stream
+            deactivate RecordingStorage
+            RecordingsTab-->Actor: Play in the playback bar with pause, seek and speed
+        end
     end
     deactivate RecordingService
     deactivate RecordingController
@@ -85,7 +107,7 @@ else Sentence selected
     MeetingRepository-->ClipService: Meeting and roster
     deactivate MeetingRepository
 
-    alt Actor no longer has access, sentence has no audio, or it is excluded and actor is not Chair or Secretary - EX-1
+    alt No access, no audio, or excluded and actor is not Chair or Secretary - EX-1
         ClipService-->ClipController: Sentence not found
         ClipController-->RecordingsTab: Sentence not found
         RecordingsTab-->Actor: Show the sentence as not playable

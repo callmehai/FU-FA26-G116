@@ -1,7 +1,7 @@
 // Tạo figma-v<mới>/ (manifest.json + code.js) từ plugin bản trước.
 //   node mk_plugin.js <bản cũ> <bản mới> "<ghi chú đầu file>" [FE-xx để Figma cuộn tới]
 // Cần sẵn out/v<cũ>.json và out/v<mới>.json (node run.mjs extract …).
-// Màn nào khác giữa hai lần trích (hoặc mới có) → rb:1, plugin dựng lại; màn còn lại giữ dữ liệu của plugin cũ.
+// Màn nào khác giữa hai lần trích (hoặc mới có) → rb:1; màn còn lại giữ nguyên dữ liệu của plugin cũ để dấu nội dung không đổi và plugin giữ frame.
 const fs = require('fs'), path = require('path')
 const [prev, next, note, focus = ''] = process.argv.slice(2)
 if (!prev || !next || !note) { console.error('Cách dùng: node mk_plugin.js 5 6 "ghi chú" [FE-11]'); process.exit(1) }

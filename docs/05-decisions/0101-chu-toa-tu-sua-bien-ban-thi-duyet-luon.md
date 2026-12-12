@@ -1,6 +1,6 @@
 # ADR-0101: Chủ toạ tự tạo hoặc sửa biên bản thì duyệt luôn, không chờ Thư ký gửi
 
-- **Trạng thái:** Chấp nhận — Hải chốt 03/12/2026
+- **Trạng thái:** Bị thay bởi [ADR-0106](0106-chu-toa-ban-hanh-bien-ban-sau-hop.md) ngày 12/12/2026. Trước đó: Chấp nhận — Hải chốt 03/12/2026
 - **Ngày:** 2026-12-03
 - **Người quyết định:** Hải (PO)
 - **Liên quan:** SCRUM-33 (UC-72 gửi duyệt, UC-73 duyệt và ban hành)

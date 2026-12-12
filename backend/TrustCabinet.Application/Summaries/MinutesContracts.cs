@@ -38,8 +38,9 @@ public sealed record MinutesRevision(Guid Id, int RevisionNumber, string Status,
 /// <see cref="CanSubmit"/> and <see cref="CanApprove"/> say which of the two officers the caller is — the current Secretary
 /// sends the minutes for approval (BR-135, BR-136), the current Chair approves or returns them (BR-135, BR-136) — so the screen offers the
 /// right buttons; the state of the minutes and the meeting still decides whether the action goes through.
-/// <see cref="CanIssue"/>: the caller is the Chair and was the last to write the draft on screen, so they approve it
-/// straight away, without the Secretary sending it to them first (Hải 03/12/2026).
+/// <see cref="CanIssue"/>: the caller is the Chair, the meeting has ended and the revision on screen is the latest, a draft or
+/// a returned one, so they may approve it straight away without the Secretary sending it to them first (PO 12/12/2026,
+/// ADR-0106).
 /// </summary>
 public sealed record MinutesState(MinutesView? Minutes, bool CanManage, DateTimeOffset? DraftChangedAt,
     IReadOnlyList<MinutesRevision>? History = null, bool CanSubmit = false, bool CanApprove = false, bool CanIssue = false);
@@ -65,13 +66,12 @@ public enum MinutesFailure
     SaveFailed,
     /// <summary>The Chair asked to submit: only the Secretary sends the minutes for approval (BR-135, BR-136).</summary>
     NotSecretary,
-    /// <summary>The minutes are sent for approval only after the meeting has ended (BR-135, BR-136).</summary>
+    /// <summary>The minutes are sent for approval, or issued, only after the meeting has ended (BR-135, BR-136).</summary>
     MeetingNotEnded,
     /// <summary>The Secretary asked to approve or return: only the Chair does (BR-135, BR-136).</summary>
     NotChair,
     /// <summary>
-    /// Approve or return on a revision that is not waiting for approval; approve on a draft the Chair was not the last to
-    /// write is refused the same way.
+    /// Return on a revision that is not waiting for approval, or approve on one that is already issued or superseded.
     /// </summary>
     NotWaiting,
     /// <summary>The return reason is empty or longer than <see cref="MinutesLimits.ReturnReason"/> (BR-135, BR-136).</summary>
@@ -160,11 +160,11 @@ public interface IMeetingMinutesRepository
     Task<IReadOnlyList<MinutesRevisionRow>> ListRevisionsAsync(Guid meetingId, bool manages, CancellationToken ct);
 
     /// <summary>
-    /// Stores the content, and <paramref name="editorId"/> as its last editor, when the revision is a Draft or Rejected and
+    /// Stores the content when the revision is a Draft or Rejected and
     /// was last saved between <paramref name="from"/> and <paramref name="to"/>. Runs immediately, not staged; returns the
     /// rows changed (0 when someone saved it since).
     /// </summary>
-    Task<int> SaveContentAsync(Guid minutesId, string content, Guid editorId, DateTimeOffset from, DateTimeOffset to, DateTimeOffset now,
+    Task<int> SaveContentAsync(Guid minutesId, string content, DateTimeOffset from, DateTimeOffset to, DateTimeOffset now,
         CancellationToken ct);
 
     void Add(MeetingMinutes minutes);

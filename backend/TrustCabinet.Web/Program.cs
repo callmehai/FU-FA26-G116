@@ -16,6 +16,17 @@ using TrustCabinet.Web.Endpoints;
 if (args is [PdfPageCounter.ChildArgument, var pdfPath])
     Environment.Exit(await PdfPageCounter.RunAsChildAsync(pdfPath, new PdfPigInspector()));
 
+// ADR-0103: started by DocumentStamper to stamp one copy, so a file that crashes qpdf can only end the child. What the
+// stamping logs goes to stdout, which DocumentStamper keeps when the file is refused.
+if (args is [DocumentStamper.ChildArgument, var contentType, var input, var output, var text])
+{
+    int exitCode;
+    using (var logs = LoggerFactory.Create(logging => logging.AddSimpleConsole(console => console.SingleLine = true)))
+        exitCode = await DocumentStamper.RunAsChildAsync(contentType, input, output, text,
+            new DocumentWatermarker(logs.CreateLogger<DocumentWatermarker>()));
+    Environment.Exit(exitCode);
+}
+
 // ADR-0047: the deploy's deliberate migration step — migrate, seed reference data, exit; no web server.
 if (args is [DatabaseMigrationCommand.Argument, .. var migrationArguments])
 {
@@ -23,14 +34,22 @@ if (args is [DatabaseMigrationCommand.Argument, .. var migrationArguments])
     return;
 }
 
+// ADR-0105: encrypts what was stored before encryption, once, after the deploy that brings it — then exits.
+if (args is [DatabaseMigrationCommand.EncryptExistingArgument, .. var encryptArguments])
+{
+    Environment.ExitCode = await DatabaseMigrationCommand.EncryptExistingAsync(encryptArguments);
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // SCRUM-143: the use case services, then the storage and adapters behind their ports.
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
 // The web layer's own: the guest token reader, the realtime publishers and hubs, the background workers.
 builder.Services.AddSingleton<IMeetingGuestIdentityResolver, GuestTokenIdentityResolver>();
+builder.Services.AddSingleton<TrustCabinet.Application.Documents.IDocumentWatermarker, DocumentStamper>();
 builder.Services.AddScoped<IAgendaChangePublisher, AgendaChangePublisher>();
 builder.Services.AddScoped<MeetingDocumentChangePublisher>();
 // The meeting header, its minutes and its document comments: "re-read" events for the screens other users have open.

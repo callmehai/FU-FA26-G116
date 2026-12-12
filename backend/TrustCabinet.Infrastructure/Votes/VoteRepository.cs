@@ -118,14 +118,31 @@ public sealed class VoteRepository(TrustCabinetDbContext db, IParticipantGuestAc
             .OrderBy(o => o.Position).ToListAsync(ct);
 
     /// <summary>
-    /// Counts a ballot for <paramref name="optionId"/>. Every option of the vote is rewritten in the one statement,
-    /// adding one to the chosen and nothing to the rest, and <c>updated_at</c> is left alone: had only the chosen
-    /// row changed, its row version (<c>xmin</c>) and timestamp would match the voter's receipt from the same
-    /// transaction and give a secret choice away (BR-096, BR-097). Atomic in SQL, so ballots cast side by side add up.
+    /// Counts a ballot for <paramref name="optionId"/>. Every option of the vote is rewritten, adding one to the chosen
+    /// and nothing to the rest, and <c>updated_at</c> is left alone: had only the chosen row changed, its row version
+    /// (<c>xmin</c>) and timestamp would match the voter's receipt from the same transaction and give a secret choice
+    /// away (BR-096, BR-097).
+    /// <para>
+    /// ADR-0105: the counters are encrypted, so SQL cannot add to them. The vote's option rows are locked in id order,
+    /// read, and every one written back under a fresh nonce in the caller's transaction, so ballots cast side by side
+    /// queue on the lock and add up, and no row's ciphertext tells which one moved.
+    /// </para>
     /// </summary>
-    public Task<int> CountBallotAsync(Guid voteId, Guid optionId, CancellationToken ct)
-        => db.VotingOptions.Where(o => o.VotingSessionId == voteId).ExecuteUpdateAsync(
-            set => set.SetProperty(o => o.BallotCount, o => o.BallotCount + (o.Id == optionId ? 1 : 0)), ct);
+    public async Task<int> CountBallotAsync(Guid voteId, Guid optionId, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Counting a ballot requires the caller's transaction, which keeps the option rows locked.");
+        var options = await db.VotingOptions
+            .FromSqlInterpolated($"SELECT * FROM voting_options WHERE voting_session_id = {voteId} ORDER BY id FOR UPDATE")
+            .AsNoTracking().ToListAsync(ct);
+        foreach (var option in options)
+        {
+            var count = option.BallotCount + (option.Id == optionId ? 1 : 0);
+            await db.VotingOptions.Where(o => o.Id == option.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(o => o.BallotCount, count), ct);
+        }
+        return options.Count;
+    }
 
     /// <summary>
     /// The tally, read from each option's counter. Only a public vote lists who chose what (BR-096, BR-097); a secret one
@@ -142,8 +159,8 @@ public sealed class VoteRepository(TrustCabinetDbContext db, IParticipantGuestAc
         var eligible = await db.VoteEligibleVoters.AsNoTracking().Where(e => e.VotingSessionId == voteId)
             .Select(e => new { e.UserId, e.GuestInvitationId, UserName = e.User!.FullName, GuestName = e.GuestInvitation!.InvitedName })
             .ToListAsync(ct);
-        var choices = await db.VoteChoices.AsNoTracking().Where(c => c.VotingSessionId == voteId)
-            .Select(c => new { c.VoterId, c.GuestInvitationId, c.VotingOptionId }).ToListAsync(ct);
+        // Whole entities, so the context opens each sealed option (ADR-0105).
+        var choices = await db.VoteChoices.AsNoTracking().Where(c => c.VotingSessionId == voteId).ToListAsync(ct);
         var byUser = choices.Where(c => c.VoterId.HasValue).ToDictionary(c => c.VoterId!.Value, c => c.VotingOptionId);
         var byGuest = choices.Where(c => c.GuestInvitationId.HasValue).ToDictionary(c => c.GuestInvitationId!.Value, c => c.VotingOptionId);
         var guestIds = eligible.Where(e => e.GuestInvitationId.HasValue).Select(e => e.GuestInvitationId!.Value).ToArray();
@@ -191,6 +208,7 @@ public sealed class VoteRepository(TrustCabinetDbContext db, IParticipantGuestAc
     public void RemoveOptions(IEnumerable<VotingOption> options) => db.VotingOptions.RemoveRange(options);
     public void AddEligibleVoters(IEnumerable<VoteEligibleVoter> voters) => db.VoteEligibleVoters.AddRange(voters);
     public void Add(VoteReceipt receipt) => db.VoteReceipts.Add(receipt);
+    /// <summary>Stages the choice; the context seals its option into the encrypted column on save (ADR-0105).</summary>
     public void Add(VoteChoice choice) => db.VoteChoices.Add(choice);
     public void AddDocumentLinks(IEnumerable<VoteDocument> links) => db.VoteDocuments.AddRange(links);
     public void Remove(VoteDocument link) => db.VoteDocuments.Remove(link);

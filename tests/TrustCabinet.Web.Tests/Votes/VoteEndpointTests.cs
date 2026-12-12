@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
+using TrustCabinet.Infrastructure.Encryption;
 using TrustCabinet.Web.Tests.Participants;
 using static TrustCabinet.Web.Tests.Attendance.AttendanceEndpointTests;
 using static TrustCabinet.Web.Tests.Participants.ParticipantEndpointTests;
@@ -300,7 +301,10 @@ public sealed class VoteEndpointTests(ParticipantFixture f) : IClassFixture<Part
             SELECT id, ballot_count, updated_at, xmin::text AS row_version
             FROM voting_options WHERE voting_session_id = {id}
             """).ToArrayAsync();
-        Assert.Equal(new[] { 1, 1, 1 }, rows.OrderBy(r => Array.IndexOf(options, r.Id)).Select(r => r.BallotCount).ToArray());
+        // Each counter is stored encrypted (ADR-0105) and every one was sealed again under a fresh nonce on each ballot.
+        Assert.All(rows, r => Assert.StartsWith(ColumnEncryption.Prefix, r.BallotCount));
+        Assert.Equal(new[] { 1, 1, 1 }, rows.OrderBy(r => Array.IndexOf(options, r.Id))
+            .Select(r => ColumnEncryption.UnprotectInt(r.BallotCount, AtRestKeyRing.Votes, "voting_options.ballot_count")).ToArray());
         Assert.Single(rows.Select(r => r.RowVersion).Distinct());
         Assert.All(rows, r => Assert.Equal(optionsBefore[r.Id], r.UpdatedAt));
         // The receipts still say who voted and when.
@@ -314,7 +318,7 @@ public sealed class VoteEndpointTests(ParticipantFixture f) : IClassFixture<Part
         Assert.Equal(new[] { 1, 1, 1 }, result.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("count").GetInt32()).ToArray());
     }
 
-    private sealed record OptionRow(Guid Id, int BallotCount, DateTimeOffset UpdatedAt, string RowVersion);
+    private sealed record OptionRow(Guid Id, string BallotCount, DateTimeOffset UpdatedAt, string RowVersion);
 
     [Fact]
     public async Task The_database_refuses_a_choice_that_names_no_voter()
@@ -324,8 +328,8 @@ public sealed class VoteEndpointTests(ParticipantFixture f) : IClassFixture<Part
         var option = (await Options(chair, s, id))[0];
         await using var db = f.Db();
         var ex = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO vote_choices (id, voting_session_id, voting_option_id, created_at, updated_at)
-            VALUES ({Guid.NewGuid()}, {id}, {option}, now(), now())
+            INSERT INTO vote_choices (id, voting_session_id, voting_option, created_at, updated_at)
+            VALUES ({Guid.NewGuid()}, {id}, {option.ToString()}, now(), now())
             """));
         Assert.Equal("ck_vote_choices_one_voter", ex.ConstraintName);
     }
@@ -482,7 +486,39 @@ public sealed class VoteEndpointTests(ParticipantFixture f) : IClassFixture<Part
         Assert.Equal(1, await db.VoteReceipts.CountAsync(r => r.VotingSessionId == id));
         Assert.Equal(1, await db.VoteChoices.CountAsync(c => c.VotingSessionId == id));
         // The refused ballot's count was rolled back with its receipt.
-        Assert.Equal(1, await db.VotingOptions.Where(o => o.VotingSessionId == id).SumAsync(o => o.BallotCount));
+        Assert.Equal(1, (await db.VotingOptions.Where(o => o.VotingSessionId == id).ToListAsync()).Sum(o => o.BallotCount));
+    }
+
+    [Fact]
+    public async Task Fifty_simultaneous_secret_ballots_are_all_counted()
+    {
+        // SCRUM-292: each ballot decrypts the counters under a row lock and seals every one again, so none may be lost.
+        var s = await f.Seed(MeetingStatus.InProgress); using var chair = f.Client(s.Chair);
+        var voters = Enumerable.Range(0, 50).Select(i => new User
+        {
+            FullName = $"Cử tri {i}", Email = $"{Guid.CreateVersion7():N}@votes.test", PasswordHash = "test-only",
+        }).ToArray();
+        await using (var db = f.Db())
+        {
+            db.Users.AddRange(voters);
+            db.MeetingParticipants.AddRange(voters.Select(u => new MeetingParticipant { MeetingId = s.MeetingId, UserId = u.Id, Role = MeetingRole.Member }));
+            await db.SaveChangesAsync();
+        }
+        var id = await Opened(chair, s, Body(anonymous: true, roles: ["Member"]));
+        var options = await Options(chair, s, id);
+        var clients = voters.Select(v => f.Client(v.Id)).ToArray();
+        try
+        {
+            var responses = await Task.WhenAll(clients.Select((client, i) => Ballot(client, s, id, options[i % 3])));
+            Assert.All(await Task.WhenAll(responses.Select(Outcome)), outcome => Assert.Equal("200 MSG227", outcome));
+        }
+        finally
+        {
+            foreach (var client in clients) client.Dispose();
+        }
+        var result = (await Code(await chair.PostAsync($"{s.Url}/votes/{id}/close", null), 200, "MSG229")).GetProperty("result");
+        Assert.Equal(50, result.GetProperty("ballotCount").GetInt32());
+        Assert.Equal(new[] { 17, 17, 16 }, result.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("count").GetInt32()).ToArray());
     }
 
     [Fact]
@@ -516,7 +552,7 @@ public sealed class VoteEndpointTests(ParticipantFixture f) : IClassFixture<Part
             await db.Database.ExecuteSqlRawAsync("DROP TRIGGER vote_test_reject_commit ON vote_receipts; DROP FUNCTION vote_test_reject_commit();");
         }
         Assert.False(await db.VoteReceipts.AnyAsync(r => r.VotingSessionId == id));
-        Assert.Equal(0, await db.VotingOptions.Where(o => o.VotingSessionId == id).SumAsync(o => o.BallotCount));
+        Assert.Equal(0, (await db.VotingOptions.Where(o => o.VotingSessionId == id).ToListAsync()).Sum(o => o.BallotCount));
         await Code(await Ballot(member, s, id, options[0]), 200, "MSG227");
     }
 

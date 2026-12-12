@@ -118,7 +118,7 @@ public static class MinutesEndpoints
                 MinutesFailure.SecretMeeting => (403, Msg405SecretMeeting, "Biên bản của cuộc họp Mật không được tải về."),
                 MinutesFailure.ReadFailed => (500, Msg403ReadFailed, "Không tải được biên bản."),
                 MinutesFailure.NotSecretary => (403, Msg425NotSecretary, "Chỉ Thư ký được gửi duyệt biên bản."),
-                MinutesFailure.MeetingNotEnded => (409, Msg426MeetingNotEnded, "Chỉ gửi duyệt biên bản sau khi cuộc họp kết thúc."),
+                MinutesFailure.MeetingNotEnded => (409, Msg426MeetingNotEnded, "Chỉ gửi duyệt hoặc ban hành biên bản sau khi cuộc họp kết thúc."),
                 MinutesFailure.NotChair => (403, Msg428NotChair, "Chỉ Chủ toạ được duyệt hoặc trả lại biên bản."),
                 MinutesFailure.NotWaiting => (409, Msg429NotWaiting, "Biên bản không ở trạng thái chờ duyệt."),
                 MinutesFailure.NotConfirmed => (400, Msg486NotConfirmed, "Xác nhận đã đọc nội dung trước khi duyệt."),
