@@ -89,8 +89,17 @@ export interface SummaryInput {
   calls: SummaryCall[]
 }
 
+/**
+ * Why an audit entry's AI input is or is not shown: `ready` has it; `pending` (still writing), `failed` (no draft),
+ * `replaced` (a later request rewrote the one draft a meeting has), `secret` (a Mật meeting) and `not-kept` do not.
+ */
+export type SummaryInputStatus = 'ready' | 'pending' | 'failed' | 'replaced' | 'secret' | 'not-kept'
+
+/** GET /api/audit-log/{id}/ai-input — what the AI was given for the draft one "Tạo dự thảo AI" entry asked for. */
 export interface SummaryInputState {
-  /** Null without a draft, or for a draft written before the input was kept. */
+  state: SummaryInputStatus
+  meetingId: string
+  /** Set only when `state` is `ready`. */
   input: SummaryInput | null
   model: string
   generatedAt: string | null

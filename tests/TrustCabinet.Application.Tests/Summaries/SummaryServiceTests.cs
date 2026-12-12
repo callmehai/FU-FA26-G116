@@ -1,8 +1,10 @@
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Summaries;
 using TrustCabinet.Application.Tests.Fakes;
+using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Participants;
@@ -41,8 +43,10 @@ public sealed class SummaryServiceTests
         _meetings.ActiveUsers.UnionWith([_secretary, _member]);
     }
 
-    private SummaryService Service() => new(_summaries, _sources, _unitOfWork, _meetings, _local,
-        new MeetingTranscriptReader(_transcript), new FixedClock(Now), NullLogger<SummaryService>.Instance, _audit);
+    private SummaryService Service(DateTimeOffset? at = null) => new(_summaries, _sources, _unitOfWork, _meetings, _local,
+        new MeetingTranscriptReader(_transcript), new FixedClock(at ?? Now), NullLogger<SummaryService>.Instance, _audit);
+
+    private AuditLogEntry Requested() => Assert.Single(_audit.Rows, a => a.Action == AuditActions.SummaryRequested);
 
     [Fact]
     public async Task The_secretary_queues_a_draft_and_reads_it_back_as_queued()
@@ -135,15 +139,45 @@ public sealed class SummaryServiceTests
     }
 
     [Fact]
-    public async Task The_worker_keeps_what_the_ai_was_given_and_the_officers_read_it_back()
+    public async Task A_request_is_logged_with_who_asked_and_for_which_draft()
     {
-        // Hải 12/12/2026, ADR-0109: the rules, each prompt and each answer are kept with the draft they wrote.
+        // Lộc 12/12/2026: asking the AI for a draft leaves a row in the audit log.
         await Service().RequestAsync(_meeting, _secretary);
+
+        var entry = Requested();
+        Assert.Equal(_secretary, entry.ActorId);
+        Assert.Equal(_meeting, entry.ObjectId);
+        Assert.Equal(AuditActions.MeetingObjectType, entry.ObjectType);
+        Assert.Equal(Now, entry.OccurredAt);
+        var details = JsonDocument.Parse(entry.Details).RootElement;
+        Assert.Equal(Assert.Single(_summaries.Rows).Id, details.GetProperty("summaryId").GetGuid());
+        Assert.Equal("Secretary", details.GetProperty("role").GetString());
+        Assert.False(details.GetProperty("regenerated").GetBoolean());
+    }
+
+    [Fact]
+    public async Task A_refused_request_is_not_logged()
+    {
+        await Service().RequestAsync(_meeting, _member);
+
+        Assert.DoesNotContain(_audit.Rows, a => a.Action == AuditActions.SummaryRequested);
+    }
+
+    [Fact]
+    public async Task The_worker_keeps_what_the_ai_was_given_and_the_request_entry_reads_it_back()
+    {
+        // ADR-0109: the rules, each prompt and each answer are kept with the draft they wrote; the log reads them back
+        // from the entry of the request (Lộc 12/12/2026).
+        await Service().RequestAsync(_meeting, _secretary);
+        var pending = Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(Requested().Id)).Data);
+        Assert.Equal(SummaryInputStates.Pending, pending.State);
+        Assert.Null(pending.Input);
+
         await Service().ProcessNextAsync();
+        var state = Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(Requested().Id)).Data);
 
-        var outcome = await Service().GetInputAsync(_meeting, _secretary);
-
-        var state = Assert.IsType<SummaryInputState>(outcome.Data);
+        Assert.Equal(SummaryInputStates.Ready, state.State);
+        Assert.Equal(_meeting, state.MeetingId);
         Assert.Equal("qwen-local", state.Model);
         var input = Assert.IsType<SummaryInput>(state.Input);
         Assert.Equal(_local.Systems[0], input.Rules);
@@ -155,27 +189,71 @@ public sealed class SummaryServiceTests
     }
 
     [Fact]
-    public async Task Only_the_officers_read_what_the_ai_was_given()
+    public async Task A_later_request_replaces_the_input_the_earlier_entry_pointed_to()
     {
         await Service().RequestAsync(_meeting, _secretary);
         await Service().ProcessNextAsync();
+        var first = Requested().Id;
 
-        Assert.Equal(SummaryFailure.Forbidden, (await Service().GetInputAsync(_meeting, _member)).Failure);
-        Assert.Equal(SummaryFailure.NotFound, (await Service().GetInputAsync(Guid.CreateVersion7(), _secretary)).Failure);
+        await Service(Now.AddMinutes(5)).RequestAsync(_meeting, _secretary);
+        await Service(Now.AddMinutes(5)).ProcessNextAsync();
+
+        var earlier = Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(first)).Data);
+        Assert.Equal(SummaryInputStates.Replaced, earlier.State);
+        Assert.Null(earlier.Input);
+        var later = _audit.Rows.Single(a => a.Action == AuditActions.SummaryRequested && a.Id != first);
+        Assert.True(JsonDocument.Parse(later.Details).RootElement.GetProperty("regenerated").GetBoolean());
+        Assert.Equal(SummaryInputStates.Ready,
+            Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(later.Id)).Data).State);
     }
 
     [Fact]
-    public async Task A_draft_written_before_the_input_was_kept_has_none_to_show()
+    public async Task A_failed_run_has_no_input_and_a_secret_meeting_shows_none()
+    {
+        await Service().RequestAsync(_meeting, _secretary);
+        _local.Fail = new LanguageModelException("Máy AI không trả lời.");
+        await Service().ProcessNextAsync();
+        Assert.Equal(SummaryInputStates.Failed,
+            Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(Requested().Id)).Data).State);
+
+        // Hải 20/11/2026: the log shows nothing of what was said in a Mật meeting.
+        _meetings.Meetings.Single().Sensitivity = Sensitivity.Secret;
+        var secret = Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(Requested().Id)).Data);
+        Assert.Equal(SummaryInputStates.Secret, secret.State);
+        Assert.Null(secret.Input);
+    }
+
+    [Fact]
+    public async Task Only_a_request_entry_has_an_input()
+    {
+        _audit.Rows.Add(new AuditLogEntry
+        {
+            Action = AuditActions.SummaryReviewed, ObjectType = AuditActions.MeetingObjectType, ObjectId = _meeting,
+            OccurredAt = Now, Details = "{}",
+        });
+
+        Assert.Equal(SummaryFailure.NotFound, (await Service().GetInputForAuditAsync(_audit.Rows[0].Id)).Failure);
+        Assert.Equal(SummaryFailure.NotFound, (await Service().GetInputForAuditAsync(Guid.CreateVersion7())).Failure);
+    }
+
+    [Fact]
+    public async Task A_draft_written_without_its_input_has_none_to_show()
     {
         _summaries.Rows.Add(new MeetingSummary
         {
             MeetingId = _meeting, Status = SummaryStatus.Ready, Content = "{}", Model = "old", RequestedById = _secretary,
+            RequestedAt = Now,
+        });
+        _audit.Rows.Add(new AuditLogEntry
+        {
+            ActorId = _secretary, Action = AuditActions.SummaryRequested, ObjectType = AuditActions.MeetingObjectType,
+            ObjectId = _meeting, OccurredAt = Now, Details = "{}",
         });
 
-        var state = Assert.IsType<SummaryInputState>((await Service().GetInputAsync(_meeting, _secretary)).Data);
+        var state = Assert.IsType<SummaryInputState>((await Service().GetInputForAuditAsync(Requested().Id)).Data);
 
+        Assert.Equal(SummaryInputStates.NotKept, state.State);
         Assert.Null(state.Input);
-        Assert.Equal("old", state.Model);
     }
 
     [Fact]

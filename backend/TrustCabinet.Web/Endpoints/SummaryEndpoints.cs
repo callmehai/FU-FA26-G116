@@ -21,7 +21,6 @@ public static class SummaryEndpoints
     private const string Msg394AiUnavailable = "MSG394";
     private const string Msg481NothingSaid = "MSG481";
     private const string Msg486NotConfirmed = "MSG486";
-    private const string Msg492InputOfficersOnly = "MSG492";
 
     internal sealed record EditBody(string? Objectives, string? Discussion, string? Conclusions);
 
@@ -34,15 +33,6 @@ public static class SummaryEndpoints
             .RequireActiveUser(Error(500, Msg392ReadFailed, "Không tải được dự thảo."))
             .MapGet("", async (Guid meetingId, HttpContext context, ISummaryService service, CancellationToken ct)
                 => Map(await service.GetAsync(meetingId, CapabilityGate.GatedUserId(context.User), ct)));
-
-        // What the AI was given to write the draft: the prompts hold the transcript word for word (ADR-0109).
-        app.MapGroup("/api/meetings/{meetingId:guid}/summary")
-            .RequireActiveUser(Error(500, Msg392ReadFailed, "Không tải được dự thảo."))
-            .MapGet("/input", async (Guid meetingId, HttpContext context, ISummaryService service, CancellationToken ct)
-                => await service.GetInputAsync(meetingId, CapabilityGate.GatedUserId(context.User), ct) is var result
-                    && result.Failure == SummaryFailure.Forbidden
-                    ? Error(403, Msg492InputOfficersOnly, "Chỉ Chủ toạ hoặc Thư ký xem được dữ liệu AI đã dùng.")
-                    : result.Failure == SummaryFailure.None ? Results.Ok(result.Data) : Map(result));
 
         var write = app.MapGroup("/api/meetings/{meetingId:guid}/summary")
             .RequireActiveUser(Error(503, Msg393SaveFailed, "Không lưu được dự thảo. Vui lòng thử lại."));

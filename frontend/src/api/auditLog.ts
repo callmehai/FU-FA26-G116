@@ -1,4 +1,5 @@
 import type { AuditEventType, AuditLogPage, AuditLogQuery } from '../types/auditLog'
+import type { SummaryInputState } from '../types/summary'
 import { api } from './client'
 
 /**
@@ -15,3 +16,9 @@ export function listAuditLog(query: AuditLogQuery) {
 
 /** The event filter's choices, grouped, with the backend's Vietnamese names. */
 export const listAuditEventTypes = () => api.get<AuditEventType[]>('/api/audit-log/event-types')
+
+/**
+ * What the AI was given for the draft one "Tạo dự thảo AI" entry (`summary.requested`) asked for: prompts and answers word
+ * for word (ADR-0109, Lộc 12/12/2026). 404 for any other entry; a Mật meeting answers `state: 'secret'` with nothing in it.
+ */
+export const getAuditAiInput = (entryId: string) => api.get<SummaryInputState>(`/api/audit-log/${entryId}/ai-input`)

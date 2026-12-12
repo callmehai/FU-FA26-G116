@@ -1,29 +1,38 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { getSummaryInput } from '../../api/summary'
+import { getAuditAiInput } from '../../api/auditLog'
 import { Dialog } from '../../components/Dialog'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toastContext'
 import { errorMessage } from '../../lib/errors'
 import { formatClock, formatDateTime } from '../../lib/format'
-import type { SummaryCall, SummaryInputFacts, SummaryInputState } from '../../types/summary'
+import type { SummaryCall, SummaryInputFacts, SummaryInputState, SummaryInputStatus } from '../../types/summary'
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: SummaryInputState }
 
+/** Why an entry has no input to show, in one line. */
+const NONE: Record<Exclude<SummaryInputStatus, 'ready'>, string> = {
+  pending: 'AI đang viết dự thảo của lần tạo này. Mở lại khi viết xong.',
+  failed: 'Lần tạo này không thành công nên không có hồ sơ đầu vào.',
+  replaced: 'Dự thảo của lần tạo này đã được thay bằng một lần tạo sau. Mở dòng “Tạo dự thảo AI” mới hơn để xem.',
+  secret: 'Cuộc họp Mật: nhật ký không hiện hồ sơ đầu vào AI.',
+  'not-kept': 'Lần tạo này không lưu hồ sơ đầu vào.',
+}
+
 /**
- * "AI đã dùng gì" (ADR-0109, Hải 12/12/2026: a teacher asked how the AI reached its text): what the system handed the AI
- * to write the draft that stands — the records it drew on, the rules every call carried, and each call with its prompt and
- * its answer word for word — read beside the draft in a sheet. A Secret meeting's text is not offered for copying.
+ * "Hồ sơ đầu vào AI" (ADR-0109; Hải 12/12/2026: a teacher asked how the AI reached its text; Lộc 12/12/2026: read from the
+ * audit log, not the minutes tab): what the system handed the AI for the draft one "Tạo dự thảo AI" entry asked for — the
+ * records it drew on, the rules every call carried, and each call with its prompt and its answer word for word.
  */
-export function AiInputSheet({ meetingId, secret, onClose }: { meetingId: string; secret: boolean; onClose: () => void }) {
+export function AiInputSheet({ entryId, onClose }: { entryId: string; onClose: () => void }) {
   const [state, setState] = useState<Load>({ kind: 'loading' })
 
   const load = useCallback(async () => {
     try {
-      setState({ kind: 'ready', data: await getSummaryInput(meetingId) })
+      setState({ kind: 'ready', data: await getAuditAiInput(entryId) })
     } catch (error) {
       setState({ kind: 'error', message: errorMessage(error) })
     }
-  }, [meetingId])
+  }, [entryId])
 
   useEffect(() => {
     void Promise.resolve().then(load)
@@ -36,11 +45,11 @@ export function AiInputSheet({ meetingId, secret, onClose }: { meetingId: string
   return (
     <Dialog
       size="sheet"
-      title="AI đã dùng gì"
+      title="Hồ sơ đầu vào AI"
       description={
         input && data?.generatedAt
           ? `Dự thảo lúc ${formatDateTime(data.generatedAt)} · ${data.model} · ${input.calls.length} lần gọi, ${duration(total)}`
-          : 'Dữ liệu hệ thống đưa cho AI khi viết dự thảo.'
+          : 'Dữ liệu hệ thống đưa cho AI khi viết dự thảo của lần tạo này.'
       }
       onClose={onClose}
     >
@@ -54,14 +63,12 @@ export function AiInputSheet({ meetingId, secret, onClose }: { meetingId: string
           </button>
         </div>
       )}
-      {state.kind === 'ready' && !input && (
-        <p className="field-hint ai-input-none">Dự thảo này được tạo trước khi hệ thống lưu dữ liệu đầu vào. Bấm “Tạo lại” để xem.</p>
-      )}
+      {data && data.state !== 'ready' && <p className="field-hint ai-input-none">{NONE[data.state]}</p>}
       {input && (
         <div className="ai-input">
           <section aria-labelledby="ai-input-facts">
             <h3 id="ai-input-facts" className="ai-input-heading">
-              Hồ sơ đầu vào
+              Hồ sơ đã dùng
             </h3>
             <Facts facts={input.facts} />
           </section>
@@ -81,12 +88,12 @@ export function AiInputSheet({ meetingId, secret, onClose }: { meetingId: string
                     <span className="ai-call-meta">gửi kèm mọi lần gọi</span>
                     <Icon name="chevronDown" size={16} />
                   </summary>
-                  <TextBlock label="Lời nhắc hệ thống" text={input.rules} copy={!secret} />
+                  <TextBlock label="Lời nhắc hệ thống" text={input.rules} />
                 </details>
               </li>
               {input.calls.map((call, i) => (
                 <li key={i}>
-                  <Call call={call} no={i + 1} copy={!secret} />
+                  <Call call={call} no={i + 1} />
                 </li>
               ))}
             </ol>
@@ -160,7 +167,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function Call({ call, no, copy }: { call: SummaryCall; no: number; copy: boolean }) {
+function Call({ call, no }: { call: SummaryCall; no: number }) {
   return (
     <details className="ai-call">
       <summary>
@@ -169,35 +176,33 @@ function Call({ call, no, copy }: { call: SummaryCall; no: number; copy: boolean
         <span className="ai-call-meta">{duration(call.milliseconds)}</span>
         <Icon name="chevronDown" size={16} />
       </summary>
-      <TextBlock label="Gửi cho AI" text={call.prompt} copy={copy} />
-      <TextBlock label="AI trả lời" text={call.answer} copy={copy} answer />
+      <TextBlock label="Gửi cho AI" text={call.prompt} />
+      <TextBlock label="AI trả lời" text={call.answer} answer />
     </details>
   )
 }
 
-function TextBlock({ label, text, copy, answer }: { label: string; text: string; copy: boolean; answer?: boolean }) {
+function TextBlock({ label, text, answer }: { label: string; text: string; answer?: boolean }) {
   const toast = useToast()
   return (
     <div className={answer ? 'ai-text is-answer' : 'ai-text'}>
       <div className="ai-text-head">
         <span>{label}</span>
         <span className="ai-text-size">{text.length.toLocaleString('vi-VN')} ký tự</span>
-        {copy && (
-          <button
-            type="button"
-            className="icon-button icon-button-sm"
-            aria-label={`Sao chép: ${label}`}
-            data-tooltip="Sao chép"
-            onClick={() =>
-              void navigator.clipboard
-                ?.writeText(text)
-                .then(() => toast.show('Đã sao chép.', 'success'))
-                .catch(() => toast.show('Không sao chép được.', 'error'))
-            }
-          >
-            <Icon name="copy" size={14} />
-          </button>
-        )}
+        <button
+          type="button"
+          className="icon-button icon-button-sm"
+          aria-label={`Sao chép: ${label}`}
+          data-tooltip="Sao chép"
+          onClick={() =>
+            void navigator.clipboard
+              ?.writeText(text)
+              .then(() => toast.show('Đã sao chép.', 'success'))
+              .catch(() => toast.show('Không sao chép được.', 'error'))
+          }
+        >
+          <Icon name="copy" size={14} />
+        </button>
       </div>
       <pre tabIndex={0}>{text}</pre>
     </div>

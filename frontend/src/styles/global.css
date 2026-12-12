@@ -2104,6 +2104,13 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
 .dialog-desc { margin: 4px 0 0; color: var(--muted-ink); font-size: 14px; }
 .dialog-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; color: var(--muted-ink); }
 @media (pointer: coarse) { .dialog-close { top: 10px; right: 10px; width: 40px; height: 40px; } }
+/* Icon buttons beside the close button: the title wraps short of them. */
+.dialog-head-actions { position: absolute; top: 14px; right: 54px; display: flex; gap: 6px; }
+.dialog-head:has(.dialog-head-actions) { padding-right: 100px; }
+@media (pointer: coarse) {
+  .dialog-head-actions { top: 10px; right: 56px; }
+  .dialog-head:has(.dialog-head-actions) { padding-right: 108px; }
+}
 .dialog-body { padding: 20px 24px; overflow-y: auto; }
 .dialog-text { margin: 0; color: var(--ink-soft); }
 .dialog-error { margin-top: 12px; scroll-margin-bottom: 16px; }
@@ -5009,7 +5016,14 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
   .name-voice-play { width: 36px; height: 36px; }
   .name-voices-actions .btn { flex: 1; }
 }
-/* "AI đã dùng gì" (ADR-0109): the records the AI drew on as a two-column table, then each call to the model folded
+/* The audit entry's way into what the AI was given (Lộc 12/12/2026: an icon, easy to see): tinted like a call to act,
+   so it stands apart from the grey close button beside it. */
+.audit-ai-input {
+  width: 32px; height: 32px; border: 1px solid var(--brand-wash-line); background: var(--brand-wash); color: var(--brand);
+}
+.audit-ai-input:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+@media (pointer: coarse) { .audit-ai-input { width: 40px; height: 40px; } }
+/* "Hồ sơ đầu vào AI" (ADR-0109): the records the AI drew on as a two-column table, then each call to the model folded
    to one line — its number, its step, how long it took — and opened to the prompt and the answer word for word. Wider
    than the other sheets: a prompt is read line by line. */
 .dialog-sheet:has(.ai-input, .ai-input-none, .ai-input-skeleton) { width: min(760px, 100vw); }
@@ -5601,10 +5615,6 @@ a.library-crumb:hover { color: var(--brand); text-decoration: underline; text-un
   font-size: 12px; font-weight: 600;
 }
 .minutes-empty { margin: 0; }
-/* The AI label and, for the officers, the way to what the AI was given (ADR-0109) on one line. */
-.minutes-ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 12px; }
-.minutes-ai-row .ai-label { margin-bottom: 0; }
-.minutes-ai-row .btn { margin-left: -4px; }
 .minutes-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
 .minutes-notice .row-actions { flex-wrap: wrap; gap: 8px; white-space: normal; }
 /* The Chair's reason for returning the minutes (SCRUM-33): free text, so its line breaks are kept. */

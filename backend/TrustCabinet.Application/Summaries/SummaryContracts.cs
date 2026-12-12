@@ -45,10 +45,28 @@ public sealed record SummaryInputFacts(string Title, int AgendaItems, int Agenda
 public sealed record SummaryCall(string Step, string Prompt, string Answer, long Milliseconds);
 
 /// <summary>
-/// The input of the draft that stands, with the model and the time it was written. <see cref="Input"/> is null when no
-/// draft has been written, or the draft dates from before the input was kept.
+/// What the AI was given for the draft one <c>summary.requested</c> entry of the audit log asked for (ADR-0109).
+/// <see cref="Input"/> is set only when <see cref="State"/> is <see cref="SummaryInputStates.Ready"/>.
 /// </summary>
-public sealed record SummaryInputState(SummaryInput? Input, string Model, DateTimeOffset? GeneratedAt);
+public sealed record SummaryInputState(string State, Guid MeetingId, SummaryInput? Input, string Model,
+    DateTimeOffset? GeneratedAt);
+
+/// <summary>Why an entry's input is or is not shown, as the client reads it.</summary>
+public static class SummaryInputStates
+{
+    /// <summary>The draft of this request was written; its input is shown.</summary>
+    public const string Ready = "ready";
+    /// <summary>The AI is still writing the draft of this request.</summary>
+    public const string Pending = "pending";
+    /// <summary>The run of this request failed: no draft, so nothing the AI was given was kept.</summary>
+    public const string Failed = "failed";
+    /// <summary>A later request has since replaced the draft, and its input with it: one draft a meeting.</summary>
+    public const string Replaced = "replaced";
+    /// <summary>A Mật meeting: the log shows nothing of what was said in it (Hải 20/11/2026).</summary>
+    public const string Secret = "secret";
+    /// <summary>The draft was written but its input was not kept.</summary>
+    public const string NotKept = "not-kept";
+}
 
 /// <summary>The Chair's or the Secretary's corrections to the three sections.</summary>
 public sealed record SummaryEdit(string? Objectives, string? Discussion, string? Conclusions);
@@ -113,8 +131,12 @@ public interface ISummaryService
     /// read it from now on. The mark is saved with an audit row naming who reviewed which text.
     /// </summary>
     Task<SummaryOutcome> ReviewAsync(Guid meetingId, Guid actorId, bool confirmed, CancellationToken ct = default);
-    /// <summary>What the AI was given to write the draft that stands (<see cref="SummaryInputState"/>); Chair and Secretary only.</summary>
-    Task<SummaryOutcome> GetInputAsync(Guid meetingId, Guid actorId, CancellationToken ct = default);
+    /// <summary>
+    /// What the AI was given for the draft a <c>summary.requested</c> audit entry asked for (<see cref="SummaryInputState"/>,
+    /// ADR-0109). For the audit log, which only the administrators read: the caller is authorised there. NotFound when
+    /// the entry is missing or records something else.
+    /// </summary>
+    Task<SummaryOutcome> GetInputForAuditAsync(Guid entryId, CancellationToken ct = default);
     /// <summary>Writes the oldest queued draft; false when there was none.</summary>
     Task<bool> ProcessNextAsync(CancellationToken ct = default);
     Task<int> RequeueInterruptedAsync(CancellationToken ct = default);

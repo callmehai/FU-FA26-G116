@@ -76,25 +76,36 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         }
     }
 
-    public async Task<SummaryOutcome> GetInputAsync(Guid meetingId, Guid actorId, CancellationToken ct = default)
+    public async Task<SummaryOutcome> GetInputForAuditAsync(Guid entryId, CancellationToken ct = default)
     {
         try
         {
             return await ReadAsync(async token =>
             {
-                var (meeting, failure) = await ReadableAsync(meetingId, actorId, token);
-                if (meeting is null) return new SummaryOutcome(failure);
-                // The prompts hold the transcript word for word, and the answers text nobody has reviewed: the officers who
-                // run the record see them, as they see the draft before review (ADR-0109).
-                if (!Manages(meeting, actorId)) return new(SummaryFailure.Forbidden);
+                var entry = await auditLog.FindAsync(entryId, token);
+                if (entry is not { Action: AuditActions.SummaryRequested, ObjectId: { } meetingId }) return new SummaryOutcome(SummaryFailure.NotFound);
+                var meeting = await meetings.FindWorkflowAsync(meetingId, false, token);
+                if (meeting is null) return new(SummaryFailure.NotFound);
+                // The prompts hold what was said word for word: nothing of a Mật meeting reaches the log (Hải 20/11/2026).
+                if (meeting.Sensitivity == Sensitivity.Secret) return new(Data: State(SummaryInputStates.Secret));
                 var row = await summaries.FindByMeetingAsync(meetingId, false, token);
-                if (row is null || string.IsNullOrEmpty(row.Content)) return new(Data: new SummaryInputState(null, "", null));
-                return new(Data: new SummaryInputState(ReadInput(row), row.Model, row.GeneratedAt));
+                // One draft a meeting, rewritten by each request: the entry's draft is the row's only while the row still
+                // answers this request. The stored times are both cut to PostgreSQL's microsecond, so they match exactly;
+                // the tolerance only absorbs a clock that keeps finer ticks.
+                if (row is null || (row.RequestedAt - entry.OccurredAt).Duration() >= TimeSpan.FromMilliseconds(1))
+                    return new(Data: State(SummaryInputStates.Replaced));
+                if (row.Status is SummaryStatus.Queued or SummaryStatus.Running) return new(Data: State(SummaryInputStates.Pending));
+                if (row.Status == SummaryStatus.Failed) return new(Data: State(SummaryInputStates.Failed));
+                return ReadInput(row) is { } input
+                    ? new(Data: new SummaryInputState(SummaryInputStates.Ready, meetingId, input, row.Model, row.GeneratedAt))
+                    : new(Data: State(SummaryInputStates.NotKept));
+
+                SummaryInputState State(string state) => new(state, meetingId, null, "", null);
             }, ct);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
-            logger.LogError((error as PersistenceException)?.InnerException ?? error, "Could not read the AI input of meeting {MeetingId}", meetingId);
+            logger.LogError((error as PersistenceException)?.InnerException ?? error, "Could not read the AI input of audit entry {EntryId}", entryId);
             return new(SummaryFailure.ReadFailed);
         }
     }
@@ -126,6 +137,18 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
                 row.RequestedById = actorId;
                 row.RequestedAt = now;
                 row.UpdatedAt = now;
+                // Who asked the AI, when, for which draft (Lộc 12/12/2026); the time is the key the log reads the draft's
+                // input back by (ADR-0109). Saved with the request, so neither is kept without the other.
+                auditLog.Add(new AuditLogEntry
+                {
+                    ActorId = actorId, Action = AuditActions.SummaryRequested, ObjectType = AuditActions.MeetingObjectType,
+                    ObjectId = meetingId, OccurredAt = now, CreatedAt = now, UpdatedAt = now,
+                    Details = JsonSerializer.Serialize(new
+                    {
+                        meetingId, summaryId = row.Id, role = HoldsChair(meeting, actorId) ? "Chair" : "Secretary",
+                        regenerated = !string.IsNullOrEmpty(row.Content),
+                    }),
+                });
                 await unitOfWork.SaveChangesAsync(token);
                 return await GetAsync(meetingId, actorId, token);
             }, ct));

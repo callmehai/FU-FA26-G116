@@ -272,6 +272,13 @@ public static class AuditActions
     /// </summary>
     public const string SummaryReviewed = "summary.reviewed";
 
+    /// <summary>
+    /// SCRUM-36, UC-58 — the Chair or the Secretary asked the AI for a draft (Lộc 12/12/2026). The <c>ObjectId</c> is the
+    /// meeting; the details name the draft and the request time, which is how the log finds what the AI was given for that
+    /// draft (ADR-0109). The input itself stays encrypted on the draft; the log copies none of it.
+    /// </summary>
+    public const string SummaryRequested = "summary.requested";
+
     /// <summary>UC-69, UC-71, ADR-0089 — someone downloaded the minutes of an Internal meeting as Word or PDF (BR-010).</summary>
     public const string MinutesDownloaded = "minutes.downloaded";
 
