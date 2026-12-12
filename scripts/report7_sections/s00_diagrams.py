@@ -15,7 +15,9 @@ from docx.shared import Inches, Pt
 from docx.text.paragraph import Paragraph
 from PIL import Image as PILImage
 
-from report7_lib import DOCS, Report, tnr, unify_fonts
+from report7_lib import CONTENT_H_IN, CONTENT_W_IN, DOCS, Report, prepare_image, tnr, unify_fonts
+
+TITLE = "TrustCabinet — Internal Meeting and Document Management System for TrustSoft Company"
 
 CONTEXT = DOCS / "11-contextdiagram" / "trustcabinet-context.drawio.png"
 SCREEN_FLOW = DOCS / "12-screenflow" / "TrustCabinet-screen-flow.png"
@@ -76,7 +78,7 @@ def fill_cover(r: Report):
             for cell in row.cells:
                 for p in cell.paragraphs:
                     if "[Project name]" in p.text:
-                        _set(p, "TrustCabinet – AI-assisted Paperless Meeting System")
+                        _set(p, TITLE)
                     elif p.text.strip() == "<Group Name>":
                         _set(p, "SEP490-G116")
     if date_p is not None:
@@ -177,7 +179,7 @@ def _wide_picture(r: Report, path, width_in: float):
 
 
 def _replace_first_image_landscape(r: Report, heading, path, chapter: int, text: str):
-    """Like Report.replace_first_image, but the figure sits on its own landscape page.
+    """Like Report.replace_first_image, but the wide figure is turned 90 degrees on its own portrait page.
 
     The section break lives inside the heading's and the caption's own pPr
     (not in standalone paragraphs), so later fillers that drop empty
@@ -221,19 +223,24 @@ def _replace_first_image_landscape(r: Report, heading, path, chapter: int, text:
                 r.body.remove(kill)
                 continue
         break
-    lw, lh = _page_setup(r)
-    iw, ih = PILImage.open(path).size
-    width_in = min(lw - 0.2, max(0.5, (lh - 0.6) * iw / ih))
-    pic = _wide_picture(r, path, width_in)
+    # Every page stays A4 portrait: the wide diagram is turned 90 degrees and fills the page instead of
+    # sitting in a landscape section (no section break, so no page changes orientation).
+    rot = prepare_image(path, rotate=True)
+    iw, ih = PILImage.open(rot).size
+    width_in = min(CONTENT_W_IN, CONTENT_H_IN * iw / ih)
+    pic = _wide_picture(r, rot, width_in)
     cap = r.caption(chapter, text)
     slot.addnext(pic)
     pic.addnext(cap)
     r.body.remove(slot)
-    hpPr.append(_new_sectPr(r, landscape=False, break_type="continuous"))
     cpPr = _pPr(cap)
     for old in cpPr.findall(qn("w:sectPr")):
         cpPr.remove(old)
-    cpPr.append(_new_sectPr(r, landscape=True, break_type="nextPage"))
+    # the turned diagram fills a page: start that page with the heading, so the heading is never left alone
+    # at the foot of the page before
+    for old in hpPr.findall(qn("w:pageBreakBefore")):
+        hpPr.remove(old)
+    Paragraph(heading, None).paragraph_format.page_break_before = True  # python-docx keeps the schema order
     nxt = cap.getnext()
     if nxt is not None and nxt.tag == qn("w:p") and not "".join(
             t.text or "" for t in nxt.iter(qn("w:t"))).strip() \
@@ -299,8 +306,8 @@ def fill_chapter4(r: Report):
     h31 = r.find_heading("3.1 Class Diagram")
     h32 = r.find_heading("3.2 Sequence Diagram(s)")
     h4 = r.find_heading("4. NFR Design Specifications")
-    r.replace_until(h31, h32, [r.text("The class diagram of every feature is in Report 4 (Software Design Specification), Part II.")])
-    r.replace_until(h32, h4, [r.text("The sequence diagram of every use case is in Report 4 (Software Design Specification), Part II.")])
+    r.replace_until(h31, h32, [r.text("Representative class diagrams are provided below.")])
+    r.replace_until(h32, h4, [r.text("Representative sequence diagrams are provided below.")])
 
 
 def fill(r: Report):

@@ -34,11 +34,18 @@ if (args is [DatabaseMigrationCommand.Argument, .. var migrationArguments])
     return;
 }
 
+// ADR-0105: encrypts what was stored before encryption, once, after the deploy that brings it — then exits.
+if (args is [DatabaseMigrationCommand.EncryptExistingArgument, .. var encryptArguments])
+{
+    Environment.ExitCode = await DatabaseMigrationCommand.EncryptExistingAsync(encryptArguments);
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // SCRUM-143: the use case services, then the storage and adapters behind their ports.
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
 // The web layer's own: the guest token reader, the realtime publishers and hubs, the background workers.
 builder.Services.AddSingleton<IMeetingGuestIdentityResolver, GuestTokenIdentityResolver>();

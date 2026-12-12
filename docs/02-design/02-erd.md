@@ -19,6 +19,12 @@ Bội số thể hiện bằng đầu nối crow’s foot, không ghi số trên
 để tập trung vào thực thể và quan hệ, bố trí quanh Meeting và User theo DB design hiện có.
 [Bản dạng bảng](../13-erd/muc-tieu/README.md) được giữ để đối chiếu các thuộc tính và thiết kế dữ liệu.
 
+**Mã hoá lúc lưu (SCRUM-292, [ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)):** bảy cột lưu dạng `enc:v1:<base64>`
+(AES-256-GCM, dữ liệu liên kết là tên cột): `meeting_summaries.content`, `meeting_minutes.content`, `meeting_minutes.rejection_reason`,
+`voting_sessions.conclusion`, `voting_sessions.conclusion_note`, `voting_options.ballot_count` (đổi `int` → `text`) và
+`vote_choices.voting_option` (thay `voting_option_id`, bỏ khoá ngoại và hai index). Giá trị chưa có tiền tố là dữ liệu cũ, vẫn đọc được.
+Thuộc tính trong ERD giữ kiểu nghiệp vụ; cột vật lý là `text`. `DatabaseModelTests` liệt kê đúng bảy cột này.
+
 Hiện thực: EF Core 10 code-first, PostgreSQL qua Npgsql
 ([ADR-0003](../05-decisions/0003-chon-postgresql-thay-cho-sql-server.md)). Entity ở
 [backend/TrustCabinet.Domain/Entities/](../../backend/TrustCabinet.Domain/Entities/), cấu hình bảng
@@ -340,8 +346,8 @@ erDiagram
         timestamptz OpenedAt "nullable"
         timestamptz ClosedAt "nullable"
         int EligibleCount "chốt lúc mở phiên"
-        string Conclusion "Passed|NotPassed|Deferred; null tới khi Chair ghi"
-        string ConclusionNote "nullable"
+        string Conclusion "Passed|NotPassed|Deferred; null tới khi Chair ghi; mã hoá (ADR-0105)"
+        string ConclusionNote "nullable; mã hoá (ADR-0105)"
         uuid ConcludedById FK "nullable"
         timestamptz ConcludedAt "nullable"
     }
@@ -360,7 +366,7 @@ erDiagram
         uuid VotingSessionId FK
         int Position UK
         string Label
-        int BallotCount "tally; phiếu kín chỉ ghi ở đây"
+        int BallotCount "tally; phiếu kín chỉ ghi ở đây; cột text mã hoá (ADR-0105)"
     }
     VoteReceipt {
         uuid Id PK
@@ -372,7 +378,7 @@ erDiagram
     VoteChoice {
         uuid Id PK
         uuid VotingSessionId FK
-        uuid VotingOptionId FK
+        string VotingOption "phương án đã chọn, mã hoá gắn với phiên và người chọn; không FK (ADR-0105)"
         uuid VoterId FK "nullable; đúng một trong VoterId và GuestInvitationId"
         uuid GuestInvitationId FK "nullable; Guest"
     }
@@ -398,10 +404,14 @@ erDiagram
 - **Vì sao không ghi một dòng choice không tên:** dòng đó vẫn ghép được với receipt. Một câu `SELECT` thường (không `ORDER BY`) trả các dòng theo
   thứ tự ghi, khớp với `vote_receipts` sắp theo `CastAt`; ngoài ra còn cột hệ thống `xmin` (cùng transaction). Ẩn tên, bỏ thời điểm hay đổi Id sang
   ngẫu nhiên đều không chặn được.
-- **Bộ đếm `VotingOption.BallotCount`:** mỗi phiếu ghi lại mọi phương án của phiên trong cùng một câu `UPDATE` (cộng 1 cho phương án được chọn, 0
-  cho phần còn lại) và không đổi `UpdatedAt`, nên các dòng phương án cùng một `xmin` và không lộ dòng nào vừa tăng. Kiểm phiếu đọc bộ đếm.
+- **Bộ đếm `VotingOption.BallotCount`:** mỗi phiếu khoá mọi phương án của phiên (`FOR UPDATE`), giải mã, cộng 1 cho phương án được chọn,
+  rồi ghi lại **mọi** phương án trong cùng một giao dịch, mỗi dòng mã hoá lại với nonce mới và cùng độ dài, và không đổi `UpdatedAt`. Các dòng phương án
+  vì thế cùng một `xmin`, cùng đổi bản mã, và không lộ dòng nào vừa tăng. Kiểm phiếu đọc bộ đếm
+  ([ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md), SCRUM-292).
 - **`VoteChoice` chỉ dành cho phiếu công khai**, mỗi dòng ghi người chọn; ràng buộc `ck_vote_choices_one_voter` chặn ở DB mọi choice không tên.
-- **Còn hở:** người theo dõi DB liên tục trong lúc phiếu đang mở có thể so hai lần đọc để thấy bộ đếm nào vừa tăng khi một receipt mới xuất hiện.
+  Phương án đã chọn nằm trong cột `voting_option` mã hoá, dữ liệu liên kết là phiên + người chọn (ADR-0105): không còn khoá ngoại hay index
+  tới `voting_options`; service kiểm phương án thuộc phiên trước khi ghi.
+- **Còn hở:** người theo dõi DB liên tục trong lúc phiếu đang mở **và có khoá mã hoá** có thể so hai lần đọc để thấy bộ đếm nào vừa tăng khi một receipt mới xuất hiện.
   Một ảnh chụp DB tại một thời điểm thì không ghép được. Đừng mô tả phiếu kín là không thể truy ngược với người đang quan sát cơ sở dữ liệu.
 
 **Hệ quả phải biết:** phiên ẩn danh thì **không đổi phiếu được**, vì không có gì xác định phải thay
@@ -524,7 +534,7 @@ erDiagram
         uuid MeetingId FK
         int RevisionNumber UK
         uuid SupersedesId FK
-        string Content "HTML đã lọc, tối đa 300000 ký tự (ADR-0055)"
+        string Content "HTML đã lọc, tối đa 300000 ký tự (ADR-0055), service kiểm; cột text mã hoá (ADR-0105)"
         timestamptz BuiltFromDraftAt "nullable; dự thảo AI dùng lúc tạo (SCRUM-32)"
         string Status "Draft|WaitingApproval|Rejected|Issued|Superseded"
         uuid CreatedById FK
@@ -534,14 +544,14 @@ erDiagram
         uuid ApprovedById FK "nullable; Chủ tọa duyệt là ban hành"
         timestamptz ApprovedAt "nullable"
         timestamptz IssuedAt "nullable"
-        string RejectionReason "lý do trả lại, tối đa 2000 ký tự"
+        string RejectionReason "lý do trả lại, tối đa 2000 ký tự; mã hoá (ADR-0105)"
         uuid ReturnedById FK "nullable"
         timestamptz ReturnedAt "nullable"
     }
     MeetingSummary {
         uuid Id PK
         uuid MeetingId FK UK
-        string Content "JSON: objectives, discussion, conclusions, sources"
+        string Content "JSON: objectives, discussion, conclusions, sources; mã hoá (ADR-0105)"
         string Model
         string Status "Queued|Running|Ready|Failed"
         string ErrorMessage

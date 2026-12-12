@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using TrustCabinet.Application.Recordings;
+using TrustCabinet.Infrastructure.Encryption;
 
 namespace TrustCabinet.Infrastructure.Recordings;
 
@@ -13,13 +14,27 @@ namespace TrustCabinet.Infrastructure.Recordings;
 /// A file's light copy (ADR-0094) is <c>playback/&lt;its path&gt;.mp3</c> under the same root, on the same volume.
 /// Deleting the file deletes it, and the orphan sweep is shown a copy only once its file is gone.
 /// </para>
+/// <para>
+/// ADR-0105 — every file written here is encrypted (<see cref="CtrFileStream"/>), the light copies and each sentence's
+/// audio included; one stored before that is read, and written, as it is until <c>--encrypt-existing</c> rewrites it.
+/// </para>
 /// </summary>
-public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : IRecordingStorage, IPlaybackCopyStore
+public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options, AtRestKeyRing keys) : IRecordingStorage, IPlaybackCopyStore
 {
     internal const string CopyFolder = "playback";
     private const string CopySuffix = ".mp3";
 
+    private readonly byte[] key = keys.For(AtRestKeyRing.Recordings);
+
     private string Root => Path.GetFullPath(options.Value.StorageRoot);
+
+    /// <summary>A new file, encrypted from its first byte.</summary>
+    private Stream CreateFile(string full)
+        => CtrFileStream.Create(new FileStream(full, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, true), key);
+
+    /// <summary>An existing file, decrypted; read access is always taken, the header has to be read.</summary>
+    private Stream OpenFile(string full, FileAccess access, FileShare share)
+        => CtrFileStream.Open(new FileStream(full, FileMode.Open, access | FileAccess.Read, share, 81920, true), key);
 
     public async Task<(string StoragePath, long ByteSize)> SaveAsync(Stream content, string extension, long maxBytes,
         CancellationToken ct)
@@ -30,7 +45,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         long total = 0;
         try
         {
-            await using var file = new FileStream(full, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
+            await using var file = CreateFile(full);
             var buffer = new byte[81920];
             int read;
             while ((read = await content.ReadAsync(buffer, ct)) > 0)
@@ -53,13 +68,13 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         var relative = Path.Combine(DateTime.UtcNow.ToString("yyyy-MM"), $"{Guid.CreateVersion7():N}{extension}");
         var full = Resolve(relative);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-        using (new FileStream(full, FileMode.CreateNew, FileAccess.Write)) { }
+        using (CreateFile(full)) { }
         return relative.Replace('\\', '/');
     }
 
     public async Task<long> WriteAtAsync(string storagePath, long offset, Stream content, long maxBytes, CancellationToken ct)
     {
-        await using var file = new FileStream(Resolve(storagePath), FileMode.Open, FileAccess.Write, FileShare.Read, 81920, true);
+        await using var file = OpenFile(Resolve(storagePath), FileAccess.Write, FileShare.Read);
         file.Position = offset;
         var buffer = new byte[81920];
         long total = 0;
@@ -75,7 +90,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
 
     public void Truncate(string storagePath, long length)
     {
-        using var file = new FileStream(Resolve(storagePath), FileMode.Open, FileAccess.Write, FileShare.Read);
+        using var file = OpenFile(Resolve(storagePath), FileAccess.Write, FileShare.Read);
         if (file.Length > length) file.SetLength(length);
     }
 
@@ -84,7 +99,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         var relative = Create(Path.GetExtension(first));
         try
         {
-            await using var target = new FileStream(Resolve(relative), FileMode.Open, FileAccess.Write, FileShare.None, 81920, true);
+            await using var target = OpenFile(Resolve(relative), FileAccess.Write, FileShare.None);
             await using (var head = OpenRead(first)) await head.CopyToAsync(target, ct);
             await using var tail = OpenRead(second);
             tail.Position = Math.Min(skip, tail.Length);
@@ -103,7 +118,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         var relative = Create(Path.GetExtension(source));
         try
         {
-            await using var target = new FileStream(Resolve(relative), FileMode.Open, FileAccess.Write, FileShare.None, 81920, true);
+            await using var target = OpenFile(Resolve(relative), FileAccess.Write, FileShare.None);
             await using var input = OpenRead(source);
             await CopyRangeAsync(input, target, from, ct);
             input.Position = Math.Min(input.Length, from + length);
@@ -131,7 +146,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
 
     public void SealWav(string storagePath)
     {
-        using var file = new FileStream(Resolve(storagePath), FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
+        using var file = OpenFile(Resolve(storagePath), FileAccess.ReadWrite, FileShare.Read);
         if (file.Length < RecordingRules.WavHeaderBytes) return;
         Span<byte> size = stackalloc byte[4];
         BinaryPrimitives.WriteUInt32LittleEndian(size, (uint)Math.Min(uint.MaxValue, file.Length - 8));
@@ -142,8 +157,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         file.Write(size);
     }
 
-    public Stream OpenRead(string storagePath)
-        => new FileStream(Resolve(storagePath), FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 81920, true);
+    public Stream OpenRead(string storagePath) => OpenFile(Resolve(storagePath), FileAccess.Read, FileShare.ReadWrite);
 
     public void Delete(string storagePath)
     {
@@ -158,8 +172,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         if (!HasFresh(storagePath)) return null;
         try
         {
-            return new FileStream(Resolve(CopyOf(storagePath)), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
-                81920, true);
+            return OpenFile(Resolve(CopyOf(storagePath)), FileAccess.Read, FileShare.Read | FileShare.Delete);
         }
         catch (FileNotFoundException)
         {
@@ -183,7 +196,7 @@ public sealed class LocalRecordingStorage(IOptions<RecordingOptions> options) : 
         var partial = Resolve(CopyOf($"{storagePath}.{Guid.NewGuid():N}.partial"));
         try
         {
-            await using (var file = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
+            await using (var file = CreateFile(partial))
                 await mp3.CopyToAsync(file, ct);
             File.Move(partial, target, overwrite: true);
         }

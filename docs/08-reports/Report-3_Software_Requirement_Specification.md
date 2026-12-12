@@ -29,6 +29,10 @@ Table of Contents
 | 07/12/2026 | M | LocHD | Meeting documents carry the reader's name, email and time as a watermark online and in every download (SCRUM-286). |
 | 08/12/2026 | M | LocHD | UC-35b EX-5 also covers a reader whose name cannot be found; BR-157 refuses only a download that cannot be watermarked (SCRUM-286). |
 | 09/12/2026 | M | LocHD | UC-20 also emails members when the Meeting starts; UC-61 records an audit entry and adds EX-5 (MSG393); UC-81b lets the actor choose roles and adds EX-3 (MSG277); BR-010 covers approving the AI draft. |
+| 12/12/2026 | M | LocHD | UC-51b records listening to a room recording of a Secret Meeting and adds EX-2 (MSG297); BR-010 covers it (SCRUM-290). |
+| 12/12/2026 | A, M | LocHD | Files, minutes, AI drafts and Vote results are stored encrypted (3.3 and NFR Security); ERD redrawn from the current schema, and the voting and minutes entities follow it (SCRUM-291, SCRUM-292). |
+| 12/12/2026 | A, M | LocHD | Entities VoteDocument, DocumentReadConfirmation, GuestVerificationChallenge and CalendarShare added; 15 entity tables follow the current schema. |
+| 12/12/2026 | A, M | LocHD | UC-35b EX-6 and BR-157: a Secret Meeting document is viewed as a watermarked copy; MSG488 when it cannot be made (SCRUM-286). |
 
 *A - Added M - Modified D - Deleted
 
@@ -198,6 +202,7 @@ One meeting with its planned schedule, mode, sensitivity level and status. The s
 | 16 | CancelledById | uuid | FK | Yes | User who cancelled the meeting (references User). Null when the system cancelled it automatically. |
 | 17 | CancellationReason | string |  | No | Reason the meeting was cancelled; empty when it was not cancelled. |
 | 18 | CancelledFromStatus | enum |  | Yes | Status the meeting had when it was cancelled; decides whether participants may still read it. |
+| 19 | ParticipantsRevision | bigint |  | No | Counts the changes of the roster, so a change prepared on an outdated roster is refused. |
 
 Entity 6: MeetingStatusHistory
 
@@ -209,9 +214,13 @@ One change of a Meeting's status: who made it, when and why. Rows are only added
 | 2 | MeetingId | uuid | FK | No | Meeting whose status changed (references Meeting). |
 | 3 | FromStatus | string |  | Yes | Status before the transition. Null for the record that represents creation of the meeting. |
 | 4 | ToStatus | string |  | No | Status after the transition. |
-| 5 | ActorId | uuid | FK | Yes | User who performed the transition (references User). Null when the system performed it, for example the automatic cancellation of an overdue meeting. |
-| 6 | Reason | string |  | Yes | Reason given for the transition; required when a meeting is rejected or cancelled. |
-| 7 | OccurredAt | timestamptz |  | No | Date and time of the transition. |
+| 5 | Action | enum |  | No | What was done, for example Create, SubmitForApproval, Approve, Reject, Publish, TransferOrganizer, Reschedule, Start, End, Cancel or AutoCancel. |
+| 6 | ActorId | uuid | FK | Yes | User who performed the transition (references User). Null when the system performed it, for example the automatic cancellation of an overdue meeting. |
+| 7 | AssignedApproverId | uuid | FK | Yes | Approver chosen when the meeting was submitted (references User). Null for other actions. |
+| 8 | PreviousOrganizerId | uuid | FK | Yes | Organizer before the meeting was transferred (references User). Null for other actions. |
+| 9 | NewOrganizerId | uuid | FK | Yes | Organizer who received the meeting (references User). Null for other actions. |
+| 10 | Reason | string |  | Yes | Reason given for the transition; required when a meeting is rejected or cancelled. |
+| 11 | OccurredAt | timestamptz |  | No | Date and time of the transition. |
 
 Entity 7: MeetingParticipant
 
@@ -222,14 +231,17 @@ An internal user on a Meeting's roster, with the meeting role, the invitation re
 | 1 | Id | uuid | PK | No | Unique identifier of the participant record. |
 | 2 | MeetingId | uuid | FK | No | Meeting the user is assigned to (references Meeting). |
 | 3 | UserId | uuid | FK | No | Internal user assigned to the meeting (references User). |
-| 4 | MeetingRole | enum |  | No | Role of the user in this meeting, independent of the system role. Values: Chair, Secretary, Member. |
-| 5 | InvitationResponse | enum |  | No | Answer to the meeting invitation, recorded once and not changed afterwards. Values: Pending, Accepted, Declined. The Chair's response is not displayed; a role change does not reset the response. |
-| 6 | RespondedAt | timestamptz |  | Yes | Date and time the participant answered the invitation; set once together with InvitationResponse. |
+| 4 | Role | enum |  | No | Role of the user in this meeting, independent of the system role. Values: Chair, Secretary, Member. |
+| 5 | Response | enum |  | No | Answer to the meeting invitation, recorded once and not changed afterwards. Values: Pending, Accepted, Declined. The Chair's response is not displayed; a role change does not reset the response. |
+| 6 | RespondedAt | timestamptz |  | Yes | Date and time the participant answered the invitation; set once together with Response. |
 | 7 | Attendance | enum |  | Yes | Official attendance: Present or Absent. Empty until recorded by the assigned Secretary. Invitation response and room presence do not set attendance. |
 | 8 | AssignmentStatus | enum |  | No | Whether the participant is still assigned to the meeting. Values: Current, Removed. |
 | 9 | RemovedAt | timestamptz |  | Yes | Date and time the participant was removed from the meeting. |
-| 10 | AttendanceRecordedById | uuid | FK | Yes | Secretary who saved the official attendance (references User). Empty until recorded. |
-| 11 | AttendanceRecordedAt | timestamptz |  | Yes | Time official attendance was last saved. Empty until recorded. |
+| 10 | RemovedById | uuid | FK | Yes | User who removed the participant (references User). |
+| 11 | AttendanceRecordedById | uuid | FK | Yes | Secretary who saved the official attendance (references User). Empty until recorded. |
+| 12 | AttendanceRecordedAt | timestamptz |  | Yes | Time official attendance was last saved. Empty until recorded. |
+| 13 | AttendanceVersion | bigint |  | No | Counts the changes of the saved attendance, so two people saving at once cannot overwrite each other unseen. |
+| 14 | InitialInvitationDeliveryKey | string |  | Yes | Key of the first invitation email in the send queue, so a retry never sends it twice. |
 
 Entity 8: MeetingGuestInvitation
 
@@ -239,18 +251,21 @@ An invitation for an external Guest, who has no internal account, to one Meeting
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | uuid | PK | No | Unique identifier of the guest invitation. |
 | 2 | MeetingId | uuid | FK | No | Meeting the guest is invited to (references Meeting). |
-| 3 | GuestName | string |  | No | Display name of the guest. |
-| 4 | GuestEmail | citext |  | No | Email address the invitation is sent to; compared case-insensitively. |
-| 5 | InvitationResponse | string |  | No | Guest's answer to the invitation, recorded once and not changed afterwards. |
-| 6 | RespondedAt | timestamptz |  | Yes | Date and time the guest answered the invitation; set once together with InvitationResponse. |
-| 7 | InvitationStatus | string |  | No | Current state of the invitation link (for example active, expired or revoked). |
-| 8 | TokenHash | string |  | No | Hash of the invitation token carried in the link; the plain token is never stored. |
-| 9 | ExpiresAt | timestamptz |  | No | Date and time after which the invitation link can no longer be used. |
-| 10 | VerifiedAt | timestamptz |  | Yes | Date and time the guest verified the invitation. |
-| 11 | RevokedAt | timestamptz |  | Yes | Date and time the invitation was revoked. |
-| 12 | AttendanceRecordedById | uuid | FK | Yes | Secretary who saved the official attendance (references User). Empty until recorded. |
-| 13 | AttendanceRecordedAt | timestamptz |  | Yes | Time official attendance was last saved. Empty until recorded. |
-| 14 | Attendance | enum |  | Yes | Official Guest attendance: Present or Absent. Empty until recorded. Retained with historical evidence after revocation. |
+| 3 | InvitedName | string |  | No | Name of the guest as entered by the inviter. |
+| 4 | Email | citext |  | No | Email address the invitation is sent to; compared case-insensitively. |
+| 5 | InvitedById | uuid | FK | No | User who invited the guest (references User). |
+| 6 | SensitivityAtInvitation | enum |  | No | Sensitivity level of the Meeting when the guest was invited. Values: Normal, Internal, Secret. |
+| 7 | Response | enum |  | No | Guest's answer to the invitation, recorded once and not changed afterwards. Values: Pending, Accepted, Declined. |
+| 8 | RespondedAt | timestamptz |  | Yes | Date and time the guest answered the invitation; set once together with Response. |
+| 9 | RevokedAt | timestamptz |  | Yes | Date and time the invitation was revoked. Null while it is valid; an invitation has no expiry date of its own. |
+| 10 | RevokedById | uuid | FK | Yes | User who revoked the invitation (references User). |
+| 11 | AttendanceRecordedById | uuid | FK | Yes | Secretary who saved the official attendance (references User). Empty until recorded. |
+| 12 | AttendanceRecordedAt | timestamptz |  | Yes | Time official attendance was last saved. Empty until recorded. |
+| 13 | Attendance | enum |  | Yes | Official Guest attendance: Present or Absent. Empty until recorded. Retained with historical evidence after revocation. |
+| 14 | AttendanceVersion | bigint |  | No | Counts the changes of the saved attendance, so two people saving at once cannot overwrite each other unseen. |
+| 15 | InitialInvitationDeliveryKey | string |  | No | Key of the first invitation email in the send queue, so a retry never sends it twice. |
+| 16 | SelfDeclaredDisplayName | string |  | Yes | Name the verified guest gave for display; it never replaces InvitedName. |
+| 17 | SelfDeclaredJobTitle | string |  | Yes | Job title the verified guest gave. |
 
 Entity 9: AgendaItem
 
@@ -282,12 +297,14 @@ A request to speak in the online room and how the Chair handled it. It is kept a
 | 1 | Id | uuid | PK | No | Unique identifier of the speaking request. |
 | 2 | MeetingId | uuid | FK | No | Meeting in which the request was raised (references Meeting). |
 | 3 | AgendaItemId | uuid | FK | Yes | Agenda item under discussion when the request was raised (references AgendaItem). |
-| 4 | UserId | uuid | FK | No | Participant who asked to speak (references User). |
-| 5 | RequestedAt | timestamptz |  | No | Date and time the request was raised. |
-| 6 | QueuePosition | int |  | No | Position in the speaking queue; defaults to request order and may be reordered by the Chair. |
-| 7 | Status | enum |  | No | Processing state of the request. Values: Queued, Invited, Speaking, Finished, Cancelled. |
-| 8 | StartedAt | timestamptz |  | Yes | Date and time the participant started speaking. |
-| 9 | EndedAt | timestamptz |  | Yes | Date and time the participant finished speaking. |
+| 4 | UserId | uuid | FK | Yes | Internal user who asked to speak (references User). Null when a guest asked. |
+| 5 | GuestInvitationId | uuid | FK | Yes | Guest who asked to speak (references MeetingGuestInvitation). Null when an internal user asked. |
+| 6 | RequestedAt | timestamptz |  | No | Date and time the request was raised. |
+| 7 | QueuePosition | int |  | No | Position in the speaking queue; defaults to request order and may be reordered by the Chair. |
+| 8 | Status | enum |  | No | Processing state of the request. Values: Queued, Invited, Speaking, Finished, Cancelled. |
+| 9 | InvitedAt | timestamptz |  | Yes | Date and time the Chair invited the person to speak. |
+| 10 | StartedAt | timestamptz |  | Yes | Date and time the participant started speaking. |
+| 11 | EndedAt | timestamptz |  | Yes | Date and time the participant finished speaking. |
 
 Entity 11: MeetingNote
 
@@ -314,6 +331,7 @@ The online room of a Meeting. Only the call's metadata is stored, never its audi
 | 5 | StartedById | uuid | FK | Yes | User who started the call (references User). |
 | 6 | StartedAt | timestamptz |  | No | Date and time the call started. |
 | 7 | EndedAt | timestamptz |  | Yes | Date and time the call ended. |
+| 8 | RecordingId | uuid | FK | Yes | Recording made of the call, if any (references Recording). |
 
 Entity 13: CallParticipant
 
@@ -324,9 +342,10 @@ One connection of a user or Guest to the online room. Leaving and joining again 
 | 1 | Id | uuid | PK | No | Unique identifier of the call participation. |
 | 2 | CallSessionId | uuid | FK | No | Call the participant joined (references CallSession). |
 | 3 | UserId | uuid | FK | Yes | Internal user who joined (references User). Null when the participant is a guest. |
-| 4 | GuestInvitationId | uuid | FK | Yes | Guest invitation used to join (references MeetingGuestInvitation). Null when the participant is an internal user. |
+| 4 | GuestSessionId | uuid | FK | Yes | Guest session used to join (references GuestSession). Null when the participant is an internal user. |
 | 5 | JoinedAt | timestamptz |  | No | Date and time the participant joined. |
 | 6 | LeftAt | timestamptz |  | Yes | Date and time the participant left. |
+| 7 | Declined | bool |  | No | Reserved for direct calls; always false in the online room of a Meeting. |
 
 Entity 14: VotingSession
 
@@ -337,26 +356,38 @@ A Vote of a Meeting; it is not tied to an agenda item. The Chair or the Secretar
 | 1 | Id | uuid | PK | No | Unique identifier of the voting session. |
 | 2 | MeetingId | uuid | FK | No | Meeting the vote belongs to (references Meeting). |
 | 3 | Title | string |  | No | Question or title of the vote. |
-| 4 | IsAnonymous | bool |  | No | True for a secret ballot: no record links a voter to the option chosen. |
-| 5 | EligibleRoles | string[] |  | No | Meeting roles selected by the Chair: Chair, Secretary, Member and Guest; at least one. Used to establish the eligible-voter list when opening, not to recalculate that list later. |
-| 6 | Status | enum |  | No | State of the vote. Values: Draft, Open, Closed. |
-| 7 | OpenedAt | timestamptz |  | Yes | Date and time voting opened. |
-| 8 | ClosedAt | timestamptz |  | Yes | Date and time voting closed. |
-| 9 | EligibleCount | int |  | No | Number of VoteEligibleVoter entries fixed when opening succeeds. It does not change when roles, attendance or access later change. |
-| 10 | Conclusion | enum |  | Yes | Conclusion recorded by the Chair after the vote closes. Values: Passed, NotPassed, Deferred. Null until concluded. |
-| 11 | ConclusionNote | string |  | Yes | Explanatory note for the conclusion. |
-| 12 | ConcludedById | uuid | FK | Yes | Chair who recorded the conclusion (references User). |
+| 4 | Description | string |  | No | Explanation of the question; may be empty. |
+| 5 | IsAnonymous | bool |  | No | True for a secret ballot: no record links a voter to the option chosen. |
+| 6 | EligibleRoles | string[] |  | No | Meeting roles selected by the Chair: Chair, Secretary, Member and Guest; at least one. Used to establish the eligible-voter list when opening, not to recalculate that list later. |
+| 7 | Status | enum |  | No | State of the vote. Values: Draft, Open, Closed. |
+| 8 | OpenedAt | timestamptz |  | Yes | Date and time voting opened. |
+| 9 | ClosedAt | timestamptz |  | Yes | Date and time voting closed. |
+| 10 | EligibleCount | int |  | No | Number of VoteEligibleVoter entries fixed when opening succeeds. It does not change when roles, attendance or access later change. |
+| 11 | CreatedById | uuid | FK | No | Chair or Secretary who created the vote (references User). |
+| 12 | Conclusion | enum |  | Yes | Conclusion recorded by the Chair after the vote closes. Values: Passed, NotPassed, Deferred. Null until concluded. Stored encrypted. |
+| 13 | ConclusionNote | string |  | Yes | Explanatory note for the conclusion. Stored encrypted. |
+| 14 | ConcludedById | uuid | FK | Yes | Chair who recorded the conclusion (references User). |
+| 15 | ConcludedAt | timestamptz |  | Yes | Date and time the conclusion was recorded. |
 
 Entity 14a: VoteEligibleVoter
 
-Fixed eligibility for one person in one Vote, created only when opening succeeds. Exactly one of VoterId and GuestInvitationId is set; each identity appears at most once per Vote. The Guest invitation must belong to the same Meeting. Entries remain unchanged after role changes, removal, expiry or revocation; current access is checked separately before accepting a ballot. This is the target logical relationship for the class diagram, not a claim that migrations already exist.
+Fixed eligibility for one person in one Vote, created only when opening succeeds. Exactly one of UserId and GuestInvitationId is set; each identity appears at most once per Vote. The Guest invitation must belong to the same Meeting. Entries remain unchanged after role changes, removal, expiry or revocation; current access is checked separately before accepting a ballot.
 
 | No | Field | Data Type | Key | Nullable | Description |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | uuid | PK | No | Unique identifier of this eligible-voter entry. |
 | 2 | VotingSessionId | uuid | FK | No | Vote whose eligible-voter list contains this identity (references VotingSession). |
-| 3 | VoterId | uuid | FK | Yes | Eligible internal User, if applicable; unique within this Vote. |
+| 3 | UserId | uuid | FK | Yes | Eligible internal User, if applicable; unique within this Vote. |
 | 4 | GuestInvitationId | uuid | FK | Yes | Eligible Guest invitation identity, if applicable (references MeetingGuestInvitation); unique within this Vote. |
+
+Entity 14b: VoteDocument
+
+Links a Meeting document to a Vote of the same Meeting. Each eligible voter confirms reading it before casting a ballot. Links are added or removed only while the Vote is Draft; removing one keeps the document in the Meeting.
+
+| No | Field | Data Type | Key | Nullable | Description |
+| --- | --- | --- | --- | --- | --- |
+| 1 | VotingSessionId | uuid | PK, FK | No | Vote (references VotingSession). |
+| 2 | MeetingDocumentId | uuid | PK, FK | No | Meeting document to read before voting (references MeetingDocument). |
 
 Entity 15: VotingOption
 
@@ -368,6 +399,7 @@ One choice a voter can pick in a Vote.
 | 2 | VotingSessionId | uuid | FK | No | Voting session the option belongs to (references VotingSession). |
 | 3 | Position | int | UK | No | Display order of the option, starting at 1; unique within the voting session. |
 | 4 | Label | string |  | No | Text of the option shown to voters. |
+| 5 | BallotCount | int |  | No | Number of ballots cast for the option, 0 until the first one. It is the only place a Secret ballot is counted. Stored encrypted. |
 
 Entity 16: VoteReceipt
 
@@ -383,16 +415,15 @@ Proof that one eligible voter, an internal user or a Guest, has voted; it never 
 
 Entity 17: VoteChoice
 
-The choice made in a Vote. In a public Vote it names the voter through VoterId or GuestInvitationId; in a secret Vote both are empty, so no choice can be traced to a person. Every choice counts in the tally.
+The choice made in a Public Vote, naming the voter through VoterId or GuestInvitationId. A ballot of a Secret Vote writes no row here: it is only counted in VotingOption, so no choice can be traced to a person.
 
 | No | Field | Data Type | Key | Nullable | Description |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | uuid | PK | No | Unique identifier of the choice. |
 | 2 | VotingSessionId | uuid | FK | No | Voting session the choice belongs to (references VotingSession). |
-| 3 | VotingOptionId | uuid | FK | No | Option chosen (references VotingOption). |
-| 4 | VoterId | uuid | FK | Yes | For a Public Vote, the internal User who chose this option, if applicable. Empty for every Secret Vote and for a Guest choice. |
-| 5 | CastAt | timestamptz |  | No | Date and time the choice was cast. |
-| 6 | GuestInvitationId | uuid | FK | Yes | For a Public Vote, the Guest invitation identity who chose this option (references MeetingGuestInvitation in the same Meeting), if applicable. Empty for every Secret Vote and for an internal choice. |
+| 3 | VotingOption | string |  | No | Option chosen. Stored encrypted and bound to the Vote and the voter, so it cannot be read in the database or copied to another voter. Not a foreign key, because the database cannot read it. |
+| 4 | VoterId | uuid | FK | Yes | Internal User who chose this option (references User). Empty for a Guest choice. |
+| 5 | GuestInvitationId | uuid | FK | Yes | Guest invitation that chose this option (references MeetingGuestInvitation in the same Meeting). Empty for an internal choice. |
 
 Entity 18: Document
 
@@ -405,7 +436,6 @@ An entry in a user's personal library that points to one Stored File. Documents 
 | 3 | FolderId | uuid | FK | Yes | Folder holding the entry (references Folder). Null at the root of the library. |
 | 4 | StoredFileId | uuid | FK | No | Stored file the entry refers to (references StoredFile). |
 | 5 | FileName | string |  | No | File name shown in the library. |
-| 6 | Category | enum |  | No | Category of the document. Values: Material, Draft, Administrative, Other. |
 
 Entity 19: StoredFile
 
@@ -415,13 +445,14 @@ One uploaded file in the file store. It never changes; library entries and Meeti
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | uuid | PK | No | Unique identifier of the stored file. |
 | 2 | StorageKey | string |  | No | Key of the original file in object storage. |
-| 3 | ContentType | string |  | No | File type detected from the file content (PDF, DOCX or XLSX). The file is stored as uploaded; the browser renders the preview. |
-| 4 | ByteSize | bigint |  | No | File size in bytes. |
-| 5 | ContentSha256 | string |  | No | SHA-256 hash of the stored file, used to detect changes to the file. |
-| 6 | PageCount | int |  | Yes | Number of pages of a PDF, counted by the system from the file’s structure when it is uploaded; stored only for a PDF. Null for a DOCX, which is previewed as one continuous document, and for a PDF uploaded before the system counted pages itself. A PDF whose pages cannot be counted is rejected at upload. |
-| 7 | UploadedById | uuid | FK | No | User who uploaded the file (references User). |
-| 8 | UploadedAt | timestamptz |  | No | Date and time the file was uploaded. |
-| 9 | PurgedAt | timestamptz |  | Yes | Date and time the cleanup deleted the object; null while the file is stored. |
+| 3 | OriginalFileName | string |  | No | File name at upload. |
+| 4 | ContentType | string |  | No | File type detected from the file content (PDF, DOCX or XLSX). The file is stored as uploaded; the browser renders the preview. |
+| 5 | ByteSize | bigint |  | No | File size in bytes. |
+| 6 | ContentSha256 | string |  | No | SHA-256 hash of the stored file, used to detect changes to the file. |
+| 7 | PageCount | int |  | Yes | Number of pages of a PDF, counted by the system from the file’s structure when it is uploaded; stored only for a PDF. Null for a DOCX, which is previewed as one continuous document, and for a PDF uploaded before the system counted pages itself. A PDF whose pages cannot be counted is rejected at upload. |
+| 8 | UploadedById | uuid | FK | No | User who uploaded the file (references User). |
+| 9 | UploadedAt | timestamptz |  | No | Date and time the file was uploaded. |
+| 10 | PurgedAt | timestamptz |  | Yes | Date and time the cleanup deleted the object; null while the file is stored. |
 
 Entity 20: MeetingDocument
 
@@ -447,6 +478,18 @@ Links an active MeetingDocument addition to one Agenda Item of the same Meeting.
 | --- | --- | --- | --- | --- | --- |
 | 1 | MeetingDocumentId | uuid | PK, FK | No | Meeting document addition (references MeetingDocument). |
 | 2 | AgendaItemId | uuid | PK, FK | No | Linked Item (references AgendaItem); its Meeting must match the Meeting document. |
+
+Entity 20b: DocumentReadConfirmation
+
+One person's confirmation of having read a Meeting document to its last page. It counts for every Vote that links the document and is never withdrawn. It is stored apart from the ballots, so it reveals nothing about a Secret Vote.
+
+| No | Field | Data Type | Key | Nullable | Description |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Id | uuid | PK | No | Unique identifier of the confirmation. |
+| 2 | MeetingDocumentId | uuid | FK | No | Document that was read (references MeetingDocument). |
+| 3 | UserId | uuid | FK | Yes | Internal user who confirmed (references User). Exactly one of UserId and GuestInvitationId is set. |
+| 4 | GuestInvitationId | uuid | FK | Yes | Guest who confirmed (references MeetingGuestInvitation). |
+| 5 | ConfirmedAt | timestamptz |  | No | Date and time of the confirmation. |
 
 Entity 21: DocumentComment
 
@@ -513,11 +556,13 @@ One stretch of speech in a transcript, with its start and end time and its speak
 | 4 | StartMs | bigint |  | No | Start offset of the segment in the recording, in milliseconds. |
 | 5 | EndMs | bigint |  | No | End offset of the segment in the recording, in milliseconds. |
 | 6 | Text | string |  | No | Transcribed text of the segment. |
-| 7 | SpeakerLabel | string |  | No | Speaker label assigned by speaker separation within this recording, for example Speaker 1. |
-| 8 | SpeakerUserId | uuid | FK | Yes | Internal user mapped to the speaker label by hand (references User). |
-| 9 | EditedById | uuid | FK | Yes | User who corrected the transcribed text (references User). |
-| 10 | SpeakerAssignedById | uuid | FK | Yes | Secretary who moved the sentence to another voice, so a later run carries it again |
-| 11 | SpeakerAssignedAt | timestamptz |  | Yes | Time the sentence was moved to another voice |
+| 7 | WordStartsMs | bigint[] |  | Yes | Start of each word in the recording, in milliseconds, used to follow the voice while it plays. Cleared when the text is corrected. |
+| 8 | WordConfidence | int[] |  | Yes | How sure the recogniser was of each word, from 0 to 100, used to mark doubtful words. Cleared when the text is corrected. |
+| 9 | SpeakerLabel | string |  | No | Speaker label assigned by speaker separation within this recording, for example Speaker 1. |
+| 10 | EditedById | uuid | FK | Yes | User who corrected the transcribed text (references User). |
+| 11 | EditedAt | timestamptz |  | Yes | Date and time the text was corrected. |
+| 12 | SpeakerAssignedById | uuid | FK | Yes | Secretary who moved the sentence to another voice, so a later run carries it again |
+| 13 | SpeakerAssignedAt | timestamptz |  | Yes | Time the sentence was moved to another voice |
 
 Entity 25: MeetingSummary
 
@@ -527,13 +572,17 @@ The AI draft of a Meeting's content, written from the transcript, the agenda and
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | uuid | PK | No | Unique identifier of the summary. |
 | 2 | MeetingId | uuid | FK, UK | No | Meeting summarized (references Meeting); unique, one summary per meeting. |
-| 3 | Content | string |  | No | Content of the summary. |
+| 3 | Content | string |  | No | Content of the summary. Stored encrypted. |
 | 4 | Model | string |  | No | AI model that generated the summary. |
-| 5 | Status | enum |  | No | Review state of the summary. Values: Draft, Approved, Published. |
-| 6 | GeneratedAt | timestamptz |  | No | Date and time the summary was generated. |
-| 7 | ApprovedById | uuid | FK | Yes | Secretary who approved the summary (references User). |
-| 8 | ApprovedAt | timestamptz |  | Yes | Date and time the summary was approved. |
-| 9 | PublishedAt | timestamptz |  | Yes | Date and time the summary was published to participants. |
+| 5 | Status | enum |  | No | State of the AI run. Values: Queued, Running, Ready, Failed. Approval is shown by ReviewedAt. |
+| 6 | ErrorMessage | string |  | No | Why the last run failed; empty otherwise. |
+| 7 | RequestedById | uuid | FK | No | User who asked for the summary (references User). |
+| 8 | RequestedAt | timestamptz |  | No | Date and time the summary was asked for. |
+| 9 | GeneratedAt | timestamptz |  | No | Date and time the summary was generated. |
+| 10 | EditedById | uuid | FK | Yes | User who last changed the text by hand (references User). |
+| 11 | EditedAt | timestamptz |  | Yes | Date and time the text was last changed by hand. |
+| 12 | ReviewedById | uuid | FK | Yes | Chair or Secretary who reviewed and approved the summary (references User). |
+| 13 | ReviewedAt | timestamptz |  | Yes | Date and time the summary was approved. Until then it is marked as AI-written and not reviewed. |
 
 Entity 26: MeetingMinutes
 
@@ -545,18 +594,19 @@ One revision of a Meeting's formal minutes, built from the fixed template and th
 | 2 | MeetingId | uuid | FK | No | Meeting the minutes belong to (references Meeting). |
 | 3 | RevisionNumber | int | UK | No | Revision number, starting at 1; unique within the meeting. |
 | 4 | SupersedesId | uuid | FK | Yes | Issued revision that this revision corrects (references MeetingMinutes). Null for the first revision. |
-| 5 | Content | string |  | No | Content of the minutes. |
+| 5 | Content | string |  | No | Content of the minutes. Stored encrypted. |
 | 6 | BuiltFromDraftAt | timestamptz |  | Yes | Last change of the AI draft the content was built from; null when built without one. |
 | 7 | Status | enum |  | No | Approval state of the revision. Values: Draft, WaitingApproval, Rejected, Issued, Superseded. |
 | 8 | CreatedById | uuid | FK | No | User who prepared the revision (references User). |
-| 9 | SubmittedById | uuid | FK | Yes | Secretary who last submitted the revision for approval (references User). |
-| 10 | SubmittedAt | timestamptz |  | Yes | Date and time the revision was last submitted for approval. |
-| 11 | ApprovedById | uuid | FK | Yes | Chair who approved the revision, which issued it (references User). |
-| 12 | ApprovedAt | timestamptz |  | Yes | Date and time the revision was approved. |
-| 13 | RejectionReason | string |  | No | Reason the Chair gave when returning the revision, up to 2,000 characters; empty otherwise. |
-| 14 | ReturnedById | uuid | FK | Yes | Chair who last returned the revision (references User). |
-| 15 | ReturnedAt | timestamptz |  | Yes | Date and time the revision was last returned. |
-| 16 | IssuedAt | timestamptz |  | Yes | Date and time the revision was issued; from then on it is locked. |
+| 9 | LastEditedById | uuid | FK | Yes | User who last wrote the content of the revision: built, rebuilt, saved or opened it as a correction (references User). When it is the Chair, the Chair may issue the revision without the Secretary submitting it first. |
+| 10 | SubmittedById | uuid | FK | Yes | Secretary who last submitted the revision for approval (references User). |
+| 11 | SubmittedAt | timestamptz |  | Yes | Date and time the revision was last submitted for approval. |
+| 12 | ApprovedById | uuid | FK | Yes | Chair who approved the revision, which issued it (references User). |
+| 13 | ApprovedAt | timestamptz |  | Yes | Date and time the revision was approved. |
+| 14 | RejectionReason | string |  | No | Reason the Chair gave when returning the revision, up to 2,000 characters; empty otherwise. Stored encrypted. |
+| 15 | ReturnedById | uuid | FK | Yes | Chair who last returned the revision (references User). |
+| 16 | ReturnedAt | timestamptz |  | Yes | Date and time the revision was last returned. |
+| 17 | IssuedAt | timestamptz |  | Yes | Date and time the revision was issued; from then on it is locked. |
 
 Entity 27: Notification
 
@@ -566,10 +616,16 @@ An in-app notification for one user; opening it goes to the related Meeting or i
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | uuid | PK | No | Unique identifier of the notification. |
 | 2 | UserId | uuid | FK | No | Recipient of the notification (references User). |
-| 3 | MeetingId | uuid | FK | Yes | Meeting the notification is about (references Meeting). Null when not related to a meeting. |
-| 4 | TargetType | string |  | No | Type of the resource opened from the notification. |
-| 5 | TargetId | uuid |  | No | Identifier of the resource opened from the notification. |
-| 6 | ReadAt | timestamptz |  | Yes | Date and time the notification was read. Null while unread. |
+| 3 | Type | enum |  | No | Event the notification reports, for example MeetingWaitingApproval, MeetingPublished, VotingOpened or MinutesIssued. |
+| 4 | Title | string |  | No | Title shown in the notification list. |
+| 5 | Body | string |  | No | Short text of the notification; may be empty. |
+| 6 | MeetingId | uuid | FK | Yes | Meeting the notification is about (references Meeting). Null when not related to a meeting. |
+| 7 | OriginHistoryId | uuid | FK | Yes | Status change that produced the notification, if any (references MeetingStatusHistory). |
+| 8 | TargetType | string |  | Yes | Type of the resource opened from the notification. |
+| 9 | TargetId | uuid |  | Yes | Identifier of the resource opened from the notification. |
+| 10 | ReadAt | timestamptz |  | Yes | Date and time the notification was read. Null while unread. |
+| 11 | DeduplicationKey | string | UK | Yes | Key of the event for this recipient, so a retry never creates the same notification twice. |
+| 12 | PushedAt | timestamptz |  | Yes | Date and time the notification was pushed to the open browser. |
 
 Entity 28: EmailMessage
 
@@ -580,9 +636,23 @@ An outgoing email in the send queue, so it can be sent in the background, retrie
 | 1 | Id | uuid | PK | No | Unique identifier of the email message. |
 | 2 | MeetingId | uuid | FK | Yes | Meeting that caused the email (references Meeting). Null when not related to a meeting. |
 | 3 | DeduplicationKey | string | UK | No | Key of the business event that created the message; unique, so the same event never sends twice. |
-| 4 | Status | string |  | No | Delivery state of the message (for example queued, processing, sent or failed). |
-| 5 | RetryCount | int |  | No | Number of send attempts made. |
-| 6 | CreatedAt | timestamptz |  | No | Date and time the message was queued. |
+| 4 | ToAddress | string |  | No | Email address of the recipient. |
+| 5 | Subject | string |  | No | Subject line. |
+| 6 | Body | string |  | No | Plain-text part of the message. |
+| 7 | HtmlBody | string |  | Yes | Designed HTML part of the message. |
+| 8 | CalendarAttachment | string |  | Yes | Calendar file (.ics) sent with a meeting invitation. |
+| 9 | Status | enum |  | No | State of the message in the send queue. Values: Queued, Processing, Sent, Failed. |
+| 10 | AttemptCount | int |  | No | Number of send attempts made. |
+| 11 | LastError | string |  | No | Why the last attempt failed; empty otherwise. |
+| 12 | NextAttemptAt | timestamptz |  | Yes | Earliest time a failed message may be tried again. |
+| 13 | LeaseToken | uuid |  | Yes | Worker attempt that currently holds the message. |
+| 14 | LeaseExpiresAt | timestamptz |  | Yes | Time after which another worker may take over the message. |
+| 15 | SentAt | timestamptz |  | Yes | Date and time the message was sent. |
+| 16 | ProviderMessageId | string |  | Yes | Identifier given by the email provider. |
+| 17 | DeliveryState | enum |  | Yes | Provider's latest report after sending. Values: Delivered, Delayed, Bounced, Complained, Suppressed, Failed. |
+| 18 | DeliveryStateAt | timestamptz |  | Yes | Date and time of that report. |
+| 19 | DeliveryDetail | string |  | No | Reason given for a bounce or failure; empty otherwise. |
+| 20 | CreatedAt | timestamptz |  | No | Date and time the message was queued. |
 
 Entity 29: Folder
 
@@ -624,6 +694,19 @@ A verified session of an external Guest, giving access to one Meeting without an
 | 2 | InvitationId | uuid | FK | No | Guest invitation that opened the session. |
 | 3 | ExpiresAt | timestamptz |  | No | Time the session expires; 12 hours after it was opened. |
 | 4 | RevokedAt | timestamptz |  | Yes | Time the session ended early: the Guest signed out, the invitation was revoked or the Meeting ended. |
+
+Entity 31a: GuestVerificationChallenge
+
+A one-time code sent to the email of a Guest invitation. Only the newest code of an invitation can be used, so sending a new code retires the previous one.
+
+| No | Field | Data Type | Key | Nullable | Description |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Id | uuid | PK | No | Unique identifier of the code record. |
+| 2 | InvitationId | uuid | FK | No | Invitation being verified (references MeetingGuestInvitation). |
+| 3 | CodeHash | string |  | No | Keyed hash of the code; the code itself is never stored. |
+| 4 | ExpiresAt | timestamptz |  | No | Date and time after which the code is no longer accepted. |
+| 5 | FailedAttempts | int |  | No | Number of incorrect codes entered. |
+| 6 | ConsumedAt | timestamptz |  | Yes | Date and time the code was used. Null while unused. |
 
 Entity 32: SpeechClip
 
@@ -679,6 +762,27 @@ One encrypted sample of a person's voice, used to suggest that person's name in 
 | 9 | CollectedById | uuid | FK | Yes | Holder of the Voice sample collection permission who collected this sample for the person; null for a sample the person recorded. |
 | 10 | MeetingId | uuid | FK | Yes | Only kept for a sample collected at a Meeting before 21/11/2026; null for every new sample. |
 
+Entity 35: CalendarShare
+
+One user letting one Meeting Organizer see when they are busy. The direction counts: two users sharing with each other have two rows. Only busy and free time is shown, never the title, place or attendees of a Meeting. Each pair has at most one open share at a time.
+
+| No | Field | Data Type | Key | Nullable | Description |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Id | uuid | PK | No | Unique identifier of the share. |
+| 2 | OwnerId | uuid | FK | No | User whose calendar is shown (references User). |
+| 3 | ViewerId | uuid | FK | No | Meeting Organizer who sees it (references User). |
+| 4 | InitiatedBy | enum |  | No | Side that sent the share; the other side answers it. Values: Viewer, Owner. |
+| 5 | Level | enum |  | No | Meetings counted as busy. Values: Level1 (Normal), Level2 (Normal and Internal). Secret Meetings are never shared. |
+| 6 | StartDate | date |  | No | First day shown. |
+| 7 | EndDate | date |  | No | Last day shown, inclusive. |
+| 8 | Status | enum |  | No | State of the share. Values: Pending, Effective, Declined, Withdrawn, Ended, Stopped. |
+| 9 | PendingLevel | enum |  | Yes | Level the viewer asked to raise to. Null when no change is waiting. |
+| 10 | PendingEndDate | date |  | Yes | End date the viewer asked to extend to. Null when no change is waiting. |
+| 11 | PendingRequestedAt | timestamptz |  | Yes | Date and time the viewer asked for the change. |
+| 12 | DecidedAt | timestamptz |  | Yes | Date and time the other side accepted or declined. |
+| 13 | ClosedAt | timestamptz |  | Yes | Date and time the share reached a final state. |
+| 14 | ClosedById | uuid | FK | Yes | User who closed the share (references User). Null when the system closed it. |
+
 #### 3.3 Data Business Rules
 
 | Rule | Description | Enforced On |
@@ -696,6 +800,7 @@ One encrypted sample of a person's voice, used to suggest that person's name in 
 | Append-only history | Meeting status history and the audit log are only added to, never changed or deleted. | Meeting lifecycle; audit |
 | Stored files | An uploaded file never changes. Library documents and Meeting documents point to it, and it is deleted only when nothing points to it. | Document upload and cleanup |
 | Voice data | A voice embedding is kept only encrypted, in VoiceSample, and is erased when the person withdraws Voice ID consent. | Voice ID |
+| Encrypted at rest | Document files, meeting audio, the content of the AI draft and the minutes, the return reason, Vote results and Public Vote choices are stored encrypted. Transcripts are not, because they are searched and corrected sentence by sentence. | Data storage |
 
 ### 4. User Requirements
 
@@ -1608,9 +1713,9 @@ Sixteen detailed Document use cases. UC-36b links an existing Meeting document t
 | Description | Allows an authorized user to read a Meeting document online and download a copy of it when permitted. The reader's name, email and the time are shown on the document as a watermark when it is read and are added to every downloaded copy. (BR-157) Comments are covered separately in UC-38. A Guest with a verified, current invitation may read documents while the Meeting is Published or InProgress (UC-04) and download them only for a Normal Meeting; for an Internal or Secret Meeting, a Guest reads online only. (BR-055, BR-081) |  |  |
 | Preconditions | ● PRE-1: The internal user is signed in, or the Guest has a valid verified invitation for this Meeting.<br>● PRE-2: The selected document is currently attached to the Meeting and the user can currently view the Meeting. (BR-055, BR-074, BR-075, BR-076, BR-079, BR-080, BR-053, BR-054, BR-044) |  |  |
 | Postconditions | ● POST-1: The selected document is displayed for online reading; in AF-1, the user also receives the permitted download.<br>● POST-2: The file content, its Meeting association and its comments remain unchanged.<br>● POST-3: When the user reaches the last page of a Vote document, reading can be confirmed in UC-42. |  |  |
-| Normal Flow | Preview Meeting Document<br>1. The user selects a document of the Meeting, of an Agenda Item, or in the online meeting room.<br>2. The system checks current permission to view the Meeting and that the document is still attached to this Meeting. Anyone who can currently view the Meeting may read its documents; there is no separate document-reading permission. (BR-055, BR-074, BR-075, BR-076, BR-079, BR-080)<br>3. The system opens the document over the current page and displays its name, its content and the Meeting sensitivity; the user stays on the page and, in the online meeting room, in the call. For a Secret Meeting, every view is recorded in the audit log, and a view that cannot be recorded is not shown. A watermark with the user's name, email and the time the document was opened lies across the document. (BR-010, BR-157)<br>4. The user reads the document. When the user reaches the last page of a Vote document opened from that Vote, reading can be confirmed through UC-42. After the Meeting ends, the document and comments are read-only. Downloading remains available when the Meeting is not Secret, except that Guests cannot download documents of an Internal Meeting; downloads of Internal Meeting documents by internal users are recorded in the audit log. (BR-010, BR-081, BR-079, BR-080) |  |  |
+| Normal Flow | Preview Meeting Document<br>1. The user selects a document of the Meeting, of an Agenda Item, or in the online meeting room.<br>2. The system checks current permission to view the Meeting and that the document is still attached to this Meeting. Anyone who can currently view the Meeting may read its documents; there is no separate document-reading permission. (BR-055, BR-074, BR-075, BR-076, BR-079, BR-080)<br>3. The system opens the document over the current page and displays its name, its content and the Meeting sensitivity; the user stays on the page and, in the online meeting room, in the call. For a Secret Meeting, every view is recorded in the audit log, and a view that cannot be recorded is not shown. A watermark with the user's name, email and the time the document was opened lies across the document. For a Secret Meeting, the system sends only a watermarked copy for viewing, never the uploaded file. (BR-010, BR-157)<br>4. The user reads the document. When the user reaches the last page of a Vote document opened from that Vote, reading can be confirmed through UC-42. After the Meeting ends, the document and comments are read-only. Downloading remains available when the Meeting is not Secret, except that Guests cannot download documents of an Internal Meeting; downloads of Internal Meeting documents by internal users are recorded in the audit log. (BR-010, BR-081, BR-079, BR-080) |  |  |
 | Alternative Flows | AF-1 – Download the document<br>1. At Step 4, the user chooses Download for a permitted Meeting; downloading is not offered for a Secret Meeting or to a Guest on an Internal Meeting.<br>2. The system rechecks current access, that the document remains attached and the current Meeting sensitivity. (BR-055, BR-074, BR-075, BR-076, BR-081, BR-079, BR-080)<br>3. The system makes a copy of the uploaded file with a watermark of the user's name, email and the download time; the stored file is not changed. For an Internal Meeting, the system records the download and its watermark in the audit log (document.downloaded) before providing any content. The system then provides the watermarked copy to the user. (BR-068, BR-010, BR-157)<br>4. The flow resumes at Step 4 of the Normal Flow. |  |  |
-| Exception Flows | EX-1 – Document is no longer accessible<br>1. At Step 2, or during the access check in AF-1, the document was removed, the user can no longer view the Meeting, or the document is linked only to a Draft Vote and to no Agenda Item and the actor is not the current Chair or Secretary. (BR-079, BR-080)<br>2. No further document content or download is provided. The file and Meeting remain unchanged. The system displays MSG156 – “Meeting documents are not accessible.”<br>3. The use case ends.<br>EX-2 – Download requested for a Secret Meeting<br>1. During Step 2 of AF-1, the Meeting is Secret, including when its sensitivity changed after the viewer opened.<br>2. No download is provided. The document remains unchanged. The system displays MSG159 – “Secret Meeting documents can only be viewed online and cannot be downloaded.” (BR-081)<br>3. The flow resumes at Step 4 of the Normal Flow for online reading.<br>EX-3 – The stored file no longer exists<br>1. At Step 3, or at Step 3 of AF-1, the document is still attached to the Meeting but its file is no longer in storage.<br>2. Nothing is changed. The system displays MSG382 – “The file of this document is no longer in storage and cannot be opened. Please contact the administrator.” and does not offer to try again.<br>3. The use case ends.<br>EX-4 – Guest requests download for an Internal Meeting<br>1. During Step 2 of AF-1, the actor is a Guest and the Meeting is Internal. (BR-055, BR-081)<br>2. No download is provided. The document remains unchanged. The system displays MSG485 – “Guests can only view Internal Meeting documents online and cannot download them.”<br>3. The flow resumes at Step 4 of the Normal Flow for online reading.<br>EX-5 – The watermark cannot be added<br>1. At Step 3 of AF-1, the watermark cannot be added to the copy, because the file is damaged or protected by a password, it is too large to rewrite, or the reader's name cannot be found. (BR-157)<br>2. No download is provided, and no file without a watermark is handed over. The document remains unchanged. The system displays MSG487 – “The watermark cannot be added to this document, so it cannot be downloaded. You can still view it online.”<br>3. The flow resumes at Step 4 of the Normal Flow for online reading. |  |  |
+| Exception Flows | EX-1 – Document is no longer accessible<br>1. At Step 2, or during the access check in AF-1, the document was removed, the user can no longer view the Meeting, or the document is linked only to a Draft Vote and to no Agenda Item and the actor is not the current Chair or Secretary. (BR-079, BR-080)<br>2. No further document content or download is provided. The file and Meeting remain unchanged. The system displays MSG156 – “Meeting documents are not accessible.”<br>3. The use case ends.<br>EX-2 – Download requested for a Secret Meeting<br>1. During Step 2 of AF-1, the Meeting is Secret, including when its sensitivity changed after the viewer opened.<br>2. No download is provided. The document remains unchanged. The system displays MSG159 – “Secret Meeting documents can only be viewed online and cannot be downloaded.” (BR-081)<br>3. The flow resumes at Step 4 of the Normal Flow for online reading.<br>EX-3 – The stored file no longer exists<br>1. At Step 3, or at Step 3 of AF-1, the document is still attached to the Meeting but its file is no longer in storage.<br>2. Nothing is changed. The system displays MSG382 – “The file of this document is no longer in storage and cannot be opened. Please contact the administrator.” and does not offer to try again.<br>3. The use case ends.<br>EX-4 – Guest requests download for an Internal Meeting<br>1. During Step 2 of AF-1, the actor is a Guest and the Meeting is Internal. (BR-055, BR-081)<br>2. No download is provided. The document remains unchanged. The system displays MSG485 – “Guests can only view Internal Meeting documents online and cannot download them.”<br>3. The flow resumes at Step 4 of the Normal Flow for online reading.<br>EX-5 – The watermark cannot be added<br>1. At Step 3 of AF-1, the watermark cannot be added to the copy, because the file is damaged or protected by a password, it is too large to rewrite, or the reader's name cannot be found. (BR-157)<br>2. No download is provided, and no file without a watermark is handed over. The document remains unchanged. The system displays MSG487 – “The watermark cannot be added to this document, so it cannot be downloaded. You can still view it online.”<br>3. The flow resumes at Step 4 of the Normal Flow for online reading.<br>EX-6 – A Secret Meeting document cannot be watermarked<br>1. At Step 3, the Meeting is Secret and the watermark cannot be added to the copy to be viewed, for the same reasons as in EX-5. (BR-157)<br>2. Nothing is shown, the uploaded file is not handed over and no view is recorded. The document remains unchanged. The system displays MSG488 – “The watermark cannot be added to this document, so it cannot be opened.”<br>3. The use case ends. |  |  |
 
 #### 7.2 UC-36 – Manage Meeting Documents
 
@@ -1941,9 +2046,9 @@ Sixteen detailed Document use cases. UC-36b links an existing Meeting document t
 | Description | Allows a person who currently holds a Chair, Secretary or Participant assignment of a Meeting to listen to a room recording, the combined recording or to a single recorded sentence. |  |  |
 | Preconditions | ● PRE-1: The actor is viewing the recordings of a Meeting in which the actor currently holds a Chair, Secretary or Participant assignment. (UC-51a, BR-111, BR-112)<br>● PRE-2: The recording or the sentence has not been erased or deleted. |  |  |
 | Postconditions | ● POST-1: The audio plays for the actor. Nothing is saved to the actor's device and the record is not changed.<br>● POST-2: Only the Chair and the Secretary can play a sentence excluded from the record. (BR-114, BR-115) |  |  |
-| Normal Flow | Play Meeting Recording<br>1. The actor selects Play on a room recording, the combined recording or on a recorded sentence.<br>2. The system checks that the actor currently holds a Chair, Secretary or Participant assignment and may hear this item. (BR-111, BR-112, BR-114, BR-115)<br>3. The system plays the recording, or the chosen sentence, from its beginning.<br>4. The actor can pause, move to another position, change the volume and change the playback speed. While playing, the words being said are highlighted. |  |  |
+| Normal Flow | Play Meeting Recording<br>1. The actor selects Play on a room recording, the combined recording or on a recorded sentence.<br>2. The system checks that the actor currently holds a Chair, Secretary or Participant assignment and may hear this item. For a room recording of a Secret Meeting, the system records the playback in the audit log before any audio is provided. (BR-010, BR-111, BR-112, BR-114, BR-115)<br>3. The system plays the recording, or the chosen sentence, from its beginning.<br>4. The actor can pause, move to another position, change the volume and change the playback speed. While playing, the words being said are highlighted. |  |  |
 | Alternative Flows | AF-1 – Play an excluded sentence<br>1. At Step 1, the actor is the current Chair or Secretary and selects a sentence excluded from the record.<br>2. The system confirms that the actor is the Chair or the Secretary and allows the playback. (BR-114, BR-115)<br>3. The flow resumes at Step 3 of the Normal Flow. |  |  |
-| Exception Flows | EX-1 – Actor no longer has access, or recording not Available<br>1. At Step 2, the actor is no longer on the roster, or the sentence is excluded from the record and the actor is neither the Chair nor the Secretary. (BR-111, BR-112, BR-114, BR-115)<br>2. Nothing plays and the system answers as if the audio did not exist.<br>3. The use case ends. |  |  |
+| Exception Flows | EX-1 – Actor no longer has access, or recording not Available<br>1. At Step 2, the actor is no longer on the roster, or the sentence is excluded from the record and the actor is neither the Chair nor the Secretary. (BR-111, BR-112, BR-114, BR-115)<br>2. Nothing plays and the system answers as if the audio did not exist.<br>3. The use case ends.<br>EX-2 – Playback cannot be prepared<br>1. At Step 2, the recording cannot be read or, for a Secret Meeting, the playback cannot be recorded in the audit log. (BR-010)<br>2. Nothing plays. The system displays MSG297 – “Unable to load meeting recordings.”<br>3. The use case ends. |  |  |
 
 ##### 9.1.3 UC-51c – Download Meeting Recording
 
@@ -4911,8 +5016,8 @@ The quality attributes below are stated as measurable targets for a single-organ
 | Document security levels | A Meeting document takes the level of its Meeting: Normal, Internal or Secret. A personal-library document is visible only to its owner (and, read-only and audited, to the System Admin once the owner is deactivated). For an Internal Meeting, internal users may download documents and minutes with every download recorded in the audit log, while Guests can read documents online only and cannot download them. The documents of a Secret Meeting can be read on screen but not downloaded, every document view is audited, and Secret content never goes into emails. Documents a user may not read never appear in lists, search, notifications or emails. |
 | External Guest access scope | A Guest needs a current Meeting invitation and email verification by a one-time code valid for 15 minutes. The Guest then has Member rights in that Meeting only (documents, comments, voting, room controls), with no internal account, Chair or Secretary role, room moderation or personal library. Expiry and revocation apply on every request. A new code can be requested once per minute, at most 20 per 24 hours. |
 | Encryption of data in transit | All communication between browsers and the server, between the server and external services (Google, Resend) and all meeting media must be encrypted in transit (TLS 1.2 or later; encrypted WebRTC media). The system must not be served over unencrypted HTTP in production. |
-| Protection of stored data and backups | Documents and meeting audio stay on TrustSoft's own infrastructure and are reachable only through the application's access checks, never by a public URL. Secrets are kept out of the source code. The database is dumped before each deployment that changes the application; the 14 latest dumps are kept, readable only by the server administrator, and the operator copies them off the host. |
-| Audit logging | The system records security and governance events - sign-ins, password resets, user and role changes, guest verification, access to Secret documents, attendance, recording and transcript actions, Voice ID consent, calendar sharing, issued minutes and clean-up runs - with actor, time, action, target and IP address. Meeting status changes go to an append-only status history. Audit entries cannot be changed or deleted; only the System Admin can view them. Passwords, tokens and codes are never logged. |
+| Protection of stored data and backups | Documents and meeting audio stay on TrustSoft's own infrastructure and are reachable only through the application's access checks, never by a public URL. Document files, meeting audio, minutes, AI drafts, Vote results and Public Vote choices are encrypted before they are stored, so they cannot be read from a copied disk or backup without the key; transcripts are not encrypted. The key is kept apart from the backups, and the server does not start without it. Secrets are kept out of the source code. The database is dumped before each deployment that changes the application; the 14 latest dumps are kept, readable only by the server administrator, and the operator copies them off the host. |
+| Audit logging | The system records security and governance events - sign-ins, password resets, user and role changes, guest verification, access to Secret documents and recordings, attendance, recording and transcript actions, Voice ID consent, calendar sharing, issued minutes and clean-up runs - with actor, time, action, target and IP address. Meeting status changes go to an append-only status history. Audit entries cannot be changed or deleted; only the System Admin can view them. Passwords, tokens and codes are never logged. |
 | Personal data protection and recording consent (Law 91/2025/QH15, Decree 356/2025/ND-CP) | Personal data (accounts, Guest name and email, voices, attendance) is used only for meeting management. A recording can be uploaded only after the Secretary confirms participants were informed and consented and states the purpose; each recording has a retention date and is erased after it, or on a justified request, with the erasure recorded. The room stores only join and leave times, never chat. Audio, voice samples, transcripts and the AI draft never leave the system. A voice used for Voice ID is sensitive data: it is kept encrypted, under a separate consent the person can withdraw, and withdrawal erases every sample. |
 | Integrity of issued minutes, vote conclusions and stored documents | Once a Vote Conclusion is recorded or minutes are issued, their content cannot be changed by anyone, including administrators. Issued minutes, vote conclusions and lifecycle histories are retained as immutable records, and each stored file can be checked against the SHA-256 fingerprint taken at upload. |
 | Upload safety | Files are accepted only within the size limits and allowed types, the type being read from the content, not the name. The server never executes files; audio uploads accept audio formats only (no video; Report 1, LI-03). All documents together take at most 250 GB, counting files not yet purged. Minutes HTML is filtered before saving, holds at most 300,000 characters and 64 nesting levels, and exported Word and PDF keep the first 63 table columns. |
@@ -4975,7 +5080,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | BR-007 | Only capabilities defined by the system can be granted to a role. |
 | BR-008 | A change to a role's capabilities or to a user's role takes effect from the user's next action, without ending the session. |
 | BR-009 | Account and role administration changes and every sign-in are recorded in the audit log. |
-| BR-010 | Issuing minutes, approving the AI draft of a meeting summary, viewing a document of a Secret Meeting, downloading a document or minutes of an Internal Meeting, exporting a report and sharing a calendar are recorded in the audit log. |
+| BR-010 | Issuing minutes, approving the AI draft of a meeting summary, viewing a document or listening to a room recording of a Secret Meeting, downloading a document or minutes of an Internal Meeting, exporting a report and sharing a calendar are recorded in the audit log. |
 | BR-011 | Recording, playing or deleting a voice sample, and reading a deactivated account's library, are recorded in the audit log. |
 | BR-012 | Only a role with the user-administration capability views the audit log; the audit log is read-only and nobody can edit or delete it. |
 | BR-013 | A new Meeting starts in Draft; its planned start is later than now and its planned end is later than its planned start. |
@@ -5122,7 +5227,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | BR-154 | When transcription runs again, what cannot be matched leaves only a trace in the audit log, without the transcript text. |
 | BR-155 | When a Published Meeting starts within 15 minutes, each current internal participant with an active account gets one in-app reminder and one reminder email, and each Guest whose invitation is not revoked gets one reminder email, whatever their invitation response; a rescheduled Meeting is reminded again, and a person invited inside those 15 minutes gets no reminder email. |
 | BR-156 | Data that has outlived its purpose is removed automatically: read notifications 90 days and all notifications 180 days after they are created, a Guest verification code one day after it expires, the body of a sent or failed email 30 days after it is queued, Draft Votes of a Cancelled Meeting, and audio no recording uses 24 hours after it was last written. |
-| BR-157 | Every Meeting document carries a watermark with the reader's name, email and the time: across the document while it is read online, and in a copy made for each download. The stored file is never changed, and a download that cannot be watermarked is refused rather than handed over without a watermark. |
+| BR-157 | Every Meeting document carries a watermark with the reader's name, email and the time: across the document while it is read online, in a copy made for each download, and in the copy sent for viewing a Secret Meeting document. The stored file is never changed, and a download, or the view of a Secret Meeting document, that cannot be watermarked is refused rather than handed over without a watermark. |
 
 ### 2. System Messages
 
@@ -5427,7 +5532,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 297 | MSG294 | Dialog / Banner | UC-52c / EX-3 | Recordings may only be saved while the meeting is in progress or has ended. |
 | 298 | MSG295 | Inline error | UC-52a / EX-2, UC-52c / EX-2, UC-52d / EX-2, UC-52e / EX-2, UC-54a / EX-2, UC-55a / EX-2, UC-55b / EX-2 | Only the meeting Secretary may manage recordings. |
 | 299 | MSG296 | Toast / Inline success | UC-52e / Normal Flow | Meeting recording erased. |
-| 300 | MSG297 | Inline error | UC-51a / EX-1, UC-51b / EX-1 | Unable to load meeting recordings. |
+| 300 | MSG297 | Inline error | UC-51a / EX-1, UC-51b / EX-2 | Unable to load meeting recordings. |
 | 301 | MSG298 | Inline error | UC-52a, UC-52c, UC-52d, UC-52e (the recording change cannot be saved) | Unable to save recording changes. Please try again. |
 | 302 | MSG299 | Inline error | UC-51a / EX-2, UC-54a / EX-1 | Unable to load transcript. |
 | 303 | MSG300 | Toast / Inline success | UC-54a / AF-2 | Recording queued for transcription. |
@@ -5578,6 +5683,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 448 | MSG485 | Form error | UC-35b / EX-4 | Guests can only view Internal Meeting documents online and cannot download them. |
 | 449 | MSG486 | Inline error | UC-61 / EX-4; UC-73 / EX-4 | Confirm that you have read the content before approving. |
 | 450 | MSG487 | Form error | UC-35b / EX-5 | The watermark cannot be added to this document, so it cannot be downloaded. You can still view it online. |
+| 451 | MSG488 | Form error | UC-35b / EX-6 | The watermark cannot be added to this document, so it cannot be opened. |
 
 ### 3. Other Requirements
 

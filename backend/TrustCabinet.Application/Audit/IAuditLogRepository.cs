@@ -7,4 +7,7 @@ public interface IAuditLogRepository
 {
     /// <summary>Stages the row; it is written by the next <c>IUnitOfWork.SaveChangesAsync</c>.</summary>
     void Add(AuditLogEntry entry);
+
+    /// <summary>Whether a row of the action, object and actor was written at or after <paramref name="since"/>.</summary>
+    Task<bool> ExistsSinceAsync(string action, Guid objectId, Guid actorId, DateTimeOffset since, CancellationToken ct);
 }

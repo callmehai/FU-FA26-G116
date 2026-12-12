@@ -5,7 +5,7 @@
 > **Mục đích:** nguồn chuẩn về số UC, phạm vi Feature, Actor và quan hệ `<<extend>>` / `<<include>>` để vẽ
 > Use Case Diagram và đặt tên ticket.
 > **Liên kết:** [Đặc tả Use Case](05-use-case-specifications.md) · [Business Rules](06-business-rules.md) ·
-> [Luồng nghiệp vụ chính](../02-design/04-luong-nghiep-vu-chinh.md) · [Business Flow BF-01 → BF-04](../09-bussinessflow/README.md) ·
+> [Luồng nghiệp vụ chính](../02-design/04-luong-nghiep-vu-chinh.md) · [Business Flow BF-01 → BF-05](../09-bussinessflow/README.md) ·
 > [ERD](../02-design/02-erd.md) · [Use Case Diagram](../14-uc-diagram/README.md).
 > **Nguồn chuẩn:** [Report 1](../08-reports/Report-1_Project_Introduction.md) (phạm vi FE-01 → FE-15),
 > [Report 2](../08-reports/Report-2_Project_Management_Plan.md) (kế hoạch),

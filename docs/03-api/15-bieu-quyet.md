@@ -287,15 +287,17 @@ Phiếu kín **không ghi dòng nào vào `vote_choices`** (migration `SecretBal
 cho thấy dù choice không có người, không có thời điểm và Id ngẫu nhiên, một câu `SELECT` thường (không `ORDER BY`)
 vẫn trả các choice đúng theo thứ tự ghi, khớp từng dòng với `vote_receipts` sắp theo `cast_at`.
 
-- Mỗi phiếu (kín hay công khai) tăng `voting_options.ballot_count` trong cùng transaction với receipt. Câu `UPDATE`
-  ghi lại **mọi** phương án của phiên (cộng 1 cho phương án được chọn, 0 cho phần còn lại) và không đổi `updated_at`,
-  nên `xmin` và timestamp của các dòng phương án không cho biết dòng nào vừa tăng. Kiểm phiếu đọc bộ đếm này.
-- `vote_choices` chỉ còn phiếu công khai, mỗi dòng ghi người chọn; ràng buộc `ck_vote_choices_one_voter`
+- Mỗi phiếu (kín hay công khai) tăng `voting_options.ballot_count` trong cùng transaction với receipt. Bộ đếm lưu mã hoá
+  ([ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md), SCRUM-292): khoá mọi phương án của phiên (`FOR UPDATE`), giải mã, cộng 1
+  cho phương án được chọn, rồi ghi lại **mọi** phương án với bản mã mới cùng độ dài và không đổi `updated_at`, nên `xmin`,
+  timestamp và bản mã của các dòng phương án không cho biết dòng nào vừa tăng. Kiểm phiếu đọc bộ đếm này.
+- `vote_choices` chỉ còn phiếu công khai, mỗi dòng ghi người chọn; phương án nằm trong cột `voting_option` mã hoá, gắn với phiên
+  và người chọn, không có khoá ngoại. Ràng buộc `ck_vote_choices_one_voter`
   (`num_nonnulls(voter_id, guest_invitation_id) = 1`) chặn ở DB mọi choice không tên. `cast_at` đã bỏ khỏi
   `vote_choices`; thời điểm bỏ phiếu chỉ ở receipt.
 - Test `A_secret_ballot_leaves_nothing_that_pairs_a_choice_with_its_voter` dựng lại phép thử của review (3 người, 3
   phương án khác nhau): không có choice nào, bộ đếm đúng, mọi dòng phương án cùng một `xmin` và `updated_at` không đổi.
-- Còn lại: người theo dõi DB **liên tục** trong lúc phiếu mở có thể so hai lần đọc để thấy bộ đếm nào vừa tăng khi một
+- Còn lại: người theo dõi DB **liên tục** trong lúc phiếu mở **và có khoá mã hoá** có thể so hai lần đọc để thấy bộ đếm nào vừa tăng khi một
   receipt mới xuất hiện. Một ảnh chụp DB tại một thời điểm thì không ghép được. Xem
   [ERD](../02-design/02-erd.md#biểu-quyết-ẩn-danh--đọc-kỹ-chỗ-này).
 

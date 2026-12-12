@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TrustCabinet.Application.Audit;
 using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
+using TrustCabinet.Infrastructure.Encryption;
 
 namespace TrustCabinet.Infrastructure;
 
@@ -85,7 +86,11 @@ public class TrustCabinetDbContext(DbContextOptions<TrustCabinetDbContext> optio
         EnsureAppendOnly<AuditLogEntry>("The audit log is append-only.");
         AuditMeetingHistory();
         StampAuditIpAddress();
+        VoteChoiceSeal.Seal(this);
     }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        => optionsBuilder.AddInterceptors(VoteChoiceSeal.Instance);
 
     private void EnsureAppendOnly<TEntity>(string message) where TEntity : class
     {

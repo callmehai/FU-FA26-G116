@@ -224,6 +224,34 @@ public sealed class RecordingEndpointTests(RecordingFixture fixture) : IClassFix
     }
 
     [Fact]
+    public async Task Each_listener_of_a_secret_meetings_recording_is_logged_once_per_link_lifetime()
+    {
+        // SCRUM-290: a five-minute link, and one audit row per listener of a Secret meeting while a link is live.
+        var secret = await fixture.Seed();
+        var normal = await fixture.Seed();
+        await using (var db = fixture.Db())
+            await db.Meetings.Where(m => m.Id == secret.MeetingId)
+                .ExecuteUpdateAsync(u => u.SetProperty(m => m.Sensitivity, Sensitivity.Secret));
+        var secretId = await Upload(secret);
+        var normalId = await Upload(normal);
+        using var member = fixture.Client(secret.Member);
+        using var chair = fixture.Client(secret.Chair);
+
+        var first = await member.GetFromJsonAsync<JsonElement>($"/api/recordings/{secretId}/playback");
+        Assert.Equal(fixture.Clock.Now.AddMinutes(5), first.GetProperty("expiresAt").GetDateTimeOffset());
+        await member.GetFromJsonAsync<JsonElement>($"/api/recordings/{secretId}/playback");
+        await chair.GetFromJsonAsync<JsonElement>($"/api/recordings/{secretId}/playback");
+        using (var normalMember = fixture.Client(normal.Member))
+            await normalMember.GetFromJsonAsync<JsonElement>($"/api/recordings/{normalId}/playback");
+
+        await using var check = fixture.Db();
+        var played = await check.AuditLog.Where(a => a.Action == AuditActions.RecordingPlayed).ToListAsync();
+        Assert.Equal(new[] { secret.Chair, secret.Member }.Order(),
+            played.Where(a => a.ObjectId == secretId).Select(a => a.ActorId!.Value).Order());
+        Assert.DoesNotContain(played, a => a.ObjectId == normalId);
+    }
+
+    [Fact]
     public async Task A_wav_plays_from_its_light_copy_once_made_and_the_copy_goes_with_the_recording()
     {
         // ADR-0094: a WAV over a slow link made the player wait about five seconds at every click.

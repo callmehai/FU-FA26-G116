@@ -141,6 +141,7 @@ Vì vậy `Abstractions`, `Attendance`, `Audit`, `Notifications`, `Reports` đ�
 | `CombinedRecordingWorker`, `RecordingRetentionWorker` | Recordings | — |
 | `DataRetentionWorker` | Retention | — |
 | `HttpCallerContext` | Audit | — |
+| `MeetingChangePublisher` | Meetings | — |
 | `MeetingGuestIdentity` | Agenda, GuestAccess | Meetings |
 | `MeetingHub` | Agenda, Meetings | Meetings |
 | `MeetingOverdueWorker` | Meetings | — |
@@ -149,6 +150,7 @@ Vì vậy `Abstractions`, `Attendance`, `Audit`, `Notifications`, `Reports` đ�
 | `NotificationWorker` | Notifications, Users | — |
 | `ParticipantsChangePublisher` | Participants | Meetings |
 | `PdfPageCounter` | — | Documents |
+| `PlaybackCopyWorker` | Recordings | — |
 | `Program` | `DependencyInjection` (gốc), Abstractions, Agenda, Audit | — |
 | `SpeakingChangePublisher` | Agenda, Meetings, Speaking | — |
 | `SpeechChangePublisher` | Meetings, Recordings | — |
@@ -162,7 +164,9 @@ dùng `DependencyInjection` (`MigrateForDeploymentAsync`, mũi tên duy nhất v
 
 **Trang Backend — trong Infrastructure:** `DependencyInjection` dùng mọi package trừ Configurations, Migrations
 (chỉ vẽ mũi tên tới `Seed`). Mọi package nghiệp vụ dùng `TrustCabinetDbContext` ở namespace cha; `TrustCabinetDbContext`
-áp mọi lớp trong `Configurations`; `Migrations` sinh từ nó.
+áp mọi lớp trong `Configurations`; `Migrations` sinh từ nó. `Encryption` (mã hoá lúc lưu, ADR-0105, 12/12/2026) được
+`Configurations`, `Documents`, `Recordings`, `Persistence`, `TrustCabinetDbContext` và `DependencyInjection` dùng; nó dùng lại
+`Configurations`.
 
 **Trang Tổng quan:** `TrustCabinet.Web.Tests` tham chiếu Web và dùng namespace của ba project còn lại;
 `TrustCabinet.Application.Tests` tham chiếu Application và Domain (hai `ProjectReference`).

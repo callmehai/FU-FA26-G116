@@ -24,6 +24,53 @@ public static class DatabaseMigrationCommand
     public const string Argument = "--migrate";
     public const string SeedDemoArgument = "--seed-demo";
 
+    /// <summary>
+    /// ADR-0105: <c>dotnet TrustCabinet.Web.dll --encrypt-existing</c> encrypts the documents, recordings and database
+    /// values stored before encryption, then exits — 0 when done, 1 on any failure. Run once the version that encrypts is
+    /// serving, since an older one cannot read what it rewrites; safe to stop and to run again. A recording written to in
+    /// the last hour is left, and reported, for a later run.
+    /// </summary>
+    public const string EncryptExistingArgument = "--encrypt-existing";
+
+    /// <summary>The exit code of a run that left recordings for a later one; the deploy runs it again next time.</summary>
+    public const int EncryptExistingUnfinished = 3;
+
+    public static async Task<int> EncryptExistingAsync(string[] arguments)
+    {
+        var builder = WebApplication.CreateBuilder(arguments);
+        WebApplication host;
+        try
+        {
+            builder.Services.AddAtRestEncryptionMigration(builder.Configuration, builder.Environment);
+            host = builder.Build();
+        }
+        catch (Exception exception)
+        {
+            await Console.Error.WriteLineAsync($"Encryption not started: {exception.Message}");
+            return 1;
+        }
+
+        await using (host)
+        {
+            var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DatabaseMigrationCommand));
+            try
+            {
+                var report = await host.Services.EncryptExistingAsync();
+                logger.LogInformation(
+                    "Encrypted {Values} database values, {Documents} documents and {Recordings} recording files; "
+                    + "{Deferred} recording files left for a later run",
+                    report.Values, report.Documents, report.Recordings, report.Deferred);
+                // Not a failure: what is left is a take still being written, encrypted by a later run.
+                return report.Deferred == 0 ? 0 : EncryptExistingUnfinished;
+            }
+            catch (Exception exception)
+            {
+                logger.LogCritical(exception, "Encryption of existing data failed");
+                return 1;
+            }
+        }
+    }
+
     public static async Task<int> RunAsync(string[] arguments)
     {
         var seedDemo = arguments.Contains(SeedDemoArgument, StringComparer.Ordinal);

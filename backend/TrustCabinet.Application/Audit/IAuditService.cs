@@ -24,4 +24,11 @@ public interface IAuditService
         Guid? actorId,
         object? details = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Whether <paramref name="actorId"/> already has a <paramref name="action"/> row about <paramref name="objectId"/>
+    /// written within the last <paramref name="window"/>: for actions a screen asks for again and again, which are
+    /// recorded once per window rather than once per request.
+    /// </summary>
+    Task<bool> RecordedWithinAsync(string action, Guid objectId, Guid actorId, TimeSpan window, CancellationToken ct = default);
 }

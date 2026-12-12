@@ -98,7 +98,7 @@ public sealed class SpeechClipEndpointTests(RecordingFixture fixture) : IClassFi
         await using var db = fixture.Db();
         var row = await db.SpeechClips.SingleAsync(c => c.MeetingId == s.MeetingId);
         Assert.Equal([new(0, 1200, 6, -24.5), new(1300, 2400, 4, -25.0)], row.Segments);
-        Assert.Equal(Wav, await File.ReadAllBytesAsync(StoredFile(row.AudioPath)));
+        Assert.Equal(Wav, TestEncryption.ReadRecording(StoredFile(row.AudioPath)));
         Assert.Equal("audio/wav", row.AudioContentType);
         // Not a PCM WAV the server can read: heard, but drawn without a waveform.
         Assert.Null(row.Peaks);

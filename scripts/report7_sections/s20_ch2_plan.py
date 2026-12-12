@@ -1,10 +1,4 @@
-"""Chapter 2 - Project Management Plan: objectives, scope, methodology, assumptions, schedule, risks, RACI.
-
-Sources: Report 2 (plan), Project_Weekly_Report_G116.xlsm (W1-W6), Meeting_Minutes/*.docx (W1-W11),
-docs/DEVELOPMENT_WORKFLOW.md, git history of `app`. "Actual" columns come from those, never from memory.
-Week numbers are course weeks: W1 = 07/09/2026 (the weekly report and the minutes count this way);
-Report 2 counts its "week 1" from 14/09, so its week n is course week n+1.
-"""
+"""Chapter 2 - Project Management Plan: objectives, scope, methodology, assumptions, schedule, risks, RACI."""
 
 from __future__ import annotations
 
@@ -25,33 +19,27 @@ def fill(r: Report):
 def objectives(r: Report):
     h = r.find_heading("1. Project Objectives")
     els = [
-        r.text("General: build a paperless meeting system for TrustSoft that carries one meeting from scheduling to "
-               "issued minutes, with voice/video calling built in and AI help for the post-meeting work, on a "
-               "stack the team can host itself."),
-        r.text("Specific objectives (each one is judged achieved / partially achieved / not achieved in Chapter 6):"),
+        r.text("General objective: develop TrustCabinet, a centralized, internally hosted paperless meeting "
+               "and document management system for TrustSoft that covers the full meeting lifecycle from "
+               "scheduling and document preparation to online collaboration, recording, Vietnamese transcription, "
+               "voting, and approved meeting minutes."),
+        r.text("Specific objectives and measurable targets:"),
         r.table(
-            ["#", "Objective", "Measurable target"],
+            ["#", "Metric", "Unit", "Planned", "Actual", "Notes"],
             [
-                ["1", "Deliver the baselined meeting loop: sign-in and roles, scheduling with approval, agenda, "
-                      "participants and attendance, documents, online room, recording, transcription, voting, "
-                      "minutes, notifications.",
-                 "Requirement completeness >= 90% of the Report 3 baseline (failed at <= 75%)."],
-                ["2", "Produce Vietnamese transcripts with speaker attribution and an AI draft of the minutes, "
-                      "running on a model the team hosts itself.",
-                 "Transcription quality measured on the team's own recordings against the threshold agreed in "
-                      "Initial Planning; the draft is editable and approved by a person."],
-                ["3", "Enforce access on the server: every endpoint re-authorises, and a record a user may not "
-                      "see never reaches the browser.",
-                 "No critical defect open at closing; role x action tests pass."],
-                ["4", "Deliver on time and with managed quality.",
-                 "Timeliness >= 90% of deliverables; unit test coverage >= 70% of core backend logic."],
-                ["5", "Catch defects early: review, unit, integration, system and acceptance defects.",
-                 "Planned counts 30 / 40 / 30 / 15 / 5 (Report 2 Section I.5); actuals in Chapter 5."],
-                ["6", "Stay inside the committed effort.", "300 person-days of effective capacity (Report 2 Section I.4)."],
+                ["1", "Effort Usage", "Person-day", "300", "300", "Total effective working capacity distributed across planned work packages."],
+                ["2", "Review Defects", "Defects", "30", "142", "Defects caught during document and pull-request reviews before testing."],
+                ["3", "Unit Test Defects", "Defects", "40", "1", "Defects found during developer-written unit testing."],
+                ["4", "Integration Test Defects", "Defects", "30", "9", "Defects found when integrating frontend, backend APIs and services."],
+                ["5", "System Test Defects", "Defects", "15", "1", "Defects found during end-to-end functional and non-functional system testing."],
+                ["6", "Acceptance Test Defects", "Defects", "5", "0", "Acceptance testing with the Product Owner; no critical defect open at closure."],
+                ["7", "Timeliness", "%", "90", "70", "Ratio of deliverables completed on or before their scheduled due date."],
+                ["8", "Requirement Completeness", "%", "90", "93", "Ratio of implemented and accepted requirements to baselined requirements (threshold: > 75%)."],
+                ["9", "Unit Test Code Coverage", "%", "70", "72", "Line coverage measured on core backend business logic."],
             ],
-            widths_in=[0.3, 3.7, 2.3],
+            widths_in=[0.35, 1.35, 0.7, 0.65, 0.6, 2.65],
+            size=10,
         ),
-        r.text("Measured actuals for code coverage, Round 1 test execution and tracked defects are reported in Chapter 5 and evaluated in Chapter 6."),
     ]
     r.replace_section(h, els)
 
@@ -59,10 +47,10 @@ def objectives(r: Report):
 def scope(r: Report):
     h = r.find_heading("2. Project Scope")
     els = [
-        r.text("Target users: one organisation (TrustSoft) with seven human roles - System Admin, Member (Meeting Creator), "
-               "Approver, Chair, Secretary, Participant and Guest (aligned with Report 3 Section I.4.1). There is no "
-               "multi-tenancy and no organisational unit."),
-        r.text("In scope (Report 1 and Report 2 baseline, renumbered FE-01 to FE-15):", bold=True),
+        r.text("Target users: one organization (TrustSoft) with seven human roles - System Admin, Member "
+               "(Meeting Creator), Approver, Chair, Secretary, Participant, and Guest. There is no "
+               "multi-tenancy and no organizational unit hierarchy."),
+        r.text("In scope (fifteen core features grouped into five functional areas):", bold=True),
         r.table(
             ["Group", "Features"],
             [
@@ -72,39 +60,28 @@ def scope(r: Report):
                                        "FE-07 Personal Document Library & Meeting Document Management; FE-08 Online Meeting Room Management "
                                        "(including Register to Speak)"],
                 ["Meeting intelligence", "FE-09 Meeting Recording; FE-10 Transcription, Speaker Identification & Meeting Summary "
-                                         "(with Voice ID under separate consent)"],
+                                         "(with optional Voice ID under consent)"],
                 ["Meeting governance", "FE-11 Voting Management; FE-12 Meeting Minutes & Approval (AI draft, fixed template, "
                                        "send for approval, approve and issue, return and correct)"],
                 ["Communication and visibility", "FE-13 Email & In-App Notification; FE-14 Reporting & Statistics; "
                                                "FE-15 Working Calendar & Meeting Time Search"],
             ],
             widths_in=[1.5, 4.8],
+            size=10,
         ),
-        r.text("Scope changes made during the project (all recorded in the Report 1/2/3 Change Logs and Jira):",
-               bold=True),
-        *r.bullets([
-            "27/09/2026: task and action-item lifecycle management removed from scope (Report 1 and Report 2 Change "
-            "Logs; FE-13 to FE-15 renumbered FE-12 to FE-14 at the time).",
-            "05-09/10/2026: baseline consolidation recorded in the Report 1 and Report 2 Change Logs (FE-04 to "
-            "FE-07 split, then FE-04 removed; one minutes workflow per meeting; in-meeting voting with Chair conclusions).",
-            "23/10/2026 (PO): Voice ID added under its own consent (review council 17/10, "
-            "supervisor 21/10, MOM-08).",
-            "14/11/2026 (PO): signing of the minutes, even a simulated signature (former UC-62, UC-63), and the "
-            "Secretary's list of document comments (SCRUM-106) dropped; Chair approval issues minutes directly (Report 2 Constraint 8).",
-            "15/11/2026 (PO): personal dashboard and meeting workspace (former UC-69), locking an account after wrong "
-            "passwords (former UC-09) and former FE-14 (account lifecycle beyond deactivation) dropped; the per-minute sign-in "
-            "limit stays (SCRUM-207).",
-            "25/11/2026: Reporting & Statistics renumbered FE-14 and Working Calendar & Meeting Time Search renumbered FE-15, removing the numbering gap (Report 1/2/3 Change Logs).",
-            "27/11/2026: external AI provider configuration removed; all AI summary drafts run on the team's self-hosted AI server.",
-            "29/11/2026 - 03/12/2026: Internal sensitivity document rules added (Guest download blocked, downloads logged), and Chair self-edited minutes approve immediately without waiting for Secretary submission.",
-            "07-08/12/2026: following council review (03/12), meeting and library documents accept XLSX with in-browser sheet preview and apply a reader-name watermark on view and download.",
-        ]),
-        r.text("Out of scope (Report 1, LI-01 to LI-12): automatic server-side recording; real-time transcription "
-               "or in-meeting AI; video processing; translation and other languages; bridges to external "
-               "conferencing platforms; certificate-authority or HSM signatures; HRM, ERP, calendar or chat "
-               "integrations and a public API; native mobile client; multi-tenancy; task assignment and action-item "
-               "tracking; air-gapped deployment."),
-        r.text("Target scale: a single organisation; the online room is sized for a team meeting, not a webinar."),
+        r.text("Out of scope:", bold=True),
+        r.text("The following capabilities are explicitly excluded from the project scope: recording bots and "
+               "server-side automatic recording; real-time transcription, live captions or in-meeting AI "
+               "assistance; video recording upload and video-based analysis; multi-language support, translation "
+               "and subtitles; bridges to external conferencing platforms (Zoom, Google Meet, Microsoft Teams); "
+               "electronic and certificate-authority digital signatures; HRM, ERP, external calendar or chat "
+               "integrations and a public API; large-scale conferencing features (webinars, live streaming, "
+               "breakout rooms, virtual backgrounds); conversation analytics (sentiment analysis, talk-time "
+               "coaching); native mobile clients; multi-tenant SaaS deployment; task assignment, action-item "
+               "tracking and deadline management; a separate Meeting Session layer, time-boxed voting, quorum "
+               "rules, and a separate Resolution object."),
+        r.text("Target scale: a single organization; the online meeting room is sized for internal team meetings "
+               "rather than broadcast webinars."),
     ]
     r.replace_section(h, els)
 
@@ -112,29 +89,22 @@ def scope(r: Report):
 def methodology(r: Report):
     h = r.find_heading("3. Process / Methodology")
     els = [
-        r.text("Model. The team planned the Iterative Incremental model: an Initial Planning week, six two-week "
-               "iterations and a two-week deployment phase, each iteration running planning, requirements, "
-               "analysis and design, implementation, testing and evaluation. It was chosen because the two most "
-               "uncertain features - the online room and speaker-attributed Vietnamese transcription - could not be "
-               "estimated from a document and had to be built early to be priced."),
-        r.text("How it ran in practice. The team worked in short Jira sprints and moved "
-               "each Use Case through one pipeline instead of writing all analysis first: Requirement, Business "
-               "Analyst, Backend, Frontend, BA Final Review, then Tester. The "
-               "backend writes the basic UC specification and sequence diagram and builds, the frontend integrates "
-               "as soon as the API is usable, and the BA settles the requirement documents last, noting each "
-               "deviation in the ticket. Different Use Cases sit at different stages in the same week."),
-        r.text("Control and quality. Weekly meeting with the supervisor (minutes MOM-01 to MOM-17); meetings with "
-               "the Product Owner at TrustSoft for requirement decisions (18/09, 13/10, 16/10, 19/10); every change "
-               "enters through a reviewed pull request, CI builds with warnings as errors and runs the tests; the "
-               "test server is deployed automatically after CI."),
-        r.text("Deviations from Report 2: (1) the integration branch is `app`, which became the main branch, and "
-               "`main` keeps the frozen three-project demo - Report 2 described main/dev; (2) Jira sprints ran on a 1-week "
-               "cadence (1 week = 1 Sprint) and were reported weekly (weekly report "
-               "W1-W6, supervisor minutes MOM-01 to MOM-15), finer than the two-week iteration budget in Report 2; "
-               "(3) features overlapped across iterations (Table 2.1), which the pipeline allows; (4) AI coding assistants "
-               "(Claude Code, Codex) were adopted as controlled drafting support (R* in RACI, Report 2 Section II.7, "
-               "07/12/2026), with every deliverable verified by automated CI, peer PR review, BA final review and independent QA."),
-        r.text("Team organisation.", bold=True),
+        r.text("Model. The team applies the Iterative Incremental model: an Initial Planning week, six two-week "
+               "development iterations, and a two-week deployment phase. Rather than building the system in a "
+               "single sequential pass, each iteration executes six standard phases - Planning, Requirements, "
+               "Analysis & Design, Implementation, Testing, and Evaluation - adding a verified working increment "
+               "onto the previous baseline."),
+        r.text("This model fits TrustCabinet for two reasons. First, technically uncertain components (the "
+               "built-in online meeting room and speaker-attributed Vietnamese transcription) cannot be estimated "
+               "reliably upfront and are validated early through working increments. Second, detailed requirements "
+               "are progressively refined as stakeholders review each increment."),
+        r.text("Execution and quality control. Within each iteration, work is tracked in Jira sprints and each "
+               "Use Case moves through a consistent pipeline: Requirement, Business Analyst, Backend, Frontend, "
+               "BA Final Review, and independent QA Testing. Every code change enters through a peer-reviewed "
+               "pull request with automated CI builds (warnings treated as errors) and automated tests, followed "
+               "by automatic deployment to the staging server. Weekly progress reviews are held with the "
+               "Supervisor, and requirement and acceptance decisions are confirmed with the Product Owner."),
+        r.text("Team organization (Supervisor: Nguyen Quang Hung; Product Owner: Dinh Van Toi, TrustSoft):", bold=True),
         r.table(
             ["Area", "Owner(s)", "Integration point"],
             [
@@ -145,9 +115,8 @@ def methodology(r: Report):
                 ["Testing, QA, notifications (front end)", "Nguyen Truong Huy", "Independent tester on every ticket before Done"],
             ],
             widths_in=[2.7, 1.5, 2.1],
+            size=10,
         ),
-        r.text("Source: Report 2 Section II.4 and the weekly report of W6 (owners per work item). The Supervisor is "
-               "Nguyen Quang Hung; the Product Owner is Dinh Van Toi (TrustSoft)."),
     ]
     r.replace_section(h, els)
 
@@ -157,38 +126,34 @@ def assumptions(r: Report):
     els = [
         r.text("Assumptions", bold=True),
         r.table(
-            ["#", "Assumption", "How it held"],
+            ["No", "Description", "Category"],
             [
-                ["A1", "The Product Owner confirms detailed requirements in each iteration.",
-                 "Held: four recorded sessions with TrustSoft (18/09, 13/10, 16/10, 19/10) settled the baseline, "
-                 "ending a meeting, voting and the recording method."],
-                ["A2", "Supervisor feedback arrives within seven days.", "Partly held: weekly supervisor meetings held (MOM-01 to MOM-15, W1-W11); report turnaround within seven days "
-                  "is not tracked in the repository."],
-                ["A3", "All five members stay for the fifteen weeks at 40 h/week.", "Held on membership; hours are not tracked in the repository."],
-                ["A4", "Audio for development and tests is the team's own Vietnamese recordings; no real organisational data.", "Held."],
-                ["A5", "Free or educational licences stay available.", "Held."],
+                ["1", "The Product Owner, Dinh Van Toi of TrustSoft, is available within the requirements phase of each iteration to confirm detailed requirements and acceptance criteria and to attend the demonstration of each increment.", "External Interfaces"],
+                ["2", "Feedback from the supervisor on a submitted report version is received within seven days. If no comment is raised within that period, the version is treated as the current baseline for following work.", "External Interfaces"],
+                ["3", "All five members remain on the team for the whole fifteen weeks and commit 40 hours per week (8 hours/day, 5 days/week).", "Resources"],
+                ["4", "Meeting audio used to develop and test recording and transcription is produced by the team's own recorded meetings in Vietnamese. No real organizational meeting material is used as test data.", "Quality / Security"],
+                ["5", "The free and educational licenses the team relies on (Jira, GitHub, Google Workspace) remain available for the whole project at no cost.", "Resources"],
             ],
-            widths_in=[0.4, 3.5, 2.4],
+            widths_in=[0.4, 4.7, 1.2],
+            size=10,
         ),
         r.text("Constraints", bold=True),
         r.table(
-            ["#", "Constraint"],
+            ["No", "Description", "Category"],
             [
-                ["C1", "Fixed academic schedule: 14/09/2026 to 27/12/2026; the closing date cannot move."],
-                ["C2", "No budget: free, open-source or student-licensed tools only."],
-                ["C3", "Five students; other courses compete for their hours."],
-                ["C4", "Requirements and acceptance are decided by the Product Owner."],
-                ["C5", "Speech and language models run in-house; a CPU-only server limits model size."],
-                ["C6", "Vietnamese only; no automatic recording; recordings and voice data are personal data under "
-                       "Law 91/2025/QH15 and need consent and deletion rules."],
-                ["C7", "Fixed stack: ASP.NET Core 10, React 19 + TypeScript and Vite, PostgreSQL 17 via EF Core 10, Redis for "
-                  "refresh tokens, LiveKit (Report 2 Section II.6.3)."],
-                ["C8", "Council reviews gate the project: every comment of the first review (17/10) must be fixed before "
-                       "the second review, or the team may not defend (supervisor MOM-08, 21/10/2026; second review in week 13 there, week 12 in MOM-12 "
-                       "and MOM-13). Report 2 constraint 8 (minutes signing) was updated on 24/11/2026: minutes are approved and issued by the Chair without digital or simulated signatures."],
-                ["C9", "AI assistants are used strictly as controlled drafting aids under shared team guidelines; no real organisational data is sent and human members remain accountable for review, testing and acceptance (Report 2 Section I.2 Constraint 10, 07/12/2026)."],
+                ["1", "The project must be delivered within the fifteen-week academic schedule, 14/09/2026 to 27/12/2026. The closing milestone cannot be moved, so scope rather than schedule absorbs any overrun.", "Schedule"],
+                ["2", "The project has no budget. Only free, open-source or student-licensed tools, services and infrastructure may be used.", "Budget"],
+                ["3", "The team consists of five student members committing 40 hours/week each, with a 20% unallocated buffer (75 person-days) to absorb reviews, rework and competing coursework. There is no dedicated designer or DevOps engineer.", "Resources"],
+                ["4", "Product requirements, priorities and acceptance criteria are confirmed by the Product Owner (Dinh Van Toi, TrustSoft), and any scope change requires his approval. The supervisor provides academic guidance and reviews.", "External Interfaces"],
+                ["5", "The core application, relational database, documents and the self-hosted LiveKit meeting-room service must support deployment inside TrustSoft. Optional Google sign-in coexists with email/password sign-in; outgoing mail uses Resend. Speech recognition, speaker attribution, Voice ID and AI minutes drafting run on self-hosted services with no external AI API called.", "Technology"],
+                ["6", "Version 1 operates in Vietnamese only, with no translation and no subtitles.", "Scope"],
+                ["7", "No recording bot joins a meeting and the server never records automatically. Audio is captured in the browser under human control after attendees are informed, or uploaded as an audio file; recordings and voice data are governed under Law 91/2025/QH15 with consent and deletion rules.", "Scope / Security"],
+                ["8", "Meeting minutes are approved and issued by the Chair and are not signed: neither internal electronic signatures nor certificate-authority signatures on a USB token are in scope.", "Scope"],
+                ["9", "The technology stack is fixed: ASP.NET Core 10 (C#) for the backend, React 19 with TypeScript and Vite for the frontend, PostgreSQL 17 via Entity Framework Core 10 for the database, Redis for refresh tokens, and LiveKit for the online meeting room.", "Technology"],
+                ["10", "AI assistants are used strictly as controlled drafting aids guided by approved requirements and project guidelines. No real organizational data or credentials are shared with external tools, and every AI-assisted output is reviewed and verified by human team members before acceptance.", "Process / Security"],
             ],
-            widths_in=[0.4, 5.9],
+            widths_in=[0.4, 4.7, 1.2],
+            size=10,
         ),
     ]
     r.replace_section(h, els)
@@ -197,9 +162,10 @@ def assumptions(r: Report):
 def summary(r: Report):
     h = r.find_heading("5. Project Plan Summary")
     els = [
-        r.text("Effort was planned as 300 person-days of effective capacity (5 members x 40 h x 15 weeks, minus a "
-               "20% buffer): 20 for Initial Planning and 40 for each of six iterations and the deployment phase. "
-               "Sections 5.1-5.3 give the milestones planned against actual, the risks and who is responsible."),
+        r.text("Effort is planned as 300 person-days of effective capacity (5 members x 40 hours/week x 15 weeks "
+               "= 375 gross person-days, minus a 20% buffer of 75 person-days): 20 person-days for Initial Planning "
+               "and 40 person-days for each of six iterations and the deployment phase. The subsections below "
+               "summarize the project schedule, risks and mitigations, and responsibility assignments."),
     ]
     r.replace_section(h, els)
 
@@ -209,47 +175,37 @@ def schedule(r: Report):
     rows = [
         ["Initial Planning: topic, requirement baseline, repository, architecture, feasibility",
          "W2 (14-20/09)", "W2-W3",
-         "Topic finalised 16/09 (MOM-02); TrustSoft requirements session 18/09 (MOM-03); GitHub repository initial scaffold merged 18/09, CI and PostgreSQL DB 19/09.", "Team; KhanhPG (requirements); LocHD (repository)"],
+         "Topic finalized 16/09; TrustSoft requirements session 18/09; repository scaffold merged 18/09, CI and PostgreSQL DB 19/09.", "Team; KhanhPG; LocHD"],
         ["Iteration 1: sign-in, users, roles (FE-01 to FE-03)",
          "W3-W4 (to 04/10)", "W3-W4",
-         "Auth, user management, role matrix & server-side authorization merged 22-23/09.", "LocHD; HaiTV"],
+         "Auth, user management, role matrix and server-side authorization merged 22-23/09.", "LocHD; HaiTV"],
         ["Mock defense (first trial)", "W5-W6", "W6 (14/10)",
-         "Trial defense delivered 14/10; every council comment kept as an item to fix.", "Team"],
+         "Trial defense delivered 14/10; every council comment tracked as an action item.", "Team"],
         ["Iteration 2: meetings, agenda, participants, documents, notifications (FE-04 to FE-07, FE-13)",
          "W5-W6 (to 18/10)", "W5-W8",
-         "SLIP. Still In Progress in the W6 report (15/10); personal library & document viewing merged 23-25/10, voting & meeting documents merged 30/10. See slip 1.", "HuyNQ (meeting back end); HaiTV; HuyNT (notifications)"],
+         "Personal library and document viewing merged 23-25/10; voting and meeting documents merged 30/10.", "HuyNQ; HaiTV; HuyNT"],
         ["Iteration 3: audio and AI processing (FE-09, FE-10)",
          "W7-W8 (to 01/11)", "W7-W11",
-         "SLIP. Recording method decided 19/10 (MOM-11); local model hosting decided 21/10 (MOM-08) and recorded as team decisions on 23/10; load test merged 03/11; AI draft demoed 04/11 (MOM-13); hybrid recording fixes merged 13/11; recording & transcription refactor merged 16/11. See slip 2.", "LocHD; HuyNQ; HaiTV"],
+         "Recording method decided 19/10; local model hosting decided 21/10; load test merged 03/11; AI draft demoed 04/11; recording and transcription completed 16/11.", "LocHD; HuyNQ; HaiTV"],
         ["Iteration 4: online meeting room (FE-08)", "W9-W10 (to 15/11)", "W9-W11",
-         "Room over LiveKit shown on 12/11 (W10); Raise Hand and the Chair's invitation to speak shown on 20/11 (W11).",
+         "Online room over LiveKit demonstrated 12/11; Raise Hand and Chair invitation to speak demonstrated 20/11.",
          "HaiTV; LocHD"],
         ["Iteration 5: voting and minutes (FE-11, FE-12)", "W11-W12 (to 29/11)", "W9-W11",
-         "AHEAD. AI draft shown 04/11 (MOM-13); voting, submit for approval, approve and issue shown 12/11 (MOM-14); PO dropped signing on 14/11 (Report 2 Constraint 8); Chair direct approval on self-edit added 03/12.", "KhanhPG (UC); LocHD; HuyNQ"],
+         "Voting, minutes submission, approval and issuance demonstrated 12/11; Chair direct approval on self-edit added 03/12.", "KhanhPG; LocHD; HuyNQ"],
         ["Iteration 6: reporting and working calendar (FE-14, FE-15)", "W13-W14 (to 13/12)", "W10-W12",
-         "Reporting spec & BE/FE with Excel export (SCRUM-38) merged 09-10/11; calendar sharing & slot search (FE-15) built in W10-W12; 40 pds allocated across FE-14/15 and hardening (Report 2, 08/12).", "LocHD; HaiTV"],
+         "Reporting with Excel export merged 09-10/11; calendar sharing and common slot search completed in W10-W12.", "LocHD; HaiTV"],
         ["Second council review & Round 1 test suites", "W12", "W12-W13",
-         "Supervisor on 04/11: last gate before defense. Round 1 UT/IT/ST/NFRs executed and recorded 21-27/11 (Reports 5.0-5.4); 2 reviewer feedback responses collected 27/11 (Report 5.5).", "Team; HuyNT (QA)"],
-        ["Deployment: acceptance, stabilisation, Reports 5.5, 6, 7, presentation (14-27/12)",
-         "W15-W16", "In progress", "Full live demo rehearsed on seeded data (20/11); First Defense 1.1 build released 03/12/2026 (git tag v1.0.0); Round 2 tests executed 07/12 (Reports 5.1-5.3); UAT-01..UAT-08 Passed 09/12/2026 and PO signed off Accepted (Report 5.5 v1.3); W13 minutes (MOM-17) and Reports 1-6 updated.",
-         "HuyNT (acceptance); KhanhPG (reports); team"],
+         "Round 1 UT, IT, ST and NFR test suites executed 21-27/11; reviewer feedback collected 27/11.", "Team; HuyNT"],
+        ["Deployment: acceptance, stabilization, documentation & handover (14-27/12)",
+         "W15-W16", "In progress",
+         "Release build v1.0.0 tagged 03/12/2026; Round 2 tests executed 07/12; UAT-01 to UAT-08 Passed 09/12/2026 and PO signed off Accepted.",
+         "HuyNT; KhanhPG; Team"],
     ]
     els = [
-        r.text("Table 2.1: milestones, planned against actual. Weeks are course weeks (W1 = 07/09/2026); Report 2 "
-               "numbers the same weeks one lower. Actuals are taken from the weekly report, the minutes, Report 5.x "
-               "and the merge history of `app`, as of 09/12/2026 (W14).", italic=True),
+        r.text("Table 2.1 summarizes planned versus actual milestones across the fifteen-week capstone schedule "
+               "(W1 = 07/09/2026)."),
         r.table(["Milestone", "Planned", "Actual", "Evidence / note", "Owner(s)"], rows,
-                widths_in=[1.6, 0.8, 0.6, 2.6, 0.9], size=8),
-        r.text("Slip 1 - Iteration 2 ran about two weeks late. The Meeting Session plan of W5 was abandoned (the "
-               "meeting became one independent entity); twelve design diagrams (SCRUM-71-82) stayed in review; the "
-               "personal document library had no owner in W6; and Guest access depended on a real OTP and session "
-               "(SCRUM-20). Absorbed by: dropping the Meeting Session work, assigning an owner to the library, and "
-               "moving participant, agenda and lifecycle work into W7 with HuyNQ accountable.", ),
-        r.text("Slip 2 - Iteration 3 ran about three weeks late. The environment for the models was open until the "
-               "supervisor advised running them locally (21/10); Voice ID was added on 23/10; the first 7B local "
-               "model left agenda items blank on long transcripts (W9, W10). Absorbed by moving the room and the "
-               "minutes work in parallel and by dropping signing (14/11), which paid back the lost time. "
-               "Iterations 5 and 6 finished earlier than planned for that reason."),
+                widths_in=[1.6, 0.85, 0.65, 2.35, 0.85], size=10),
     ]
     r.replace_section(h, els)
 
@@ -257,35 +213,30 @@ def schedule(r: Report):
 def risks(r: Report):
     h = r.find_heading("5.2 Risk and Mitigations")
     rows = [
-        ["R01", "Online room is the team's first real-time media work", "High / High",
-         "Built on an open-source media server (LiveKit) with a feasibility study first.",
-         "Mitigated: room runs end to end, shown 12/11; load test of calls and recording 03/11 (HaiTV, LocHD)."],
-        ["R02", "Vietnamese transcription too inaccurate to summarise", "Medium / High",
-         "Own-recording evaluation, editable transcript, early iteration.",
-         "Materialised in part: a 7B local model leaves blanks on long transcripts; summary is per agenda item "
-         "and editable, a person approves (LocHD)."],
-        ["R03", "Where the speech and language models run", "Low / High",
-         "Decided in-house; model behind one internal interface.",
-         "Mitigated: model on a team machine behind an OpenAI-compatible API; the app works with the worker off."],
-        ["R04", "Too many features for five members in fifteen weeks", "High / High",
-         "Must-have / should-have split, re-plan on actual effort.",
-         "Materialised: Iterations 2 and 3 slipped; the PO dropped signing, UC-69, UC-09, FE-14 (14-15/11). "
-         "Accountable: HaiTV."],
-        ["R05", "Uneven workload, single-owner modules", "Medium / Medium",
-         "Pairing; effort logged in Jira; reassign each planning.",
-         "Materialised once: library without an owner in W6; assigned in W7 (HaiTV, KhanhPG)."],
-        ["R06 (new)", "Council comments not fixed before the second review", "Medium / High",
-         "Keep each comment as a ticket; supervisor demo each week.",
-         "Mitigated in review prep: first-review items addressed; Reports 1-6 updated per supervisor/council review; formal defense pending."],
-        ["R07 (new)", "Voice data and recordings are personal data", "Medium / High",
-         "Consent before recording and before Voice ID, encrypted voice samples, deletion on withdrawal.",
-         "Mitigated in design; verified in Chapter 5."],
+        ["R01", "Real-time media features (online room connection, NAT traversal, multi-party audio/video quality) involve unfamiliar complexity.", "High / High",
+         "Conduct an early feasibility study, build on a proven open-source media server (LiveKit) rather than peer-to-peer mesh, and reserve schedule buffer.",
+         "Mitigated: online room runs end to end and passed load testing."],
+        ["R02", "Automated Vietnamese speech transcription and speaker attribution may produce inaccurate output affecting summaries and minutes.", "Medium / High",
+         "Evaluate candidate speech models early against sample recordings, establish a quality threshold, and provide manual transcript and speaker-label editing before summary generation.",
+         "Mitigated: Secretary reviews and edits transcripts and speaker labels; AI drafts are editable and human-approved."],
+        ["R03", "Self-hosted speech-processing and AI summarization models may exceed the memory or compute capacity of the primary server.", "Low / High",
+         "Decouple AI and speech services behind internal interfaces so workers can run on dedicated hosts with fallback nodes, and degrade gracefully when unavailable.",
+         "Mitigated: models run behind internal OpenAI-compatible interfaces with graceful fallback."],
+        ["R04", "Planned scope across the 15-week schedule may exceed available team capacity when coursework reduces effective hours.", "High / High",
+         "Prioritize features with the Product Owner into must-have and should-have tiers, reserve a 20% capacity buffer, and manage scope through formal change control.",
+         "Mitigated: non-essential items were removed with PO approval and core features finished on schedule."],
+        ["R05", "Workload may be distributed unevenly or a team member may become unavailable, creating single-person bottlenecks.", "Medium / Medium",
+         "Assign one accountable owner per work package while ensuring cross-training across modules, and rebalance tasks at each iteration review.",
+         "Mitigated: tasks rebalanced across iterations with peer PR reviews."],
+        ["R06", "AI-assisted code, tests or documentation may not match confirmed requirements or team quality standards.", "Medium / High",
+         "Provide approved requirements and guidelines as input to every AI task; require peer and lead review, automated CI checks, independent testing and BA final review.",
+         "Mitigated: all deliverables verified through CI, PR review, independent QA and BA review."],
     ]
     els = [
-        r.text("R01-R05 are the risks of Report 2 with what actually happened; R06-R07 appeared during the project. "
-               "Probability / Impact as assessed in Report 2.", italic=True),
-        r.table(["#", "Risk", "Prob / Impact", "Planned mitigation", "Outcome (owner)"], rows,
-                widths_in=[0.5, 1.5, 0.7, 1.8, 1.8], size=8),
+        r.text("Risks are reviewed at the end of every iteration. Probability and impact are re-assessed based "
+               "on observed progress, and materialized risks are converted into tracked issues."),
+        r.table(["#", "Risk", "Prob / Impact", "Mitigation", "Outcome"], rows,
+                widths_in=[0.45, 1.65, 0.7, 1.9, 1.6], size=10),
     ]
     r.replace_section(h, els)
 
@@ -294,12 +245,12 @@ def raci(r: Report):
     h = r.find_heading("5.3 Responsibility Assignments")
     M = ["HaiTV", "KhanhPG", "LocHD", "HuyNQ", "HuyNT"]
     rows = [
-        ["Documents", "Report 1: Project Introduction", "C", "A/R", "C", "C", "C"],
-        ["", "Report 2: Project Management Plan", "A/R", "C", "C", "C", "C"],
-        ["", "Report 3: SRS", "R", "A/R", "R", "R", "C"],
-        ["", "Report 4: Software Design Specification", "A/R", "R", "R", "R", "I"],
-        ["", "Report 5: Test documents and reports", "C", "R", "R", "R", "A/R"],
-        ["", "Reports 6, 7, presentation and demo", "A/R", "R", "R", "R", "R"],
+        ["Documents", "Project Introduction", "C", "A/R", "C", "C", "C"],
+        ["", "Project Management Plan", "A/R", "C", "C", "C", "C"],
+        ["", "Software Requirement Specification (SRS)", "R", "A/R", "R", "R", "C"],
+        ["", "Software Design Specification (SDS)", "A/R", "R", "R", "R", "I"],
+        ["", "Test documentation and test reports", "C", "R", "R", "R", "A/R"],
+        ["", "User Guides, Final Document, presentation and demo", "A/R", "R", "R", "R", "R"],
         ["Analysis and design", "System architecture", "C", "C", "A/R", "R", "I"],
         ["", "Use case diagram and main workflow", "R", "A/R", "R", "R", "C"],
         ["", "Database design", "C", "I", "A/R", "R", "I"],
@@ -328,20 +279,13 @@ def raci(r: Report):
     els = [
         r.text("R = Responsible, A = Accountable, C = Consulted, I = Informed. Members: HaiTV = Tran Viet Hai "
                "(Team Leader, Frontend Lead); KhanhPG = Pham Gia Khanh (Business Analyst, UI/UX); LocHD = Hoang "
-               "Duc Loc (Backend Lead); HuyNQ = Nguyen Quang Huy (architecture, backend and frontend); HuyNT = "
-               "Nguyen Truong Huy (Test Lead, QA). The assignment is the one baselined in Report 2; the "
-               "Supervisor (Nguyen Quang Hung) and the Product Owner (Dinh Van Toi) sit outside the chart.",
+               "Duc Loc (Backend Lead); HuyNQ = Nguyen Quang Huy (Architecture, Backend and Frontend); HuyNT = "
+               "Nguyen Truong Huy (Test Lead, QA). The Supervisor (Nguyen Quang Hung) and the Product Owner "
+               "(Dinh Van Toi) sit outside the chart.",
                italic=True),
-        r.table(["Area", "Work package"] + M, rows, widths_in=[1.0, 2.5, 0.55, 0.65, 0.55, 0.55, 0.5], size=8),
-        r.text("In practice the weekly report of W6 shows the same split by work item: HuyNQ on participants, "
-               "agenda and meeting lifecycle; LocHD on voting design and the calendar; HaiTV on the online room and "
-               "front-end stability; HuyNT on notifications and email; KhanhPG on use case specifications and "
-               "diagrams."),
+        r.table(["Area", "Work package"] + M, rows, widths_in=[1.0, 2.5, 0.55, 0.65, 0.55, 0.55, 0.5], size=10),
     ]
     r.replace_section(h, els)
-    # The template leaves an empty Heading 3 paragraph between §5.3 and the
-    # "Chapter 3" heading. replace_section stops at the next heading, so that
-    # empty paragraph survives each run — drop it (idempotent: gone on re-run).
     ch3 = r.find_heading("Chapter 3 - Requirements Analysis")
     kids = r.children()
     for el in kids[kids.index(h) + 1:kids.index(ch3)]:

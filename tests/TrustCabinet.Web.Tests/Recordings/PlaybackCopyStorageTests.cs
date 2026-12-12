@@ -12,7 +12,7 @@ public sealed class PlaybackCopyStorageTests : IDisposable
 
     public PlaybackCopyStorageTests()
     {
-        _storage = new LocalRecordingStorage(Options.Create(new RecordingOptions { StorageRoot = _root }));
+        _storage = new LocalRecordingStorage(Options.Create(new RecordingOptions { StorageRoot = _root }), TestEncryption.Keys);
     }
 
     public void Dispose()
