@@ -73,7 +73,7 @@ def fill_ch5(r: Report):
                  "SeaweedFS, Caddy); app runs as Staging, migrates as a deploy step after a pg_dump backup; "
                  "served at app.trustcabinet.workspace-hub.space."],
                 ["Software stack", "Backend ASP.NET Core 10 (.NET SDK pinned by global.json 10.0.401), frontend React 19 + "
-                 "Vite + TypeScript, PostgreSQL 17 + Redis 8 via EF Core code-first (66 migrations), SeaweedFS S3 store, "
+                 "Vite + TypeScript, PostgreSQL 17 + Redis 8 via EF Core code-first (67 migrations), SeaweedFS S3 store, "
                  "self-hosted CPU speech worker (sherpa-onnx & pyannote), team-machine AI model over Tailscale."],
                 ["Test clients", "Chrome/Edge on the test build (UI); Postman / curl / TestServer (API); xUnit + "
                  "Microsoft.AspNetCore.Mvc.Testing in CI with real PostgreSQL/Redis services; Playwright QA runner."],
@@ -202,7 +202,7 @@ def fill_ch5(r: Report):
             ["Item", "File", "Description"],
             [
                 ["Schema (code-first)", "backend/TrustCabinet.Infrastructure/Migrations/",
-                 "66 EF Core migrations from 20260919150718_InitialCreate to 20261203070213_MinutesLastEditor, "
+                 "67 EF Core migrations from 20260919150718_InitialCreate to 20261211153030_EncryptMeetingDataAtRest, "
                  "with TrustCabinetDbContextModelSnapshot.cs. PostgreSQL; applied by dotnet TrustCabinet.Web.dll --migrate."],
                 ["Entity configuration", "backend/TrustCabinet.Infrastructure/Configurations/",
                  "One IEntityTypeConfiguration per entity matching the database design."],
@@ -220,7 +220,7 @@ def fill_ch5(r: Report):
             [
                 ["Project Introduction", "Report_1_Project_Introduction.docx", "Context, problem, solution, feature list FE-01..FE-15."],
                 ["Project Planning", "Report_2_Project_Management_Plan.docx", "Iterative incremental plan, schedule, risks, RACI (with AI role), objective metrics."],
-                ["Software Requirement Specification", "Report_3_Software_Requirement_Specification.docx", "83 use cases, 157 consolidated business rules, 450 system messages, 66 screens."],
+                ["Software Requirement Specification", "Report_3_Software_Requirement_Specification.docx", "83 use cases, 157 consolidated business rules, 451 system messages, 66 screens."],
                 ["Software Design Specification", "Report-4_Software Design Specification.docx", "Architecture, database, class and 136+ sequence diagrams."],
                 ["Test documentation", "Report5.0_Test_Documentation.docx", "Test plan and 6 test workbooks."],
                 ["Software User Guides", "Report-6_Software User Guides.docx", "Installation and use per role with annotated screenshots."],
@@ -313,7 +313,7 @@ def fill_ch6(r: Report):
                  "Speech and AI benchmarks verified; word-level pyannote diarization integrated."],
             ],
             widths_in=[1.8, 0.9, 1.4, 2.2], size=9.5),
-        r.text("The delivered system is packaged with 66 EF Core database migrations, automated CI/CD pipelines, "
+        r.text("The delivered system is packaged with 67 EF Core database migrations, automated CI/CD pipelines, "
                "and a staging environment deployed automatically with pre-migration database backups."),
     ])
 

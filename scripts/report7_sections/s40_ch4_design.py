@@ -193,8 +193,8 @@ def fill_database(r: Report):
                  "Append-only lifecycle evidence: MeetingId, Action, FromStatus/ToStatus, ActorId (null = system), "
                  "Reason (required on reject/cancel), OccurredAt. Never updated or deleted."),
                 ("meeting_participants, meeting_guest_invitations (+ guest_sessions)",
-                 "Two rosters. Participants: MeetingId, UserId, MeetingRole (Chair/Secretary/Member), "
-                 "InvitationResponse vs Attendance (separate questions), AssignmentStatus Current/Removed with "
+                 "Two rosters. Participants: MeetingId, UserId, Role (Chair/Secretary/Member), "
+                 "Response vs Attendance (separate questions), AssignmentStatus Current/Removed with "
                  "RemovedAt/By (history kept); filtered unique index keeps one Chair per meeting. Guests have no "
                  "User/role: InvitedName, Email, SensitivityAtInvitation, Response, RevokedAt/By, self-declared "
                  "name/job title. A verified guest holds one GuestSession row (12 h, per device, revoked on "
@@ -218,17 +218,18 @@ def fill_database(r: Report):
                  "One vote per meeting, open only while InProgress. Session: Title, IsAnonymous, "
                  "EligibleRoles (Chair/Secretary/Member/Guest), Status (Draft/Open/Closed), OpenedAt/ClosedAt, "
                  "EligibleCount frozen at open, Conclusion (Passed/NotPassed/Deferred) + ConcludedBy/At. Option: "
-                 "Position, Label, BallotCount tally. Filtered unique index allows one Open vote per meeting. "
+                 "Position, Label, BallotCount tally (stored encrypted, like Conclusion and its note). Filtered unique index allows one Open vote per meeting. "
                  "Eligible voters and attached documents are frozen when the vote opens."),
                 ("vote_receipts, vote_choices (+ document_read_confirmations)",
                  "Ballots. Receipt: exactly one of VoterId/GuestInvitationId, unique per session (one person, one "
                  "vote, enforced by the database). Choice rows exist only for public ballots; secret ballots live "
-                 "only in VotingOption.BallotCount, so no row links voter to choice. Read confirmations (UC-74) bind "
+                 "only in VotingOption.BallotCount, so no row links voter to choice. The chosen "
+                 "option is stored encrypted and bound to the vote and the voter, so it is not a foreign key. Read confirmations (UC-74) bind "
                  "a reader to a meeting document, independent of any vote."),
                 ("recordings",
                  "Secretary-uploaded audio: MeetingId, UploadedById, Source (BrowserCapture/Upload/CallRoom/Combined), "
                  "Status, StoragePath on a server volume, DurationMs, ConsentObtainedAt + ConsentPurpose (required "
-                 "before recording), RetainUntil/DeletedAt for the retention purge. Personal data: erased after retention."),
+                 "before recording), RetainUntil/DeletedAt for the retention purge. Audio files are encrypted. Personal data: erased after retention."),
                 ("transcripts, transcript_segments, transcript_speakers (+ speech_clips)",
                  "Transcript: one per recording (RecordingId unique), Status, Provider, Language, ProgressPercent, "
                  "ErrorMessage. Segment: Position, StartMs/EndMs, Text, WordStartsMs/WordConfidence arrays (per-word "
@@ -237,7 +238,7 @@ def fill_database(r: Report):
                  "suggestion (SuggestedUserId + score) apart from assignment (AssignedUserId or AssignedGuestId). "
                  "SpeechClip: one spoken sentence with its audio for replay, exactly one of SpeakerId/GuestInvitationId."),
                 ("meeting_minutes",
-                 "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML), Status "
+                 "One revision per row: MeetingId, RevisionNumber, Content (allow-listed HTML, stored encrypted), Status "
                  "(Draft/WaitingApproval/Rejected/Issued/Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, IssuedAt, "
                  "RejectionReason (max 2,000), ReturnedBy/At, SupersedesId (correction points at the replaced "
                  "revision), BuiltFromDraftAt. Issued text is immutable; a correction is a new revision; Chair self-edits "
@@ -245,13 +246,13 @@ def fill_database(r: Report):
                 ("meeting_summaries",
                  "AI draft loop. MeetingSummary: one row per meeting doubling as the job queue "
                  "(RequestedBy/At, Status Queued/Running/Ready/Failed, ErrorMessage, GeneratedAt), Content (JSON of "
-                 "the three fixed sections), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's "
+                 "the three fixed sections, stored encrypted), review fields (ReviewedBy/At, EditedBy/At). Runs solely on the team's "
                  "self-hosted AI server."),
                 ("notifications, email_messages",
                  "Notifications: UserId (exactly one owner), MeetingId (nullable context), TargetType/TargetId "
                  "(API builds the action URL; routes are not stored), ReadAt (null = unread), DeduplicationKey "
                  "(unique, e.g. meeting-starting-soon), PushedAt (worker push state). EmailMessage: outbox with "
-                 "DeduplicationKey per send event, Status/RetryCount, provider message id and webhook delivery "
+                 "DeduplicationKey per send event, Status/AttemptCount, provider message id and webhook delivery "
                  "state; sending never blocks a request."),
                 ("audit_log_entries (+ call_sessions, call_participants, calendar_shares)",
                  "AuditLogEntry: append-only business evidence (ActorId nullable, Action, ObjectType/ObjectId, "
@@ -409,13 +410,16 @@ def fill_nfr(r: Report):
                 ("Row-level access", "List endpoints filter rows on the server by participation, sensitivity and meeting role "
                  "(MeetingAudience, read policies); a record the caller may not see never reaches the browser. Documents follow "
                  "the right to view the meeting; Internal sensitivity blocks Guest downloads and Secret blocks all downloads. "
-                 "Meeting document previews carry a reader-name overlay and downloaded copies embed the reader's name and timestamp watermark."),
+                 "Every document is shown with the reader's name, email and time; a download, and the copy sent for viewing a Secret "
+                 "document, carries them in the file itself."),
                 ("403 or 404", "401 when not signed in; 403 for a missing capability on a fixed endpoint; 404 for one specific "
                  "resource the caller may not read, so its existence is not confirmed; a restricted UI route renders the same "
                  "404 as an unknown URL."),
                 ("UI is not the boundary", "RequireCapability and sidebar filtering in the SPA only decide what to render; "
                  "every endpoint authorises again."),
-                ("Audit", "Business actions are written to the append-only audit log with the caller's IP address."),
+                ("Audit", "Business actions are written to the append-only audit log with the caller's IP address. In a Secret meeting, "
+                 "viewing a document and playing a room recording are recorded before any content is sent; if the entry cannot be "
+                 "saved, nothing is sent (BR-010)."),
             ],
             [1.5, 4.8]),
         H("4.1.3 Data Protection", 4),
@@ -431,8 +435,17 @@ def fill_nfr(r: Report):
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
                  "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account ends "
                  "Voice ID. Recordings and speech clips are erased after the retention period.", "-"),
-                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX).", "Streamed through the API after the access check; Secret documents are view-only, Internal downloads are audited, and meeting document views/downloads carry a reader watermark."),
-                ("Media", "Recordings and lightweight MP3 playback copies on a server volume.", "WebRTC (DTLS-SRTP) between browser and LiveKit."),
+                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX). "
+                 "Encrypted with AES-256-GCM before they are written to the store.", "Streamed through the API after the access check. "
+                 "Secret documents are view-only and sent as a watermarked copy; Internal downloads are audited."),
+                ("Recordings", "Audio and lightweight MP3 playback copies on a server volume, encrypted with AES-256-CTR, which allows "
+                 "seeking. Transcripts are not encrypted, because they are searched and corrected sentence by sentence.",
+                 "WebRTC (DTLS-SRTP) between browser and LiveKit; playback through a signed link valid for 5 minutes."),
+                ("Minutes, AI drafts, vote results", "Text of the minutes and the AI draft, vote conclusions, ballot counters and the "
+                 "choices of public votes are encrypted in their columns with AES-256-GCM; each value is bound to its place, so it "
+                 "cannot be copied elsewhere.", "HTTPS, after the access check."),
+                ("Encryption key", "One 32-byte key (ENCRYPTION_KEY) in the server environment; the application does not start "
+                 "without it. A copy is kept apart from the backups: data encrypted with a lost key cannot be recovered.", "-"),
             ],
             [1.4, 3.1, 1.8]),
         H("4.1.4 Input Validation Strategy", 4),

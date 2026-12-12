@@ -30,7 +30,7 @@ Quy ước riêng của nhóm này:
 - `:Playback Link Signer` gộp `IRecordingPlaybackSigner` (bản ghi) và `ISpeechClipAudioSigner` (một câu); trình duyệt
   phát âm thanh qua link ký có hạn, nên sơ đồ vẽ bước tải âm thanh từ `:Recording Storage`.
 - Người dùng không thuộc thành phần hiện tại nhận câu trả lời "không tìm thấy" (không có mã MSG), như UC-43 EX-4;
-  đặc tả ghi nhánh này ở UC-51a EX-3 và UC-51b EX-2; ở các UC khác sơ đồ vẽ nhánh này không có số EX.
+  đặc tả ghi nhánh này ở UC-51a EX-1 và UC-51b EX-1; ở các UC khác sơ đồ vẽ nhánh này không có số EX.
 - **Guest** không ghi được theo micro và không mở được bản ghi (BR-111, BR-112, D6 — NEEDS REVIEW PO): mọi route chặn bằng
   tài khoản nội bộ đang hoạt động.
 - **UC-52a có hai request của actor** (bật mic phòng, rồi tắt mic phòng), ngoại lệ của quy ước "một request Actor" như UC-04:
@@ -51,6 +51,7 @@ Quy ước riêng của nhóm này:
 
 ## Cập nhật theo kiến trúc
 
+- **12/12/2026 — UC-51b (SCRUM-290):** nghe bản ghi phòng của cuộc họp Mật ghi một dòng nhật ký trước khi ký link, không ghi lặp trong thời hạn một link (5 phút); không ghi được thì không có link (EX-2, `MSG297`). Nghe lại một câu nói không ghi.
 - **09/12/2026 — UC-51b:** bản ghi WAV phát từ bản nghe MP3 nhẹ làm sẵn ([ADR-0094](../../05-decisions/0094-ban-nghe-nhe-cho-ban-ghi-wav.md)): thêm lifeline `:Playback Copies` — `Ready` thì link trỏ tới bản nhẹ, `Preparing` thì phát từ tệp gốc và xếp bản nhẹ cho `PlaybackCopyWorker`.
 
 - **17/11/2026 — CA-19 (SCRUM-184):** service không còn gọi thẳng `:Database` (backend bốn project, [ADR-0064](../../05-decisions/0064-backend-bon-project-clean-architecture.md)); chèn lifeline `:Audit Log Repository` giữa `:Audit Service` và `:Database` ở UC-51c. Message tới `:Database` giữ nguyên nội dung; luồng, nhánh `MSG`/`BR` và actor không đổi.

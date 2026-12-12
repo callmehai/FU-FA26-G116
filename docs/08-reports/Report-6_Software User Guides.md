@@ -19,6 +19,7 @@ Report 6 – Software User Guides
 | 07/12/2026 | M | LocHD | [SCRUM-285] Meeting documents can also be uploaded as XLSX. |
 | 07/12/2026 | M | LocHD | [SCRUM-286] Documents show the reader's name, email and time as a watermark. |
 | 11/12/2026 | M | KhanhPG | Synchronized document styles (Times New Roman, headings, table font sizes, margins) with Reports 1–4 and removed internal section and document cross-references. |
+| 12/12/2026 | A, M | LocHD | ENCRYPTION_KEY added to the server setup; playing a room recording of a Secret meeting is also written to the audit log (SCRUM-290, SCRUM-291, SCRUM-292). |
 
 *A - Added M - Modified D - Deleted
 
@@ -194,10 +195,10 @@ Configure a read-only deploy key on the GitHub repository for the server, then c
 
 Step 4: Configure and start
 
-| cat > deploy/.env <<EOF<br>SITE_ADDRESS=<your domain><br>POSTGRES_PASSWORD=$(openssl rand -hex 24)<br>SIGNING_KEY=$(openssl rand -hex 32)<br>LIVEKIT_API_SECRET=$(openssl rand -hex 32)<br>EOF<br>chmod 600 deploy/.env<br>docker compose -f deploy/docker-compose.yml build app<br>docker compose -f deploy/docker-compose.yml run --rm -T app --migrate --seed-demo<br>docker compose -f deploy/docker-compose.yml up -d |
+| cat > deploy/.env <<EOF<br>SITE_ADDRESS=<your domain><br>POSTGRES_PASSWORD=$(openssl rand -hex 24)<br>SIGNING_KEY=$(openssl rand -hex 32)<br>ENCRYPTION_KEY=$(openssl rand -base64 32)<br>LIVEKIT_API_SECRET=$(openssl rand -hex 32)<br>EOF<br>chmod 600 deploy/.env<br>docker compose -f deploy/docker-compose.yml build app<br>docker compose -f deploy/docker-compose.yml run --rm -T app --migrate --seed-demo<br>docker compose -f deploy/docker-compose.yml up -d |
 | --- |
 
-Generate POSTGRES_PASSWORD and SIGNING_KEY once and never change them: a new database password locks the application out of its own database, and a new signing key signs everybody out and breaks every guest invitation link already sent. --seed-demo creates the sample accounts; leave it out on a production server and create the first administrator account instead.
+Generate POSTGRES_PASSWORD, SIGNING_KEY and ENCRYPTION_KEY once and never change them: a new database password locks the application out of its own database, a new signing key signs everybody out and breaks every guest invitation link already sent, and a new encryption key makes every stored document, recording, set of minutes and vote result unreadable. Keep a copy of ENCRYPTION_KEY in a password manager, apart from the backups: data encrypted with a lost key cannot be recovered, and the application does not start without it. --seed-demo creates the sample accounts; leave it out on a production server and create the first administrator account instead.
 
 Step 5: Optional services
 
@@ -256,7 +257,7 @@ Things to know before you start
 
 - You see only your meetings. A meeting appears to the people in it, to its approver and to nobody else.
 
-- Mật (Secret) meetings stay inside TrustCabinet: documents, recordings, transcripts and minutes can be viewed in the system but never downloaded, every document view is written to the audit log, and the AI draft always runs on the organisation's own model.
+- Mật (Secret) meetings stay inside TrustCabinet: documents, recordings, transcripts and minutes can be viewed in the system but never downloaded, every view of a document and every playback of a room recording is written to the audit log, and the AI draft always runs on the organisation's own model.
 
 ### 1. Getting Started
 
@@ -540,7 +541,7 @@ The Tài liệu (Documents) tab groups documents Theo nội dung họp (by agend
 
 - Từ kho của tôi (From my library) — pick documents you already have.
 
-Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it.
+Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it. In a Secret meeting, a file that cannot carry this watermark, for example a password-protected PDF, cannot be opened.
 
 Figure 22: Documents tab, grouped by agenda item
 

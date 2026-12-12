@@ -65,7 +65,7 @@ else Document can be provided
         DocumentViewer-->User: MSG382 - The file of this document is no longer in storage and cannot be opened.\nPlease contact the administrator.
 
     else File read
-        opt Download chosen and permitted - AF-1
+        opt Download chosen and permitted (AF-1), or viewing in a Secret Meeting
             DocumentService->MeetingDocumentRepository: Get the reader's name and email\n(account, or the Guest invitation)
             activate MeetingDocumentRepository
             MeetingDocumentRepository->Database: Retrieve the user or the Guest invitation
@@ -75,20 +75,24 @@ else Document can be provided
             MeetingDocumentRepository-->DocumentService: Name and email
             deactivate MeetingDocumentRepository
 
-            DocumentService->DocumentWatermarker: Make a copy of the file with the watermark\n"name · email · download time"; the stored file is not changed
+            DocumentService->DocumentWatermarker: Make a copy of the file with the watermark\n"name · email · time"; the stored file is not changed
             activate DocumentWatermarker
             DocumentWatermarker-->DocumentService: Watermarked copy / Cannot be watermarked
             deactivate DocumentWatermarker
 
-            opt The watermark cannot be added - EX-5
+            alt The watermark cannot be added to a download - EX-5
                 DocumentService-->DocumentController: MSG487 - The watermark cannot be added to this document, so it cannot be downloaded.\nYou can still view it online.
                 DocumentController-->DocumentViewer: MSG487 - The watermark cannot be added to this document, so it cannot be downloaded.\nYou can still view it online.
                 DocumentViewer-->User: MSG487 - The watermark cannot be added to this document, so it cannot be downloaded.\nYou can still view it online.
+            else The watermark cannot be added to a Secret Meeting view - EX-6
+                DocumentService-->DocumentController: MSG488 - The watermark cannot be added to this document, so it cannot be opened.
+                DocumentController-->DocumentViewer: MSG488 - The watermark cannot be added to this document, so it cannot be opened.
+                DocumentViewer-->User: MSG488 - The watermark cannot be added to this document, so it cannot be opened.
             end
         end
 
         opt Meeting is Secret (view) or Internal (download)
-            DocumentService->AuditLogRepository: Record document.viewed (Secret) or document.downloaded (Internal, with its watermark)\nwith the actor and time, before any content is sent
+            DocumentService->AuditLogRepository: Record document.viewed (Secret) or document.downloaded (Internal)\nwith the actor, the time and the watermark, before any content is sent
             activate AuditLogRepository
             AuditLogRepository->Database: Insert audit entry
             activate Database
@@ -98,7 +102,7 @@ else Document can be provided
             deactivate AuditLogRepository
         end
 
-        DocumentService-->DocumentController: File content (the watermarked copy for a download) and file name
+        DocumentService-->DocumentController: File content (the watermarked copy for a download or a Secret Meeting view) and file name
         DocumentController-->DocumentViewer: File content and file name
 
         alt Download chosen and permitted - AF-1

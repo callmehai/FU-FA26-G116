@@ -14,7 +14,7 @@ bỏ `MinutesSignature` 15/11/2026 khi migration `DropMinutesSignature` xoá b�
 35 thực thể và 4 bảng nối của [02-erd.md](../../02-design/02-erd.md) (kể
 cả `DocumentReadConfirmation`, bản trước chưa vẽ), cộng bảng kỹ thuật
 `GuestVerificationChallenge`. Hình này là ERD trong Report 3 (Figure 7), Report 4 (Figure I.3) và Report 7; sửa hình thì
-thay cả ở đó. §I.3.2 của Report 3 chưa mô tả `CalendarShare`. Góc nhìn Chen (không thuộc tính) ở
+thay cả ở đó. §I.3.2 của Report 3 và §I.3 của Report 4 mô tả đủ 40 bảng trong hình (12/12/2026). Góc nhìn Chen (không thuộc tính) ở
 [../chen/](../chen/README.md) là cùng mô hình, 36 thực thể.
 
 ## Cách đọc
