@@ -195,7 +195,7 @@ def schedule(r: Report):
          "Online room over LiveKit demonstrated 12/11; Raise Hand and Chair invitation to speak demonstrated 20/11.",
          "HaiTV; LocHD"],
         ["Iteration 5: voting and minutes (FE-11, FE-12)", "W11-W12 (to 29/11)", "W9-W11",
-         "Voting, minutes submission, approval and issuance demonstrated 12/11; Chair direct approval on self-edit added 03/12.", "KhanhPG; LocHD; HuyNQ"],
+         "Voting, minutes submission, approval and issuance demonstrated 12/11; Chair direct approval on self-edit added 03/12, extended to any draft after the meeting 12/12.", "KhanhPG; LocHD; HuyNQ"],
         ["Iteration 6: reporting and working calendar (FE-14, FE-15)", "W13-W14 (to 13/12)", "W10-W12",
          "Reporting with Excel export merged 09-10/11; calendar sharing and common slot search completed in W10-W12.", "LocHD; HaiTV"],
         ["Second council review & Round 1 test suites", "W12", "W12-W13",

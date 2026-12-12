@@ -46,9 +46,14 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
     private const string AskedNote = "Người thu đã xác nhận bạn đồng ý cho lần thu này. Nếu bạn không đồng ý, hãy xoá mẫu ở trang "
         + "Giọng nói của tôi.";
 
-    /// <summary>ADR-0104: added when this take also recorded the person's consent to the Voice ID notice on their behalf.</summary>
-    private const string ConsentedForNote = " Người thu cũng đã xác nhận bạn đồng ý điều khoản Voice ID. Bạn rút đồng ý bất cứ lúc "
-        + "nào ở trang Giọng nói của tôi; rút thì mọi giọng mẫu của bạn bị xoá.";
+    /// <summary>
+    /// ADR-0104, ADR-0107: added while the person's consent is one a collector recorded for them: it waits for their own
+    /// answer, and lapses, erasing the samples, when none comes in time.
+    /// </summary>
+    private static string AwaitingNote(DateTimeOffset confirmBy)
+        => $" Người thu đã đồng ý điều khoản Voice ID thay bạn. Hãy xác nhận hoặc từ chối ở trang Giọng nói của tôi trước ngày "
+            + $"{VoiceIdDates.Day(confirmBy)}; chưa xác nhận thì giọng mẫu chưa được dùng, quá hạn hoặc từ chối thì mọi giọng "
+            + "mẫu bị xoá.";
 
     public async Task<VoiceOutcome> GetPersonAsync(Guid actorId, Guid userId, CancellationToken ct = default)
     {
@@ -62,11 +67,15 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
                 // ADR-0104: a person who never had a consent is agreed for by the collector with the take.
                 var mayCollect = consented || await NeverConsentedAsync(userId, consent, token);
                 var samples = await repository.ListProxySamplesAsync(userId, token);
+                var settings = options.Value;
                 return new(Data: new PersonVoiceCollectionView(userId, person.FullName, consented,
                     mayCollect && !VoiceIdRules.ProxyFull(samples), VoiceIdRules.MaxProxySamples,
-                    VoiceIdRules.Purpose, options.Value.Controller,
+                    VoiceIdRules.Purpose, settings.Controller,
                     [.. samples.Select(s => new ProxySampleView(s.Id, s.CreatedAt, s.SpeechMs, s.AudioCiphertext is not null,
-                        s.MeetingId, s.Meeting?.Title, s.CollectedBy?.FullName ?? ""))]));
+                        s.MeetingId, s.Meeting?.Title, s.CollectedBy?.FullName ?? "",
+                        VoiceIdRules.ExpiresAt(s, settings.SampleRetentionMonths)))],
+                    consent is not null && VoiceIdRules.AwaitsConfirmation(consent), settings.SampleRetentionMonths,
+                    settings.ProxyConfirmationDays));
             }, ct);
         }
         catch (PersistenceException ex)
@@ -154,28 +163,32 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
                 var consentedFor = consent is null;
                 var standing = consent ?? await ConsentForAsync(actorId, userId, now, token);
                 var id = Guid.CreateVersion7();
-                repository.Add(new VoiceSample
+                var sample = new VoiceSample
                 {
                     Id = id, UserId = userId, ConsentId = standing.Id, EmbeddingModel = embedding.Model,
                     Ciphertext = protector.Protect(embedding.Embedding, userId, id, embedding.Model),
                     SpeechMs = embedding.SpeechMs,
                     AudioCiphertext = protector.ProtectAudio(recorded, userId, id), AudioContentType = contentType,
                     CollectedById = actorId, MeetingId = null, CreatedAt = now, UpdatedAt = now,
-                });
+                };
+                repository.Add(sample);
+                var awaiting = VoiceIdRules.AwaitsConfirmation(standing);
                 var collector = (await callers.FindByIdAsync(actorId, token))?.FullName ?? "Người thu hộ";
                 notifications.Add(new Notification
                 {
                     Id = Guid.CreateVersion7(), UserId = userId, Type = NotificationType.VoiceSampleCollected,
                     Title = "Quản trị viên đã thu giọng mẫu của bạn",
                     Body = Clip($"{collector} đã thu giọng mẫu Voice ID của bạn. "
-                        + AskedNote + (consentedFor ? ConsentedForNote : "")),
+                        + AskedNote
+                        + (awaiting ? AwaitingNote(VoiceIdRules.ConfirmBy(standing, options.Value.ProxyConfirmationDays)) : "")),
                     TargetType = NotificationTargetType, TargetId = id, CreatedAt = now, UpdatedAt = now,
                 });
                 await audit.RecordAsync(AuditActions.VoiceSampleAdded, AuditActions.VoiceSampleObjectType, id, actorId,
                     new { scope = "proxy", userId, meetingId = (Guid?)null, embedding.Model, embedding.SpeechMs, personAgreed,
                         consentedFor }, token);
                 await unitOfWork.SaveChangesAsync(token);
-                return new VoiceOutcome(Data: new ProxySampleView(id, now, embedding.SpeechMs, true, null, null, collector));
+                return new VoiceOutcome(Data: new ProxySampleView(id, now, embedding.SpeechMs, true, null, null, collector,
+                    VoiceIdRules.ExpiresAt(sample, options.Value.SampleRetentionMonths)));
             }, TransactionMode.ReadCommitted, ct);
     }
 
@@ -235,15 +248,17 @@ public sealed class VoiceCollectionService(IVoiceIdRepository repository, INotif
 
     /// <summary>
     /// ADR-0104 — the collector, having asked a person who never had a consent, records their agreement to the current
-    /// notice for them, as their own "agree" would. Audited under the collector, with <c>onBehalf</c>, so the record shows
-    /// who confirmed it; the person can withdraw it at any time.
+    /// notice for them. Audited under the collector, with <c>onBehalf</c>, so the record shows who confirmed it. ADR-0107:
+    /// it is provisional: the person confirms or refuses it themself, and it lapses unconfirmed after
+    /// <see cref="VoiceIdOptions.ProxyConfirmationDays"/>.
     /// </summary>
     private async Task<VoiceConsent> ConsentForAsync(Guid actorId, Guid userId, DateTimeOffset now, CancellationToken ct)
     {
         var consent = new VoiceConsent
         {
             UserId = userId, GrantedAt = now, NoticeVersion = VoiceIdRules.NoticeVersion, Purpose = VoiceIdRules.Purpose,
-            CreatedAt = now, UpdatedAt = now,
+            // ADR-0107: provisional until the person confirms it; their samples are not matched meanwhile.
+            GrantedById = actorId, CreatedAt = now, UpdatedAt = now,
         };
         repository.Add(consent);
         await audit.RecordAsync(AuditActions.VoiceConsentGranted, AuditActions.VoiceConsentObjectType, consent.Id, actorId,

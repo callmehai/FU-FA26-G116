@@ -258,7 +258,7 @@ def fill_functional(r: Report):
             ["Class", "Responsibility"],
             [
                 ("MeetingMinutes (Domain entity)", "One revision of the minutes: MeetingId, RevisionNumber, Content, Status "
-                 "(Draft, WaitingApproval, Rejected, Issued, Superseded), LastEditedById, SubmittedBy/At, ApprovedBy/At, "
+                 "(Draft, WaitingApproval, Rejected, Issued, Superseded), SubmittedBy/At, ApprovedBy/At, "
                  "RejectionReason, ReturnedBy/At, IssuedAt, SupersedesId pointing at the replaced revision, BuiltFromDraftAt."),
                 ("MeetingSummary (Domain entity)", "The AI draft the minutes are built from (UC-58 to UC-61); one row "
                  "per meeting; the Chair or Secretary reviews it (UC-61), and the minutes take the current draft reviewed or not (BR-129)."),

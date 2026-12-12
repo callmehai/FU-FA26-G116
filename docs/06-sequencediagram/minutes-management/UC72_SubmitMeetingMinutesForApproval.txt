@@ -30,9 +30,9 @@ alt Actor is the current Chair, not the Secretary - EX-1
     MeetingPage-->Actor: MSG425 - Only the Secretary may submit the minutes for approval.
 else Actor is the Secretary
     alt Meeting has not ended - EX-2
-        MinutesService-->MinutesController: MSG426 - The minutes can be submitted only after the meeting has ended.
-        MinutesController-->MeetingPage: MSG426 - The minutes can be submitted only after the meeting has ended.
-        MeetingPage-->Actor: MSG426 - The minutes can be submitted only after the meeting has ended.
+        MinutesService-->MinutesController: MSG426 - The minutes can be submitted or issued only after the meeting has ended.
+        MinutesController-->MeetingPage: MSG426 - The minutes can be submitted or issued only after the meeting has ended.
+        MeetingPage-->Actor: MSG426 - The minutes can be submitted or issued only after the meeting has ended.
     else Meeting has ended
         alt Revision was already submitted or issued - EX-3
             MinutesService-->MinutesController: MSG400 - The minutes have been submitted or issued and can no longer be changed.

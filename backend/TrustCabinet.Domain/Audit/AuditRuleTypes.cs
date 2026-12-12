@@ -131,10 +131,21 @@ public static class AuditActions
     /// <summary>A person agreed to a newer Voice ID notice while consenting already; the details name both versions.</summary>
     public const string VoiceConsentRenewed = "voice.consent_renewed";
 
-    /// <summary>A person withdrew Voice ID; the details say how many samples were erased with it.</summary>
+    /// <summary>
+    /// A person's Voice ID ended; the details say why (<c>withdrawn</c>, <c>accountDeactivated</c>, ADR-0107's
+    /// <c>refused</c> and <c>unconfirmed</c>) and how many samples were erased with it.
+    /// </summary>
     public const string VoiceConsentWithdrawn = "voice.consent_withdrawn";
 
+    /// <summary>
+    /// ADR-0107 — a person confirmed, themself, the consent a holder of "Thu giọng mẫu hộ" recorded for them; the details
+    /// name that collector and the notice versions.
+    /// </summary>
+    public const string VoiceConsentConfirmed = "voice.consent_confirmed";
+
     public const string VoiceSampleAdded = "voice.sample_added";
+
+    /// <summary>A sample deleted by its owner or a collector, or by the retention job (ADR-0107, <c>reason: "expired"</c>).</summary>
     public const string VoiceSampleDeleted = "voice.sample_deleted";
 
     /// <summary>

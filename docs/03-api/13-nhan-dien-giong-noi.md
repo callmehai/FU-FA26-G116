@@ -30,16 +30,17 @@ Giọng nói dùng để nhận ra một người là **dữ liệu sinh trắc 
 
 | Nghĩa vụ | Cách hệ thống giữ |
 |---|---|
-| Đồng ý riêng, rõ ràng, của chính người đó | `voice_consents`: một lần đồng ý riêng, không gộp với đồng ý ghi âm; lưu phiên bản thông báo (`noticeVersion`) và mục đích người đó đã đọc. Một dòng đồng ý cho cả hai bộ mẫu (ADR-0060). Không route `/api/me/voice` nào nhận id người khác. Mẫu thu hộ cần đồng ý theo thông báo 1.4 trở lên (ADR-0071, ADR-0073); người chưa từng có đồng ý thì xác nhận của người thu ghi nhận đồng ý (người đó nói với người thu) thay họ, có tên người xác nhận trong nhật ký, chủ mẫu được báo và rút được; ai đã từng có đồng ý thì tự quyết lại, không ai đồng ý thay được ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Mỗi lần thu hộ, người thu phải xác nhận đã hỏi và người đó đồng ý cho lần thu này (`personAgreed`, thiếu là `400 MSG483`); nhật ký giữ xác nhận đó, thông báo cho chủ mẫu nói rõ và chỉ cách xoá (ADR-0073) |
+| Đồng ý riêng, rõ ràng, của chính người đó | `voice_consents`: một lần đồng ý riêng, không gộp với đồng ý ghi âm; lưu phiên bản thông báo (`noticeVersion`) và mục đích người đó đã đọc. Một dòng đồng ý cho cả hai bộ mẫu (ADR-0060). Không route `/api/me/voice` nào nhận id người khác. Mẫu thu hộ cần đồng ý theo thông báo 1.4 trở lên (ADR-0071, ADR-0073); người chưa từng có đồng ý thì xác nhận của người thu ghi nhận đồng ý (người đó nói với người thu) thay họ, có tên người xác nhận trong nhật ký, chủ mẫu được báo và rút được; ai đã từng có đồng ý thì tự quyết lại, không ai đồng ý thay được ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Đồng ý ghi thay đó chỉ là **tạm**: chưa dùng để nhận giọng cho tới khi chính chủ tự xác nhận khi đăng nhập; từ chối là xoá như rút đồng ý, quá 30 ngày không xác nhận thì tự xoá ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)). Mỗi lần thu hộ, người thu phải xác nhận đã hỏi và người đó đồng ý cho lần thu này (`personAgreed`, thiếu là `400 MSG483`); nhật ký giữ xác nhận đó, thông báo cho chủ mẫu nói rõ và chỉ cách xoá (ADR-0073) |
 | Nêu mục đích | `Purpose`: *Gợi ý tên người phát biểu trong bản gỡ băng của các cuộc họp tôi tham dự, để Thư ký lập biên bản.* |
 | Thông báo đủ trước khi đồng ý | Màn "Giọng nói của tôi" nêu mục đích, thứ được lưu, phạm vi dùng, quyền của người dùng, **bên kiểm soát dữ liệu** (`controller`, lấy từ cấu hình `VoiceId:Controller`; mỗi đơn vị triển khai đặt tên pháp nhân của mình), và ghi rõ đây là dữ liệu cá nhân nhạy cảm. Ô đồng ý không đánh dấu sẵn |
 | Thu thập tối thiểu | Lưu vector đặc trưng giọng (512 số) và, từ thông báo 1.1, **bản ghi giọng mẫu** để chính người đó nghe lại và giữ mẫu rõ ([ADR-0042](../05-decisions/0042-luu-ban-ghi-giong-mau-de-nghe-lai.md)). Mẫu ghi dưới đồng ý 1.0 không lưu bản ghi. Vector của các giọng trong bản ghi họp chỉ dùng để so một lần rồi bỏ, không lưu |
 | Bảo mật (Luật, Điều 31 khoản 4) | Vector mã hoá AES-256-GCM; dữ liệu kèm (AAD) gắn với người, id mẫu và mô hình — chép sang người khác là không giải mã được. Bản ghi mẫu mã hoá cùng khoá, AAD gắn với người và id mẫu. Chỉ backend giải mã; không endpoint nào trả vector ra ngoài, và bản ghi mẫu chỉ trả cho chính chủ. Mọi lần đọc ghi đều có nhật ký kiểm toán |
 | Rút đồng ý, xoá | `DELETE /api/me/voice/consent`: trong một transaction, xoá **mọi** giọng mẫu, **mọi gợi ý** trỏ tới người đó và **tên máy tự gán** là người đó (ADR-0045); tên Thư ký đã gán giữ nguyên (đó là quyết định của người, không phải dữ liệu sinh trắc). Bản gỡ băng đang chạy dở không ghi lại được gợi ý cho người vừa rút: máy so giọng dưới khoá chia sẻ trên dòng đồng ý, việc rút đồng ý phải chờ nó ghi xong rồi mới xoá ([ADR-0049](../05-decisions/0049-vo-hieu-hoa-tai-khoan-ket-thuc-voice-id.md)) |
 | Người bị vô hiệu hoá tài khoản | Không đăng nhập được nên không tự rút được. Vô hiệu hoá (`PUT /api/users/{id}/status`, `isActive: false`) **kết thúc Voice ID như khi rút đồng ý**, trong cùng transaction: xoá giọng mẫu, gợi ý và tên máy tự gán, đóng dòng đồng ý; người làm trong nhật ký là quản trị viên. Kích hoạt lại không khôi phục gì: người đó phải đồng ý và ghi giọng mẫu lại ([ADR-0049](../05-decisions/0049-vo-hieu-hoa-tai-khoan-ket-thuc-voice-id.md)). Máy cũng không so giọng với tài khoản đã vô hiệu hoá |
+| Lưu không quá mục đích cần ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)) | Mỗi giọng mẫu, tự thu hay thu hộ, lưu tối đa 6 tháng kể từ lúc thu (`VoiceId:SampleRetentionMonths`) rồi bị việc định kỳ `VoiceIdRetentionWorker` xoá; người đó được báo trong ứng dụng 14 ngày trước (`VoiceSampleExpiring`, một lần mỗi mẫu) và khi đã xoá (`VoiceSampleExpired`). Đồng ý vẫn giữ, chỉ cần thu lại. Hệ thống không gửi email cho thông báo Voice ID |
 | Giới hạn phạm vi dùng | Chỉ so với người có trong danh sách thành phần hiện tại của **chính cuộc họp đó**; người ngoài cuộc họp có giọng giống đến đâu cũng không được gợi ý |
 | Người khác chạm vào giọng mẫu (ADR-0071, [ADR-0075](../05-decisions/0075-bo-vai-tro-he-thong-chu-toa-thu-ky.md)) | Chỉ người có quyền `VoiceCollector` ("Thu giọng mẫu hộ") do quản trị viên cấp, mặc định chỉ Quản trị viên; đọc lại trong cơ sở dữ liệu mỗi lần gọi. Thư ký cuộc họp không còn thu hộ (trước ADR-0075 Thư ký thu được trong cuộc họp của mình). Người có quyền thấy, nghe, xoá mọi mẫu thu hộ của một người đã đồng ý 1.4 trở lên; mỗi lần thu phải xác nhận người đó đồng ý cho lần thu ấy (ADR-0073); mỗi lần nghe ghi `voice.sample_played`; mỗi lần thu, chủ mẫu nhận thông báo `VoiceSampleCollected`. Chủ mẫu thấy mọi mẫu thu hộ kèm người thu (và cuộc họp với mẫu thu trước ADR-0075), nghe lại và xoá được |
-| Bằng chứng | Nhật ký kiểm toán: `voice.consent_granted`, `voice.consent_renewed` (đồng ý thông báo mới, kèm hai phiên bản), `voice.consent_withdrawn` (kèm `reason`: `withdrawn` khi chính người đó rút, `accountDeactivated` khi quản trị viên vô hiệu hoá tài khoản; số mẫu đã xoá, số gợi ý đã bỏ), `voice.sample_added`, `voice.sample_deleted`, `voice.sample_played` (Thư ký nghe mẫu thu hộ), `transcript.speaker_assigned` (kèm gợi ý của máy và Thư ký có chấp nhận không). Dòng `voice.sample_added` / `voice.sample_deleted` của mẫu thu hộ có `scope: "proxy"` trong `details`; `voice.sample_added` của mẫu thu hộ có thêm `personAgreed: true` (ADR-0073) và `consentedFor`; `voice.consent_granted` do người thu ghi nhận thay có `actorId` là người thu, `details.onBehalf: true` và `userId` người được thu (ADR-0104) |
+| Bằng chứng | Nhật ký kiểm toán: `voice.consent_granted`, `voice.consent_renewed` (đồng ý thông báo mới, kèm hai phiên bản), `voice.consent_withdrawn` (kèm `reason`: `withdrawn` khi chính người đó rút, `accountDeactivated` khi quản trị viên vô hiệu hoá tài khoản, `refused` khi chính chủ từ chối đồng ý thu hộ, `unconfirmed` khi đồng ý thu hộ quá hạn xác nhận — người làm rỗng; số mẫu đã xoá, số gợi ý đã bỏ), `voice.consent_confirmed` (chính chủ xác nhận đồng ý thu hộ, kèm `grantedById`), `voice.sample_added`, `voice.sample_deleted` (mẫu hết hạn: `reason: "expired"`, người làm rỗng, một dòng mỗi mẫu), `voice.sample_played` (Thư ký nghe mẫu thu hộ), `transcript.speaker_assigned` (kèm gợi ý của máy và Thư ký có chấp nhận không). Dòng `voice.sample_added` / `voice.sample_deleted` của mẫu thu hộ có `scope: "proxy"` trong `details`; `voice.sample_added` của mẫu thu hộ có thêm `personAgreed: true` (ADR-0073) và `consentedFor`; `voice.consent_granted` do người thu ghi nhận thay có `actorId` là người thu, `details.onBehalf: true` và `userId` người được thu (ADR-0104) |
 
 ## Voice ID của chính mình (`/api/me/voice`)
 
@@ -47,14 +48,17 @@ Giọng nói dùng để nhận ra một người là **dữ liệu sinh trắc 
 
 ```json
 {
-  "consent": { "grantedAt": "…", "noticeVersion": "1.5", "purpose": "Nhận ra người phát biểu …" },
-  "samples": [ { "id": "…", "createdAt": "…", "speechMs": 7200, "playable": true } ],
-  "maxSamples": 5, "noticeVersion": "1.5", "purpose": "Nhận ra người phát biểu …",
+  "consent": { "grantedAt": "…", "noticeVersion": "1.6", "purpose": "Nhận ra người phát biểu …",
+               "awaitsConfirmation": false, "confirmBy": null },
+  "samples": [ { "id": "…", "createdAt": "…", "speechMs": 7200, "playable": true, "expiresAt": "…" } ],
+  "maxSamples": 5, "noticeVersion": "1.6", "purpose": "Nhận ra người phát biểu …",
+  "retentionMonths": 6, "confirmationDays": 30,
   "controller": "Nhóm đồ án SEP490-G116, đơn vị vận hành bản thử nghiệm TrustCabinet",
   "proxy": {
     "allowed": true,
     "samples": [ { "id": "…", "createdAt": "…", "speechMs": 9100, "playable": true,
-                   "meetingId": "…", "meetingTitle": "Họp giao ban tháng 11", "collectedByName": "Lê Thư Ký" } ],
+                   "meetingId": "…", "meetingTitle": "Họp giao ban tháng 11", "collectedByName": "Lê Thư Ký",
+                   "expiresAt": "…" } ],
     "maxSamples": 5
   }
 }
@@ -66,13 +70,41 @@ Giọng nói dùng để nhận ra một người là **dữ liệu sinh trắc 
 `consent` là `null` khi chưa đồng ý hoặc đã rút. `noticeVersion`, `purpose` và `controller` ở gốc là
 thông báo hiện hành mà FE hiện cho người dùng đọc trước khi đồng ý. `consent.noticeVersion` cũ hơn
 thông báo hiện hành thì FE mời đồng ý điều khoản mới. `playable`: bản ghi mẫu được lưu, chủ mẫu nghe lại được.
+`expiresAt`: lúc mẫu bị xoá, `createdAt` + `retentionMonths` tháng ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)). `retentionMonths` và `confirmationDays`
+là hai thời hạn trong thông báo hiện hành. `consent.awaitsConfirmation`: đồng ý do người thu hộ ghi thay, chính chủ chưa xác
+nhận; mẫu chưa được dùng để nhận giọng, và `consent.confirmBy` là hạn xác nhận (quá hạn thì mọi mẫu bị xoá).
 
-### `POST /api/me/voice/consent` — `{ "noticeVersion": "1.5" }`
+### `POST /api/me/voice/consent` — `{ "noticeVersion": "1.6" }`
 
 Phải gửi đúng phiên bản thông báo đang hiện (khác → `400 MSG313`, `errors.noticeVersion`), để đồng ý
 luôn gắn với câu chữ người đó đã đọc. Đã đồng ý rồi thì không tạo thêm. Đang đồng ý theo thông báo cũ
 thì **gia hạn ngay dòng đó** lên phiên bản mới: giọng mẫu giữ nguyên, nhật ký ghi `voice.consent_renewed`.
-`200 MSG305`, `data` là hồ sơ như `GET`.
+Đồng ý đang chờ xác nhận ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)) thì lần đồng ý này là xác nhận luôn. `200 MSG305`, `data` là hồ sơ như `GET`.
+
+### `GET /api/me/voice/confirmation` — [ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)
+
+Câu hỏi xác nhận đồng ý thu hộ của chính người gọi; FE hỏi một lần sau mỗi lần đăng nhập.
+
+```json
+{
+  "pending": true, "grantedAt": "…", "confirmBy": "…", "sampleCount": 2, "collectedBy": ["Quản Trị Viên"],
+  "noticeVersion": "1.6", "purpose": "…", "controller": "…", "retentionMonths": 6, "confirmationDays": 30
+}
+```
+
+`pending` là `false` (và `grantedAt`, `confirmBy` rỗng, `sampleCount` 0) khi không có đồng ý nào chờ: chưa có đồng ý, đồng ý tự
+cho, đã xác nhận, hoặc đã quá `confirmBy`. Chưa đăng nhập `401`.
+
+### `POST /api/me/voice/confirmation` — `{ "noticeVersion": "1.6" }`
+
+Xác nhận đồng ý thu hộ: đặt `confirmedAt`, đưa đồng ý lên thông báo hiện hành, nhật ký `voice.consent_confirmed`. `200 MSG489`,
+`data` là hồ sơ như `GET /api/me/voice`. Sai phiên bản thông báo `400 MSG313`; không có gì chờ xác nhận `409 MSG491`.
+
+### `DELETE /api/me/voice/confirmation`
+
+Từ chối đồng ý thu hộ: đúng đường rút đồng ý, xoá mọi mẫu, gợi ý và tên máy tự điền; nhật ký `voice.consent_withdrawn` với
+`reason: "refused"`. `200 MSG490`, `data` là hồ sơ. Không có gì chờ xác nhận `409 MSG491`. Sau đó người thu hộ không đồng ý thay
+được nữa (`409 MSG475`).
 
 ### `DELETE /api/me/voice/consent`
 
@@ -94,7 +126,7 @@ chất lượng trước khi tính vector:
 
 `201 MSG307`, `data`: `{ id, createdAt, speechMs, playable }`. Dưới đồng ý 1.1 trở lên, tệp gửi lên được lưu
 mã hoá để chủ mẫu nghe lại (`playable: true`); dưới 1.0 thì không. Tối đa 5 mẫu (`409 MSG310`); chưa đồng ý
-`409 MSG308`; worker không chạy `503 MSG312`.
+`409 MSG308` (cả khi đồng ý do người thu hộ ghi thay còn chờ xác nhận, ADR-0107); worker không chạy `503 MSG312`.
 
 ### `GET /api/me/voice/samples/{sampleId}/audio`
 
@@ -122,10 +154,11 @@ Người có quyền **`VoiceCollector`** thu, nghe lại, xoá giọng mẫu th
 
 - Chưa đăng nhập `401`. Không có quyền `VoiceCollector` (đọc lại trong cơ sở dữ liệu mỗi lần gọi): `403`.
 - `userId` không tồn tại hoặc tài khoản đã vô hiệu hoá: `404`.
-- Người đã đồng ý Voice ID theo thông báo **1.4 trở lên** (thông báo hiện hành 1.5 chỉ bỏ Thư ký khỏi 1.4, nên đồng ý 1.4
+- Người đã đồng ý Voice ID theo thông báo **1.4 trở lên** (1.5 chỉ bỏ Thư ký khỏi 1.4 và 1.6 chỉ thêm thời hạn lưu, nên đồng ý 1.4
   vẫn đủ): thu như trước. Người **chưa từng có đồng ý nào** (ví dụ tài khoản mới chưa đăng nhập): xác nhận `personAgreed=true`
-  của người thu ghi nhận luôn đồng ý thông báo hiện hành thay họ, tạo dòng đồng ý mới cùng giao dịch với mẫu
-  ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Người **đã từng có** đồng ý mà nay không dùng được
+  của người thu ghi nhận đồng ý thông báo hiện hành thay họ, tạo dòng đồng ý mới (`grantedById` là người thu) cùng giao dịch với mẫu
+  ([ADR-0104](../05-decisions/0104-nguoi-thu-ho-dong-y-dieu-khoan-thay.md)). Đồng ý đó chờ chính chủ xác nhận trong 30 ngày, trong lúc chờ mẫu không
+  được dùng để nhận giọng ([ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)). Người **đã từng có** đồng ý mà nay không dùng được
   (theo thông báo trước 1.4, đã rút, hoặc kết thúc khi bị vô hiệu hoá tài khoản) thì không ai đồng ý thay được: `409 MSG475`.
 - Mỗi lần thu phải gửi kèm `personAgreed=true` (người thu đã hỏi và người đó đồng ý cho lần thu này): thiếu là `400 MSG483`.
 
@@ -138,14 +171,14 @@ Thu và xoá ghi nhật ký với `scope: "proxy"`, `meetingId: null`.
 ```json
 {
   "userId": "…", "fullName": "Nguyễn Văn A", "consented": true, "canCollect": true,
-  "maxSamples": 5,
+  "maxSamples": 5, "awaitsConfirmation": false, "retentionMonths": 6, "confirmationDays": 30,
   "purpose": "Nhận ra người phát biểu …", "controller": "Nhóm đồ án SEP490-G116, …",
   "samples": [ { "id": "…", "createdAt": "…", "speechMs": 9100, "playable": true,
-                 "meetingId": null, "meetingTitle": null, "collectedByName": "Lê Thư Ký" } ]
+                 "meetingId": null, "meetingTitle": null, "collectedByName": "Lê Thư Ký", "expiresAt": "…" } ]
 }
 ```
 
-`consented`: đồng ý hiện có là theo thông báo 1.4 trở lên. `canCollect`: đã đồng ý, hoặc chưa từng có đồng ý nào (người thu
+`consented`: đồng ý hiện có là theo thông báo 1.4 trở lên. `awaitsConfirmation`: đồng ý đó do người thu ghi thay và chính chủ chưa xác nhận (ADR-0107). `canCollect`: đã đồng ý, hoặc chưa từng có đồng ý nào (người thu
 đồng ý thay được, ADR-0104), và chưa đủ 5 mẫu. `purpose`, `controller`: thông báo hiện hành, như ở `GET /api/me/voice`; FE
 hiện cho người thu đọc cho người chưa đồng ý nghe trước khi tick. (`maxSamplesPerCollector`
 đã bỏ cùng giới hạn 5 mẫu mỗi người thu, ADR-0075.) `samples`: **mọi** mẫu thu hộ của người đó, trong cuộc họp (`meetingId`, `meetingTitle` có giá trị) và
@@ -155,7 +188,7 @@ ngoài cuộc họp, ai thu cũng hiện. Không gồm mẫu người đó tự 
 
 Kiểm tra tệp và chất lượng như `POST /api/me/voice/samples` (`415 MSG292`, `422 MSG309`, `503 MSG312`). `201 MSG473`,
 `data` có dạng một phần tử của `samples` ở trên. Người được thu nhận thông báo `VoiceSampleCollected`; lần thu nào ghi nhận đồng ý
-thay họ thì thông báo nói thêm điều đó và chỉ cách rút. Đã từng có đồng ý mà nay không dùng được: `409 MSG475`. Thiếu `personAgreed=true`: `400 MSG483`. Đủ 5 mẫu: `409 MSG476`.
+thay họ (hay đồng ý đó còn chờ xác nhận) thì thông báo nói thêm điều đó và hạn xác nhận hoặc từ chối ở *Giọng nói của tôi*. Đã từng có đồng ý mà nay không dùng được: `409 MSG475`. Thiếu `personAgreed=true`: `400 MSG483`. Đủ 5 mẫu: `409 MSG476`.
 
 ### `GET /api/users/{userId}/voice-collection/samples/{sampleId}/audio`
 
@@ -316,3 +349,7 @@ câu mất theo.
 | `SecondVoiceThreshold` | `0.7` | Điểm tối thiểu so với giọng mẫu của giọng thứ hai trở đi của cùng một người |
 | `InheritVoiceThreshold` | `0.8` | Giọng chưa có tên giống giọng đầu của một người từ mức này thì nhận người đó (ADR-0050) |
 | `AutoAssignThreshold` | `0.6` | Từ điểm này máy tự gán tên, xem *Máy tự gán*. Bằng `SuggestThreshold`: mọi giọng được gợi ý chắc đều được tự gán |
+| `SampleRetentionMonths` | `6` | Mỗi giọng mẫu lưu tối đa chừng ấy tháng kể từ lúc thu (ADR-0107) |
+| `ExpiryWarningDays` | `14` | Báo `VoiceSampleExpiring` trước khi xoá chừng ấy ngày, một lần mỗi mẫu |
+| `ProxyConfirmationDays` | `30` | Hạn chính chủ xác nhận đồng ý do người thu hộ ghi thay |
+| `RetentionIntervalMinutes` | `60` | Chu kỳ chạy `VoiceIdRetentionWorker` |

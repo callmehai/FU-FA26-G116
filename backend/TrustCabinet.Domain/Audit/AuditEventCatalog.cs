@@ -104,6 +104,7 @@ public static class AuditEventCatalog
         new(AuditActions.VoiceConsentGranted, "Đồng ý Voice ID", Voice),
         new(AuditActions.VoiceConsentRenewed, "Đồng ý lại Voice ID", Voice),
         new(AuditActions.VoiceConsentWithdrawn, "Rút đồng ý Voice ID", Voice),
+        new(AuditActions.VoiceConsentConfirmed, "Xác nhận đồng ý Voice ID thu hộ", Voice),
         new(AuditActions.VoiceSampleAdded, "Thêm mẫu giọng", Voice),
         new(AuditActions.VoiceSampleDeleted, "Xoá mẫu giọng", Voice),
         new(AuditActions.VoiceSamplePlayed, "Thư ký nghe lại mẫu giọng thu hộ", Voice),

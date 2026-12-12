@@ -14,6 +14,7 @@ import type { PersonVoiceCollection as Collection, ProxySample } from '../../typ
 import { formatDuration } from '../recordings/format'
 import { useAccessLost } from '../auth/useAccessLost'
 import { PASSAGES } from './passages'
+import { SampleExpiry } from './SampleExpiry'
 import { useSamplePlayer } from './samplePlayer'
 import { RecordSampleDialog } from './VoiceEnrol'
 
@@ -90,6 +91,9 @@ export function PersonVoiceCollection({ userId }: { userId: string }) {
             : 'Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi.'}
         </p>
       )}
+      {data.awaitsConfirmation && (
+        <p className="alert alert-info">Chờ người này tự xác nhận đồng ý; đến lúc đó giọng mẫu chưa được dùng.</p>
+      )}
       {data.samples.length > 0 && (
         <ol className="voice-samples">
           {data.samples.map((sample, index) => (
@@ -104,6 +108,7 @@ export function PersonVoiceCollection({ userId }: { userId: string }) {
                   {sample.collectedByName} · {formatDate(sample.createdAt)}
                 </span>
               </span>
+              <SampleExpiry expiresAt={sample.expiresAt} months={data.retentionMonths} />
               {sample.playable && (
                 <button
                   type="button"
@@ -138,7 +143,16 @@ export function PersonVoiceCollection({ userId }: { userId: string }) {
           hint="Nên dùng micro phòng họp. Mời người này ngồi chỗ quen thuộc, nói tự nhiên như khi phát biểu, đọc đoạn văn sau:"
           passage={PASSAGES[data.samples.length % PASSAGES.length]}
           askConsentOf={data.fullName}
-          noticeFor={data.consented ? undefined : { purpose: data.purpose, controller: data.controller }}
+          noticeFor={
+            data.consented
+              ? undefined
+              : {
+                  purpose: data.purpose,
+                  controller: data.controller,
+                  retentionMonths: data.retentionMonths,
+                  confirmationDays: data.confirmationDays,
+                }
+          }
           upload={(audio, fileName, personAgreed) => collectPersonVoiceSample(userId, audio, fileName, personAgreed)}
           onClose={() => setRecording(false)}
           onSaved={async (message) => {

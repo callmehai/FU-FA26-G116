@@ -102,8 +102,9 @@ public sealed class VoiceCollectionServiceTests
     [Fact]
     public async Task ADR_0075_a_consent_to_1_4_still_allows_a_proxy_sample_under_notice_1_5()
     {
-        // 1.5 only takes the meeting Secretary out of 1.4: nothing new is done with the voice of a person on 1.4.
-        Assert.Equal("1.5", VoiceIdRules.NoticeVersion);
+        // 1.5 only takes the meeting Secretary out of 1.4, and 1.6 (ADR-0107) only keeps less for less long: nothing new
+        // is done with the voice of a person on 1.4.
+        Assert.Equal("1.6", VoiceIdRules.NoticeVersion);
         Consented("1.4");
 
         Assert.Equal(VoiceFailure.None, (await Collect()).Failure);
@@ -152,6 +153,12 @@ public sealed class VoiceCollectionServiceTests
         Assert.Contains("onBehalf = True", _audit.Details[0]?.ToString());
         Assert.Contains("consentedFor = True", _audit.Details[1]?.ToString());
         Assert.Contains("đồng ý điều khoản Voice ID", Assert.Single(_notifications.Added).Body);
+        // ADR-0107: provisional until the person answers it, within 30 days of this take.
+        Assert.Equal(((Guid?)_collector, (DateTimeOffset?)null), (consent.GrantedById, consent.ConfirmedAt));
+        Assert.True(VoiceIdRules.AwaitsConfirmation(consent));
+        Assert.Contains("trước ngày 16/12/2026", _notifications.Added[0].Body);
+        var after = Assert.IsType<PersonVoiceCollectionView>((await Service().GetPersonAsync(_collector, _person)).Data);
+        Assert.True(after.AwaitsConfirmation);
     }
 
     [Fact]
