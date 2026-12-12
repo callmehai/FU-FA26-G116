@@ -78,6 +78,12 @@ Mức giống nhau giữa các nhóm:
   Số "Người nói N" mỗi bản ghi thay đổi từ bớt 1 đến thêm 6. Nhiều nhất là buổi thử 24/11, nơi đa số lời không khớp
   giọng mẫu nào. Một người không có giọng mẫu, nếu bị tách đôi dưới 0,9, sẽ hiện hai "Người nói N"; Thư ký gán cùng một
   tên là gộp lại.
+- Luật bỏ câu ngắn (từ buổi thử 21/11/2026) giữ nguyên: câu ngắn của giọng không khớp giọng mẫu ai vẫn bị bỏ.
+  - Buổi bảo vệ còn 181 câu, trước là 184. Bốn câu "Đây." của một giọng thì thầm bị bỏ, nên giọng đó biến mất.
+  - Ba câu ngắn của thầy Đông cũng bị bỏ: "Được không?", "Tải nó như nào?", "Rồi OK.". Trước đây ba câu này còn
+    chỉ vì máy gán nhầm lời thầy sang tên thầy Lâm.
+  - Lộc đã chọn giữ luật này (12/12/2026). Lựa chọn còn lại là giữ câu ngắn của giọng lạ từ 2% lời của bản ghi trở lên;
+    cách đó cũng giữ lại các câu "Đây." thì thầm dưới một "Người nói" riêng.
 - Bản gỡ băng đã lưu không tự đổi. Cuộc họp nào muốn có kết quả mới thì Thư ký chạy chuyển chữ lại.
 - Đo lại khi có thêm buổi họp thật, nhất là khi có người không có giọng mẫu.
 
