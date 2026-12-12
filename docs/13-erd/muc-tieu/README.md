@@ -4,21 +4,22 @@
 - [trustcabinet-erd-muc-tieu.drawio.png](trustcabinet-erd-muc-tieu.drawio.png) — ảnh xuất (có nhúng XML,
   mở lại được bằng draw.io).
 
-Hình **theo code** đến migration `RemoveDelegationLeftovers` (24/11/2026), trên bố cục sắp xếp tay của PR #272
+Hình **theo code** đến migration `EncryptMeetingDataAtRest` (12/12/2026, SCRUM-292), trên bố cục sắp xếp tay của PR #272
 (06/11/2026; khôi phục 22/11/2026 sau khi lần sinh lại ngày 15/11 ghi đè nó). Kiểu vẽ: bảng trắng viền đen, crow's foot,
 chỗ giao nhau vẽ cầu vượt. Hình có 40 bảng của `TrustCabinetDbContextModelSnapshot.cs` (không vẽ hàng chờ thư mời `MeetingInvitationDispatch`, và `AiProviderSetting` — từ 27/11/2026 migration
 `RemoveAiProviderSetting` đã xoá bảng, ADR-0088). Các thay đổi trước đó: thêm `CalendarShare` 10/11/2026 và hai cột thu hộ `CollectedById`, `MeetingId` của `voice_samples` 12/11/2026;
-bỏ `MinutesSignature` 15/11/2026 khi migration `DropMinutesSignature` xoá bảng):
+bỏ `MinutesSignature` 15/11/2026 khi migration `DropMinutesSignature` xoá bảng; 12/12/2026: `VoteChoice.VotingOptionId` (FK) thành
+`VotingOption` (chuỗi mã hoá) nên bỏ đường `VotingOption`–`VoteChoice` (ADR-0105), thêm bốn cột còn thiếu `MeetingMinutes.LastEditedById`,
+`Transcript.ProcessingStartedAt`, `TranscriptSegment.SpeakerAssignedById` và `SpeakerAssignedAt`):
 35 thực thể và 4 bảng nối của [02-erd.md](../../02-design/02-erd.md) (kể
 cả `DocumentReadConfirmation`, bản trước chưa vẽ), cộng bảng kỹ thuật
-`GuestVerificationChallenge`. Hình chưa đưa vào Report 3: §I.3.2 của Report 3 liệt kê 34 thực thể
-(thiếu `CalendarShare`, chờ note BA Final Review của SCRUM-36/SCRUM-142; hai cột thu hộ
-của `voice_samples` đã vào Entity 34). Góc nhìn Chen (không thuộc tính) ở
+`GuestVerificationChallenge`. Hình này là ERD trong Report 3 (Figure 7), Report 4 (Figure I.3) và Report 7; sửa hình thì
+thay cả ở đó. §I.3.2 của Report 3 chưa mô tả `CalendarShare`. Góc nhìn Chen (không thuộc tính) ở
 [../chen/](../chen/README.md) là cùng mô hình, 36 thực thể.
 
 ## Cách đọc
 
-- Cột và kiểu lấy từ code. `?` là cho phép NULL; enum lưu dạng chuỗi nên ghi `enum`; `PK`, `FK`, `UK`
+- Cột và kiểu lấy từ code. `?` là cho phép NULL; enum lưu dạng chuỗi nên ghi `enum`; cột mã hoá lúc lưu ghi kiểu nghiệp vụ (`BallotCount int`), cột vật lý là `text` (ADR-0105); `PK`, `FK`, `UK`
   (duy nhất trên đúng cột đó, không tính unique index có điều kiện `WHERE`). Hai cột `CreatedAt`,
   `UpdatedAt` mà mọi entity kế thừa từ `Entity` không vẽ.
 - Mỗi cặp bảng có khoá ngoại được vẽ **một đường**, kể cả khi có nhiều FK giữa hai bảng (ví dụ
