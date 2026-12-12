@@ -205,8 +205,10 @@ Các bước xử lý một bản ghi:
    - Một khung lẻ khác nhãn với cả hai khung bên cạnh thì lấy theo nhãn của chúng.
    - Các khung liền nhau cùng nhãn ghép thành một lượt nói.
    - **Gộp lần hai**: mỗi nhóm được tạo một vector giọng tổng thể (tối đa 30 giây âm thanh của
-     nhóm). Hai nhóm có cosine từ 0.8 trở lên là cùng một người bị tách đôi, nên được gộp lại,
-     rồi các lượt liền nhau của cùng người được nối, để câu không bị cắt giữa chừng.
+     nhóm). Hai nhóm có cosine từ 0.9 trở lên là cùng một người bị tách đôi, nên được gộp lại,
+     rồi các lượt liền nhau của cùng người được nối, để câu không bị cắt giữa chừng. Hai nửa giống nhau ít hơn thì để
+     riêng: Voice ID đặt tên cho cả hai nếu người đó có giọng mẫu
+     ([ADR-0108](../../docs/05-decisions/0108-gop-lan-hai-0-9-va-nguoi-noi-n-theo-giong-la.md)).
    - Sau đó, giọng nào có dưới 2% tổng thời lượng lời của bản ghi (khoảng một phút với buổi họp một giờ) thì từng lượt
      của nó về giọng gần nhất, so cả lượt với vector giọng tổng thể. Trên bản ghi phòng dài, các giọng nhỏ đó phần lớn là
      chỗ hai người nói chồng nhau, nên không phải một người
@@ -419,7 +421,8 @@ xuống 0.5 rồi được trả lại sau buổi thử cùng ngày ([ADR-0074](
 Giọng thứ hai của cùng một người phải đạt `VoiceId:SecondVoiceThreshold = 0.7`, và từ `VoiceId:AutoAssignThreshold =
 0.6` (bằng ngưỡng gợi ý từ 22/11; 0.7 ngày 21/11, trước đó 0.75) máy tự gán tên ([ADR-0045](../../docs/05-decisions/0045-may-tu-gan-ten-khi-giong-khop-ro.md)). Giọng còn
 chưa có tên mà giống giọng đầu của một người từ `VoiceId:InheritVoiceThreshold = 0.8` thì nhận người đó
-([ADR-0050](../../docs/05-decisions/0050-giong-gan-trung-nhan-cung-ten.md), đo bằng `evaluate.py --inherit`). Số đo và lý do
+([ADR-0050](../../docs/05-decisions/0050-giong-gan-trung-nhan-cung-ten.md), đo bằng `evaluate.py --inherit`), khi người
+đó cũng là người nó khớp nhất theo giọng mẫu ([ADR-0108](../../docs/05-decisions/0108-gop-lan-hai-0-9-va-nguoi-noi-n-theo-giong-la.md)). Số đo và lý do
 chọn nằm trong [13-nhan-dien-giong-noi.md](../../docs/03-api/13-nhan-dien-giong-noi.md#gợi-ý-và-gán-tên-trong-bản-gỡ-băng).
 
 **Tách người nói và chuyển chữ** được đo trên hai loại âm thanh:
@@ -593,6 +596,32 @@ bộ tổng hợp, chạy cả chuyển chữ (DER / gán nhầm người; WER k
 
 Chưa xử lý: hai người nói **cùng lúc** vẫn ra một giọng cho mỗi từ, vì máy chuyển chữ chỉ ra một chuỗi từ. pyannote
 nhận ra chỗ nói chồng nhưng không tách được chữ; muốn tách cần một model tách nguồn âm trước khi chuyển chữ.
+
+### Gộp lần hai trên 16 bản ghi phòng thật (12/12/2026)
+
+Buổi bảo vệ 03/12/2026 ra sai tên ở gộp lần hai 0.8: hai cặp người bị gộp (Hải với Khánh ở 0.84, một thầy chưa có tài
+khoản với thầy Lâm ở 0.81), rồi Voice ID đặt cho mỗi giọng gộp tên một trong hai người
+([ADR-0108](../../docs/05-decisions/0108-gop-lan-hai-0-9-va-nguoi-noi-n-theo-giong-la.md)). Đo lại trên 16 bản ghi mic
+phòng trên server từ 20/11 đến 03/12/2026, chép vào thư mục tạm và xoá sau khi đo: gom nhóm một lần, rồi chạy lại bước
+gộp và bước nhập giọng nhỏ ở từng ngưỡng. Điểm so với giọng mẫu tính trong container app. "Người thật" của một nhóm
+trước khi gộp là người khớp nhất, khi người đó từ 0.6 trở lên và hơn người thứ hai 0.05.
+
+Giống nhau giữa các nhóm (mỗi nhóm từ 10 giây, cả hai có người thật): hai người khác nhau tới **0.844** (Lộc và Nguyễn
+Quang Huy, 22/11), 6 cặp từ 0.8; hai nửa của cùng một người 0.80–0.93, 24 cặp từ 0.86, 2 cặp từ 0.9.
+
+| Gộp lần hai | Số giọng | Giây đặt đúng tên | Giây đặt **sai** tên | Giây có người thật mà không tên |
+|---|--:|--:|--:|--:|
+| 0.8 (cũ) | 90 | 18 855 | 562 | 1 110 |
+| 0.86 | 120 | 18 330 | 72 | 1 906 |
+| **0.9** | **137** | **17 948** | **72** | **2 180** |
+| không gộp | 139 | 18 728 | 72 | 1 324 |
+
+72 giây sai còn lại ở mọi ngưỡng là một giọng không qua bước gộp (*Cuộc họp LiveKit 29/11*: khớp Lộc 0.74, máy đặt Trường
+Huy 0.63 vì Lộc đã có giọng khác). Từ 0.86 không còn giây sai do gộp, nhưng 0.86 chỉ cách 0.844 của hai người khác nhau
+0.016; 0.9 cách 0.056 mà vẫn gộp hai nửa gần như chắc chắn. Giây đúng tên ở 0.9 thấp hơn khi không gộp vì bước nhập
+giọng nhỏ đổi giọng đầu của một người (22/11: Lộc 856 giây mất tên khi giọng 13 của Lộc được chọn làm giọng đầu), không
+phải do gộp nhầm. Số "Người nói N" mỗi bản ghi gần như không đổi (0.8 → 0.9: từ bớt 1 đến thêm 6, nhiều nhất ở *Test họp kết hợp
+24/11*, nơi đa số lời không khớp giọng mẫu nào).
 
 ## Hiệu năng
 

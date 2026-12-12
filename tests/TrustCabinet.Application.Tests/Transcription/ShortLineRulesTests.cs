@@ -35,4 +35,15 @@ public sealed class ShortLineRulesTests
     public void The_voices_left_are_numbered_in_the_order_they_first_speak()
         => Assert.Equal(new Dictionary<string, string> { ["SPEAKER_03"] = "SPEAKER_00", ["SPEAKER_01"] = "SPEAKER_01" },
             ShortLineRules.Renumber(["SPEAKER_03", null, "SPEAKER_01", "SPEAKER_03", ""]));
+
+    [Fact]
+    public void The_voices_the_machine_names_are_numbered_after_the_others()
+        // The defence of 03/12/2026: Hải spoke first and was named, so the one stranger read "Người nói 2".
+        => Assert.Equal(new Dictionary<string, string>
+            {
+                ["SPEAKER_01"] = "SPEAKER_00", ["SPEAKER_05"] = "SPEAKER_01",
+                ["SPEAKER_00"] = "SPEAKER_02", ["SPEAKER_02"] = "SPEAKER_03",
+            },
+            ShortLineRules.Renumber(["SPEAKER_00", "SPEAKER_01", "SPEAKER_02", "SPEAKER_05", "SPEAKER_01"],
+                new HashSet<string> { "SPEAKER_00", "SPEAKER_02" }));
 }
