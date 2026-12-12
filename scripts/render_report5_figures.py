@@ -42,6 +42,13 @@ $x.Visible=$false;$x.DisplayAlerts=$false;$x.AutomationSecurity=3
 try {
   $b=$x.Workbooks.Open($Book,0,$true)
   try {
+    # Report 7 shows Round 1: blank the Round 2 and Round 3 columns in the open copy (read-only, never saved), because
+    # the statistics sheets take the latest round that has a result
+    foreach($t in $b.Worksheets){
+      foreach($hr in 10,11){
+        if($t.Cells.Item($hr,9).Text -eq 'Round 2'){ $t.Range('I'+($hr+1)+':I1003').Value2=''; $t.Range('L'+($hr+1)+':L1003').Value2='' }
+      }
+    }
     $x.CalculateFull()
     $s=$b.Worksheets.Item($Sheet)
     # 5.1: one row per function sheet (all sheets but Cover, MethodList, Statistics) from row 12
