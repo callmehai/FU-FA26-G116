@@ -606,6 +606,8 @@ function backdateConsent(userId, noticeVersion) {
 async function openCollection(qa, fullName) {
   await qa.goto('/mgmt/admin/users')
   await qa.expect(qa.page.getByRole('heading', { level: 1, name: 'Người dùng' })).toBeVisible({ timeout: 15_000 })
+  // The list is paged: search first, so the person is on the first page however many accounts exist.
+  await qa.page.getByPlaceholder('Tìm theo tên hoặc email…').fill(fullName.replace(/^\[QA\]\s*/, ''))
   const row = qa.page.locator('tr').filter({ hasText: fullName }).first()
   await press(qa, row.getByRole('button', { name: `Quản lý giọng nói thu hộ của ${fullName}` }))
   const dialog = qa.page.getByRole('dialog', { name: `Giọng nói thu hộ: ${fullName}` })
@@ -1396,7 +1398,7 @@ export default {
           await qa.expect(toast(qa, MSG.MSG305)).toBeVisible()
           await qa.expect(qa.page.getByText('Đang bật')).toBeVisible()
           await qa.expect(qa.page.getByRole('tab', { name: /Tự thu/ })).toBeVisible()
-          await qa.expect(qa.page.getByRole('tab', { name: /Thư ký thu hộ/ })).toBeVisible()
+          await qa.expect(qa.page.getByRole('tab', { name: /Người khác thu hộ/ })).toBeVisible()
           await qa.expect(qa.page.getByText(/Chưa có giọng mẫu nào/)).toBeVisible()
           await settled(qa)
           await qa.shot('da-bat-voice-id')

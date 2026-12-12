@@ -351,31 +351,25 @@ def visible_actual(c, book):
     if c.get('actual'):
         return c['actual']
     status = c.get('round1', 'Pending')
-    note = c.get('note', '')
+    # Both books print one short line (`shortNote`) or nothing; the full note (test names, evidence paths) stays in
+    # the case JSON for whoever reads it.
+    if c.get('shortNote'):
+        return c['shortNote']
     if book == 'api':
-        methods = []
-        for grp in re.findall(r'Automated:\s*[^(]+\(([^)]+)\)', note):
-            for name in re.split(r'\s*;\s*', grp):
-                if name.strip():
-                    methods.append(name.strip())
-        if methods:
-            return f"Automated: {', '.join(methods)}"
-        return status
-    # UI book: concise outcome/defect without file paths or Deviation wording
-    if status == 'Failed':
+        return ''
+    latest = next((c[f'round{n}'] for n in (3, 2, 1) if c.get(f'round{n}')), status)
+    if latest == 'Failed':
         if c['id'] == 'REC_FT02':
-            return 'Failed — Phone: tapping meta line does not show tooltip (AC19 phone Failed).'
+            return 'Phone: tapping the meta line does not show the tooltip (AC19 phone).'
         return 'Failed'
-    if status == 'Pending':
-        return 'Pending'
-    return 'Passed'
+    return ''
 
 
 def case_values(c, book='ui'):
     return [c['id'], c['description'], numbered(c['procedure']), numbered(c['expected']),
             bulleted(c['preconditions']), c.get('round1', 'Pending'), c.get('date1'), c.get('tester1'),
             c.get('round2'), c.get('date2'), c.get('tester2'),
-            c.get('round3'), c.get('date3'), c.get('tester3'), visible_actual(c, book), c['note']]
+            c.get('round3'), c.get('date3'), c.get('tester3'), visible_actual(c, book)]
 
 
 def build_book(book, m):
@@ -414,7 +408,7 @@ def build_book(book, m):
     # Auto-fit: each column is only as wide as its longest line (+2 padding),
     # capped so long-text columns wrap instead of stretching. Uniform per book.
     # A=id, B=description, C=procedure, D=expected, E=pre-conditions,
-    # F..N=rounds/dates/testers, O=empty spacer, P=hidden evidence/note.
+    # F..N=rounds/dates/testers, O=one short note line.
     CAPS = {'A': (14, 20), 'B': (23, 45), 'C': (22, 45), 'D': (18, 50),
             'E': (16, 45), 'F': (9, 12), 'G': (11, 13), 'H': (8, 20),
             'I': (9, 12), 'J': (11, 13), 'K': (8, 20), 'L': (9, 12),
@@ -442,14 +436,11 @@ def build_book(book, m):
         for k, w in widths.items():
             ws.column_dimensions[k].width = w
         ws.row_dimensions[10].height = 18
-        # Column O stays visible but empty for the council; the real evidence lives in
-        # hidden column P so agents (openpyxl reads hidden cells normally) still fetch it.
+        # No hidden column: O is the only note, one short line or empty. The full note (test names, evidence
+        # paths) stays in the case JSON.
         ws['O10'] = 'Actual result / Evidence / Defect'
-        ws.column_dimensions['P'].hidden = True
-        header_from = copy(ws['N10']._style)
-        ws['O10']._style = copy(header_from)
-        ws['P10'] = 'AI context (hidden)'
-        ws['P10']._style = header_from
+        ws['O10']._style = copy(ws['N10']._style)
+        ws.column_dimensions['P'].hidden = False  # the template hides P
         ws['B2'] = sheet['sheet']
         ws['B3'] = sheet[book]['requirement']
         r, case_rows = 11, []
@@ -465,7 +456,6 @@ def build_book(book, m):
                 for col, v in enumerate(values, 1):
                     ws.cell(r, col, v)
                 ws.row_dimensions[r].height = height_for(
-                    # Hidden P (long raw note) must not drive the height.
                     [(values[i], widths.get(col, 10)) for i, col in enumerate('ABCDE')] + [(values[14], widths['O'])])
                 case_rows.append(r)
                 r += 1

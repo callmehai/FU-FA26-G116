@@ -32,7 +32,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents?folderId= returns only the documents of that folder.",
@@ -55,7 +58,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents?q= searches names case-insensitively inside the open folder and treats % and _ as plain characters.",
@@ -80,7 +86,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents?type= filters by file type and ignores an unknown value.",
@@ -106,7 +115,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents returns an empty documents array, not an error, for an empty location.",
@@ -129,7 +141,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify inMeeting is true only for a file already in the meeting, and only for a Chair or Secretary of that meeting.",
@@ -155,7 +170,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents refuses a Guest token with an empty 403.",
@@ -177,7 +195,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -209,7 +230,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/documents/upload uploads to the root when folderId is omitted and treats a repeated name as a new document.",
@@ -233,7 +257,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/documents/upload rejects a file whose content does not match .pdf or .docx.",
@@ -257,7 +284,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/documents/upload rejects a body that is not multipart.",
@@ -280,7 +310,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -312,7 +345,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents/{documentId}/content?download=true also streams the file for the Owner.",
@@ -334,7 +370,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/documents/{documentId}/content answers 404 MSG175 for another user's document.",
@@ -357,7 +396,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -389,7 +431,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/name rejects a name that changes the extension.",
@@ -412,7 +457,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/name rejects a blank name.",
@@ -434,7 +482,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/name rejects a name that is only the extension.",
@@ -456,7 +507,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -488,7 +542,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/documents/{documentId}/folder with folderId null moves the document back to the root.",
@@ -510,7 +567,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -542,7 +602,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -574,7 +637,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/folders creates a sub-folder and allows a duplicate name.",
@@ -597,7 +663,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/folders rejects a blank name.",
@@ -620,7 +689,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -652,7 +724,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/name rejects a blank name.",
@@ -674,7 +749,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -706,7 +784,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent with parentId null moves the folder to the root.",
@@ -728,7 +809,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent rejects moving a folder into itself.",
@@ -751,7 +835,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent rejects moving a folder into one of its sub-folders.",
@@ -773,7 +860,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/folders/{folderId}/parent answers 404 MSG179 for a destination of another user or a missing one.",
@@ -795,7 +885,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -827,7 +920,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE /api/folders/{folderId} refuses a folder that still holds a document.",
@@ -850,7 +946,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE /api/folders/{folderId} refuses a folder that still holds a sub-folder.",
@@ -872,7 +971,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -903,7 +1005,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the files and folders of a Secret meeting are hidden from the Administrator even when the Administrator can view the meeting.",
@@ -926,7 +1031,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -956,7 +1064,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the content of a missing object answers 410 MSG382.",
@@ -979,7 +1090,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1011,7 +1125,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/documents answers an empty list for a meeting without documents.",
@@ -1034,7 +1151,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a document of a vote appears only under its vote and a draft-only document is visible only to the Chair and Secretary.",
@@ -1058,7 +1178,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify each vote document carries the caller's own read confirmation and canConfirmRead.",
@@ -1083,7 +1206,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/{meetingId}/documents answers the same 404 MSG156 for an outsider, a missing meeting and a member of a Draft meeting.",
@@ -1108,7 +1234,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest loses access after logout, revocation, expiry, meeting end or a missing profile.",
@@ -1130,7 +1259,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1162,7 +1294,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents rejects an empty selection.",
@@ -1185,7 +1320,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents rejects a document that is not in the caller's library.",
@@ -1207,7 +1345,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents rejects a file that is already in the meeting.",
@@ -1230,7 +1371,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents lets the Chair add documents too.",
@@ -1252,7 +1396,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents answers 403 MSG162 for a Member who can view the meeting.",
@@ -1275,7 +1422,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents answers 409 MSG349 for a Cancelled meeting.",
@@ -1297,7 +1447,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents refuses a Guest token and a removed Secretary.",
@@ -1320,7 +1473,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1350,7 +1506,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload rejects HTML disguised as a PDF.",
@@ -1373,7 +1532,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload rejects a request with no file or not multipart.",
@@ -1395,7 +1557,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Member and an Organizer without a managing role are refused before the body is read, while an outsider gets 404.",
@@ -1420,7 +1585,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secretary who was removed from the meeting is refused and an inactive account gets an empty 403.",
@@ -1442,7 +1610,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a meeting that ends while the files upload refuses the upload and deletes the objects.",
@@ -1464,7 +1635,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload answers 409 MSG349 for a Cancelled meeting.",
@@ -1486,7 +1660,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a failed store on the second file adds nothing and deletes the first object.",
@@ -1510,7 +1687,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1542,7 +1722,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secret meeting's document can be viewed and the view is audited, but cannot be downloaded.",
@@ -1566,7 +1749,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a document attached only to a Draft vote is 404 MSG156 for a Member.",
@@ -1590,7 +1776,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest can view and download a document of the invited meeting, except in a Secret meeting.",
@@ -1613,7 +1802,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an Internal meeting's document download by an internal user is recorded in the audit log.",
@@ -1636,7 +1828,10 @@
           "tester1": "Hoàng Đức Lộc",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest can view an Internal meeting's document online but is refused download with 403 MSG485.",
@@ -1659,7 +1854,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1691,7 +1889,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE answers 403 MSG169 for a Member.",
@@ -1713,7 +1914,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE answers 409 MSG349 for a Cancelled meeting.",
@@ -1735,7 +1939,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1767,7 +1974,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST answers 404 MSG170 and links nothing when one document is removed, or the array is empty.",
@@ -1790,7 +2000,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST answers 403 MSG240 for a Member and 404 MSG174 for an outsider.",
@@ -1814,7 +2027,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/agenda/{agendaItemId}/documents answers 409 MSG349 for a Cancelled meeting.",
@@ -1836,7 +2052,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1868,7 +2087,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../from-library rejects an empty selection or a document that is not the caller's.",
@@ -1890,7 +2112,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../from-library answers 403 MSG240 for a Member and 409 MSG247 once the meeting has ended.",
@@ -1914,7 +2139,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../from-library answers 409 MSG349 for a Cancelled meeting.",
@@ -1936,7 +2164,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1968,7 +2199,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../upload rejects an invalid file.",
@@ -1990,7 +2224,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../upload answers 403 MSG240 for a Member.",
@@ -2012,7 +2249,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST .../upload answers 409 MSG247 for an Ended meeting and 409 MSG349 for a Cancelled one.",
@@ -2035,7 +2275,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2065,7 +2308,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE answers 409 MSG247 once the meeting has ended and 409 MSG349 when it is Cancelled.",
@@ -2088,7 +2334,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2120,7 +2369,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify canComment is false once the meeting has ended or been cancelled.",
@@ -2142,7 +2394,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2174,7 +2429,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a reply is stored under its root comment without a page of its own.",
@@ -2196,7 +2454,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a blank comment is rejected.",
@@ -2219,7 +2480,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the Organizer and the Approver can comment like anyone who can view the meeting.",
@@ -2242,7 +2506,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/{meetingDocumentId}/comments answers 409 MSG349 for a Cancelled meeting.",
@@ -2264,7 +2531,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2297,7 +2567,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a second confirmation answers 200 alreadyConfirmed true and keeps the first time.",
@@ -2319,7 +2592,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST answers 409 MSG224 for a caller who is not on the voter list.",
@@ -2343,7 +2619,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

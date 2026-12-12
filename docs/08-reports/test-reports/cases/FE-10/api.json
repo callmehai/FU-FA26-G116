@@ -35,7 +35,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT02",
@@ -61,7 +64,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT03",
@@ -88,7 +94,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT04",
@@ -114,7 +123,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT05",
@@ -140,7 +152,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT06",
@@ -165,7 +180,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -199,7 +217,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT08",
@@ -225,7 +246,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT09",
@@ -250,7 +274,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT10",
@@ -274,7 +301,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -309,7 +339,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT12",
@@ -332,7 +365,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT13",
@@ -356,7 +392,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT14",
@@ -381,7 +420,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT15",
@@ -408,7 +450,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -442,7 +487,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT17",
@@ -467,7 +515,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT18",
@@ -489,7 +540,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -524,7 +578,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT20",
@@ -549,7 +606,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT21",
@@ -574,7 +634,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -608,7 +671,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT23",
@@ -632,7 +698,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT24",
@@ -657,7 +726,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -693,7 +765,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT26",
@@ -718,7 +793,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT27",
@@ -743,7 +821,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT28",
@@ -768,7 +849,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT29",
@@ -792,7 +876,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT30",
@@ -816,7 +903,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT31",
@@ -840,7 +930,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT32",
@@ -863,7 +956,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT33",
@@ -886,7 +982,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -920,7 +1019,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT35",
@@ -944,7 +1046,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT36",
@@ -969,7 +1074,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT37",
@@ -993,7 +1101,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT38",
@@ -1017,7 +1128,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT39",
@@ -1040,7 +1154,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT40",
@@ -1063,7 +1180,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT /api/recordings/{recordingId}/speakers/{label} after a draft moves the transcript clock, so the draft reads as behind and the next one reads the name.",
@@ -1090,7 +1210,10 @@
           "tester1": "Nguyễn Trường Huy",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1124,7 +1247,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT43",
@@ -1147,7 +1273,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT44",
@@ -1173,7 +1302,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT45",
@@ -1199,7 +1331,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT46",
@@ -1227,7 +1362,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT47",
@@ -1255,7 +1393,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT48",
@@ -1283,7 +1424,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT49",
@@ -1312,7 +1456,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1345,7 +1492,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT51",
@@ -1371,7 +1521,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT52",
@@ -1396,7 +1549,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT53",
@@ -1423,7 +1579,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1458,7 +1617,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT55",
@@ -1484,7 +1646,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT56",
@@ -1508,7 +1673,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1544,7 +1712,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT58",
@@ -1568,7 +1739,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/summary/review answers 400 MSG486 when the reviewer has not confirmed reading the draft.",
@@ -1595,7 +1769,10 @@
           "tester1": "Nguyễn Trường Huy",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1627,7 +1804,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT61",
@@ -1651,7 +1831,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT62",
@@ -1675,7 +1858,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1707,7 +1893,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT64",
@@ -1730,7 +1919,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT65",
@@ -1755,7 +1947,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT66",
@@ -1780,7 +1975,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT67",
@@ -1802,7 +2000,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1837,7 +2038,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT69",
@@ -1861,7 +2065,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT70",
@@ -1883,7 +2090,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT71",
@@ -1901,13 +2111,16 @@
             "Backend running on the test build (GET /api/health answers 200).",
             "A user who withdrew; an account holding \"Thu giọng mẫu hộ\"."
           ],
-          "note": "UC-57 | Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (Nothing_is_taken_without_a_consent_to_notice_1_4_and_only_for_an_active_person)",
+          "note": "UC-57 | Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (Nothing_is_taken_for_a_person_who_withdrew_and_only_for_an_active_person) · Round3 Passed (2026-12-11): tester kiểm thử thủ công phần giọng nói/AI; test tự động đổi tên, đã trỏ lại.",
           "round1": "Passed",
           "date1": "2026-10-31",
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT72",
@@ -1930,7 +2143,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT73",
@@ -1954,7 +2170,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT74",
@@ -1979,7 +2198,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2013,7 +2235,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT76",
@@ -2037,7 +2262,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT77",
@@ -2061,7 +2289,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT78",
@@ -2084,7 +2315,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT79",
@@ -2109,7 +2343,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT80",
@@ -2134,7 +2371,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT81",
@@ -2160,7 +2400,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT82",
@@ -2183,7 +2426,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT83",
@@ -2207,7 +2453,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT84",
@@ -2232,7 +2481,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2264,7 +2516,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT86",
@@ -2286,7 +2541,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT87",
@@ -2308,7 +2566,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2341,7 +2602,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT89",
@@ -2366,7 +2630,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT90",
@@ -2389,7 +2656,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2424,7 +2694,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT92",
@@ -2447,7 +2720,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2483,7 +2759,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT94",
@@ -2504,13 +2783,16 @@
             "A person with no Voice ID consent, and one whose consent is to notice 1.3.",
             "The speech worker is running."
           ],
-          "note": "UC-57 | ADR-0073 | Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (Nothing_is_taken_without_a_consent_to_notice_1_4_and_only_for_an_active_person)",
+          "note": "UC-57 | ADR-0073 | Automated: tests/TrustCabinet.Web.Tests/Recordings/VoicePersonCollectionEndpointTests.cs (ADR_0104_a_consent_to_1_3_is_not_renewed_by_the_collector) · Round3 Passed (2026-12-11): tester kiểm thử thủ công phần giọng nói/AI; test tự động đổi tên, đã trỏ lại.",
           "round1": "Passed",
           "date1": "2026-10-31",
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT95",
@@ -2537,7 +2819,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2570,7 +2855,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "TRANS_API_IT97",
@@ -2594,7 +2882,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2629,7 +2920,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

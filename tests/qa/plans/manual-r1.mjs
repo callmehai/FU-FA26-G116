@@ -188,7 +188,7 @@ async function minutesTo(qa, meetingId, target) {
     let res
     if (!m) res = await sec.post(MIN(meetingId), { rebuild: false })
     else if (m.status === 'Draft' || m.status === 'Rejected') res = await sec.post(`/api/minutes/${m.id}/submit`, { updatedAt: m.updatedAt })
-    else if (m.status === 'WaitingApproval') res = await chair.post(`/api/minutes/${m.id}/approve`, { updatedAt: m.updatedAt })
+    else if (m.status === 'WaitingApproval') res = await chair.post(`/api/minutes/${m.id}/approve`, { updatedAt: m.updatedAt, confirmed: true })
     else if (m.status === 'Issued') res = await sec.post(`/api/minutes/${m.id}/corrections`)
     qa.expect([200, 201], `minutes → ${target}: ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`).toContain(res.status)
   }
@@ -949,7 +949,10 @@ export default {
         qa.note(`Nút của Chủ toạ: ${buttons.join(' | ')}`)
         await snap(qa, 'chu-toa-ban-nhap')
         await qa.expect(minutesBtn(qa, 'Gửi duyệt')).toHaveCount(0)
-        for (const b of ['Tải xuống', 'Tạo lại', 'Sửa']) qa.expect(buttons.join('|')).toContain(b)
+        for (const b of ['Tải xuống', 'Sửa']) qa.expect(buttons.join('|')).toContain(b)
+        // "Tạo lại" shows only when the meeting has an AI draft (Hải 23/11/2026): with none it would bring back the same
+        // empty sections I–III. Noted, not required, on a machine without the local language model.
+        if (!buttons.includes('Tạo lại')) qa.note('Không có "Tạo lại": cuộc họp chưa có dự thảo AI (nút chỉ hiện khi có dự thảo, Hải 23/11/2026).')
       },
     },
     {
@@ -990,7 +993,12 @@ export default {
         await openMinutes(qa, m)
         await minutesBtn(qa, 'Duyệt và ban hành').click()
         const dlg = qa.page.getByRole('dialog')
-        if (await dlg.isVisible().catch(() => false)) await dlg.getByRole('button', { name: /Duyệt và ban hành|Ban hành/ }).last().click()
+        if (await dlg.isVisible().catch(() => false)) {
+          // The Chair states they read what they issue (MSG486): the button stays off until the box is ticked.
+          const read = dlg.getByRole('checkbox')
+          if (await read.count()) await read.first().check()
+          await dlg.getByRole('button', { name: /Duyệt và ban hành|Ban hành/ }).last().click()
+        }
         await qa.expect(toast(qa, 'Đã duyệt và ban hành biên bản.')).toBeVisible()
         await snap(qa, 'da-ban-hanh')
         const member = await second(qa, 'member')
@@ -1089,7 +1097,12 @@ export default {
         const chairCard = chair.getByRole('region', { name: 'Biên bản', exact: true })
         await chairCard.getByRole('button', { name: 'Duyệt và ban hành', exact: true }).click()
         const cd = chair.getByRole('dialog')
-        if (await cd.isVisible().catch(() => false)) await cd.getByRole('button', { name: /Duyệt và ban hành|Ban hành/ }).last().click()
+        if (await cd.isVisible().catch(() => false)) {
+          // The Chair states they read what they issue (MSG486): the button stays off until the box is ticked.
+          const read = cd.getByRole('checkbox')
+          if (await read.count()) await read.first().check()
+          await cd.getByRole('button', { name: /Duyệt và ban hành|Ban hành/ }).last().click()
+        }
         await qa.expect(chair.locator('.toast-stack').getByText('Đã duyệt và ban hành biên bản.')).toBeVisible()
         await chair.screenshot({ path: `${process.cwd()}/out/min31-chair.png` })
         const mail = sql(`select subject || '|' || coalesce(html_body, body) from email_messages where to_address = '${u.member.email}' and meeting_id = '${m.id}' order by created_at desc limit 1`)
@@ -1180,10 +1193,14 @@ export default {
         const doc = qa.page.getByText('bao-cao-tai-chinh.pdf').first()
         if (!(await doc.isVisible())) await qa.page.getByText('Báo cáo tài chính quý IV').first().click()
         await doc.click()
-        await qa.expect(qa.page).toHaveURL(new RegExp(`/mgmt/meetings/${m.id}/documents/[0-9a-f-]{36}`))
+        // A plain click opens the viewer over the agenda (DocumentLink, viewerOverlay); closing it returns to the item.
+        const viewer = qa.page.getByRole('dialog', { name: 'Xem tài liệu' })
+        await qa.expect(viewer).toBeVisible({ timeout: 15_000 })
+        await qa.expect(viewer.getByText('bao-cao-tai-chinh.pdf').first()).toBeVisible()
         await snap(qa, 'mo-tai-lieu')
-        await qa.page.locator('main').getByRole('link').first().click()
-        qa.note(`Quay lại: ${qa.page.url()}`)
+        await qa.page.keyboard.press('Escape')
+        await qa.expect(viewer).toHaveCount(0)
+        qa.note(`Đóng trình xem: ${qa.page.url()}`)
         await qa.expect(qa.page).toHaveURL(/tab=agenda/)
       },
     },

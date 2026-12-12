@@ -16,10 +16,11 @@ const PASSWORD = process.env.QA_PASSWORD ?? 'TrustCabinet@2026'
 const USERS_PATH = '/mgmt/admin/users'
 const RUN = Date.now().toString(36).slice(-5)
 const UNKNOWN_ID = '01a0ce78-0000-7000-8000-000000000000'
-// Fixed ids of the built-in roles (docs/03-api/04-quan-ly-vai-tro.md §2).
+// Fixed ids of the built-in roles (docs/03-api/04-quan-ly-vai-tro.md §2). Since 22/11/2026 (ADR-0075) the system
+// roles are Quản trị viên, Phê duyệt viên and Thành viên: "Chủ toạ" became Phê duyệt viên (same id) and "Thư ký"
+// was deleted, so the role-change criteria move a user to Phê duyệt viên.
 const ROLE = {
-  chair: { id: '01a0ce78-7202-7945-be13-d2022cf25203', name: 'Chủ toạ' },
-  secretary: { id: '01a0ce78-7203-7c7f-8326-7a0baebf4c22', name: 'Thư ký' },
+  approver: { id: '01a0ce78-7202-7945-be13-d2022cf25203', name: 'Phê duyệt viên' },
   member: { id: '01a0ce78-7204-7558-b181-e908a08e83a3', name: 'Thành viên' },
 }
 // The plan's own accounts. `name` goes through qa.name(), so it reads "[QA] FE-02 …".
@@ -838,13 +839,13 @@ export default {
           const dialog = qa.page.getByRole('dialog', { name: 'Sửa tài khoản' })
           await qa.expect(dialog.getByLabel('Họ tên')).toHaveValue(a.fullName)
           await dialog.getByRole('button', { name: `Vai trò: ${ROLE.member.name}` }).click()
-          await qa.page.getByRole('listbox', { name: 'Vai trò' }).getByRole('option', { name: ROLE.secretary.name, exact: true }).click()
-          await qa.expect(dialog.getByRole('button', { name: `Vai trò: ${ROLE.secretary.name}` })).toBeVisible()
+          await qa.page.getByRole('listbox', { name: 'Vai trò' }).getByRole('option', { name: ROLE.approver.name, exact: true }).click()
+          await qa.expect(dialog.getByRole('button', { name: `Vai trò: ${ROLE.approver.name}` })).toBeVisible()
           await qa.expect(dialog.getByText('Đổi email sẽ đăng xuất')).toHaveCount(0)
           await qa.shot('chon-vai-tro')
           await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click()
           await qa.expect(toast(qa, 'Cập nhật tài khoản thành công.')).toBeVisible()
-          await qa.expect(row.getByText(ROLE.secretary.name).filter({ visible: true })).toBeVisible()
+          await qa.expect(row.getByText(ROLE.approver.name).filter({ visible: true })).toBeVisible()
           await qa.shot('vai-tro-moi')
           await noSidewaysScroll(qa)
           await noRawCodes(qa)
@@ -856,7 +857,7 @@ export default {
           const entries = await auditFor(qa, api, a.id, 'user.updated')
           const details = JSON.stringify(entries[0]?.details ?? {})
           qa.expect(details).toContain(ROLE.member.name)
-          qa.expect(details).toContain(ROLE.secretary.name)
+          qa.expect(details).toContain(ROLE.approver.name)
         } finally {
           await ensureUser(qa, api, 'a')
         }
@@ -876,7 +877,7 @@ export default {
           await qa.goto('/calendar')
           await qa.expect(qa.page).toHaveURL(/\/calendar/)
           await qa.shot('truoc-khi-doi')
-          qa.expectStatus(await admin.put(`/api/users/${a.id}`, { fullName: a.fullName, email: QA_USERS.a.email, roleId: ROLE.secretary.id }), 200)
+          qa.expectStatus(await admin.put(`/api/users/${a.id}`, { fullName: a.fullName, email: QA_USERS.a.email, roleId: ROLE.approver.id }), 200)
           await qa.expect(toast(qa, 'Quyền truy cập của bạn vừa được cập nhật.')).toBeVisible({ timeout: 15_000 })
           await qa.expect(qa.page).toHaveURL(/\/calendar/)
           await qa.shot('nhan-thong-bao')
@@ -1030,7 +1031,7 @@ export default {
         await noSidewaysScroll(qa)
         qa.expect(listCalls, 'the 404 page called GET /api/users').toBe(0)
         const api = await qa.api()
-        const body = { fullName: a.fullName, email: QA_USERS.a.email, roleId: ROLE.chair.id }
+        const body = { fullName: a.fullName, email: QA_USERS.a.email, roleId: ROLE.approver.id }
         const calls = [
           ['GET /api/users', api.get('/api/users')],
           ['POST /api/users', api.post('/api/users', { ...body, email: `qa-fe02-cam-${RUN}@trustcabinet.local`, password: PASSWORD })],
@@ -1157,6 +1158,8 @@ export default {
           ).toBeVisible()
           await qa.page.keyboard.press('Escape')
           const a = (await listUsers(qa, api)).find((u) => u.email === QA_USERS.a.email)
+          // The list is paged: search first, so A is on the first page however many accounts exist.
+          await qa.page.getByPlaceholder('Tìm theo tên hoặc email…').fill(QA_USERS.a.email)
           const rowA = userRow(qa, QA_USERS.a.email)
           await rowA.scrollIntoViewIfNeeded()
           await rowA.getByRole('button', { name: `Sửa tài khoản ${a.fullName}` }).click()
@@ -1291,7 +1294,8 @@ export default {
       async run(qa) {
         const api = await qa.api('admin')
         const b = await ensureUser(qa, api, 'b')
-        const newEmail = `qa-fe02-b-moi@trustcabinet.local`
+        // A fresh address each run: an interrupted earlier run may have left the fixed one taken (MSG08).
+        const newEmail = `qa-fe02-b-moi-${RUN.toLowerCase()}@trustcabinet.local`
         // B drives the browser; the administrator only acts through its own API client.
         await qa.context.clearCookies()
         try {

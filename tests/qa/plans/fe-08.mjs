@@ -1036,7 +1036,7 @@ export default {
           const m = await reused(qa, key)
           await qa.goto(`/mgmt/meetings/${m.id}/room`)
           await qa.expect(qa.page.getByRole('heading', { level: 1, name: text })).toBeVisible({ timeout: 15_000 })
-          await qa.expect(qa.page.getByText(m.title)).toBeVisible()
+          await qa.expect(qa.page.getByText(m.title, { exact: true }).first()).toBeVisible()
           await qa.expect(qa.page.getByRole('link', { name: 'Về trang cuộc họp' })).toBeVisible()
           await qa.expect(joinButton(qa.page)).toHaveCount(0)
           await noSidewaysScroll(qa)
@@ -1809,7 +1809,7 @@ export default {
         // qua micro giả (--use-file-for-fake-audio-capture) để LiveKit nhận diện "đang nói". Giọng máy chỉ thay tiếng
         // người ở chỗ cần "có tiếng", không thay con người ở chỗ cần nhận dạng ai (REC/TRANS vẫn cần giọng thật).
         const speaker = await chromium.launch({
-          args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(here, '..', '..', 'fixtures', 'said.wav')}`],
+          args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(here, '..', 'fixtures', 'said.wav')}`],
         })
         try {
           const sctx = await speaker.newContext({

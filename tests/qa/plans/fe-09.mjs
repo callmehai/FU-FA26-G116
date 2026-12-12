@@ -74,18 +74,24 @@ function audio(qa) {
   if (!audioReady) {
     try {
       mkdirSync(AUDIO_DIR, { recursive: true })
-      let tools = true
-      try {
-        execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' })
-        execFileSync('say', ['-v', '?'], { stdio: 'ignore' })
-      } catch {
-        tools = false
+      const has = (cmd, args) => {
+        try {
+          execFileSync(cmd, args, { stdio: 'ignore' })
+          return true
+        } catch {
+          return false
+        }
       }
-      if (tools) {
+      const ffmpeg = has('ffmpeg', ['-version'])
+      const say = ffmpeg && has('say', ['-v', '?'])
+      // Without macOS `say` (a Windows run) the committed TTS clips in ../fixtures/ stand in for the two sentences:
+      // machine-read Vietnamese, so the speech worker hears speech (tone bursts it drops as silence, answering 204).
+      const FIXTURE = { s1: 'p0.mp3', s2: 't.mp3' }
+      if (ffmpeg) {
         const ff = (...args) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args])
         for (const [key, text] of Object.entries(SENTENCES)) {
-          const aiff = join(AUDIO_DIR, `${key}.aiff`)
-          if (!existsSync(aiff)) execFileSync('say', ['-v', 'Linh', '-o', aiff, text])
+          const aiff = say ? join(AUDIO_DIR, `${key}.aiff`) : join(PLANS_DIR, '..', 'fixtures', FIXTURE[key])
+          if (say && !existsSync(aiff)) execFileSync('say', ['-v', 'Linh', '-o', aiff, text])
           const out = (ext, ...args) => {
             const f = join(AUDIO_DIR, `${key}.${ext}`)
             if (!existsSync(f)) ff('-i', aiff, ...args, f)
@@ -98,7 +104,7 @@ function audio(qa) {
           out('ogg', '-c:a', 'libopus')
         }
       } else {
-        // No macOS `say` or ffmpeg (a Windows run): tone bursts instead of speech. The server tells formats apart by the
+        // No ffmpeg: tone bursts instead of speech. The server tells formats apart by the
         // declared content type only, so a container name over WAV bytes still exercises every upload rule.
         for (const [i, key] of Object.keys(SENTENCES).entries()) {
           const pcm = synthPcm(i, 6 + i)
@@ -462,7 +468,7 @@ async function openMicCard(qa) {
 // case still runs in the browser. ../fixtures/ is committed (regression needs said.wav).
 
 const PLANS_DIR = dirname(fileURLToPath(import.meta.url))
-const SAID_WAV = join(PLANS_DIR, '..', '..', 'fixtures', 'said.wav')
+const SAID_WAV = join(PLANS_DIR, '..', 'fixtures', 'said.wav')
 const saidPcm = (qa) => {
   if (!existsSync(SAID_WAV)) qa.inconclusive('Vietnamese speech fixture ../fixtures/said.wav is missing.')
   return readFileSync(SAID_WAV).subarray(44)
@@ -1285,7 +1291,7 @@ export default {
           const rec = (await recordings(qa, 'secretary', m.id)).items.find((r) => r.status === 'Available')
           const expiry = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(rec.retainUntil))
           await openTab(qa, m)
-          const meta = roomSection(qa).locator('li.recording-row .recording-meta').first()
+          const meta = roomSection(qa).locator('li.recording-row .recording-meta .info-tip').first()
           if (qa.device === 'phone') await meta.tap()
           else await meta.hover()
           const tip = qa.page.getByRole('tooltip')
@@ -1583,7 +1589,7 @@ export default {
           const row = rows.first()
           qa.note(`Dòng 1: ${(await row.locator('.recording-meta').innerText()).replace(/\s+/g, ' ')}`)
           await qa.expect(row.getByRole('button', { name: 'Nghe cả tệp' })).toBeVisible({ timeout: 10_000 })
-          const meta = row.locator('.recording-meta')
+          const meta = row.locator('.recording-meta .info-tip')
           if (qa.device === 'phone') await meta.tap()
           else await meta.hover()
           if (qa.device === 'phone') {
@@ -1601,7 +1607,7 @@ export default {
           const slider = row.getByRole('slider', { name: 'Vị trí phát' })
           const max = Number(await slider.getAttribute('max'))
           const before = await qa.page.evaluate(() => document.querySelector('.recording-player audio').currentTime)
-          await slider.fill(String(Math.round(max * 0.8)))
+          await slider.fill(String(Math.round((max * 0.8) / 100) * 100))
           await qa.page.waitForTimeout(500)
           const after = await qa.page.evaluate(() => document.querySelector('.recording-player audio').currentTime)
           qa.note(`Vị trí trước ${before.toFixed(2)} s, sau khi tua ${after.toFixed(2)} s`)
@@ -2031,7 +2037,7 @@ export default {
           await qa.expect(row).toBeVisible({ timeout: 30_000 })
           const saved = (await recordings(qa, 'secretary', m.id)).items.find((r) => r.fileName === 's1.mp3')
           qa.expect(saved?.consentPurpose).toBe('Họp giao ban tháng 11')
-          const meta = row.locator('.recording-meta')
+          const meta = row.locator('.recording-meta .info-tip')
           if (qa.device === 'phone') await meta.tap()
           else await meta.hover()
           if (qa.device === 'desktop') await qa.expect(qa.page.getByRole('tooltip')).toContainText('Lưu bởi')

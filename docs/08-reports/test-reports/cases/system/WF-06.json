@@ -18,10 +18,16 @@
           "preconditions": [
             "Member C has no Voice ID consent."
           ],
-          "aiNote": "BF-04 · UC-56b · ADR-0027 · MSG305 · 5.2: TRANS_FT42, TRANS_FT43 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-04 · UC-56b · ADR-0027 · MSG305 · 5.2: TRANS_FT42, TRANS_FT43 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -44,10 +50,17 @@
           "preconditions": [
             "TC01 passed; a person reading aloud; the speech worker computes the voice embedding."
           ],
-          "aiNote": "BF-04 · UC-56c · ADR-0071, ADR-0073, ADR-0075 · MSG473, MSG483 · Expected corrected per review PR 507: on the UI \"Bắt đầu ghi\" and \"Lưu giọng mẫu\" are disabled until the agreement is ticked, so MSG483 is reached only by calling the API without personAgreed; the QA runner did that on the local build and got 400 MSG483. · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:14 ICT (10:14Z, clock on the screenshots), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app); proxy collection for Bùi Thị Mai (Phê duyệt viên). Evidence: agreement box not ticked, \"Bắt đầu ghi\" disabled https://drive.google.com/file/d/13clVV0oCgaW8DZrGkcKq8w7HpTTmBl2P/view; box ticked, \"Bắt đầu ghi\" enabled https://drive.google.com/file/d/158L14dYf4HqWRfGMd6zSCAEKf1vlLvhb/view; after saving, \"1/5 mẫu thu hộ\" with the sample \"Trường Huy · 25/11/2026\" https://drive.google.com/file/d/1hjFZIs224gT-wo9PVVSQCn_lBE0SMQ0c/view.",
+          "aiNote": "BF-04 · UC-56c · ADR-0071, ADR-0073, ADR-0075 · MSG473, MSG483 · Expected corrected per review PR 507: on the UI \"Bắt đầu ghi\" and \"Lưu giọng mẫu\" are disabled until the agreement is ticked, so MSG483 is reached only by calling the API without personAgreed; the QA runner did that on the local build and got 400 MSG483. · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:14 ICT (10:14Z, clock on the screenshots), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app); proxy collection for Bùi Thị Mai (Phê duyệt viên). Evidence: agreement box not ticked, \"Bắt đầu ghi\" disabled https://drive.google.com/file/d/13clVV0oCgaW8DZrGkcKq8w7HpTTmBl2P/view; box ticked, \"Bắt đầu ghi\" enabled https://drive.google.com/file/d/158L14dYf4HqWRfGMd6zSCAEKf1vlLvhb/view; after saving, \"1/5 mẫu thu hộ\" with the sample \"Trường Huy · 25/11/2026\" https://drive.google.com/file/d/1hjFZIs224gT-wo9PVVSQCn_lBE0SMQ0c/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -66,10 +79,17 @@
           "preconditions": [
             "TC02 passed; the speech worker is running."
           ],
-          "aiNote": "BF-04 · UC-54, UC-55b · ADR-0074 · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-24 20:23–20:24 ICT (13:23Z, sentence times), server build 85ab2a2a (deployed 10:15Z, replaced 13:30Z) (GitHub Deployments, server-app). Evidence: sentences of voices with samples named automatically, the others left \"Người nói n\" https://drive.google.com/file/d/1M0-uekm0Pbiu4uCejAs0oMOR1B8nGjCz/view.",
+          "aiNote": "BF-04 · UC-54, UC-55b · ADR-0074 · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-24 20:23–20:24 ICT (13:23Z, sentence times), server build 85ab2a2a (deployed 10:15Z, replaced 13:30Z) (GitHub Deployments, server-app). Evidence: sentences of voices with samples named automatically, the others left \"Người nói n\" https://drive.google.com/file/d/1M0-uekm0Pbiu4uCejAs0oMOR1B8nGjCz/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-24",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -90,10 +110,16 @@
           "preconditions": [
             "TC01 passed."
           ],
-          "aiNote": "BF-04 · UC-56f · Law 91/2025/QH15 · MSG306 · 5.2: TRANS_FT49 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-04 · UC-56f · Law 91/2025/QH15 · MSG306 · 5.2: TRANS_FT49 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     }

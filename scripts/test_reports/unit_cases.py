@@ -617,6 +617,13 @@ def clear_from(ws, first_row):
         ws.delete_rows(first_row, ws.max_row - first_row + 1)
 
 
+
+def short_note(note):
+    """The printed Note: one line of trace ids (UC, BR, MSG, ADR, Defect); prose stays in the JSON."""
+    keep = [part.strip() for part in str(note or '').split('·')
+            if re.match(r'\s*(UC-|BR-|MSG|ADR-|Defect:)', part)]
+    return ' · '.join(keep)
+
 def build_book(m):
     import openpyxl
     from openpyxl.worksheet.datavalidation import DataValidation
@@ -676,8 +683,10 @@ def build_book(m):
         ws['B11'].comment = None
         for k, w in widths.items():
             ws.column_dimensions[k].width = w
-        for hidden_col in ('J', 'K', 'M', 'N', 'T'):
-            ws.column_dimensions[hidden_col].hidden = True
+        # Round 2 and 3 keep their Test date / Tester columns (J, K, M, N) visible, like Round 1:
+        # hiding them showed a round's result without who ran it. No column is hidden.
+        for k in ('J', 'K', 'M', 'N', 'T'):
+            ws.column_dimensions[k].hidden = False
         ws['B2'] = entry['module']
         ws['B3'] = '=COUNTIF(A:A,"UTC*")'
         ws['B4'], ws['C4'], ws['D4'] = 'Passed', 'Failed', 'Pending'
@@ -701,7 +710,7 @@ def build_book(m):
                           c.get('round1', 'Pending'), c.get('date1'), c.get('tester1'),
                           c.get('round2', 'Pending'), c.get('date2'), c.get('tester2'),
                           c.get('round3', 'Pending'), c.get('date3'), c.get('tester3'),
-                          c.get('defects', ''), c.get('note', '')]
+                          c.get('defects', ''), short_note(c.get('note', ''))]
                 for col, v in enumerate(values, 1):
                     ws.cell(r, col, v)
                 ws.cell(r, 4).value = rich_expected(c)

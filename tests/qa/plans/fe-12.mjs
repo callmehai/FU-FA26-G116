@@ -695,7 +695,9 @@ export default {
         const dlPath = join(tmpdir(), `bb-${rand()}.docx`)
         await download.saveAs(dlPath)
         const dir = mkdtempSync(join(tmpdir(), 'bbx-'))
-        execFileSync('tar', ['-xf', dlPath, '-C', dir])
+        // A .docx is a zip: bsdtar reads it (macOS, and Windows' own System32 tar); Git's GNU tar on PATH does not.
+        const tar = process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar'
+        execFileSync(tar, ['-xf', dlPath, '-C', dir])
         const xml = await readFile(join(dir, 'word', 'document.xml'), 'utf8')
         c.fact('Word có BIÊN BẢN', xml.includes('BIÊN BẢN'), xml.slice(0, 120))
         c.fact('Word có tên cuộc họp', xml.includes(m.title), xml.slice(0, 120))
@@ -894,7 +896,7 @@ export default {
         const sec = await client(qa, 'secretary')
         const chair = await client(qa, 'chair')
         const member = await client(qa, 'member')
-        const m = await fresh(qa, 'api-approval', 'Ended', 'API duyệt')
+        const m = await fresh(qa, 'api-return', 'Ended', 'API trả lại')
         const cur = await driveTo(qa, m.id, 'WaitingApproval')
         c.check('thư ký duyệt', await sec.post(`${R(cur.id)}/approve`, { updatedAt: cur.updatedAt, confirmed: true }), 403, 'MSG428')
         c.check('thư ký trả lại', await sec.post(`${R(cur.id)}/reject`, { reason: 'x', updatedAt: cur.updatedAt }), 403, 'MSG428')

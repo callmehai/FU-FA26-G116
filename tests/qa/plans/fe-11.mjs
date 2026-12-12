@@ -26,6 +26,8 @@ const OPTIONS = ['Đồng ý', 'Không đồng ý', 'Không ý kiến']
 const TITLES = {
   prep: 'FE-11 Họp chuẩn bị biểu quyết',
   live: 'FE-11 Họp biểu quyết trực tiếp',
+  // AC13 counts turnout over exactly three people; the shared live meeting gains guests in AC15.
+  closeCount: 'FE-11 Họp đóng phiếu ba người',
   states: 'FE-11 Họp kiểm trạng thái biểu quyết',
   empty: 'FE-11 Họp chưa có biểu quyết',
   approved: 'FE-11 Họp đã duyệt chuẩn bị biểu quyết',
@@ -1000,7 +1002,7 @@ export default {
         'Hộp thoại: "Đã bỏ 2/3; đóng rồi không ai bỏ thêm được."; toast "Đã đóng biểu quyết. Kết quả đã sẵn sàng."; Đồng ý 1 · 50%, Không đồng ý 1 · 50%, Không ý kiến 0 · 0%; "Phiếu từng người (2/3)": Lê An – Đồng ý, Trần Việt Hải – Không đồng ý, Chủ toạ – Không bỏ phiếu; form kết luận không chọn sẵn, "Ghi kết luận" khoá. API: bỏ phiếu sau khi đóng 409 MSG225',
       async run(qa) {
         const u = await users(qa)
-        const m = await meeting(qa, 'live', 'InProgress')
+        const m = await meeting(qa, 'closeCount', 'InProgress')
         const v = await openedVote(qa, m, 'Đóng công khai')
         try {
           qa.expectStatus(await cast(qa, 'member', m, v, 0), 200)
@@ -1031,7 +1033,7 @@ export default {
           const form = row.locator('form.vote-conclusion-form')
           // It starts on "Thông qua" so it reads as a choice to make (Hải 23/11/2026); nothing is recorded until pressed.
           await qa.expect(form.getByRole('radio', { checked: true })).toHaveCount(1)
-          await qa.expect(form.getByRole('radio', { name: 'Thông qua' })).toBeChecked()
+          await qa.expect(form.getByRole('radio', { name: 'Thông qua', exact: true })).toBeChecked()
           await row.scrollIntoViewIfNeeded()
           await settled(qa)
           await qa.shot('ket-qua-cong-khai', { fullPage: true })
@@ -1843,7 +1845,8 @@ export default {
           const row = card(qa, v)
           const writes = watchWrites(qa, (path) => path.endsWith('/conclusion'))
           const form = row.locator('form.vote-conclusion-form')
-          await press(qa, form.getByRole('radio', { name: 'Thông qua', exact: true }))
+          // The form starts on "Thông qua" (Hải 23/11/2026): pick the other answer, so returning shows it was dropped.
+          await press(qa, form.getByRole('radio', { name: /^Không (thông )?qua$/ }))
           await form.getByLabel('Ghi chú').fill('Gõ dở, chưa ghi.')
           await settled(qa)
           await qa.shot('chon-chua-ghi')
@@ -1854,7 +1857,8 @@ export default {
           const back = card(qa, v)
           await qa.expect(back.locator('form.vote-conclusion-form')).toBeVisible()
           await qa.expect(back.locator('.vote-conclusion-chip')).toHaveCount(0)
-          await qa.expect(back.locator('form.vote-conclusion-form').getByRole('radio', { checked: true })).toHaveCount(0)
+          await qa.expect(back.locator('form.vote-conclusion-form').getByRole('radio', { name: 'Thông qua', exact: true })).toBeChecked()
+          await qa.expect(back.locator('form.vote-conclusion-form').getByLabel('Ghi chú')).toHaveValue('')
           await back.scrollIntoViewIfNeeded()
           await settled(qa)
           await qa.shot('quay-lai-van-chua-ket-luan')
