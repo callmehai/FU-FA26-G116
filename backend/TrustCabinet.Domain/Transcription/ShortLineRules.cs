@@ -60,13 +60,18 @@ public static class ShortLineRules
 
     /// <summary>
     /// The voices that still say a line, renamed "SPEAKER_00", "SPEAKER_01"… in the order they first speak, as the
-    /// worker numbers them: a voice left with no line is gone, and "Người nói N" on screen has no gaps.
+    /// worker numbers them: a voice left with no line is gone, and "Người nói N" on screen has no gaps. The voices the
+    /// machine names (<paramref name="named"/>) come after the others, so the ones read as "Người nói N" count 1, 2, 3
+    /// among themselves (Hải, 12/12/2026: the one stranger at the defence of 03/12 read "Người nói 2", after Hải's own
+    /// named voice). A label is fixed once the transcript is saved: naming or unnaming a voice later moves no number.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> Renumber(IEnumerable<string?> labelsInOrder)
+    public static IReadOnlyDictionary<string, string> Renumber(IEnumerable<string?> labelsInOrder,
+        IReadOnlySet<string>? named = null)
     {
+        var order = labelsInOrder.Where(l => !string.IsNullOrEmpty(l)).Select(l => l!).Distinct(StringComparer.Ordinal).ToList();
         var renamed = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var label in labelsInOrder)
-            if (!string.IsNullOrEmpty(label) && !renamed.ContainsKey(label)) renamed[label] = $"SPEAKER_{renamed.Count:00}";
+        foreach (var label in order.Where(l => named?.Contains(l) != true).Concat(order.Where(l => named?.Contains(l) == true)))
+            renamed[label] = $"SPEAKER_{renamed.Count:00}";
         return renamed;
     }
 }

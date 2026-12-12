@@ -270,6 +270,9 @@ trở lên thì nhận luôn người đó, kèm điểm của giọng đầu, b
 máy tách ra: trên server test ngày 03/11/2026, Hải hát hai lượt, bản chạy lại cả băng tách giọng Hải thành bốn giọng
 giống nhau 0,81–0,85, giọng hát lại khớp kém với giọng mẫu đọc, nên ba giọng phụ không được gợi ý ai. Hai người khác
 nhau chưa từng giống nhau quá 0,745. Giọng đầu được máy tự gán thì các giọng nhận theo cũng được tự gán.
+Chỉ nhận theo khi người đó cũng là người đứng đầu của chính giọng này theo giọng mẫu (ADR-0108): ở mic phòng hai người
+khác nhau giống nhau tới 0,844 (16 bản ghi 20/11–03/12/2026), và ở buổi bảo vệ 03/12/2026 giọng một thầy chưa có tài
+khoản giống giọng thầy Lâm 0,81 trong khi thầy Lâm không nằm trong ba người khớp nhất của nó.
 
 **Máy tự gán** (ADR-0045, PO 01/11/2026): giọng có điểm ≥ `VoiceId:AutoAssignThreshold` (0,6 từ 22/11/2026, bằng
 `SuggestThreshold`, nên **mọi giọng được gợi ý chắc** đều được tự gán; gợi ý sát điểm thì không, ADR-0087) được gán luôn tên người được gợi ý lúc chuyển chữ xong: `assignedUserId` có giá trị, `autoAssigned: true`. Nhật ký ghi

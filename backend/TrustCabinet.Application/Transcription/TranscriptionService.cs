@@ -552,7 +552,15 @@ public sealed class TranscriptionService(IMeetingRepository meetings, IRecording
                 var lines = heard.Select((h, i) => (h.Segment, h.StartMs, h.EndMs, Before: carriedTo.GetValueOrDefault(i)))
                     .Where(h => h.Before is not null || ShortLineRules.KeepsRoomLine(h.Segment.Text, h.Segment.EndMs - h.Segment.StartMs,
                         h.Segment.Speaker is not null && suggestions.ContainsKey(h.Segment.Speaker))).ToList();
-                var labels = ShortLineRules.Renumber(lines.Select(s => s.Segment.Speaker));
+                // A match names the voice at once (PO 01/11/2026; every suggestion by default since 22/11, ADR-0074): no
+                // assigner marks the machine's name, which the Secretary may still change, and which goes when that
+                // person withdraws Voice ID consent. Only for someone who agreed to that (notice 1.2, ADR-0048); the
+                // others are suggested, as they agreed. The voices named go after the others in the numbering, so the
+                // unnamed read "Người nói 1, 2…" with no gaps.
+                var sure = voiceOptions.Value.AutoAssignThreshold;
+                bool Named(SpeakerMatcher.Suggestion? guess) => guess is not null && guess.Sure && guess.Score >= sure && nameable.Contains(guess.UserId);
+                var labels = ShortLineRules.Renumber(lines.Select(s => s.Segment.Speaker),
+                    suggestions.Where(kv => Named(kv.Value)).Select(kv => kv.Key).ToHashSet(StringComparer.Ordinal));
                 await transcripts.DeleteSegmentsAsync(transcriptId, token);
                 var segments = lines.Select((s, i) =>
                 {
@@ -574,15 +582,10 @@ public sealed class TranscriptionService(IMeetingRepository meetings, IRecording
                 }).ToList();
                 transcripts.AddSegments(segments);
                 await transcripts.DeleteSpeakersAsync(transcriptId, token);
-                // A match names the voice at once (PO 01/11/2026; every suggestion by default since 22/11, ADR-0074): no
-                // assigner marks the machine's name, which the Secretary may still change, and which goes when that
-                // person withdraws Voice ID consent. Only for someone who agreed to that (notice 1.2, ADR-0048); the
-                // others are suggested, as they agreed.
-                var sure = voiceOptions.Value.AutoAssignThreshold;
                 var speakers = result.Speakers.Where(sp => labels.ContainsKey(sp.Label)).Select(sp =>
                 {
                     var guess = suggestions.GetValueOrDefault(sp.Label);
-                    var named = guess is not null && guess.Sure && guess.Score >= sure && nameable.Contains(guess.UserId);
+                    var named = Named(guess);
                     return new TranscriptSpeaker
                     {
                         TranscriptId = transcriptId, Label = labels[sp.Label], SpeechMs = sp.SpeechMs,

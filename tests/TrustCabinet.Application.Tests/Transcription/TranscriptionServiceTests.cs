@@ -227,15 +227,15 @@ public sealed class TranscriptionServiceTests
 
         // SPEAKER_00 matched nobody and said only short lines: gone. SPEAKER_01 is the member, so their short "À." goes
         // only for being an interjection; SPEAKER_02's long lines stay (a quick one of 20+ characters too), its short
-        // one does not.
+        // one does not. The member's voice is named, so it is numbered after the unnamed one, which reads "Người nói 1".
         Assert.Equal(
-            [("SPEAKER_00", "Kính thưa các đồng chí, hôm nay chúng ta họp."), ("SPEAKER_01", "Nó có còn phải test là có nền không?"),
-                ("SPEAKER_01", "Tiếp theo là phần báo cáo của phòng tài chính.")],
+            [("SPEAKER_01", "Kính thưa các đồng chí, hôm nay chúng ta họp."), ("SPEAKER_00", "Nó có còn phải test là có nền không?"),
+                ("SPEAKER_00", "Tiếp theo là phần báo cáo của phòng tài chính.")],
             transcript.Segments.OrderBy(s => s.Position).Select(s => (s.SpeakerLabel, s.Text)));
         Assert.Equal([1, 2, 3], transcript.Segments.Select(s => s.Position).Order());
         Assert.Equal(["SPEAKER_00", "SPEAKER_01"], transcript.Speakers.Select(s => s.Label).Order());
-        Assert.Equal(_meeting.Member, transcript.Speakers.Single(s => s.Label == "SPEAKER_00").SuggestedUserId);
-        Assert.Null(transcript.Speakers.Single(s => s.Label == "SPEAKER_01").SuggestedUserId);
+        Assert.Equal(_meeting.Member, transcript.Speakers.Single(s => s.Label == "SPEAKER_01").AssignedUserId);
+        Assert.Null(transcript.Speakers.Single(s => s.Label == "SPEAKER_00").SuggestedUserId);
     }
 
     [Fact]
@@ -561,9 +561,8 @@ public sealed class TranscriptionServiceTests
 
         Assert.True(await Service().ProcessNextAsync());
 
-        var presenter = Voice(transcript, "SPEAKER_00");
         // Still suggested, for the Secretary to see, but the name is the one they gave.
-        Assert.Equal(_meeting.Secretary, presenter.SuggestedUserId);
+        var presenter = transcript.Speakers.Single(s => s.SuggestedUserId == _meeting.Secretary);
         Assert.Equal((_meeting.Member, _meeting.Secretary), (presenter.AssignedUserId, presenter.AssignedById));
         Assert.DoesNotContain(AuditActions.TranscriptSpeakerAssigned, _audit.Actions);
     }

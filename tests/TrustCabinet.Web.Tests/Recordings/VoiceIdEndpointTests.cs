@@ -396,36 +396,38 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
             new("SPEAKER_00", 30000, [0.95f, 0.2f, 0f]),
             new("SPEAKER_01", 20000, [0.1f, 0.97f, 0.05f]),
             new("SPEAKER_02", 10000, [0f, 0.05f, 1f]));
+        // Saved with the voice the machine could not name first (SPEAKER_00, "Người nói 1"), the two it named after:
+        // worker SPEAKER_00 → SPEAKER_01, SPEAKER_01 → SPEAKER_02, SPEAKER_02 → SPEAKER_00.
 
         using var secretary = fixture.Client(s.Secretary);
         var transcript = await secretary.GetFromJsonAsync<JsonElement>($"/api/recordings/{id}/transcript");
         var speakers = transcript.GetProperty("speakers").EnumerateArray().ToDictionary(x => x.GetProperty("label").GetString()!);
-        Assert.Equal(s.Secretary, speakers["SPEAKER_00"].GetProperty("suggestedUserId").GetGuid());
-        Assert.Equal("Recording test 0", speakers["SPEAKER_00"].GetProperty("suggestedName").GetString());
-        Assert.True(speakers["SPEAKER_00"].GetProperty("suggestionScore").GetDouble() > 0.9);
-        Assert.Equal(s.Member, speakers["SPEAKER_01"].GetProperty("suggestedUserId").GetGuid());
-        Assert.Equal(JsonValueKind.Null, speakers["SPEAKER_02"].GetProperty("suggestedUserId").ValueKind);
+        Assert.Equal(s.Secretary, speakers["SPEAKER_01"].GetProperty("suggestedUserId").GetGuid());
+        Assert.Equal("Recording test 0", speakers["SPEAKER_01"].GetProperty("suggestedName").GetString());
+        Assert.True(speakers["SPEAKER_01"].GetProperty("suggestionScore").GetDouble() > 0.9);
+        Assert.Equal(s.Member, speakers["SPEAKER_02"].GetProperty("suggestedUserId").GetGuid());
+        Assert.Equal(JsonValueKind.Null, speakers["SPEAKER_00"].GetProperty("suggestedUserId").ValueKind);
         // Both voices are suggested, so the machine named them itself (PO 01/11/2026); the stranger's voice stays unnamed.
-        Assert.Equal(s.Secretary, speakers["SPEAKER_00"].GetProperty("assignedUserId").GetGuid());
-        Assert.True(speakers["SPEAKER_00"].GetProperty("autoAssigned").GetBoolean());
-        Assert.Equal(s.Member, speakers["SPEAKER_01"].GetProperty("assignedUserId").GetGuid());
-        Assert.Equal(JsonValueKind.Null, speakers["SPEAKER_02"].GetProperty("assignedUserId").ValueKind);
-        Assert.False(speakers["SPEAKER_02"].GetProperty("autoAssigned").GetBoolean());
+        Assert.Equal(s.Secretary, speakers["SPEAKER_01"].GetProperty("assignedUserId").GetGuid());
+        Assert.True(speakers["SPEAKER_01"].GetProperty("autoAssigned").GetBoolean());
+        Assert.Equal(s.Member, speakers["SPEAKER_02"].GetProperty("assignedUserId").GetGuid());
+        Assert.Equal(JsonValueKind.Null, speakers["SPEAKER_00"].GetProperty("assignedUserId").ValueKind);
+        Assert.False(speakers["SPEAKER_00"].GetProperty("autoAssigned").GetBoolean());
         Assert.Equal(3, transcript.GetProperty("people").GetArrayLength());
         Assert.DoesNotContain("embedding", transcript.GetRawText(), StringComparison.OrdinalIgnoreCase);
 
         using var member = fixture.Client(s.Member);
         var seen = await member.GetFromJsonAsync<JsonElement>($"/api/recordings/{id}/transcript");
         Assert.Equal(0, seen.GetProperty("people").GetArrayLength());
-        await AssertCode(await member.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = s.Member }), 403, "MSG295");
+        await AssertCode(await member.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_01", new { userId = s.Member }), 403, "MSG295");
 
-        var named = await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = s.Secretary }), 200, "MSG316");
+        var named = await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_01", new { userId = s.Secretary }), 200, "MSG316");
         Assert.Equal("Recording test 0", named.GetProperty("speaker").GetProperty("assignedName").GetString());
         // Confirmed by the Secretary, the name is theirs now, no longer the machine's.
         Assert.False(named.GetProperty("speaker").GetProperty("autoAssigned").GetBoolean());
-        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_02", new { userId = s.Outsider }), 400, "MSG317");
-        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_02", new { userId = s.Chair }), 200, "MSG316");
-        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_02", new { userId = (Guid?)null }), 200, "MSG316");
+        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = s.Outsider }), 400, "MSG317");
+        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = s.Chair }), 200, "MSG316");
+        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = (Guid?)null }), 200, "MSG316");
         Assert.Equal(HttpStatusCode.NotFound, (await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_09", new { userId = s.Chair })).StatusCode);
 
         await using var db = fixture.Db();
@@ -549,8 +551,10 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
         // SPEAKER_01 is the member, named by the machine; SPEAKER_02 matches nobody and the Secretary names the member.
         var id = await UploadAndTranscribe(s, new("SPEAKER_00", 30000, [1f, 0.1f, 0f]), new("SPEAKER_01", 20000, [0f, 1f, 0.1f]),
             new("SPEAKER_02", 10000, [0f, 0f, 1f]));
+        // Saved with the voice the machine could not name first (SPEAKER_00, "Người nói 1"), the two it named after:
+        // worker SPEAKER_00 → SPEAKER_01, SPEAKER_01 → SPEAKER_02, SPEAKER_02 → SPEAKER_00.
         using var secretary = fixture.Client(s.Secretary);
-        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_02", new { userId = s.Member }), 200, "MSG316");
+        await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = s.Member }), 200, "MSG316");
 
         // The administrator is the actor; the member cannot sign in to withdraw any more.
         using (var scope = fixture.Host.Services.CreateScope())
@@ -559,10 +563,10 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
         await using var db = fixture.Db();
         Assert.False(await db.VoiceSamples.AnyAsync(x => x.UserId == s.Member));
         Assert.NotNull((await db.VoiceConsents.SingleAsync(c => c.UserId == s.Member)).WithdrawnAt);
-        var machine = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_01");
+        var machine = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_02");
         Assert.Null(machine.SuggestedUserId);
         Assert.Null(machine.AssignedUserId);
-        var decided = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_02");
+        var decided = await db.TranscriptSpeakers.SingleAsync(x => x.Transcript.RecordingId == id && x.Label == "SPEAKER_00");
         Assert.Equal(s.Member, decided.AssignedUserId);
         // Someone else's Voice ID is untouched.
         Assert.True(await db.VoiceSamples.AnyAsync(x => x.UserId == s.Secretary));

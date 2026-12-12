@@ -154,9 +154,13 @@ DEFAULT_CLUSTER_THRESHOLD = 0.72
 # out as two large clusters at 0.94. Short clusters are unreliable (one person 0.36–0.81, two
 # people up to 0.73, and 0.745 on the test server 31/10), so this merges only when nearly certain:
 # a person split in two is cheaper than two people merged, as the Secretary can name both labels.
-# 0.8 (was 0.85, ADR-0074): on the 21/11 rooms one person's halves were 0.75–0.82 alike. Skipped
-# when the caller states the number of speakers.
-MERGE_THRESHOLD = 0.8
+# 0.9 (ADR-0108; 0.85, then 0.8 from ADR-0074): at 0.8 the defence of 03/12/2026 merged two pairs of people
+# (Hải and Khánh at 0.84, an unenrolled teacher and another at 0.81), and Voice ID then named both halves of each pair
+# after one of them. Over 16 real room recordings of 20/11–03/12, two different people's voices were up to 0.844
+# alike and one person's halves 0.80–0.93; Voice ID names the halves of an enrolled person anyway, so the pass now
+# merges only what is nearly certain (2 of the 101 same-person pairs) and leaves the rest to it. Skipped when the
+# caller states the number of speakers.
+MERGE_THRESHOLD = 0.9
 
 # --- Speakers word by word (ADR-0095) ------------------------------------------------------------
 # The clustering above hears voices in 3-second windows, so people taking turns within those seconds (one says a
