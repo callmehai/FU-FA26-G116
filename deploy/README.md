@@ -90,8 +90,17 @@ App không tự migrate khi khởi động. Khi image app đổi, workflow làm 
    lần nào cũng chạy cho tới khi một lần xong hết (đánh dấu bằng tệp `~/.trustcabinet-encrypted-at-rest`). Chưa xong thì
    cảnh báo vàng, không quay lại. Mục *Khoá mã hoá dữ liệu*.
 
-Quay lại chỉ đổi code, **không hoàn tác migration** đã chạy. Code cũ không chạy được trên schema mới thì khôi phục
-database bằng tay (mục *Khôi phục database*).
+Quay lại chỉ đổi code, **không hoàn tác migration** đã chạy: migration thường chỉ thêm cột, bảng, nên code cũ vẫn chạy được.
+
+**Migration không chỉ thêm** (đổi tên, đổi kiểu hay xoá thứ bản đang chạy còn dùng) thì phải có chữ `deploy: not-additive` trong
+tệp `.cs` của nó; `EncryptMeetingDataAtRest` (ADR-0105) là migration đầu tiên có. Gặp chữ này, workflow làm khác hai chỗ:
+
+- **Dừng app từ trước lúc backup** tới khi bản mới lên, để bản cũ không ghi vào schema mới. Người dùng gặp lỗi 502 trong lúc đó
+  (thường dưới một phút), nên merge ngoài giờ họp, và đừng bấm *Cancel* giữa chừng: app sẽ nằm im cho tới lần deploy sau hay
+  `docker compose -f deploy/docker-compose.yml up -d`.
+- **Quay lại là khôi phục cả database** từ backup vừa chụp, rồi mới chạy bản cũ. App đã dừng trước lúc backup nên không mất gì bản cũ
+  đã ghi. Thứ ghi trong lúc bản mới chạy thử (tối đa 150 giây) nằm trong `~/backups/tay-truoc-khoi-phuc-<lần chạy>.dump`. Khôi phục
+  lỗi thì app nằm im, không chạy trên database dở dang: làm tay theo mục *Khôi phục database*.
 
 Mỗi image chỉ build lại khi code của nó đổi: image app theo `backend/`, `frontend/` và `Dockerfile`,
 máy chuyển chữ theo `workers/speech/`. Commit chỉ sửa docs hay `deploy/` vẫn deploy (server chuyển
@@ -183,7 +192,8 @@ chép về: `scp ubuntu@<IP tĩnh>:backups/<tên file> .`. Backup chứa dữ li
 ### Khôi phục database
 
 Dùng khi deploy đỏ, workflow đã quay code về bản trước (*Quay lại bản trước* xanh) nhưng bản đó không chạy được
-trên schema mà migration mới đã đổi. Khôi phục bản backup **ngay trước lần deploy hỏng** (tên có commit của lần
+trên schema mà migration mới đã đổi (migration quên ghi `deploy: not-additive`), hoặc khi chính bước *Quay lại* lỗi lúc khôi phục.
+Khôi phục bản backup **ngay trước lần deploy hỏng** (tên có commit của lần
 đó). Mọi thứ ghi vào database sau lúc backup sẽ mất.
 
 ```bash
@@ -234,9 +244,9 @@ trường của container app).
   - SeaweedFS giữ đối tượng cũ tới khi một volume có quá 30% rác mới tự dọn. Dọn ngay:
     `echo 'lock; volume.vacuum -garbageThreshold=0.0001; unlock' | docker compose -f deploy/docker-compose.yml exec -T files weed shell`.
 - **Không quay lại được bản trước ADR-0105.** Bản cũ không đọc được dữ liệu đã mã hoá, và migration `EncryptMeetingDataAtRest`
-  đổi cột `vote_choices`, `voting_options` khiến bản cũ lỗi ngay. Bước *Quay lại bản trước* của workflow chỉ cứu được khi lần deploy
-  hỏng là lần deploy bản này mà dữ liệu chưa mã hoá: khi đó khôi phục database từ backup ngay trước lần deploy (mục trên). Đã mã hoá
-  rồi thì chỉ còn sửa tiến.
+  đổi cột `vote_choices`, `voting_options` khiến bản cũ lỗi ngay. Riêng lần deploy đầu tiên mang bản này, migrate lỗi hay *Kiểm tra*
+  đỏ thì workflow tự khôi phục database rồi chạy lại bản cũ (mục *Tự động deploy*), vì lúc đó dữ liệu cũ chưa mã hoá. Đã qua *Kiểm
+  tra* thì chỉ còn sửa tiến; `Down()` của migration từ chối chạy khi đã có giá trị mã hoá.
 
 ### Xoá sạch dữ liệu, seed lại từ đầu
 

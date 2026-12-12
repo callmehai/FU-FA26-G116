@@ -126,6 +126,25 @@ public sealed class VoteServiceTests
         Assert.Empty(_publisher.Published);
     }
 
+    /// <summary>
+    /// ADR-0105: a choice's option is encrypted, so no foreign key keeps an option that was voted for. Only a draft, which
+    /// nobody has voted in, may lose one.
+    /// </summary>
+    [Theory]
+    [InlineData(VotingStatus.Draft, VoteFailure.None, 1)]
+    [InlineData(VotingStatus.Open, VoteFailure.DraftDenied, 0)]
+    [InlineData(VotingStatus.Closed, VoteFailure.DraftDenied, 0)]
+    public async Task Only_a_draft_may_lose_an_option(VotingStatus status, VoteFailure expected, int removed)
+    {
+        var vote = SeedVote(status);
+        vote.Options.Add(new VotingOption { VotingSessionId = vote.Id, Position = 3, Label = "Ý kiến khác" });
+
+        var outcome = await Service().MutateAsync(_meeting, vote.Id, new ParticipantActor(_chair), VoteOperation.Update, Draft());
+
+        Assert.Equal(expected, outcome.Failure);
+        Assert.Equal(removed, _votes.Removed.OfType<VotingOption>().Count());
+    }
+
     [Fact]
     public async Task Opening_from_the_form_that_fails_after_staging_rolls_back_without_saving()
     {

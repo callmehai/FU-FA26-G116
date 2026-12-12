@@ -80,9 +80,7 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
         foreach (var entity in db.Model.GetEntityTypes())
         foreach (var property in entity.GetProperties())
         {
-            if (property.FindAnnotation(ColumnEncryption.Annotation)?.Value is not string annotation
-                || property.GetValueConverter() is null) continue;
-            var (purpose, label) = ColumnEncryption.ParseAnnotation(annotation);
+            if (property.FindAnnotation(ColumnEncryption.Annotation) is null || property.GetValueConverter() is not { } converter) continue;
             var table = entity.GetTableName()!;
             var column = property.GetColumnName();
             // Names from the model, never from input.
@@ -95,8 +93,12 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
             {
                 var rows = await db.Database.SqlQueryRaw<Row>(select, last).ToListAsync(ct);
                 foreach (var row in rows)
-                    done += await db.Database.ExecuteSqlRawAsync(update,
-                        new object[] { ColumnEncryption.Protect(row.Value, purpose, label), row.Id, row.Value }, ct);
+                {
+                    // Through the column's own converter, as the app writes it: a counter or a conclusion is padded, so its
+                    // length says nothing. The converter reads a value stored before encryption as it is.
+                    var sealedValue = converter.ConvertToProvider(converter.ConvertFromProvider(row.Value))!;
+                    done += await db.Database.ExecuteSqlRawAsync(update, new[] { sealedValue, row.Id, row.Value }, ct);
+                }
                 if (rows.Count < Batch) break;
                 last = rows[^1].Id;
             }

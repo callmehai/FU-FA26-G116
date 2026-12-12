@@ -8,6 +8,10 @@ namespace TrustCabinet.Infrastructure.Migrations
     /// ADR-0105 — the summary, minutes and vote columns become text that holds either a value written before encryption or
     /// <c>enc:v1:…</c>; the values themselves are encrypted by the application and by <c>--encrypt-existing</c>, never here
     /// (the key is not in the database). A choice keeps its option, as text, in place of the foreign key.
+    /// <para>
+    /// deploy: not-additive — the previous version cannot count a ballot on this schema. The deploy workflow looks for these
+    /// words: it stops the app before migrating and restores the backup if it has to go back (deploy/README.md).
+    /// </para>
     /// </summary>
     public partial class EncryptMeetingDataAtRest : Migration
     {
@@ -91,14 +95,29 @@ namespace TrustCabinet.Infrastructure.Migrations
                 column: "voting_session_id");
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Only for a database nothing encrypted was written to: neither by <c>--encrypt-existing</c> nor by the app, which
+        /// encrypts whatever it saves. After that the one way back is the <c>pg_dump</c> taken before the deploy
+        /// (deploy/README.md), so this refuses, rather than leave ciphertext in columns the previous version shows as text.
+        /// </summary>
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("""
+                DO $$ BEGIN
+                    IF EXISTS (SELECT 1 FROM vote_choices WHERE voting_option LIKE 'enc:v1:%')
+                        OR EXISTS (SELECT 1 FROM voting_options WHERE ballot_count LIKE 'enc:v1:%')
+                        OR EXISTS (SELECT 1 FROM voting_sessions WHERE conclusion LIKE 'enc:v1:%' OR conclusion_note LIKE 'enc:v1:%')
+                        OR EXISTS (SELECT 1 FROM meeting_summaries WHERE content LIKE 'enc:v1:%')
+                        OR EXISTS (SELECT 1 FROM meeting_minutes WHERE content LIKE 'enc:v1:%' OR rejection_reason LIKE 'enc:v1:%')
+                    THEN RAISE EXCEPTION 'EncryptMeetingDataAtRest cannot be undone once data is encrypted: restore the pg_dump taken before the deploy';
+                    END IF;
+                END $$;
+                """);
+
             migrationBuilder.DropIndex(
                 name: "ix_vote_choices_voting_session_id",
                 table: "vote_choices");
 
-            // Only while nothing is encrypted yet: an encrypted value does not cast back.
             migrationBuilder.Sql("ALTER TABLE vote_choices ALTER COLUMN voting_option TYPE uuid USING voting_option::uuid;");
 
             migrationBuilder.RenameColumn(

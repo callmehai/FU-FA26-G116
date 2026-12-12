@@ -1,9 +1,12 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using TrustCabinet.Application.Documents;
 using TrustCabinet.Application.Recordings;
 using TrustCabinet.Domain.Entities;
@@ -157,6 +160,11 @@ public sealed class EncryptedColumnTests(ParticipantFixture f) : IClassFixture<P
                 foreach (var (table, column, id) in x.Cells)
                     Assert.StartsWith(ColumnEncryption.Prefix, await Raw(db, table, column, id));
                 await AssertReadsAsWritten(db, x);
+                // Padded as the app pads them: the length of an old vote's counter or conclusion gives nothing away.
+                Assert.Equal(ColumnEncryption.ProtectInt(0, AtRestKeyRing.Votes, "x").Length,
+                    (await Raw(db, "voting_options", "ballot_count", x.Option)).Length);
+                Assert.Equal(ColumnEncryption.ProtectConclusion(VoteConclusion.NotPassed, AtRestKeyRing.Votes, "x").Length,
+                    (await Raw(db, "voting_sessions", "conclusion", x.Vote)).Length);
             }
             // Nor is the old row left in the table's file, which is what a copied volume or snapshot holds.
             await using (var db = f.Db())
@@ -179,6 +187,19 @@ public sealed class EncryptedColumnTests(ParticipantFixture f) : IClassFixture<P
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task The_migration_refuses_to_go_back_once_something_is_encrypted()
+    {
+        var x = await SeedAsync();
+        await using var db = f.Db();
+        var before = db.Database.GetMigrations().TakeWhile(m => !m.EndsWith("_EncryptMeetingDataAtRest", StringComparison.Ordinal)).Last();
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => db.Database.GetService<IMigrator>().MigrateAsync(before));
+
+        Assert.Contains("restore the pg_dump", refused.MessageText);
+        await AssertReadsAsWritten(db, x);
     }
 
     private static Task<bool> HeapHoldsAsync(TrustCabinetDbContext db, string table, string text)

@@ -89,7 +89,8 @@ Bản ghi, bản nghe nhẹ (ADR-0094) và câu nói theo micro (ADR-0039) đư�
 
 `dotnet TrustCabinet.Web.dll --encrypt-existing` chạy một lần sau khi bản mã hoá **đã chạy ổn**:
 
-- Cột: theo từng lô 500 dòng, chỉ ghi khi giá trị vẫn là giá trị vừa đọc. Tài liệu: một lần `PUT` thay cả đối tượng; đối tượng bị
+- Cột: theo từng lô 500 dòng, chỉ ghi khi giá trị vẫn là giá trị vừa đọc, qua đúng value converter của cột nên bộ đếm và kết
+  luận cũ cũng được chèn cho cùng độ dài. Tài liệu: một lần `PUT` thay cả đối tượng; đối tượng bị
   dọn đúng lúc đang ghi thì xoá lại. Bản ghi: chép mã hoá ra tệp `.encrypting` bên cạnh, kiểm lại độ dài và giờ sửa, rồi đổi tên
   đè lên tệp gốc, giữ giờ sửa (bản nghe nhẹ và việc dọn tệp mồ côi dựa vào nó). Tệp vừa ghi trong một giờ qua (lượt đang ghi) để
   lần sau.
@@ -105,8 +106,14 @@ Bản ghi, bản nghe nhẹ (ADR-0094) và câu nói theo micro (ADR-0039) đư�
 - **Không quay lại được bản trước ADR này** khi đã có dữ liệu mã hoá: bản cũ không đọc được cột `enc:v1:`, tệp có dấu nhận dạng,
   và migration đổi cột `vote_choices`/`voting_options` khiến bản cũ lỗi ngay. Quay lại là khôi phục `pg_dump` **và** volume
   chụp trước deploy. Ghi trong [deploy/README.md](../../deploy/README.md).
-- Migration `EncryptMeetingDataAtRest` không chỉ thêm như ADR-0047 yêu cầu: trong khoảng giữa migrate và đổi container, bản cũ
-  ghi phiếu sẽ lỗi.
+- Migration `EncryptMeetingDataAtRest` không chỉ thêm như ADR-0047 giả định: bản cũ không ghi phiếu được trên schema mới, cả trong
+  lúc migrate lẫn sau khi workflow quay lại. Vì vậy migration mang chữ `deploy: not-additive`, và workflow deploy dừng app từ trước
+  lúc backup tới khi bản mới lên; migrate lỗi hay *Kiểm tra* đỏ thì tự khôi phục backup đó rồi mới chạy bản cũ. Đây là ngoại lệ của
+  quy tắc "workflow không tự khôi phục database" trong ADR-0047, chỉ cho migration mang chữ này: app đã dừng trước lúc backup nên
+  không mất dữ liệu của bản cũ, và database bị thay được chụp lại trước. Cách khác là thêm cột mới, chép sang, bỏ cột cũ ở PR
+  sau; không chọn vì cột cũ giữ nguyên giá trị dạng rõ tới lúc bỏ, và phiếu bỏ ở bản mới không có trong cột cũ khi quay lại.
+- Bỏ khoá ngoại từ `vote_choices` tới `voting_options` nên database không còn chặn xoá một phương án đã có phiếu. Service chỉ cho bớt
+  phương án khi phiên còn là bản nháp, lúc chưa ai bỏ phiếu được (BR-088); có test giữ điều đó.
 - Đổi khoá chưa hỗ trợ; định dạng đã chừa mã khoá cho việc đó.
 - Đo trên máy dev (11/12/2026, bản ghi WAV 3 giờ, 345 MB, Release): đọc hết 201 ms (tệp rõ 97 ms); tua tới một chỗ ngẫu
   nhiên rồi đọc 256 KB: trung vị 0,29 ms, p95 1,2 ms (tệp rõ 0,07 / 0,17 ms); ghi hết 992 ms (tệp rõ 445 ms). Người nghe không

@@ -15,7 +15,8 @@
 #
 # Deploy an toàn (ADR-0047): chỉ app (ADR-0082); không đưa server về commit cũ hơn bản đang chạy; image app đổi
 # thì backup database rồi migrate có chủ đích trước khi đổi container; health check đỏ thì quay về image
-# và commit trước. Migration đã chạy không tự hoàn tác — khôi phục từ backup: deploy/README.md.
+# và commit trước. Migration đã chạy không tự hoàn tác, vì migration thường chỉ thêm. Migration không chỉ thêm (tệp có
+# chữ "deploy: not-additive", ADR-0105) thì app dừng từ trước lúc backup, và quay lại là khôi phục cả database.
 #
 # Thiết lập một lần (3 secret của environment server-app): deploy/README.md, mục "Tự động deploy".
 name: Deploy server test
@@ -50,6 +51,8 @@ jobs:
       # Số bản backup database giữ trên server (~/backups). Chỉ backup khi image app đổi, nên 14 bản
       # là vài ngày merge; mỗi bản cỡ vài MB đến vài chục MB trên đĩa 80 GB.
       BACKUPS_KEPT: 14
+      # Tên backup phải khôi phục nếu lần chạy này quay lại. Mang số lần chạy, nên không bao giờ dùng nhầm của lần khác.
+      RESTORE: backups/restore-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Chỉ app
         # Server có một database của nhánh app: deploy một nhánh có migration chưa merge là để lại schema mà
@@ -104,6 +107,20 @@ jobs:
             echo "::notice::Bỏ qua: server đã chạy $current, mới hơn $SHA. Deploy sẽ đưa server về code cũ."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+          # Migration mới mà bản đang chạy không dùng được (ADR-0105). Không biết commit của server thì xét mọi
+          # migration: thừa thì chỉ dừng app lâu hơn vài giây.
+          dir=backend/TrustCabinet.Infrastructure/Migrations
+          if git cat-file -e "$current^{commit}" 2> /dev/null; then
+            added=$(git diff --name-only --diff-filter=A "$current" "$SHA" -- $dir)
+          else
+            added=$(git ls-files $dir)
+          fi
+          stop=false
+          if [ -n "$added" ] && grep -l 'deploy: not-additive' $added; then
+            stop=true
+            echo "::notice::Có migration không chỉ thêm: app dừng trong lúc backup và migrate, quay lại thì khôi phục database"
+          fi
+          echo "stop=$stop" >> "$GITHUB_OUTPUT"
 
       - name: Build image
         id: app
@@ -152,6 +169,8 @@ jobs:
         # pg_restore) vào ~/backups, giữ BACKUPS_KEPT bản mới nhất, rồi migrate bằng chính image mới
         # trong một container chạy một lần (`--migrate`, ADR-0047). Migrate lỗi thì dừng ở đó: container app vẫn chạy bản cũ,
         # bước Quay lại trả tag latest và commit về như trước.
+        # Migration không chỉ thêm (STOP_APP): bản cũ ghi vào schema mới là lỗi, nên app dừng từ trước lúc backup tới khi bản
+        # mới lên. Nhờ vậy backup có đủ mọi thứ bản cũ đã ghi, và bước Quay lại khôi phục được nó mà không mất gì.
         # Caddyfile và livekit.yaml được mount từng file: git thay bằng file mới nên container đang
         # chạy vẫn đọc bản cũ, còn compose không biết nội dung đã đổi nên không tạo lại container.
         # Đổi thì khởi động lại đúng container đó.
@@ -160,6 +179,7 @@ jobs:
           APP_TAG: ${{ steps.app.outputs.tag }}
           PREVIOUS_IMAGE: ${{ steps.server.outputs.image }}
           PREVIOUS_SHA: ${{ steps.server.outputs.sha }}
+          STOP_APP: ${{ steps.server.outputs.stop }}
         run: |
           compose="docker compose -f deploy/docker-compose.yml"
           ssh "$SERVER" "set -e
@@ -169,6 +189,7 @@ jobs:
             # Backup trước khi git đổi docker-compose.yml: postgres vẫn theo cấu hình đang chạy.
             if \$changed; then
               $compose up -d --wait postgres
+              if $STOP_APP; then $compose stop app; fi
               mkdir -p ~/backups
               chmod 700 ~/backups
               dump=\$HOME/backups/trustcabinet-\$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}.dump
@@ -190,6 +211,7 @@ jobs:
             touch ~/.trustcabinet-encryption-key
             if \$changed; then
               docker tag trustcabinet-app:$APP_TAG trustcabinet-app:latest
+              if $STOP_APP; then echo \"\$dump\" > ~/$RESTORE; fi
               $compose run --rm -T app --migrate
             fi
             docker tag trustcabinet-app:$APP_TAG trustcabinet-app:latest
@@ -236,7 +258,8 @@ jobs:
           APP_TAG: ${{ steps.app.outputs.tag }}
         run: |
           ssh "$SERVER" "docker images trustcabinet-app --format '{{.Tag}}' | grep -vxE 'latest|$APP_TAG|<none>' | xargs -r -I{} docker rmi trustcabinet-app:{} > /dev/null || true
-            docker image prune -f > /dev/null"
+            docker image prune -f > /dev/null
+            rm -f ~/$RESTORE"
 
       - name: Kiểm tra máy chuyển chữ
         if: steps.server.outputs.skip != 'true'
@@ -255,8 +278,10 @@ jobs:
       - name: Quay lại bản trước
         # Migrate lỗi hoặc bản mới không qua Kiểm tra: đưa tag latest về image container app chạy trước
         # đó, git về commit trước (docker-compose.yml, Caddyfile khớp image cũ), rồi chạy lại. Job vẫn
-        # đỏ. Migration đã áp dụng thì vẫn còn trong database — code cũ phải chạy được trên schema mới
-        # (migration chỉ thêm), không thì khôi phục từ backup: deploy/README.md, "Khôi phục database".
+        # đỏ. Migration chỉ thêm thì để lại trong database, code cũ vẫn chạy được trên schema mới.
+        # Migration không chỉ thêm đã bắt đầu chạy (có tệp $RESTORE) thì khôi phục backup vừa chụp, rồi mới chạy bản cũ.
+        # Database bị thay được chụp lại trước: thứ ghi trong lúc bản mới chạy thử (tối đa 150 giây) còn ở đó. Khôi phục
+        # lỗi thì dừng, app không chạy trên database dở dang: làm tay theo deploy/README.md, "Khôi phục database".
         if: failure() && (steps.restart.outcome == 'failure' || steps.check.outcome == 'failure')
         env:
           PREVIOUS_IMAGE: ${{ steps.server.outputs.image }}
@@ -271,7 +296,17 @@ jobs:
             cd ~/TrustCabinet
             git checkout -q -B $BRANCH $PREVIOUS_SHA
             docker tag $PREVIOUS_IMAGE trustcabinet-app:latest
+            if [ -e ~/$RESTORE ]; then
+              dump=\$(cat ~/$RESTORE)
+              $compose stop app
+              $compose exec -T postgres pg_dump -U trustcabinet -d trustcabinet -Fc > ~/backups/tay-truoc-khoi-phuc-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.dump
+              $compose exec -T postgres dropdb -U trustcabinet --force trustcabinet
+              $compose exec -T postgres createdb -U trustcabinet trustcabinet
+              $compose exec -T postgres pg_restore -U trustcabinet -d trustcabinet --no-owner < \$dump
+              rm -f ~/$RESTORE
+              echo \"::warning::Đã khôi phục database từ \$dump\"
+            fi
             $compose up -d --no-build
             git diff --quiet $SHA HEAD -- deploy/Caddyfile 2> /dev/null || $compose restart caddy
             git diff --quiet $SHA HEAD -- deploy/livekit.yaml 2> /dev/null || $compose restart livekit"
-          echo "::error::Deploy $SHA hỏng, server đã quay về $PREVIOUS_SHA. Migration đã chạy (nếu có) không được hoàn tác: deploy/README.md, mục Khôi phục database"
+          echo "::error::Deploy $SHA hỏng, server đã quay về $PREVIOUS_SHA. Migration chỉ thêm (nếu có) vẫn còn trong database: deploy/README.md, mục Khôi phục database"
