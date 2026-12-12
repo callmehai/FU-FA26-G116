@@ -45,5 +45,6 @@ Leftovers in other sections are expected until their filler exists. Look at the 
 | `s31_ch3_spec.py` | Ch.3 §2 UC specifications (6–8 key UC), §3 functional specs (key screens), §4 NFR, §5 business rules / messages / other | Report 3, `docs/01-requirements/`, `docs/wireframe/`, message catalogue | ≤ 30 |
 | `s40_ch4_design.py` | Ch.4 §1 text, §2 table descriptions, §4 NFR design, §5 other | Report 4, `docs/02-design`, ADRs, code | ≤ 22 |
 | `s50_ch5_ch6.py` | Chapter 5 delivery package, Chapter 6 conclusion | Report 5.x workbooks / `docs/08-reports/test-reports`, git, Report 2 | ≤ 14 |
+| `s95_source_links.py` | "View the full-size image on Google Drive" under every diagram, copied from Reports 2–4 (state machines: Drive folder Diagrams / State machine) | Reports 2–4 | 0 |
 
 Front matter, TOC and figures (`s00_diagrams.py`) take about 40 pages today.

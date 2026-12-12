@@ -86,9 +86,21 @@ App không tự migrate khi khởi động. Khi image app đổi, workflow làm 
 3. **Đổi container** sang image mới, rồi **kiểm tra** `/api/health` (có kiểm database) và LiveKit.
 4. Kiểm tra đỏ hoặc migrate lỗi thì **quay lại**: tag `latest` về image trước, code trên server về commit trước,
    chạy lại. Job vẫn đỏ. Image cũ chỉ bị xoá khi bản mới đã qua kiểm tra.
+5. **Mã hoá dữ liệu cũ** (ADR-0105), chỉ khi bản mới đã qua kiểm tra: `docker compose run --rm app --encrypt-existing`,
+   lần nào cũng chạy cho tới khi một lần xong hết (đánh dấu bằng tệp `~/.trustcabinet-encrypted-at-rest`). Chưa xong thì
+   cảnh báo vàng, không quay lại. Mục *Khoá mã hoá dữ liệu*.
 
-Quay lại chỉ đổi code, **không hoàn tác migration** đã chạy. Code cũ không chạy được trên schema mới thì khôi phục
-database bằng tay (mục *Khôi phục database*).
+Quay lại chỉ đổi code, **không hoàn tác migration** đã chạy: migration thường chỉ thêm cột, bảng, nên code cũ vẫn chạy được.
+
+**Migration không chỉ thêm** (đổi tên, đổi kiểu hay xoá thứ bản đang chạy còn dùng) thì phải có chữ `deploy: not-additive` trong
+tệp `.cs` của nó; `EncryptMeetingDataAtRest` (ADR-0105) là migration đầu tiên có. Gặp chữ này, workflow làm khác hai chỗ:
+
+- **Dừng app từ trước lúc backup** tới khi bản mới lên, để bản cũ không ghi vào schema mới. Người dùng gặp lỗi 502 trong lúc đó
+  (thường dưới một phút), nên merge ngoài giờ họp, và đừng bấm *Cancel* giữa chừng: app sẽ nằm im cho tới lần deploy sau hay
+  `docker compose -f deploy/docker-compose.yml up -d`.
+- **Quay lại là khôi phục cả database** từ backup vừa chụp, rồi mới chạy bản cũ. App đã dừng trước lúc backup nên không mất gì bản cũ
+  đã ghi. Thứ ghi trong lúc bản mới chạy thử (tối đa 150 giây) nằm trong `~/backups/tay-truoc-khoi-phuc-<lần chạy>.dump`. Khôi phục
+  lỗi thì app nằm im, không chạy trên database dở dang: làm tay theo mục *Khôi phục database*.
 
 Mỗi image chỉ build lại khi code của nó đổi: image app theo `backend/`, `frontend/` và `Dockerfile`,
 máy chuyển chữ theo `workers/speech/`. Commit chỉ sửa docs hay `deploy/` vẫn deploy (server chuyển
@@ -180,7 +192,8 @@ chép về: `scp ubuntu@<IP tĩnh>:backups/<tên file> .`. Backup chứa dữ li
 ### Khôi phục database
 
 Dùng khi deploy đỏ, workflow đã quay code về bản trước (*Quay lại bản trước* xanh) nhưng bản đó không chạy được
-trên schema mà migration mới đã đổi. Khôi phục bản backup **ngay trước lần deploy hỏng** (tên có commit của lần
+trên schema mà migration mới đã đổi (migration quên ghi `deploy: not-additive`), hoặc khi chính bước *Quay lại* lỗi lúc khôi phục.
+Khôi phục bản backup **ngay trước lần deploy hỏng** (tên có commit của lần
 đó). Mọi thứ ghi vào database sau lúc backup sẽ mất.
 
 ```bash
@@ -193,12 +206,47 @@ $compose exec -T postgres dropdb -U trustcabinet --force trustcabinet
 $compose exec -T postgres createdb -U trustcabinet trustcabinet
 $compose exec -T postgres pg_restore -U trustcabinet -d trustcabinet --no-owner < ~/backups/<tên file>.dump
 $compose start app
+rm -f ~/.trustcabinet-encrypted-at-rest                    # dump có thể chứa dữ liệu chưa mã hoá: lần deploy sau mã hoá lại
 ```
 
 Xoá rồi tạo lại database chứ không `pg_restore --clean`: `--clean` chỉ xoá những gì có trong bản backup, nên bảng
 do migration mới tạo vẫn còn và lần migrate sau sẽ báo bảng đã tồn tại. Khôi phục xong, đừng *Run workflow* lại
 cho tới khi nhánh của server đã có bản sửa: deploy lại cùng commit là chạy lại đúng migration đó. Cách được ưu tiên vẫn là
 sửa tiến: một PR mới với migration sửa lỗi.
+
+### Khoá mã hoá dữ liệu
+
+Tài liệu (SeaweedFS), tệp âm thanh (`recordings`) và nội dung biên bản, dự thảo AI, kết quả biểu quyết trong database được mã
+hoá bằng `ENCRYPTION_KEY` trong `deploy/.env` ([ADR-0105](../docs/05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)). Nó chống lộ
+**bản backup, snapshot, volume và bản dump**; nó không chống người có root trên server đang chạy (khoá nằm trong biến môi
+trường của container app).
+
+- **Sinh một lần.** Workflow deploy tự thêm `ENCRYPTION_KEY=$(openssl rand -base64 32)` vào `deploy/.env` nếu chưa có.
+  Dựng server bằng tay thì làm ở §6. Không bao giờ đổi hay xoá dòng này: **đổi khoá là mất mọi dữ liệu đã mã hoá**, app vẫn chạy
+  nhưng biên bản, phiếu, tài liệu và bản ghi cũ báo lỗi khi mở.
+- **Cất giữ, ngay sau lần deploy đầu có dòng này:** `grep ENCRYPTION_KEY ~/TrustCabinet/deploy/.env`, chép vào trình quản lý mật
+  khẩu của nhóm, mục *TrustCabinet app — ENCRYPTION_KEY*, chia sẻ cho **đúng hai người**. Không lưu cạnh bản backup
+  (`~/backups`, snapshot, nơi chép backup ra ngoài), không gửi qua chat hay email. GitHub secret **không** tính là một bản: không
+  đọc lại được.
+- **Dòng `ENCRYPTION_KEY` biến mất** khỏi `deploy/.env` sau khi đã có khoá (tệp đánh dấu `~/.trustcabinet-encryption-key`): workflow
+  dừng và báo lỗi chứ không sinh khoá khác, vì khoá mới không mở được dữ liệu cũ. Đặt lại khoá cũ từ trình quản lý mật khẩu.
+- **Khôi phục ở máy khác** (từ snapshot hoặc `pg_dump` + volume): đặt lại đúng `ENCRYPTION_KEY` cũ vào `deploy/.env` trước khi
+  `up -d`. Thiếu khoá thì app không khởi động (log: `Encryption:Key is not set`).
+- **Dữ liệu lưu trước bản mã hoá** vẫn đọc được; bước 5 của deploy mã hoá nó. Chạy tay (dừng giữa chừng và chạy lại được):
+  ```bash
+  cd ~/TrustCabinet
+  docker compose -f deploy/docker-compose.yml run --rm -T app --encrypt-existing; echo "exit $?"
+  ```
+  `exit 0` là xong; `exit 3` là còn tệp âm thanh vừa ghi trong một giờ qua, chạy lại sau; `exit 1` là lỗi, xem log.
+- **Xoá bản sao còn dạng rõ, khi bản mới đã chạy ổn và lệnh trên đã `exit 0`.** Mã hoá không với tới các bản chụp từ trước:
+  - dump cũ: `ls -lt ~/backups`, xoá các tệp có giờ trước lúc mã hoá xong, và mọi bản đã chép ra ngoài;
+  - snapshot Lightsail chụp trước đó: xoá, rồi chụp một bản mới;
+  - SeaweedFS giữ đối tượng cũ tới khi một volume có quá 30% rác mới tự dọn. Dọn ngay:
+    `echo 'lock; volume.vacuum -garbageThreshold=0.0001; unlock' | docker compose -f deploy/docker-compose.yml exec -T files weed shell`.
+- **Không quay lại được bản trước ADR-0105.** Bản cũ không đọc được dữ liệu đã mã hoá, và migration `EncryptMeetingDataAtRest`
+  đổi cột `vote_choices`, `voting_options` khiến bản cũ lỗi ngay. Riêng lần deploy đầu tiên mang bản này, migrate lỗi hay *Kiểm tra*
+  đỏ thì workflow tự khôi phục database rồi chạy lại bản cũ (mục *Tự động deploy*), vì lúc đó dữ liệu cũ chưa mã hoá. Đã qua *Kiểm
+  tra* thì chỉ còn sửa tiến; `Down()` của migration từ chối chạy khi đã có giá trị mã hoá.
 
 ### Xoá sạch dữ liệu, seed lại từ đầu
 
@@ -311,6 +359,7 @@ SITE_ADDRESS=trustcabinet.workspace-hub.space
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 SIGNING_KEY=$(openssl rand -hex 32)
 LIVEKIT_API_SECRET=$(openssl rand -hex 32)
+ENCRYPTION_KEY=$(openssl rand -base64 32)
 EOF
 chmod 600 deploy/.env
 docker compose -f deploy/docker-compose.yml build app
@@ -324,6 +373,8 @@ docker compose -f deploy/docker-compose.yml up -d
   (UC-04) chết theo vì link ký bằng khoá suy ra từ nó — Thư ký phải mời lại từng Khách.
 - `LIVEKIT_API_SECRET` — khoá để backend ký vé vào phòng họp. Quên dòng này cũng không sao: workflow
   deploy tự sinh và thêm vào `deploy/.env` nếu chưa có.
+- `ENCRYPTION_KEY` — khoá mã hoá dữ liệu lúc lưu. Workflow cũng tự sinh nếu thiếu, nhưng **phải chép ra trình quản lý mật khẩu
+  ngay** và không bao giờ đổi: mục *Khoá mã hoá dữ liệu*.
 
 Lần đầu build trên server mất 15–20 phút; các lần sau GitHub Actions build hộ. Xong khi `logs caddy`
 có `certificate obtained successfully`. Cuối cùng làm phần **Tự động deploy → Thiết lập một lần**.

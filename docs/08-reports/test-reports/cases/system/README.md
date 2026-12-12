@@ -25,8 +25,8 @@ Không commit file `.bak-…`.
 
 ## Workflow là gì, khác 5.2 ở đâu
 
-5.2 kiểm **một chức năng**. 5.3 đi **một luồng nghiệp vụ trọn vẹn qua nhiều Feature và nhiều người dùng**, theo bốn
-swimlane [BF-01 → BF-04](../../../../09-bussinessflow/README.md) và sáu luồng lớn ngoài BF. Mỗi workflow là một câu chuyện
+5.2 kiểm **một chức năng**. 5.3 đi **một luồng nghiệp vụ trọn vẹn qua nhiều Feature và nhiều người dùng**, theo năm
+swimlane [BF-01 → BF-05](../../../../09-bussinessflow/README.md) (BF-05 là WF-08) và các luồng lớn đi ngang nhiều BF. Mỗi workflow là một câu chuyện
 liên tục: case sau dùng dữ liệu case trước để lại (`TC02` làm trên cuộc họp `TC01` tạo ra). Chạy theo thứ tự; nếu một
 case Failed thì các case phụ thuộc phía sau ghi `N/A` kèm lý do trong `note`.
 

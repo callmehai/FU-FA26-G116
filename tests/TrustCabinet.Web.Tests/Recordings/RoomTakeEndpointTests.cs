@@ -108,7 +108,7 @@ public sealed class RoomTakeEndpointTests(RecordingFixture fixture) : IClassFixt
     {
         await using var db = fixture.Db();
         var path = (await db.Recordings.SingleAsync(r => r.Id == recordingId)).StoragePath;
-        return await File.ReadAllBytesAsync(Path.Combine(fixture.StorageRoot, path));
+        return TestEncryption.ReadRecording(Path.Combine(fixture.StorageRoot, path));
     }
 
     [Fact]

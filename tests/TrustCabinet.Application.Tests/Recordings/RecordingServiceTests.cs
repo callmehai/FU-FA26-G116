@@ -100,6 +100,48 @@ public sealed class RecordingServiceTests
     }
 
     [Fact]
+    public async Task Listening_to_a_secret_meeting_is_logged_once_per_listener_while_its_link_lasts()
+    {
+        // SCRUM-290: the audio is fetched without a token, so handing out the link is the only trace of who listened. The
+        // player asks again every few seconds while the light copy is made: that is the same listening, not another.
+        _meeting.Meeting.Sensitivity = Sensitivity.Secret;
+        var recording = Stored("audio/mpeg");
+
+        Assert.Equal(RecordingFailure.None, (await Service().PlaybackAsync(recording.Id, _meeting.Secretary)).Failure);
+        Assert.Equal(RecordingFailure.None, (await Service().PlaybackAsync(recording.Id, _meeting.Secretary)).Failure);
+        Assert.Equal([AuditActions.RecordingPlayed], _audit.Actions);
+        Assert.Equal((recording.Id, _meeting.Secretary), Assert.Single(_audit.Subjects));
+
+        Assert.Equal(RecordingFailure.None, (await Service().PlaybackAsync(recording.Id, _meeting.Member)).Failure);
+        Assert.Equal([AuditActions.RecordingPlayed, AuditActions.RecordingPlayed], _audit.Actions);
+    }
+
+    [Theory]
+    [InlineData(Sensitivity.Normal)]
+    [InlineData(Sensitivity.Internal)]
+    public async Task Listening_to_a_meeting_that_is_not_secret_is_not_logged(Sensitivity sensitivity)
+    {
+        _meeting.Meeting.Sensitivity = sensitivity;
+        var recording = Stored("audio/mpeg");
+
+        Assert.Equal(RecordingFailure.None, (await Service().PlaybackAsync(recording.Id, _meeting.Secretary)).Failure);
+        Assert.Empty(_audit.Actions);
+    }
+
+    [Fact]
+    public async Task No_log_row_no_link_to_a_secret_meeting_recording()
+    {
+        _meeting.Meeting.Sensitivity = Sensitivity.Secret;
+        var recording = Stored("audio/mpeg");
+        _audit.Fail = new PersistenceUnavailableException();
+
+        var outcome = await Service().PlaybackAsync(recording.Id, _meeting.Secretary);
+
+        Assert.Equal(RecordingFailure.ReadFailed, outcome.Failure);
+        Assert.Null(outcome.Data);
+    }
+
+    [Fact]
     public async Task A_download_that_cannot_be_made_mp3_is_refused_before_the_link_and_the_log()
     {
         // ADR-0069: no ffmpeg, so a WAV cannot leave as MP3: refused where the screen can say so, nothing logged.

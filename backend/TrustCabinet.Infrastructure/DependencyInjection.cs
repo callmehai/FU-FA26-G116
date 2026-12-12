@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Infrastructure.Access;
 using TrustCabinet.Infrastructure.Agenda;
@@ -10,6 +12,7 @@ using TrustCabinet.Infrastructure.CalendarSharing;
 using TrustCabinet.Infrastructure.Calls;
 using TrustCabinet.Infrastructure.Documents;
 using TrustCabinet.Infrastructure.Email;
+using TrustCabinet.Infrastructure.Encryption;
 using TrustCabinet.Infrastructure.GuestAccess;
 using TrustCabinet.Infrastructure.Meetings;
 using TrustCabinet.Infrastructure.Notes;
@@ -36,10 +39,13 @@ public static class DependencyInjection
     /// options and its own background workers. The order matters where a later call replaces an earlier one (guest
     /// access replaces the fail-closed guest adapters <c>AddApplication</c> registered), so keep it.
     /// </summary>
-    /// <param name="contentRootPath">The web host's content root, under which recordings are stored by default.</param>
+    /// <param name="environment">The web host's: recordings are stored under its content root by default, and only in
+    /// Development may the at-rest key be left unset.</param>
     public static IServiceCollection AddInfrastructure(
-        this IServiceCollection services, IConfiguration configuration, string contentRootPath)
+        this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
+        // ADR-0105: first, so a missing key stops the app before anything else is set up.
+        services.AddTrustCabinetEncryption(configuration, environment.IsDevelopment());
         services.AddTrustCabinetDatabase(configuration);
         services.AddTrustCabinetAuthentication(configuration);
         services.AddTrustCabinetUserManagement();
@@ -66,7 +72,7 @@ public static class DependencyInjection
         // then answer 503/MSG166.
         services.AddTrustCabinetDocuments(configuration);
         // SCRUM-29: recordings of a sitting, on local disk, erased when their retention period runs out.
-        services.AddTrustCabinetRecordings(configuration, contentRootPath);
+        services.AddTrustCabinetRecordings(configuration, environment.ContentRootPath);
         // ADR-0067: orphaned audio, drafts of cancelled meetings, old notifications, guest codes and email bodies.
         services.AddTrustCabinetRetention(configuration);
         // SCRUM-142: calendar sharing (UC-80a → UC-80f, UC-81c).
@@ -77,6 +83,29 @@ public static class DependencyInjection
         // SCRUM-35: Voice ID — consent, encrypted enrolment samples, speaker suggestions in transcripts.
         services.AddTrustCabinetVoiceId(configuration);
         return services;
+    }
+
+    /// <summary>
+    /// ADR-0105 — what <c>--encrypt-existing</c> needs, and nothing else: the key, the database and the two file stores.
+    /// Throws when the key is missing outside Development, as the app does.
+    /// </summary>
+    public static IServiceCollection AddAtRestEncryptionMigration(
+        this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        services.AddTrustCabinetEncryption(configuration, environment.IsDevelopment());
+        services.AddTrustCabinetDatabase(configuration);
+        services.AddDocumentFileStore(configuration);
+        services.AddRecordingOptions(configuration, environment.ContentRootPath);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<AtRestEncryptionMigrator>();
+        return services;
+    }
+
+    /// <summary>Runs <see cref="AtRestEncryptionMigrator"/> once.</summary>
+    public static async Task<AtRestEncryptionReport> EncryptExistingAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<AtRestEncryptionMigrator>().RunAsync(ct);
     }
 
     /// <summary>

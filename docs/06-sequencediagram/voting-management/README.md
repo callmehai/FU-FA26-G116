@@ -25,8 +25,8 @@ Quy ước riêng của nhóm này:
 - Mọi UC đọc biểu quyết kiểm tra quyền xem qua `:Meeting Access Policy`; Biểu quyết `Draft` chỉ hiện với Chair
   và Secretary hiện hành (BR-086, BR-087), nên UC-62a lọc ở `:Vote Repository` còn UC-62b trả MSG205 như một Vote không tồn tại.
 - Phiếu tách hai bản ghi: `VoteReceipt` (ai đã bỏ phiếu) và `VoteChoice` (chọn gì). Với biểu quyết kín,
-  **không ghi dòng nào vào `vote_choices`** — chỉ ghi `VoteReceipt` và tăng `voting_options.ballot_count`
-  trong cùng transaction (BR-096, BR-097, UC-65; xem docs 15 §7 và `VoteService.cs:495-496`). Kiểm phiếu đọc bộ đếm này;
+  **không ghi dòng nào vào `vote_choices`** — chỉ ghi `VoteReceipt` và tăng `voting_options.ballot_count` (lưu mã hoá, ADR-0105)
+  trong cùng transaction (BR-096, BR-097, UC-65; xem docs 15 §7). Kiểm phiếu đọc bộ đếm này;
   `vote_choices` chỉ còn phiếu công khai, mỗi dòng ghi người chọn.
 - Danh sách người đủ điều kiện, số lượng và danh sách tài liệu được chốt khi mở (UC-64); UC-65, UC-62b chỉ đọc lại.
 - `ref` (UC-63 mở từ form → UC-64, UC-65 xác nhận đã đọc → UC-42) là khung `ref over` trong source `.txt`; trong

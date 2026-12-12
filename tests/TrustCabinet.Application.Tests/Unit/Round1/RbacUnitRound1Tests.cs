@@ -61,6 +61,10 @@ public sealed class RbacUnitRound1Tests
             Rows.Add((action, objectType, objectId, actorId, details is null ? "{}" : JsonSerializer.Serialize(details, Options)));
             return Task.CompletedTask;
         }
+
+        public Task<bool> RecordedWithinAsync(string action, Guid objectId, Guid actorId, TimeSpan window,
+            CancellationToken ct = default)
+            => Task.FromResult(Rows.Any(r => r.Action == action && r.ObjectId == objectId && r.ActorId == actorId));
     }
 
     private readonly FakeUnitOfWork _unitOfWork = new();

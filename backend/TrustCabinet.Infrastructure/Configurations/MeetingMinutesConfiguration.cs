@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Summaries;
+using TrustCabinet.Infrastructure.Encryption;
 
 namespace TrustCabinet.Infrastructure.Configurations;
 
@@ -9,9 +10,10 @@ public class MeetingMinutesConfiguration : IEntityTypeConfiguration<MeetingMinut
 {
     public void Configure(EntityTypeBuilder<MeetingMinutes> builder)
     {
-        // Sanitized HTML (ADR-0055), within MinutesLimits.Content.
-        builder.Property(m => m.Content).HasMaxLength(MinutesLimits.Content);
-        builder.Property(m => m.RejectionReason).HasMaxLength(2000);
+        // Sanitized HTML (ADR-0055), within MinutesLimits.Content: the service checks the length, as the encrypted column
+        // is longer than the text (ADR-0105). So does the reason it was returned for.
+        builder.Property(m => m.Content).IsEncryptedAtRest(AtRestKeyRing.Minutes, "meeting_minutes.content");
+        builder.Property(m => m.RejectionReason).IsEncryptedAtRest(AtRestKeyRing.Minutes, "meeting_minutes.rejection_reason");
         builder.Property(m => m.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
 
         // A meeting can have several revisions, but only one of each number.
@@ -32,11 +34,6 @@ public class MeetingMinutesConfiguration : IEntityTypeConfiguration<MeetingMinut
         builder.HasOne(m => m.CreatedBy)
             .WithMany()
             .HasForeignKey(m => m.CreatedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(m => m.LastEditedBy)
-            .WithMany()
-            .HasForeignKey(m => m.LastEditedById)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(m => m.ApprovedBy)

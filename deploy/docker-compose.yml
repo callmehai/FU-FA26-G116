@@ -29,6 +29,9 @@ services:
       ConnectionStrings__TrustCabinet: "Host=postgres;Port=5432;Database=trustcabinet;Username=trustcabinet;Password=${POSTGRES_PASSWORD:?Chua dat POSTGRES_PASSWORD trong deploy/.env};GSS Encryption Mode=Disable"
       ConnectionStrings__Redis: "redis:6379"
       Authentication__SigningKey: "${SIGNING_KEY:?Chua dat SIGNING_KEY trong deploy/.env}"
+      # Mã hoá dữ liệu lúc lưu (ADR-0105): sinh một lần, cất ở trình quản lý mật khẩu, không bao giờ đổi. deploy/README.md,
+      # mục Khoá mã hoá dữ liệu.
+      Encryption__Key: "${ENCRYPTION_KEY:?Chua dat ENCRYPTION_KEY trong deploy/.env}"
       Email__ApplicationBaseUrl: "https://${SITE_ADDRESS}"
       # Gửi email thật (thư mời, đặt lại mật khẩu) qua Resend — ADR-0031, deploy/README.md §8. Tắt mặc định.
       Email__Provider: "${EMAIL_PROVIDER:-Resend}"

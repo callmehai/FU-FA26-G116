@@ -207,6 +207,7 @@ Kích hoạt skill `qa-ticket` để kiểm thử độc lập ticket SCRUM-xxx 
    - Kịch bản kiểm thử lưu tại [`tests/qa/plans/fe-12.mjs`](../../tests/qa/plans/fe-12.mjs) và [`tests/qa/plans/sys-wf04.mjs`](../../tests/qa/plans/sys-wf04.mjs) (bằng chứng ảnh Drive ghi trong [WF-04.json](../08-reports/test-reports/cases/system/WF-04.json)).
    - BA Final Review đồng bộ Report 3, 7 sequence diagram, class diagram FE-12 tại [PR #321](https://github.com/callmehai/FU-FA26-G116/pull/321) và sổ bàn giao [41-pr297-scrum-33-duyet-ban-hanh-bien-ban.md](../notes/ban-giao-ba-final-review/41-pr297-scrum-33-duyet-ban-hanh-bien-ban.md).
    - Sau đó khi PO cập nhật quy tắc "Chủ toạ tự sửa biên bản sau cùng thì tự ban hành luôn", nhóm ghi lại thành [ADR-0101](../05-decisions/0101-chu-toa-tu-sua-bien-ban-thi-duyet-luon.md) và triển khai tại [PR #613](https://github.com/callmehai/FU-FA26-G116/pull/613).
+   - Review sau PR #613 chỉ ra điều kiện "người viết sau cùng" vô nghĩa (Chủ toạ bấm Lưu một lần không đổi gì là đạt), nên PO chốt lại ngày 12/12/2026: Chủ toạ ban hành bất cứ lúc nào sau khi họp kết thúc và bỏ cột lưu người sửa sau cùng — [ADR-0106](../05-decisions/0106-chu-toa-ban-hanh-bien-ban-sau-hop.md) thay ADR-0101.
 
 #### Case Study 2 — `SCRUM-142` & `SCRUM-137` (FE-15: Chia sẻ lịch làm việc & Tìm giờ họp)
 

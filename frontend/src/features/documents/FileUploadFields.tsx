@@ -2,6 +2,13 @@ import { Icon } from '../../components/Icon'
 import { formatBytes } from './documentFile'
 import { FileTypeTag } from './DocumentTags'
 import { INVALID_FILES, LIMITS_HINT, OVER_LIMIT, type FileUpload } from './useFileUpload'
+import type { HiddenContent } from './xlsx'
+
+/** "Có 2 sheet ẩn và dòng, cột ẩn": what an XLSX hides from the viewer. */
+function hiddenSummary({ sheets, rowsOrColumns }: HiddenContent) {
+  const parts = [sheets > 0 && `${sheets} sheet ẩn`, rowsOrColumns && 'dòng, cột ẩn'].filter(Boolean)
+  return `Có ${parts.join(' và ')}`
+}
 
 /** The dropzone, the picked files and what is wrong with the pick. Sending is the upload tray's. */
 export function FileUploadFields({ upload, roomLeft }: { upload: FileUpload; roomLeft?: number }) {
@@ -69,6 +76,15 @@ export function FileUploadFields({ upload, roomLeft }: { upload: FileUpload; roo
               <span className="upload-row-name">
                 <strong>{p.file.name}</strong>
                 <small>{formatBytes(p.file.size)}</small>
+                {p.hidden && (p.hidden.sheets > 0 || p.hidden.rowsOrColumns) && (
+                  <small
+                    className="upload-row-warning"
+                    data-tooltip="Trình xem không hiện phần ẩn, nhưng tệp tải về vẫn chứa đủ. Xoá phần ẩn trước khi tải lên nếu không muốn người khác thấy."
+                  >
+                    <Icon name="warning" size={14} />
+                    {hiddenSummary(p.hidden)}, ai tải về vẫn thấy
+                  </small>
+                )}
               </span>
               <button
                 type="button"

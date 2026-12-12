@@ -5227,6 +5227,8 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
 .upload-row-name { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .upload-row-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .upload-row-name small { color: var(--label-ink); font-size: 13px; }
+.upload-row-name .upload-row-warning { display: flex; gap: 4px; align-items: center; color: var(--chip-amber-fg); }
+.upload-row-warning svg { flex: none; }
 .upload-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .add-docs-item { margin: 0; color: var(--muted-ink); overflow-wrap: anywhere; }
 

@@ -32,7 +32,8 @@ type Content =
 
 /**
  * UC-35b Preview Meeting Document (SCRUM-21, wireframe 7.5 / 7.5b), full screen. The server sends
- * the original bytes (BR-068) and the browser draws them: a PDF page by page with pdf.js, a
+ * the original bytes (BR-068), or for a Secret meeting a copy stamped with the reader's name (ADR-0103), and the browser
+ * draws them: a PDF page by page with pdf.js, a
  * DOCX as one flowing text with docx-preview, an XLSX as a grid (SCRUM-285). Every open of a Secret meeting's
  * document is audited by the server (BR-011). The reader's name, email and the time lie across it (ADR-0103).
  *
@@ -261,7 +262,10 @@ function Viewer({
       <div className="viewer-body">
         <main className="viewer-stage" ref={stage}>
           {/* ADR-0103: every meeting document shows who is reading it; a downloaded copy is stamped by the server. */}
-          {content.state.kind === 'loaded' && <ViewerWatermark />}
+          {/* A Secret meeting's PDF comes stamped by the server, its pages carry the lines themselves (ADR-0103);
+              docx-preview and the XLSX grid do not draw theirs, and a guest is not told the sensitivity: those keep the
+              overlay. */}
+          {content.state.kind === 'loaded' && !(kind === 'pdf' && sensitivity === 'Secret') && <ViewerWatermark />}
           {content.state.kind === 'error' ? (
             <div className="viewer-message">
               <div className="alert alert-error" role="alert">
@@ -425,7 +429,13 @@ function useContent(meetingId: string, documentId: string) {
       setState(
         isApiError(err, 404)
           ? { kind: 'gone' }
-          : { kind: 'error', message: errorMessage(err), final: isApiError(err, 410, 'MSG382') },
+          : {
+              kind: 'error',
+              message: errorMessage(err),
+              // A file gone from the store, or a Secret meeting's file that cannot be stamped with the reader's name
+              // (ADR-0103): trying again gives the same answer.
+              final: isApiError(err, 410, 'MSG382') || isApiError(err, 422, 'MSG488'),
+            },
       )
     }
   }, [meetingId, documentId, handleAccessLost])

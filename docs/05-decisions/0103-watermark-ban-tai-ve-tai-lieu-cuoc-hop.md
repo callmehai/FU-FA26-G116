@@ -22,8 +22,12 @@ nhật ký nằm trên server, không đi theo tệp.
 2. **Dòng watermark** là `{họ tên} · {email} · {HH:mm dd/MM/yyyy}`, theo giờ Việt Nam. Người dùng nội bộ lấy tên và
    email của tài khoản. Khách lấy tên và email trên lời mời, không lấy tên Khách tự khai.
 3. **Khi xem:** FE phủ một lớp chữ chéo, mờ, lên vùng tài liệu, ghi người đang xem và giờ mở. Lớp này không nhận chuột
-   và trình đọc màn hình bỏ qua nó. Nút (i) trên thanh trình xem giải thích vì sao có tên. Server vẫn trả byte gốc như
-   cũ, vì trình duyệt cần tệp gốc để dựng bản xem (ADR-0018).
+   và trình đọc màn hình bỏ qua nó. Nút (i) trên thanh trình xem giải thích vì sao có tên. Với cuộc họp Thường và Nội
+   bộ, server vẫn trả byte gốc như cũ (ADR-0018). **Với cuộc họp Mật, lần xem trả bản sao có watermark** như lần tải
+   về (review tuần 03–10/12/2026): người đọc chỉ được xem, nên trước đây ai mở DevTools hay gọi thẳng API không kèm
+   `download` vẫn lấy được tệp gốc sạch. Tệp có watermark vẫn là PDF, DOCX, XLSX hợp lệ nên trình duyệt dựng như cũ.
+   PDF của cuộc họp Mật đã có watermark trên trang nên FE không phủ lớp chữ nữa; `docx-preview` và bộ đọc XLSX không
+   vẽ watermark trong tệp nên DOCX, XLSX vẫn có lớp phủ.
 4. **Khi tải về:** server gắn watermark vào **một bản sao**. Tệp gốc trong kho không đổi. Chỉ dùng thư viện đã có,
    không thêm gói:
    - PDF: QuestPDF vẽ một trang lớp cho mỗi khổ trang có trong tệp, đúng khổ và hướng khi hiển thị (trang ngang,
@@ -54,10 +58,16 @@ nhật ký nằm trên server, không đi theo tệp.
      dòng chữ ở giữa header. Phần trái và phải của header cũ (số trang, tên đơn vị) được giữ, trừ khi chúng dài tới
      mức dòng watermark không còn chỗ trong 255 ký tự Excel cho phép.
 5. Không gắn được watermark (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB) thì **không trả bản chưa
-   gắn**. Server trả mã mới `422/MSG487`. Người dùng vẫn xem trực tuyến được.
-6. Nhật ký tải về của cuộc họp Nội bộ (ADR-0089) ghi thêm `watermark`, là dòng đã gắn vào bản sao. Nhờ đó đối chiếu
-   được một bản bị lộ với đúng dòng nhật ký. Lần tải tài liệu Thường vẫn không ghi nhật ký. Watermark trên tệp đã cho
-   biết người tải.
+   gắn**. Server trả mã mới `422/MSG487`. Người dùng vẫn xem trực tuyến được, trừ cuộc họp Mật: bản xem cũng phải có
+   watermark nên lần xem trả `422/MSG488`.
+6. Nhật ký tải về của cuộc họp Nội bộ (ADR-0089), và nhật ký xem của cuộc họp Mật, ghi thêm `watermark`, là dòng đã
+   gắn vào bản sao. Nhờ đó đối chiếu được một bản bị lộ với đúng dòng nhật ký. Lần tải tài liệu Thường vẫn không ghi
+   nhật ký. Watermark trên tệp đã cho biết người tải.
+7. **Gắn watermark chạy trong tiến trình con** của chính ứng dụng (`--stamp-document`), như bộ đếm trang PDF của
+   [ADR-0044](0044-server-kiem-cau-truc-va-dem-trang-pdf.md). qpdf là mã native; một tệp qua được kiểm tra lúc tải lên
+   nhưng làm qpdf crash sẽ làm sập cả server mỗi lần có người mở, và .NET không bắt được lỗi đó (review tuần
+   03–10/12/2026). Trong tiến trình con, crash, vượt 512 MB heap hay quá 30 giây đều chỉ là "không gắn được". Tối đa 2
+   lượt gắn cùng lúc; không có lượt trống sau 30 giây thì trả "thử lại" (`MSG158`/`MSG160`).
 
 ## Phương án đã cân nhắc
 
@@ -74,14 +84,15 @@ nhật ký nằm trên server, không đi theo tệp.
   mới `MSG487` (422).
 - Bản tải về khác byte gốc, còn tệp gốc trong kho (BR-068) không đổi. UC-35b (AF-1, EX-5) và BR-157 trong Report 3
   đã ghi điều này.
-- **Giới hạn đã biết:** lần xem trả tệp gốc (ADR-0018), nên ai xem được tài liệu cuộc họp Thường hay Nội bộ cũng lấy
-  được tệp không có watermark: gọi thẳng `GET …/content` không kèm `download=true`, không cần tới công cụ của trình
-  duyệt. Tệp bị từ chối `MSG487` khi tải về vẫn lấy được như vậy. Lớp phủ chỉ làm ảnh chụp màn hình có tên người xem.
-  Watermark trong tệp cũng xoá được bằng công cụ sửa PDF hay sửa Word. Vậy watermark giúp truy nguồn khi tài liệu
-  bị lộ vô ý, không chặn được người cố tình lấy bản sạch; BR-157 "không đưa bản chưa gắn" chỉ đúng cho nút tải về.
-- **Chi phí:** mỗi lần tải về chép tệp ra tệp tạm rồi chạy QuestPDF và qpdf, hoặc ghi lại gói zip, đồng bộ trên một
-  luồng, không dừng khi người dùng huỷ và không giới hạn số lần. Ở quy mô capstone (tệp ≤ 10 MB, vài chục người một
-  cuộc họp) như vậy là đủ; nếu tải thật cao thì thêm giới hạn đồng thời. qpdf của QuestPDF chỉ cần zlib, libstdc++,
+- **Giới hạn đã biết:** lần xem tài liệu cuộc họp Thường hay Nội bộ trả tệp gốc (ADR-0018), nên ai xem được cũng lấy
+  được tệp không có watermark: gọi thẳng `GET …/content` không kèm `download=true`. Người đó vốn tải được bản có
+  watermark, nên nhóm chấp nhận. Tài liệu cuộc họp Mật thì không còn lấy được tệp gốc theo cách này. Watermark trong
+  tệp xoá được bằng công cụ sửa PDF, sửa Word hay nhờ AI, nên **watermark chỉ để răn đe** và giúp truy nguồn khi tài
+  liệu bị lộ vô ý, không chặn được người cố tình (Lộc 11/12/2026). Dấu vết đáng tin là dòng nhật ký kiểm toán server
+  ghi cho mỗi lần tải tài liệu Nội bộ và mỗi lần xem tài liệu Mật.
+- **Chi phí:** mỗi lần tải về, và mỗi lần xem tài liệu cuộc họp Mật, chép tệp ra tệp tạm rồi khởi động một tiến trình
+  con chạy QuestPDF và qpdf, hoặc ghi lại gói zip. Đo trên máy dev: PDF 12 MB 300 trang mất 2,0 giây, XLSX 0,5 MB
+  0,85 giây, DOCX 0,6 MB 0,21 giây, kể cả khởi động tiến trình con. Tối đa 2 lượt cùng lúc (quyết định 7). qpdf của QuestPDF chỉ cần zlib, libstdc++,
   libgcc và glibc ≥ 2.14, đều có sẵn trong image `aspnet:10.0` (Debian) mà server chạy
   (`ldd` trong image đó không thiếu thư viện nào; test gắn watermark PDF/DOCX/XLSX chạy qua trong `sdk:10.0` Debian).
 - Watermark DOCX tính theo khổ giấy của section đầu. Một section khác khổ (trang ngang giữa tệp dọc) dùng chung

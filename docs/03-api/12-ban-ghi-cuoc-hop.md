@@ -196,9 +196,19 @@ Thẻ `<audio>` không gửi được bearer token, nên FE xin một **link ký
 { "url": "/api/recordings/…/audio?expires=1761210000&signature=…", "expiresAt": "…", "preparing": false }
 ```
 
-Link sống `Recordings:PlaybackUrlMinutes` (mặc định 120 phút), ký HMAC-SHA256 bằng khoá dẫn xuất
+Link sống `Recordings:PlaybackUrlMinutes` (mặc định **5 phút**, SCRUM-290; trước đó 120), ký HMAC-SHA256 bằng khoá dẫn xuất
 (HKDF) từ `Authentication:SigningKey` với nhãn riêng — không cần cấu hình thêm bí mật. Quyền nghe
-được kiểm ở bước xin link.
+được kiểm ở bước xin link. Link tải (`/download`) dùng cùng thời hạn.
+
+**Link hết hạn giữa chừng.** Thẻ `<audio>` xin lại từng đoạn bằng `Range`; quá 5 phút thì `/audio` trả `404` và player báo
+lỗi. FE tự xin link mới (`GET …/playback`) và phát tiếp từ đúng chỗ đang nghe. Link mới bị từ chối trong vòng 30 giây thì là
+tệp hỏng chứ không phải hết hạn: dừng, báo "Không phát được tệp này." nếu người dùng đang nghe, và bấm Nghe thì xin lại một lần nữa.
+Phát lại một câu nói (`useClipPlayer`) làm tương tự.
+
+**Nhật ký nghe cuộc họp Mật** (SCRUM-290). Mỗi lần cấp link cho bản ghi của cuộc họp **Mật**, server ghi
+`recording.played` ("Nghe bản ghi cuộc họp Mật"), `details`: `meetingId`, `fileName`, `sensitivity`. Cùng người, cùng bản ghi
+mà đã có dòng trong thời hạn một link (5 phút) thì không ghi thêm, nên một lần nghe dài hơn 5 phút có một dòng cho mỗi link
+mới. Không ghi được dòng nhật ký thì không cấp link: `500 MSG297` (như BR-011). Cuộc họp Thường và Nội bộ không ghi.
 
 **Bản nghe nhẹ** ([ADR-0094](../05-decisions/0094-ban-nghe-nhe-cho-ban-ghi-wav.md)). Bản ghi lưu dạng WAV (mic phòng,
 bản tổng hợp, WAV tải lên) được nghe từ một bản MP3 mono `Recordings:PlaybackKbps` kbit/s làm sẵn, nhỏ hơn khoảng 8 lần:
@@ -266,7 +276,7 @@ sớm nhất trong các nguồn: `retainUntil` của bản ghi mic phòng (BR-11
 | `StorageRoot` | `App_Data/recordings` (tính từ content root) | Server test phải mount volume vào đây, nếu không redeploy là mất bản ghi |
 | `RetentionDays` | `180` | Thời hạn lưu trữ ghi vào từng bản ghi lúc lưu |
 | `MaxUploadMegabytes` | `300` | Ba giờ mp3, hoặc một giờ WAV 16 kHz |
-| `PlaybackUrlMinutes` | `120` | |
+| `PlaybackUrlMinutes` | `5` | Thời hạn link nghe và link tải (SCRUM-290), cũng là khoảng không ghi lặp `recording.played` |
 | `RoomPartBytes` | `320000` | Một phần mic phòng: 10 giây PCM 16 kHz |
 | `IdleTakeHours` | `12` | Lượt mic phòng không nhận phần nào lâu hơn thì server tự lưu |
 | `FfmpegPath` | `ffmpeg` (trên PATH) | ffmpeg chuyển bản ghi sang MP3 khi tải (ADR-0069); image cài sẵn |

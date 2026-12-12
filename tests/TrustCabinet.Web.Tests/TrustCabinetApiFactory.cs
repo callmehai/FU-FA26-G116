@@ -28,6 +28,8 @@ public class TrustCabinetApiFactory : WebApplicationFactory<Program>
         // tests substitute their own in-memory store, so no test depends on a Redis being up.
         builder.UseSetting("ConnectionStrings:Redis", "localhost:6379");
         builder.UseSetting("Authentication:SigningKey", "khoa-ky-chi-dung-trong-test-du-32-ky-tu");
+        // ADR-0105: outside Development the app refuses to start without it.
+        builder.UseSetting("Encryption:Key", TestEncryption.Key);
         builder.ConfigureServices(services =>
         {
             var notificationWorker = services.SingleOrDefault(descriptor =>

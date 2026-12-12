@@ -88,7 +88,7 @@ public sealed class CombinedRecordingTests(RecordingFixture fixture) : IClassFix
 
     private short At(Recording combined, int ms)
     {
-        var bytes = File.ReadAllBytes(Path.Combine(fixture.StorageRoot, combined.StoragePath));
+        var bytes = TestEncryption.ReadRecording(Path.Combine(fixture.StorageRoot, combined.StoragePath));
         return BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(44 + ms * 32));
     }
 
@@ -107,7 +107,7 @@ public sealed class CombinedRecordingTests(RecordingFixture fixture) : IClassFix
         // From the first sound (the room, at T0) to the last (the online pair, ending at 5.5 s).
         Assert.Equal(5500, combined.DurationMs);
         Assert.Equal(44 + 5500 * 32, combined.ByteSize);
-        Assert.Equal(44 + 5500 * 32, new FileInfo(Path.Combine(fixture.StorageRoot, combined.StoragePath)).Length);
+        Assert.Equal(44 + 5500 * 32, TestEncryption.ReadRecording(Path.Combine(fixture.StorageRoot, combined.StoragePath)).Length);
         Assert.Equal(100, At(combined, 250));          // the room alone
         Assert.Equal(1100, At(combined, 750));         // the room and an online mic at once
         Assert.Equal(1000, At(combined, 1250));        // the online mic after the room's first take
@@ -235,7 +235,7 @@ public sealed class CombinedRecordingTests(RecordingFixture fixture) : IClassFix
         await BuildAll();
         var combined = (await Combined(s.MeetingId))!;
         Assert.Equal(4000, combined.DurationMs);           // 1 s, 2 s of the three hours, 1 s
-        Assert.Equal(44 + 4000 * 32, new FileInfo(Path.Combine(fixture.StorageRoot, combined.StoragePath)).Length);
+        Assert.Equal(44 + 4000 * 32, TestEncryption.ReadRecording(Path.Combine(fixture.StorageRoot, combined.StoragePath)).Length);
         Assert.Equal(100, At(combined, 500));
         Assert.Equal(0, At(combined, 2000));
         Assert.Equal(700, At(combined, 3500));

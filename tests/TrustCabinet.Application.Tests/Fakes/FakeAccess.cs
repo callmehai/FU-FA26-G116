@@ -139,6 +139,9 @@ public sealed class FakeAuditService : IAuditService
     /// <summary>The details each recorded action carried, in the same order as <see cref="Actions"/>.</summary>
     public List<object?> Details { get; } = [];
 
+    /// <summary>The object and actor of each recorded action, in the same order as <see cref="Actions"/>.</summary>
+    public List<(Guid? ObjectId, Guid? ActorId)> Subjects { get; } = [];
+
     /// <summary>
     /// Thrown by every record, in place of saving. The real one saves whatever the use case staged, so this is where
     /// a refused insert of that staged row surfaces.
@@ -151,6 +154,14 @@ public sealed class FakeAuditService : IAuditService
         if (Fail is { } failure) return Task.FromException(failure);
         Actions.Add(action);
         Details.Add(details);
+        Subjects.Add((objectId, actorId));
         return Task.CompletedTask;
+    }
+
+    /// <summary>Any row of the action, object and actor counts as recent: the fake has no clock.</summary>
+    public Task<bool> RecordedWithinAsync(string action, Guid objectId, Guid actorId, TimeSpan window, CancellationToken ct = default)
+    {
+        if (Fail is { } failure) return Task.FromException<bool>(failure);
+        return Task.FromResult(Actions.Where((a, i) => a == action && Subjects[i] == (objectId, actorId)).Any());
     }
 }

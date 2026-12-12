@@ -132,6 +132,11 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
         SOURCE_DIR / "Report-6_Software User Guides.docx",
         REPORTS_DIR / "Report-6_Software User Guides.md",
     ),
+    "7": (
+        "1jXB0xKyxTkIQ7X_qodNX7H0MWYnGo8Fi",
+        SOURCE_DIR / "Report-7_Final Project Document.docx",
+        None,
+    ),
     # Not a report: the AI-assisted development workflow written for the review council
     # (SCRUM-288). Edited in Word in place, so it has no Markdown snapshot.
     "ai-workflow": (
@@ -528,7 +533,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "target", help="report key (1-4, 5.0-5.5, 5.2.2, 6), 'ai-workflow', 'tests', 'minutes' or 'all'"
+        "target", help="report key (1-4, 5.0-5.5, 5.2.2, 6, 7), 'ai-workflow', 'tests', 'minutes' or 'all'"
     )
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="compare Drive with the local file")

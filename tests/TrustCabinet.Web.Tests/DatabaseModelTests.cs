@@ -6,6 +6,7 @@ using TrustCabinet.Domain.Access;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Infrastructure;
+using TrustCabinet.Infrastructure.Encryption;
 using TrustCabinet.Infrastructure.Seed;
 using TrustCabinet.Web.Tests.Access;
 
@@ -374,6 +375,36 @@ public class DatabaseModelTests
         Assert.Equal("num_nonnulls(voter_id, guest_invitation_id) = 1", check.Sql);
         Assert.NotNull(db.Model.FindEntityType(typeof(VotingOption))!.FindProperty(nameof(VotingOption.BallotCount)));
         Assert.Null(db.Model.FindEntityType(typeof(VoteChoice))!.FindProperty("CastAt"));
+    }
+
+    [Fact]
+    public void Meeting_content_and_vote_results_are_the_columns_encrypted_at_rest()
+    {
+        using var db = NewContext();
+
+        // SCRUM-292, ADR-0105: spelled out, so a column that stops being encrypted, or a new one, is a visible edit here.
+        // Each converts through ColumnEncryption, but the sealed choice, which the context seals itself (VoteChoiceSeal).
+        var encrypted = db.Model.GetEntityTypes()
+            .SelectMany(e => e.GetProperties().Where(p => p.FindAnnotation(ColumnEncryption.Annotation) is not null)
+                .Select(p => (Column: $"{e.GetTableName()}.{p.GetColumnName()}", Property: p)))
+            .OrderBy(c => c.Column, StringComparer.Ordinal).ToArray();
+        Assert.Equal(new[]
+        {
+            "meeting_minutes.content", "meeting_minutes.rejection_reason", "meeting_summaries.content",
+            "vote_choices.voting_option", "voting_options.ballot_count", "voting_sessions.conclusion",
+            "voting_sessions.conclusion_note",
+        }, encrypted.Select(c => c.Column).ToArray());
+        foreach (var (column, property) in encrypted)
+        {
+            Assert.Equal("text", property.GetColumnType());
+            var (_, label) = ColumnEncryption.ParseAnnotation((string)property.FindAnnotation(ColumnEncryption.Annotation)!.Value!);
+            Assert.Equal(column, label);
+            Assert.Equal(column != "vote_choices.voting_option", property.GetValueConverter() is not null);
+        }
+        // The choice names no option row the database could join it to.
+        var choice = db.Model.FindEntityType(typeof(VoteChoice))!;
+        Assert.Null(choice.FindProperty(nameof(VoteChoice.VotingOptionId)));
+        Assert.DoesNotContain(choice.GetForeignKeys(), k => k.PrincipalEntityType.ClrType == typeof(VotingOption));
     }
 
     [Fact]

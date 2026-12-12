@@ -122,6 +122,13 @@ public sealed class RecordingService(IMeetingRepository meetings, IRecordingRepo
             var (meeting, failure) = await ReadAsync(token => ReadableMeetingAsync(recording.MeetingId, actorId, token), ct);
             if (meeting is null) return new(failure);
             if (recording.Status != RecordingStatus.Available) return new(RecordingFailure.NotFound);
+            // SCRUM-290: the audio is fetched without a token, so who listened to a Secret meeting is recorded when the link
+            // is handed out, and no row means no link (as BR-011 for its documents). The player asks again every few seconds
+            // while the light copy is made, and once a link expires: one row per listener and link lifetime.
+            if (meeting.Sensitivity == Sensitivity.Secret && !await audit.RecordedWithinAsync(AuditActions.RecordingPlayed,
+                    recording.Id, actorId, TimeSpan.FromMinutes(options.Value.PlaybackUrlMinutes), ct))
+                await audit.RecordAsync(AuditActions.RecordingPlayed, AuditActions.RecordingObjectType, recording.Id, actorId,
+                    new { recording.MeetingId, recording.FileName, sensitivity = meeting.Sensitivity.ToString() }, ct);
             var playback = signer.Sign(recordingId, clock.GetUtcNow());
             // ADR-0094: a WAV plays from its light copy once it is made; until then from the file, and the player asks again.
             return playbackCopies.Check(new(recording.StoragePath, recording.ContentType, recording.FileName)) switch

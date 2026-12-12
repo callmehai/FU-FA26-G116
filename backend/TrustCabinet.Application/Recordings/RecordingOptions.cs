@@ -23,8 +23,11 @@ public sealed class RecordingOptions
     /// browser so it refuses a bigger file before sending it.</summary>
     public long MaxUploadBytes => MaxUploadMegabytes * 1024L * 1024;
 
-    /// <summary>How long a signed playback URL works. Covers listening through a long meeting without re-signing.</summary>
-    public int PlaybackUrlMinutes { get; set; } = 120;
+    /// <summary>
+    /// How long a signed playback or download URL works (SCRUM-290): short, since anyone holding it can listen. The player
+    /// asks for a new one when the old one stops working, and carries on where it was; a download starts at once.
+    /// </summary>
+    public int PlaybackUrlMinutes { get; set; } = 5;
 
     /// <summary>
     /// The room mic's part, in bytes: ten seconds of 16 kHz PCM. What has not reached the server yet waits on the

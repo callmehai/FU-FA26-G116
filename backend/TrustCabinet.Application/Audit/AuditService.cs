@@ -55,4 +55,10 @@ public sealed class AuditService(IAuditLogRepository repository, IUnitOfWork uni
             await unitOfWork.SaveChangesAsync(token);
         }, TransactionMode.None, ct);
     }
+
+    // Measured on the clock a row's OccurredAt is stamped with.
+    public Task<bool> RecordedWithinAsync(string action, Guid objectId, Guid actorId, TimeSpan window,
+        CancellationToken ct = default)
+        => unitOfWork.ExecuteAsync(token => repository.ExistsSinceAsync(action, objectId, actorId,
+            DateTimeOffset.UtcNow - window, token), TransactionMode.None, ct);
 }

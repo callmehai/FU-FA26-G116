@@ -23,7 +23,7 @@ R3 = DOCS / "08-reports" / "source" / "Report_3_Software_Requirement_Specificati
 SCREENS = DOCS / "wireframe" / "screens"
 
 UCS = ["UC-01", "UC-04", "UC-06a", "UC-10", "UC-13", "UC-18", "UC-23a", "UC-33", "UC-36a", "UC-43",
-       "UC-50", "UC-52a", "UC-56", "UC-58", "UC-65", "UC-70", "UC-73", "UC-76", "UC-79a", "UC-81a"]
+       "UC-50", "UC-52a", "UC-56a", "UC-58", "UC-65", "UC-70", "UC-73", "UC-76", "UC-79a", "UC-81a"]
 
 # (Report 3 heading, wireframe image)
 SCREEN_LIST = [
@@ -69,15 +69,29 @@ MSGS = ["MSG01", "MSG02", "MSG07", "MSG29", "MSG31", "MSG78", "MSG43", "MSG44", 
 
 # vendor / technology names that must not reach Chapter 3
 SCRUB = [
-    (r"Resend Email", "the email service"), (r"\bResend\b", "the email service"),
+    (r"Resend Email", "Email delivery service"), (r"\bResend\b(?! code)", "the email service"),
+    (r"\s*\(TLS 1\.2 or later; encrypted WebRTC media\)", ""),
+    (r"using Docker( Compose)?", "using containers"),
     (r"\bSMTP( server)?\b", "email server"), (r"LiveKit( SFU| server)?", "the media server"),
     (r"PostgreSQL( \d+)?", "the database"), (r"\bRedis\b", "the credential store"),
     (r"\bDocker( Compose)?\b", "container"), (r"\bWebRTC\b", "real-time media"),
-    (r"Cloudflare R2", "file storage"), (r"\bSeaweedFS\b", "file storage"), (r"\bJWT\b", "token"),
+    (r"Cloudflare R2", "file storage"), (r"\bSeaweedFS file store\b", "object file store"),
+    (r"\bSeaweedFS\b", "file storage"), (r"\bJWT\b", "token"),
     (r"\bTLS 1\.2 or later\b", "encryption"),
     (r"\bTLS\b", "encryption"), (r"\bHTTPS\b", "encrypted connection"), (r"\bAPI\b", "service"),
     (r"\bWebSocket\b", "real-time channel"), (r"\bendpoints\b", "service addresses"),
     (r"\bendpoint\b", "service address"),
+    (r"\s*\(Report 2 quality objectives\);\s*system-level defects are tracked in Reports 5\.3-5\.5", ""),
+    (r"\s*\(Report \d+[^)]*\)", ""),
+    (r"\(Section V\.2,\s*(MSGnn)\)", r"(\1)"),
+    (r"file storage file store", "object file store"),
+    (r"\s*\(no video; Report 1, LI-03\)", " (no video)"),
+    (r"\s*and are verified in Reports 5\.3-5\.5", ""),
+    (r"kept consistent with Reports 3 and 4", "kept consistent with the requirement and design documents"),
+    (r";?\s*Report \d+(\.\d+)*(, [A-Z]+-\d+)?\b", ""),
+    (r",? laid out like Google Meet:", ":"),
+    # Report 3 shows some screens in two pictures; Report 7 shows only the first, so the sentence about the second goes
+    (r"\s*The second image shows[^.]*\.", ""),
 ]
 BANNED = re.compile(r"\b(Resend|SMTP|LiveKit|PostgreSQL|Redis|Docker|WebRTC|Cloudflare|SeaweedFS|JWT|Spring|React)\b|/api|\bendpoint", re.I)
 
@@ -93,10 +107,10 @@ def clip(s: str, limit: int) -> str:
     if len(s) <= limit:
         return s
     cut = s[:limit]
-    m = max(cut.rfind(". "), cut.rfind("; "))
+    m = cut.rfind(". ")
     if m > limit * 0.5:
-        return cut[:m + 1] + " …"
-    return cut[:cut.rfind(" ")] + " …"
+        return cut[:m + 1]
+    return s  # no sentence end to stop at: keep the whole text rather than cut it mid-sentence
 
 
 def _txt(el) -> str:
@@ -175,6 +189,11 @@ def cell_lines(cell) -> list[str]:
     return lines
 
 
+def cell_text(cell) -> str:
+    """All text of a cell, inserted (tracked) runs included, which python-docx's .text skips."""
+    return " ".join(_txt(p) for p in cell._tc.iter(qn("w:p")) if _txt(p).strip()).strip()
+
+
 def unique_cells(row):
     seen, out = [], []
     for c in row.cells:
@@ -218,7 +237,7 @@ def shade(cell, fill):
     cell._tc.get_or_add_tcPr().append(shd)
 
 
-def put(cell, lines, size=8.5, bold=False):
+def put(cell, lines, size=10, bold=False):
     cell.text = ""
     first = True
     for ln in lines:
@@ -226,6 +245,7 @@ def put(cell, lines, size=8.5, bold=False):
         first = False
         p.paragraph_format.space_after = Pt(1)
         run = p.add_run(ln)
+        run.font.name = "Times New Roman"
         run.font.size = Pt(size)
         run.bold = bold
 
@@ -239,13 +259,13 @@ def uc_table(r: Report, src: Table):
             for ci, c in enumerate(cells[:4]):
                 put(t.cell(0, ci), [scrub(x) for x in cell_lines(c)], bold=ci in (0, 2))
                 if ci in (0, 2):
-                    shade(t.cell(0, ci), "D9E2F3")
+                    shade(t.cell(0, ci), "FFE8E1")
             continue
         label = cells[0].text.strip()
         body = cell_lines(cells[1])
         merged = t.cell(ri, 1).merge(t.cell(ri, 3))
         put(t.cell(ri, 0), [label], bold=True)
-        shade(t.cell(ri, 0), "D9E2F3")
+        shade(t.cell(ri, 0), "FFE8E1")
         put(merged, condense_uc(label, body))
     for row in t.rows:
         for ci, w in enumerate([1.1, 2.2, 1.1, 1.9]):
@@ -255,20 +275,17 @@ def uc_table(r: Report, src: Table):
     return el
 
 
-def simple_table(r: Report, header, rows, widths, size=8.5):
+def simple_table(r: Report, header, rows, widths, size=10):
     return r.table(header, rows, widths_in=widths, size=size)
 
 
 def sec_uc(r: Report, d3: R3Doc):
     h2 = r.find_heading("2. Use Case Specifications")
     h3 = r.find_heading("3. Functional Specifications")
-    els = [r.text(f"The {len(UCS)} use cases below represent all 15 features (FE-01 to FE-15) across the five business flows: "
+    els = [r.text(f"The {len(UCS)} representative use cases below cover all 15 features (FE-01 to FE-15): "
                   "access and roles (UC-01, UC-04, UC-06a, UC-10), meeting preparation and attendance (UC-13, UC-18, UC-23a, UC-33), "
-                  "documents (UC-36a), online room and recording (UC-43, UC-50, UC-52a), Voice ID and AI summary (UC-56, UC-58), "
-                  "voting and minutes (UC-65, UC-70, UC-73), notifications, reporting and working calendar (UC-76, UC-79a, UC-81a). "
-                  "Each table is condensed from Report 3 Part II: purpose, actors, preconditions and postconditions are kept in full, "
-                  "the main flow keeps every step, and all alternative branches plus the first three exception flows are kept. "
-                  "The full text of all 83 use cases is in Report 3, Part II.")]
+                  "documents (UC-36a), online room and recording (UC-43, UC-50, UC-52a), Voice ID and AI summary (UC-56a, UC-58), "
+                  "voting and minutes (UC-65, UC-70, UC-73), notifications, reporting and working calendar (UC-76, UC-79a, UC-81a).")]
     for n, code in enumerate(UCS, 1):
         title = d3.uc_title(code)
         i = d3.heading_idx(lambda t, c=code: re.match(rf"^\d+(\.\d+)*\s+{re.escape(c)}\s+[–-]", t) is not None)
@@ -289,11 +306,16 @@ def sec_screens(r: Report, d3: R3Doc):
                   "documents and viewer, online room (video, screen share/chat, in-room voting), room recorder, Voice ID, transcript "
                   "and AI summary, voting, minutes editor and finalized minutes, notifications, reports, calendar sharing and time search. "
                   "Each shows its wireframe image, a function description, the use cases it serves "
-                  "and its main components. The full wireframe set and field tables of all 66 screens are in Report 3, Part III.")]
+                  "and its main components.")]
     for n, (title, img) in enumerate(SCREEN_LIST, 1):
         i = d3.heading_idx(lambda t, tt=title: t == tt, start=part3)
         paras = d3.paras_after(i)
-        desc = next(p for p in paras if p)
+        # the description is the first paragraph after the wireframe caption ("Figure N: ...");
+        # anything before the caption is an editor's note, not the description
+        texts = [p for p in paras if p]
+        cap = next((k for k, p in enumerate(texts) if re.match(r"^Figure \d+:", p)), -1)
+        after = [p for p in texts[cap + 1:] if not re.match(r"^Figure \d+:", p)]
+        desc = after[0] if after else texts[0]
         ucs = []
         for p in paras:
             if p:
@@ -316,9 +338,9 @@ def sec_screens(r: Report, d3: R3Doc):
         rows = []
         for row in src.rows[1:13]:
             c = unique_cells(row)
-            rows.append([clip(c[0].text.replace("\n", " "), 60), clip(c[1].text.replace("\n", " "), 400)])
+            rows.append([scrub(cell_text(c[0])), clip(cell_text(c[1]), 400)])
         els.append(r.text("Main components:", bold=True))
-        els.append(r.table(["Component", "Description"], rows, widths_in=[1.7, 4.6], size=8.5))
+        els.append(r.table(["Component", "Description"], rows, widths_in=[1.7, 4.6], size=10))
         els.append(r.new_para("", size=4))
     r.replace_until(h3, h4, els)
 
@@ -329,8 +351,8 @@ def pick_rows(d3: R3Doc, heading_pred, names, nameidx=0):
     got = {}
     for row in t.rows[1:]:
         c = unique_cells(row)
-        key = c[0].text.strip()
-        got[key] = [x.text.strip() for x in c]
+        key = cell_text(c[0])
+        got[key] = [cell_text(x) for x in c]
     out = []
     for n in names:
         if n not in got:
@@ -345,7 +367,7 @@ def nfr_rows(d3: R3Doc, heading, wanted):
     rows = {}
     for row in t.rows[1:]:
         c = unique_cells(row)
-        rows[c[0].text.strip()] = [x.text.strip() for x in c]
+        rows[cell_text(c[0])] = [cell_text(x) for x in c]
     out = []
     for w in wanted:
         if w not in rows:
@@ -382,7 +404,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                "is exchanged as JSON. Notifications, agenda and vote updates are pushed over a real-time channel that "
                "reconnects by itself when it drops. Meeting media is encrypted in transit."),
         r.heading("4.2 Quality Attributes", 3),
-        r.text("Targets are for one organisation of about 200 internal users and are verified in Reports 5.3-5.5."),
+        r.text("Targets are for one organisation of about 200 internal users."),
         r.heading("4.2.1 Performance", 4),
         r.table(["Requirement", "Target", "Condition"],
                 [[scrub(a), clip(b, 380), clip(c, 200)] for a, b, c in
@@ -393,7 +415,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                                                    "Concurrent users", "Online meeting room capacity",
                                                    "Report generation and export",
                                                    "Speaker recognition and transcript clean-up"])],
-                widths_in=[1.4, 3.1, 1.8], size=8.5),
+                widths_in=[1.4, 3.1, 1.8], size=10),
         r.heading("4.2.2 Security", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.3 Security", ["Authentication required", "Password policy and protection",
@@ -405,7 +427,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                                               "Personal data protection and recording consent (Law 91/2025/QH15, Decree 356/2025/ND-CP)",
                                               "Integrity of issued minutes, vote conclusions and stored documents",
                                               "Upload safety"]),
-                widths_in=W2, size=8.5),
+                widths_in=W2, size=10),
         r.heading("4.2.3 Usability", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.1 Usability", ["Learnability and training time", "Vietnamese user interface",
@@ -413,14 +435,14 @@ def sec_nfr(r: Report, d3: R3Doc):
                                                "Accessibility basics", "Clear error messages with codes",
                                                "Confirmation of destructive and irreversible actions",
                                                "Feedback on long-running operations"]),
-                widths_in=W2, size=8.5),
+                widths_in=W2, size=10),
         r.heading("4.2.4 Reliability and Availability", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.4 Reliability", ["No loss of committed data", "Reliable asynchronous delivery",
                                                  "Recoverable AI processing", "Defect target"])
                 + nfr_rows(d3, "2.5 Availability", ["Service availability", "Recovery time and data loss",
                                                     "Graceful degradation", "Health monitoring"]),
-                widths_in=W2, size=8.5),
+                widths_in=W2, size=10),
         r.heading("4.2.5 Maintainability, Portability and Compliance", 4),
         r.table(["Requirement", "Description"],
                 nfr_rows(d3, "2.6 Maintainability", ["Layered, replaceable design", "Code quality and test coverage",
@@ -430,7 +452,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                                                                    "Single deployable application",
                                                                    "Environment independence"])
                 + nfr_rows(d3, "2.8 Compliance", ["Personal data protection", "Issued minutes and records", "Licensing"]),
-                widths_in=W2, size=8.5),
+                widths_in=W2, size=10),
     ]
     r.replace_until(h4, h5, els)
 
@@ -444,7 +466,7 @@ def sec_appendix(r: Report, d3: R3Doc):
     t = d3.next_table(i, limit=8)
     rules = {}
     for row in t.rows[1:]:
-        c = [x.text.strip() for x in unique_cells(row)]
+        c = [cell_text(x) for x in unique_cells(row)]
         rules[c[0]] = c
     br_rows = []
     for b in BRS:
@@ -457,7 +479,7 @@ def sec_appendix(r: Report, d3: R3Doc):
     t = d3.next_table(i, limit=8)
     msgs = {}
     for row in t.rows[1:]:
-        c = [x.text.strip() for x in unique_cells(row)]
+        c = [cell_text(x) for x in unique_cells(row)]
         if len(c) >= 5:
             msgs.setdefault(c[1], c)
     msg_rows = []
@@ -467,18 +489,18 @@ def sec_appendix(r: Report, d3: R3Doc):
         c = msgs[m]
         msg_rows.append([str(n), m, c[2], clip(c[3], 70), clip(c[4].replace("\n", " "), 160)])
     els = [
-        r.text("This appendix keeps what applies across the whole system. The complete lists (157 consolidated "
-               "business rules and 450 system messages) are in Report 3, Part V."),
+        r.text("This appendix summarizes the cross-cutting business rules, standardized system messages, and "
+               "domain-wide constraints that apply across the entire system."),
         r.heading("5.1 Business Rules", 3),
-        r.text(f"{len(BRS)} cross-cutting rules are listed: access and authentication, the meeting and minutes "
-               "lifecycles, guests, documents, recordings and audit. The full consolidated table is in Report 3, Part V, Section 1."),
+        r.text(f"{len(BRS)} representative cross-cutting rules are listed below covering access, authentication, "
+               "meeting and minutes lifecycles, guests, documents, recordings and audit logging."),
         r.table(["BR-ID", "Rule Statement"], br_rows,
-                widths_in=[0.8, 5.5], size=8),
+                widths_in=[0.8, 5.5], size=10),
         r.heading("5.2 System Messages", 3),
-        r.text(f"{len(MSGS)} representative messages are listed. Every message has one global code MSGnn that never "
-               "changes meaning; the full catalogue is in Report 3, Part V, Section 2."),
+        r.text(f"{len(MSGS)} representative messages are listed below. Every message has one global code MSGnn "
+               "with a fixed meaning across the system."),
         r.table(["#", "Message code", "Message Type", "Context", "Content"], msg_rows,
-                widths_in=[0.3, 0.8, 1.0, 1.7, 2.5], size=8),
+                widths_in=[0.3, 0.8, 1.0, 1.7, 2.5], size=10),
         r.heading("5.3 Other Requirements", 3),
         r.table(["Topic", "Requirement"], [
             ["Recording notice and retention",
@@ -489,14 +511,14 @@ def sec_appendix(r: Report, d3: R3Doc):
              "Voice recognition of a person needs that person's own separate consent, never combined with recording "
              "consent and never pre-selected; withdrawing it deletes all the person's voice samples (BR-116, BR-117). "
              "Personal data handling follows Law 91/2025/QH15 and Decree 356/2025/ND-CP."],
-            ["Issued minutes", "Minutes are issued by the Chair's approval with a full audit trail (BR-137). They carry no "
-             "CA-issued digital signature; signing was dropped by the product owner on 2026-11-14."],
+            ["Issued minutes", "Minutes are issued by the Chair's approval with a full audit trail (BR-137). "
+             "Electronic and CA-issued digital signatures are out of scope in this version."],
             ["Scope exclusions", "No native mobile app, no task or action-item tracking, no organisation units "
              "(one organisation), no integration with other corporate systems in this version."],
             ["Language and locale", "Vietnamese only in this version; dd/MM/yyyy dates, 24-hour time, Vietnam time (UTC+7)."],
             ["Retired rules", "A retired business rule or message code stays in the catalogue marked as retired and "
              "its number is never reused."],
-        ], widths_in=[1.6, 4.7], size=8.5),
+        ], widths_in=[1.6, 4.7], size=10),
     ]
     r.replace_until(h5, ch4, els)
 

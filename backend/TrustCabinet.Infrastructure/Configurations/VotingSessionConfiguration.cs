@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TrustCabinet.Domain.Entities;
+using TrustCabinet.Infrastructure.Encryption;
 
 namespace TrustCabinet.Infrastructure.Configurations;
 
@@ -11,8 +12,9 @@ public class VotingSessionConfiguration : IEntityTypeConfiguration<VotingSession
         builder.Property(v => v.Title).HasMaxLength(300).IsRequired();
         builder.Property(v => v.Description).HasMaxLength(4000);
         builder.Property(v => v.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
-        builder.Property(v => v.Conclusion).HasConversion<string>().HasMaxLength(32);
-        builder.Property(v => v.ConclusionNote).HasMaxLength(2000);
+        // ADR-0105: what the Chair concluded is encrypted at rest; no query filters or sorts on it.
+        builder.Property(v => v.Conclusion).IsEncryptedAtRest(AtRestKeyRing.Votes, "voting_sessions.conclusion");
+        builder.Property(v => v.ConclusionNote).IsEncryptedAtRest(AtRestKeyRing.Votes, "voting_sessions.conclusion_note");
 
         // A text[] of role names, so the stored values read the same as every other enum column.
         builder.PrimitiveCollection(v => v.EligibleRoles)

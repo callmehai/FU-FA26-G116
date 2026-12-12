@@ -11,6 +11,7 @@ import type { Recording, RecordingList, RecordingSource } from '../../types/reco
 import type { TranscriptStatus } from '../../types/transcript'
 import { useAccessLost } from '../auth/useAccessLost'
 import { useMeetingEvents } from '../meetings/useMeetingEvents'
+import { LINK_RETRY_MS } from '../speech/useClipPlayer'
 import { useUploadsSettled } from '../uploads/uploadsContext'
 import { ConsentDialog } from './ConsentDialog'
 import { formatSize, probeDuration } from './format'
@@ -310,6 +311,7 @@ function RecordingRow({
     setTranscriptStatus(recording.transcriptStatus)
   }
   const audio = useRef<HTMLAudioElement>(null)
+  const toast = useToast()
   const [currentMs, setCurrentMs] = useState(0)
   const [lengthMs, setLengthMs] = useState(recording.durationMs)
   const [playing, setPlaying] = useState(false)
@@ -333,11 +335,17 @@ function RecordingRow({
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing])
+  // Where the player was when its file was replaced (it grew, its light copy came, its link expired), to carry on from
+  // there once the new one is loaded.
+  const resume = useRef<{ ms: number; playing: boolean } | null>(null)
   const seek = (ms: number) => {
     const element = audio.current
     if (!element) return
-    element.currentTime = Math.max(0, Math.min(lengthMs, ms)) / 1000
-    setCurrentMs(element.currentTime * 1000)
+    const at = Math.max(0, Math.min(lengthMs, ms))
+    // Nothing loaded (a refused link, or its new one on the way): kept for when the sound is there.
+    if (element.error || !element.readyState) resume.current = { ms: at, playing: resume.current?.playing ?? false }
+    else element.currentTime = at / 1000
+    setCurrentMs(at)
   }
   const badge = deleted ? undefined : TRANSCRIPT_BADGE[transcriptStatus]
   // The list is read again every few seconds while a transcript is made: its per cent rides on the badge.
@@ -347,12 +355,15 @@ function RecordingRow({
       ? processingTime(recording.transcriptProcessingStartedAt, recording.transcriptCompletedAt)
       : null
 
-  // Where the player was when the file grew, to carry on from there once the longer file is loaded.
-  const resume = useRef<{ ms: number; playing: boolean } | null>(null)
   // ADR-0094: while the light copy is made, the link is asked for again every few seconds; once it is ready the player
   // moves to it where it was, and every later click loads in a moment instead of about five seconds.
   const [copyCheck, setCopyCheck] = useState(0)
   const handledCheck = useRef(0)
+  // SCRUM-290: a link works for a few minutes only. When the player's is refused (a seek or a reload after it expired)
+  // a new one is asked for and the player carries on where it was. One refused again right after means the file itself is
+  // broken: the player stops there, and pressing play asks once more.
+  const [relink, setRelink] = useState(0)
+  const renewedAt = useRef(0)
 
   // The player's signed link is fetched each time the row opens: one from an earlier opening may have expired. And
   // again when the file grows (a room-mic take appended, ADR-0041): the player would keep the shorter file it loaded.
@@ -375,19 +386,32 @@ function RecordingRow({
         if (preparing) wait = setTimeout(() => setCopyCheck((n) => n + 1), COPY_CHECK_MS)
         if (recheck && (preparing || !url.includes('&copy=1'))) return
         const element = audio.current
-        if (element?.currentSrc) resume.current = { ms: element.currentTime * 1000, playing: !element.paused }
+        // After a refused link the player's own state is gone: where it was is what onError kept.
+        if (element?.currentSrc && !element.error)
+          resume.current = { ms: element.currentTime * 1000, playing: !element.paused }
         setPlayback({ kind: 'ready', url })
       } catch (error) {
-        if (!gone) setPlayback((shown) => (shown?.kind === 'ready' ? shown : { kind: 'error', message: errorMessage(error) }))
+        if (gone) return
+        setPlayback((shown) => (shown?.kind === 'ready' ? shown : { kind: 'error', message: errorMessage(error) }))
+        // The player waits on a refused link and no new one came: it stops, and play asks again.
+        if (audio.current?.error) {
+          if (resume.current) resume.current.playing = false
+          setPlaying(false)
+          toast.show(errorMessage(error), 'error')
+        }
       }
     })
     return () => {
       gone = true
       clearTimeout(wait)
     }
-  }, [open, deleted, recording.id, recording.byteSize, copyCheck])
+  }, [open, deleted, recording.id, recording.byteSize, copyCheck, relink, toast])
 
-  const toast = useToast()
+  const renewLink = (ms: number, playing: boolean) => {
+    renewedAt.current = Date.now()
+    resume.current = { ms, playing }
+    setRelink((n) => n + 1)
+  }
   // A signed link followed by the browser itself: a recording can be hundreds of megabytes. Always saved as MP3
   // (ADR-0069), converted on the server while it downloads.
   const download = async () => {
@@ -508,6 +532,19 @@ function RecordingRow({
             }}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
+            onError={(e) => {
+              const element = e.currentTarget
+              // A new link that fails before its sound loads leaves the element at 0: where it was is still in resume.
+              const was = resume.current ?? { ms: element.currentTime * 1000, playing: !element.paused }
+              if (Date.now() - renewedAt.current > LINK_RETRY_MS) {
+                renewLink(was.ms, was.playing)
+                return
+              }
+              // Said only to someone who pressed play: a broken file must not raise a toast each time the tab opens.
+              if (playing || was.playing) toast.show('Không phát được tệp này.', 'error')
+              resume.current = { ms: was.ms, playing: false }
+              setPlaying(false)
+            }}
           />
           <div className="recording-player-bar">
             <PlayerBar
@@ -517,7 +554,13 @@ function RecordingRow({
               onToggle={() => {
                 const element = audio.current
                 if (!element) return
-                if (element.paused) void element.play().catch(() => toast.show('Không phát được tệp này.', 'error'))
+                if (element.error && playing) {
+                  // Paused while a new link is on its way: it loads, and waits.
+                  if (resume.current) resume.current.playing = false
+                  setPlaying(false)
+                } else if (element.error) renewLink(resume.current?.ms ?? currentMs, true)
+                else if (element.paused)
+                  void element.play().catch(() => toast.show('Không phát được tệp này.', 'error'))
                 else element.pause()
               }}
               onSeek={seek}
@@ -563,6 +606,10 @@ function RecordingRow({
               onSeek={(ms) => {
                 const element = audio.current
                 if (!element) return
+                if (element.error) {
+                  renewLink(ms, true)
+                  return
+                }
                 element.currentTime = ms / 1000
                 void element.play().catch(() => undefined)
               }}
