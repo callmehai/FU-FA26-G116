@@ -52,6 +52,63 @@ Trên server test:
   dựng; `lk load-test` cũ báo *No help topic*. Bộ tạo tải ăn CPU ngang LiveKit, nên số đo này là mức **thấp**.
   Server thật không phải gánh bộ tạo tải.
 
+## Kết quả 14/12/2026: chuyển chữ (server 4 vCPU, 8 GB)
+
+Câu hỏi: server chịu được bao nhiêu việc chuyển chữ cùng lúc thì không theo kịp. Đo trên server test Lightsail 4 vCPU,
+8 GB, commit `a3d00b12`, máy chuyển chữ chính và dự phòng đều là container `speech` trên server (`SPEECH_THREADS=4`,
+giới hạn 4,5 GB). Âm thanh tổng hợp của `make_audio.sh`. Không có ai họp thật trong lúc đo.
+
+Hai cách đo:
+
+- **Qua app:** `setup.py` (12 người, 5 cuộc họp), `speech-clips.js`, `room_mic.py`, rồi `cleanup.py`. Số đo gồm cả mạng
+  từ nhà tới server.
+- **Thẳng vào máy chuyển chữ:** một script Python chạy trong container `speech`, gọi `/v1/transcribe` không qua app,
+  để thấy giới hạn của riêng máy chuyển chữ. App thì gửi tối đa 2 câu cùng lúc và chép từng bản ghi mic phòng một.
+
+### Ghi âm theo micro từng người (qua app)
+
+Số câu/phút tính theo phút thực đo; thời gian tính từ lúc gửi câu tới lúc nhận chữ.
+
+| Câu/phút (toàn server) | p50 | p95 |
+|---|---|---|
+| 40–70 | 0,7–0,9 s | 0,9–1,1 s |
+| 107 | 2,1 s | 8,2 s |
+| 114 | 15,6 s | 22,3 s |
+| 240 (bậc cuối, tự dừng khi p95 vượt 30 s) | — | 30,2 s |
+
+Không câu nào lỗi `503` ở lượt lên tới 180 câu/phút; câu chỉ xếp hàng lâu hơn. **Ngưỡng của server là khoảng 100
+câu/phút** (03/11, 2 vCPU: khoảng 85), tương đương 7–10 cuộc họp trực tuyến có một người nói tại một thời điểm.
+
+Thẳng vào máy chuyển chữ: 120 câu/phút p95 0,9 s; 180 câu/phút p95 25 s; 360 câu/phút p95 107 s, vẫn không lỗi.
+
+### Mic phòng
+
+| Tải | Kết quả |
+|---|---|
+| 1 bản 5 phút, thẳng vào máy chuyển chữ | 39 s (hệ số thời gian thực 0,13) |
+| 2 bản cùng lúc | bản đầu 43 s, bản sau 85 s |
+| 4 bản cùng lúc | bản đầu 44 s, bản cuối 160 s, không lỗi |
+| 3 cuộc họp tắt mic cùng lúc, qua app (`--takes 3 --speed 10`) | bản cuối chờ 79 s, chạy 44 s (hệ số 0,15) |
+
+Máy chuyển chữ chạy từng bản một, nên nhiều bản cùng lúc không làm sập mà chỉ xếp hàng: bản thứ K chờ K−1 bản trước.
+
+### Trộn
+
+| Tải | Câu nói theo micro từng người |
+|---|---|
+| 60 câu/phút trong lúc chép một bản mic phòng (thẳng) | p95 0,8 s |
+| 120 câu/phút trong lúc chép một bản mic phòng (thẳng) | p95 11,9 s |
+| 87 câu/phút qua app, cùng 3 phòng gọi 6 người (3 camera, 6 mic) | p50 13,3 s, p95 17,5 s; gọi 0% mất gói |
+
+Ở dòng cuối, bộ tạo tải LiveKit chạy trên chính server nên cũng ăn CPU; số câu/phút đó là mức thấp.
+
+### Nhận xét
+
+- **Không lần nào sập.** Container `speech` không bị OOM, không khởi động lại; RAM cao nhất 1,8 GB trên giới hạn 4,5 GB.
+- **Cái cạn trước là CPU của máy chuyển chữ.** Lúc quá tải nó dùng gần hết 4 vCPU (tới 398%), app và PostgreSQL dưới 70%.
+- **Khi vừa họp trực tuyến vừa chép mic phòng**, câu nói chỉ theo kịp khoảng 60 câu/phút.
+- **Gọi video** giữ nguyên số đo 12/12 bên dưới: khoảng 10 cuộc họp 6 người cùng lúc.
+
 ## Kết quả 12/12/2026 (server 4 vCPU, 8 GB)
 
 Bản HTML để đọc nhanh: [ket-qua-2026-12-12.html](ket-qua-2026-12-12.html) (tải về rồi mở bằng trình duyệt).
