@@ -582,13 +582,17 @@ public sealed class TranscriptionService(IMeetingRepository meetings, IRecording
                 }).ToList();
                 transcripts.AddSegments(segments);
                 await transcripts.DeleteSpeakersAsync(transcriptId, token);
+                // A voice's time is the length of its lines, as a moved or erased line counts it: the worker's own figure
+                // also counts the audio it heard from that voice but wrote no word of, or wrote a line left out above, so
+                // a voice with two short lines read 40 s (team test 13/12/2026).
+                var spoke = segments.GroupBy(s => s.SpeakerLabel).ToDictionary(g => g.Key, g => g.Sum(s => s.EndMs - s.StartMs));
                 var speakers = result.Speakers.Where(sp => labels.ContainsKey(sp.Label)).Select(sp =>
                 {
                     var guess = suggestions.GetValueOrDefault(sp.Label);
                     var named = Named(guess);
                     return new TranscriptSpeaker
                     {
-                        TranscriptId = transcriptId, Label = labels[sp.Label], SpeechMs = sp.SpeechMs,
+                        TranscriptId = transcriptId, Label = labels[sp.Label], SpeechMs = spoke.GetValueOrDefault(labels[sp.Label]),
                         SuggestedUserId = guess?.UserId, SuggestionScore = guess?.Score,
                         AssignedUserId = named ? guess!.UserId : null, AssignedAt = named ? now : null,
                         CreatedAt = now, UpdatedAt = now,
