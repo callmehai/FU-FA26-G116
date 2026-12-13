@@ -108,8 +108,8 @@ def methodology(r: Report):
             [
                 ["Planning, frontend lead, online room UI, Jira", "Tran Viet Hai", "Pull-request review of front-end changes"],
                 ["Requirements, UI/UX, BA final review, documents", "Pham Gia Khanh", "Reconciles UC specification with the code at BA Final Review"],
-                ["Backend lead, architecture, database, CI and deployment", "Hoang Duc Loc", "Reviews back-end changes; owns repository integrity"],
-                ["Participants, agenda, meeting lifecycle, attendance (back end and front end)", "Nguyen Quang Huy", "Pairs with the room and notification owners"],
+                ["Backend lead, database, CI and deployment", "Hoang Duc Loc", "Reviews back-end changes; owns repository integrity"],
+                ["Architecture; participants, agenda, meeting lifecycle, attendance (back end and front end)", "Nguyen Quang Huy", "Owns the system architecture design; pairs with the room and notification owners"],
                 ["Testing, QA, notifications (front end)", "Nguyen Truong Huy", "Independent tester on every ticket before Done"],
             ],
             widths_in=[2.7, 1.5, 2.1],
@@ -243,16 +243,16 @@ def raci(r: Report):
     h = r.find_heading("5.3 Responsibility Assignments")
     M = ["HaiTV", "KhanhPG", "LocHD", "HuyNQ", "HuyNT"]
     rows = [
-        ["Documents", "Project Introduction", "C", "A/R", "C", "C", "C"],
-        ["", "Project Management Plan", "A/R", "C", "C", "C", "C"],
+        ["Documents", "Project Introduction", "R", "A/R", "R", "C", "C"],
+        ["", "Project Management Plan", "A/R", "R", "R", "R", "C"],
         ["", "Software Requirement Specification (SRS)", "R", "A/R", "R", "R", "C"],
-        ["", "Software Design Specification (SDS)", "A/R", "R", "R", "R", "I"],
+        ["", "Software Design Specification (SDS)", "A/R", "R", "R", "R", "R"],
         ["", "Test documentation and test reports", "C", "R", "R", "R", "A/R"],
         ["", "User Guides, Final Document, presentation and demo", "A/R", "R", "R", "R", "R"],
-        ["Analysis and design", "System architecture", "C", "C", "A/R", "R", "I"],
+        ["Analysis and design", "System architecture", "C", "C", "R", "A/R", "I"],
         ["", "Use case diagram and main workflow", "R", "A/R", "R", "R", "C"],
         ["", "Database design", "C", "I", "A/R", "R", "I"],
-        ["", "Class, sequence and package diagrams", "R", "R", "A/R", "R", "I"],
+        ["", "Class, sequence and package diagrams", "R", "R", "A/R", "R", "R"],
         ["", "UI design and mock-up", "C", "A/R", "I", "R", "C"],
         ["", "Audio / AI design (FE-09, FE-10)", "C", "I", "A/R", "R", "C"],
         ["", "Online room design (FE-08)", "C", "R", "A/R", "R", "C"],

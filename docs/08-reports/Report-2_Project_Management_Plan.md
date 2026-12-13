@@ -27,6 +27,7 @@ Table of Contents
 | 07/12/2026 | A, M | KhanhPG | Document AI support role in RACI, AI-assisted work allocation, human verification effort and AI risk controls. |
 | 08/12/2026 | M | LocHD | Itemise all 40 pds of Iteration 6: FE-14 and FE-15 at 9 pds each. |
 | 12/12/2026 | M | LocHD | Recount defects up to 12/12/2026, each counted once at the level that found it. |
+| 13/12/2026 | M | LocHD | Show the Architecture role of HuyNQ in the organisational chart and design review; correct RACI entries against the Change Logs. |
 
 *A - Added M - Modified D - Deleted
 
@@ -518,7 +519,7 @@ Quality is managed iteratively by embedding defect prevention, peer review and m
 
 ### 4. Responsibility Assignments
 
-The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the front end; the Business Analyst owns the requirements and the project documentation; and the Backend Lead and the Test Lead own the back end and testing respectively. Because five members cannot cover fifteen active features in specialised silos, and because every iteration passes through requirements, design, implementation and testing within two weeks, each member works across more than one phase and writes code in both layers. A lead role therefore means accountability for the decisions, the review and the quality of that area, not exclusive ownership of the work in it.
+The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the front end; the Business Analyst owns the requirements and the project documentation; the Architecture role owns the system architecture design; and the Backend Lead and the Test Lead own the back end and testing respectively. Because five members cannot cover fifteen active features in specialised silos, and because every iteration passes through requirements, design, implementation and testing within two weeks, each member works across more than one phase and writes code in both layers. A lead role therefore means accountability for the decisions, the review and the quality of that area, not exclusive ownership of the work in it.
 
 Figure 2: Project organisational chart
 
@@ -532,7 +533,7 @@ View the full-size image on Google Drive
 | 4 | Pham Gia Khanh | Business Analyst, UI/UX; Member (Frontend) |
 | 5 | Hoang Duc Loc | Backend Lead; Member (Backend) |
 | 6 | Nguyen Truong Huy | Test Lead, Quality Assurance; Member (Frontend, Test) |
-| 7 | Nguyen Quang Huy | Architecture, Member (Backend, Frontend) |
+| 7 | Nguyen Quang Huy | Architecture; Member (Backend, Frontend) |
 | 8 | AI Coding Assistants | Managed Support Member (non-accountable); assists with drafting code, test cases and documentation under team guidelines; holds no decision or approval authority |
 
 Responsibilities for the work packages listed in Section I.3 are assigned with a RACI chart, in which:
@@ -552,10 +553,10 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | Responsibility | HaiTV | KhanhPG | LocHD | HuyNQ | HuyNT | AI (R*) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Documents and Reports |  |  |  |  |  |  |
-| Report 1: Project Introduction | C | A/R | C | C | C | R* |
-| Report 2: Project Management Plan | A/R | C | C | C | C | R* |
+| Report 1: Project Introduction | R | A/R | R | C | C | R* |
+| Report 2: Project Management Plan | A/R | R | R | R | C | R* |
 | Report 3: Software Requirement Specification | R | A/R | R | R | C | R* |
-| Report 4: Software Design Specification | A/R | R | R | R | I | R* |
+| Report 4: Software Design Specification | A/R | R | R | R | R | R* |
 | Report 5: Test Documentation and test reports | C | R | R | R | A/R | R* |
 | Report 6: Software User Guides | A/R | R | R | R | R | R* |
 | Report 7: Final Project Document | A/R | R | R | R | R | — |
@@ -564,7 +565,7 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | System architecture design | C | C | R | A/R | I | R* |
 | Use case diagram and main workflow | R | A/R | R | R | C | R* |
 | Database design | C | I | A/R | R | I | R* |
-| Class, sequence and package diagrams | R | R | A/R | R | I | R* |
+| Class, sequence and package diagrams | R | R | A/R | R | R | R* |
 | UI design and mock-up | C | A/R | I | R | C | R* |
 | Audio processing and AI summary design (FE-09, FE-10) | C | I | A/R | R | C | — |
 | Online meeting room design (FE-08) | C | R | A/R | R | C | — |
@@ -597,7 +598,7 @@ RACI Chart: R~Responsible, A~Accountable, C~Consulted, I~Informed, R*~AI-Assiste
 | Team Progress Meeting | All development team members | Report progress on the tasks of the current iteration, raise blockers early, agree who picks up what next, and keep the Jira board matching reality. | Three times a week (Mon, Wed, Fri), 21:00 - 21:30 | Online meeting: Google Meet; board updated in Jira |
 | Iteration Planning Meeting | All team members | Open the planning phase of an iteration: set the iteration goal, select the features it will deliver, break them into tasks, estimate them and allocate the work using the effort measured in the previous iteration. | First day of each iteration (2 - 3 hours) | Google Meet or on campus; Jira |
 | Requirement Confirmation Meeting | Product Owner (Dinh Van Toi), Business Analyst (KhanhPG), Test Lead (HuyNT), the members building the feature | Close the requirements phase: walk through the detailed requirements written for the current iteration and agree their acceptance criteria before design starts. The confirmed requirements become the baseline of the iteration. | Within the first three days of each iteration (1 - 2 hours) | Google Meet or on campus; Report 3 in Google Docs |
-| Design Review Meeting | Backend Lead (LocHD), Frontend Lead (HaiTV), Business Analyst (KhanhPG), Test Lead (HuyNT) | Close the analysis and design phase: review the data model, API contract and screens for the iteration, and check them against the design of the increments already delivered. | After the requirements phase of each iteration (1 - 2 hours) | Google Meet; Report 4 and draw.io |
+| Design Review Meeting | Backend Lead (LocHD), Architecture (HuyNQ), Frontend Lead (HaiTV), Business Analyst (KhanhPG), Test Lead (HuyNT) | Close the analysis and design phase: review the data model, API contract and screens for the iteration, and check them against the design of the increments already delivered. | After the requirements phase of each iteration (1 - 2 hours) | Google Meet; Report 4 and draw.io |
 | Iteration Evaluation Meeting | All team members; Product Owner (Dinh Van Toi) for the increment demonstration | Close the iteration: demonstrate the increment to the Product Owner, assess it against the iteration goal, review the effort consumed, the defects found and the unfinished items, and agree what changes in the next iteration. | Last day of each iteration (1 - 2 hours) | Google Meet or on campus; Jira, notes in Google Docs |
 | Supervisor Meeting | Supervisor (HungNQ), all team members | Report progress against the plan, demonstrate the latest increment, raise technical problems and risks, and obtain academic guidance and feedback on the report drafts. The supervisor advises and reviews; he does not decide the product requirements. | Weekly, at the time agreed with the supervisor | On campus or Google Meet; minutes in Google Docs |
 | Technical Discussion | The members concerned, led by the relevant technical lead | Resolve a design or integration question that is too detailed for the progress meeting - an API contract, a database change, a media or audio-pipeline problem. | As needed, called by any member | Google Meet; decision recorded in the Jira task or the design document |
