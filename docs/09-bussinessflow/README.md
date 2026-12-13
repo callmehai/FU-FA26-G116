@@ -36,6 +36,13 @@ BF-05 thêm ngày 28/11/2026 (Report 3 §2.5, Figure 6; các hình sau lùi mộ
   AI sinh tóm tắt → AI sinh biên bản → Thư ký gửi duyệt → Chủ toạ duyệt là ban hành hoặc trả lại. Không ký số (PO
   14/11/2026, SCRUM-37 đóng).
 
+## Cập nhật 13/12/2026
+
+Sửa cục bộ BF-02, luồng nghiệp vụ không đổi: bỏ nút End riêng ở lane Member, nhánh *No* của *Cancel Meeting?* nối về
+nút End chung ở lane Resend Email. Validator của drawio-skill 0 lỗi; đã render và xem lại; PNG xuất 2x có nhúng model, kích
+thước ảnh giữ nguyên. Đã thay Figure 3 trong Report 3 §I.2 (chỉ đổi byte ảnh) và slide BF-02 trên Canva của nhóm. Chưa đẩy
+nhóm `main-flow` và Report 3 lên Drive.
+
 ## Cập nhật 01/12/2026
 
 Sửa cục bộ BF-03 và BF-04 theo code trên `app`, giữ bố cục:
