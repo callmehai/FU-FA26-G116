@@ -13,13 +13,13 @@ Report 6 – Software User Guides
 | Date | A*<br>M, D | In charge | Change Description |
 | --- | --- | --- | --- |
 | 21/11/2026 | A | HuyNQ | Initial release: deliverable package, installation guides (development machine and test server) and the user manual for the Administrator, Secretary, Chair, Member and Guest roles plus the features every user has, with screenshots from the test server. |
-| 25/11/2026 | M, D | LocHD | [PR #548] §2: email through Resend only; documents only on the self-hosted SeaweedFS, the Cloudflare R2 rows removed. |
+| 25/11/2026 | M, D | LocHD | Email and document storage run only on the team’s own services; the external storage rows removed. |
 | 26/11/2026 | M, D | KhanhPG, LocHD | No outside AI service: the AI Configuration section and its figure removed, later figures renumbered; the sensitivity levels and the administrator’s tasks updated. |
 | 27/11/2026 | M | LocHD | AI Configuration menu item removed from the administrator screenshots. |
-| 07/12/2026 | M | LocHD | [SCRUM-285] Meeting documents can also be uploaded as XLSX. |
-| 07/12/2026 | M | LocHD | [SCRUM-286] Documents show the reader's name, email and time as a watermark. |
-| 11/12/2026 | M | KhanhPG | Synchronized document styles (Times New Roman, headings, table font sizes, margins) with Reports 1–4 and removed internal section and document cross-references. |
-| 12/12/2026 | A, M | LocHD | ENCRYPTION_KEY added to the server setup; playing a room recording of a Secret meeting is also written to the audit log (SCRUM-290, SCRUM-291, SCRUM-292). |
+| 07/12/2026 | M | LocHD | Meeting documents can also be uploaded as Excel files. |
+| 07/12/2026 | M | LocHD | Documents show the reader’s name, email and time as a watermark. |
+| 11/12/2026 | M | KhanhPG | Aligned fonts, headings, tables and margins with the other reports; removed cross-references. |
+| 12/12/2026 | A, M | LocHD | Added the encryption key setting to the server setup; playing a recording of a Secret meeting is written to the audit log. |
 
 *A - Added M - Modified D - Deleted
 
@@ -32,7 +32,7 @@ This part lists what is handed over with TrustCabinet and how to install it, fir
 | No. | Deliverable Item | Sub-items | Type | Version |
 | --- | --- | --- | --- | --- |
 |  | Code Package |  |  |  |
-| 1 | Source code | TrustCabinet.zip — backend/, frontend/, workers/speech/, deploy/, tests/, Dockerfile, docker-compose.yml, TrustCabinet.sln | zip | 1.0 |
+| 1 | Source code | TrustCabinet.zip - backend/, frontend/, workers/speech/, deploy/, tests/, Dockerfile, docker-compose.yml, TrustCabinet.sln | zip | 1.0 |
 | 2 | Application image | trustcabinet-app (back end + built front end), built from Dockerfile | Docker image | 1.0 |
 | 3 | Speech worker image | trustcabinet-speech (Vietnamese speech-to-text and Voice ID), built from workers/speech | Docker image | 1.0 |
 |  | Database |  |  |  |
@@ -95,10 +95,10 @@ The containers that deploy/docker-compose.yml starts:
 
 | Service | Used for | Required? |
 | --- | --- | --- |
-| Google Cloud Console (OAuth client) | The "Tiếp tục sử dụng dịch vụ bằng Google" (Continue with Google) sign-in | Optional — email and password sign-in works without it |
-| Resend | Invitation, notification and password-reset emails | Optional — without it no email is sent |
+| Google Cloud Console (OAuth client) | The "Tiếp tục sử dụng dịch vụ bằng Google" (Continue with Google) sign-in | Optional - email and password sign-in works without it |
+| Resend | Invitation, notification and password-reset emails | Optional - without it no email is sent |
 | The self-hosted SeaweedFS (service files) | Storing the bytes of uploaded documents and minutes | Needed for documents; without it document uploads return a storage-unavailable error |
-| Ollama (qwen2.5:7b-instruct) on the team’s machines | Writing the AI draft of the minutes | Optional — the rest of the minutes work without it |
+| Ollama (qwen2.5:7b-instruct) on the team’s machines | Writing the AI draft of the minutes | Optional - the rest of the minutes work without it |
 | Tailscale | Reaching a speech or AI machine of the team from the server without opening ports | Optional |
 | GitHub Actions | Continuous integration and automatic deployment of the main and app branches | Optional |
 
@@ -106,7 +106,7 @@ The containers that deploy/docker-compose.yml starts:
 
 - A recent version of Google Chrome, Microsoft Edge, Mozilla Firefox or Safari.
 
-- A microphone and a camera to speak and be seen in the online room (optional — a participant can join to listen only).
+- A microphone and a camera to speak and be seen in the online room (optional - a participant can join to listen only).
 
 - A network that allows UDP port 7882 or TCP port 7881 to the server; some company or school Wi-Fi networks block both, in which case the online room does not connect but every other screen works.
 
@@ -161,7 +161,7 @@ Use two terminals. In Development the back end applies the migrations and seeds 
 
 Step 7: Verify the installation
 
-- Open http://localhost:5225/api/health — it answers that the service and the database are healthy.
+- Open http://localhost:5225/api/health - it answers that the service and the database are healthy.
 
 - Open http://localhost:5173 (not 5225). The sign-in page appears; Vite forwards /api and /hubs to the back end.
 
@@ -230,15 +230,15 @@ Step 6: Automatic deployment (optional)
 | --- | --- |
 | The page times out | The firewall allows HTTPS (443) |
 | The browser reports an invalid certificate | The A record points to the static IP and SITE_ADDRESS matches the domain |
-| 502 Bad Gateway | The app is starting or stopped — docker compose -f deploy/docker-compose.yml logs app |
+| 502 Bad Gateway | The app is starting or stopped - docker compose -f deploy/docker-compose.yml logs app |
 | Signed out right after signing in | The site must be opened with https:// |
 | The online room says the connection was lost | The firewall allows 7881/TCP and 7882/UDP |
 
 ## II. User Manual
 
-TrustCabinet is a paperless meeting system for one organisation. A Secretary prepares a meeting, a Chair approves it, everybody invited reads the documents and joins in person or in the built-in online room, votes are cast on screen, the meeting is recorded and transcribed, and the minutes are drafted with AI, approved by the Chair and issued.
+TrustCabinet is a paperless meeting system for one organization. A Secretary prepares a meeting, a Chair approves it, everybody invited reads the documents and joins in person or in the built-in online room, votes are cast on screen, the meeting is recorded and transcribed, and the minutes are drafted with AI, approved by the Chair and issued.
 
-The screens are in Vietnamese. In this manual each button or menu is written the way it appears on screen, in bold, with its meaning in brackets the first time — for example Tạo cuộc họp (Create meeting). Find your role below and go to your chapter.
+The screens are in Vietnamese. In this manual each button or menu is written the way it appears on screen, in bold, with its meaning in brackets the first time - for example Tạo cuộc họp (Create meeting). Find your role below and go to your chapter.
 
 | Your role | Go to |
 | --- | --- |
@@ -251,13 +251,13 @@ The screens are in Vietnamese. In this manual each button or menu is written the
 
 Things to know before you start
 
-- A role is a set of permissions. The administrator gives each account one role. Inside a meeting, a person also has a meeting role — Chủ toạ, Thư ký or Thành viên — chosen by whoever creates the meeting.
+- A role is a set of permissions. The administrator gives each account one role. Inside a meeting, a person also has a meeting role - Chủ toạ, Thư ký or Thành viên - chosen by whoever creates the meeting.
 
 - Once published, a meeting is fixed. Before that the Secretary can still edit it, withdraw it to draft or fix it after a rejection; after publishing only the time can change (Reschedule). See Meeting Status Reference below for each status.
 
 - You see only your meetings. A meeting appears to the people in it, to its approver and to nobody else.
 
-- Mật (Secret) meetings stay inside TrustCabinet: documents, recordings, transcripts and minutes can be viewed in the system but never downloaded, every view of a document and every playback of a room recording is written to the audit log, and the AI draft always runs on the organisation's own model.
+- Mật (Secret) meetings stay inside TrustCabinet: documents, recordings, transcripts and minutes can be viewed in the system but never downloaded, every view of a document and every playback of a room recording is written to the audit log, and the AI draft always runs on the organization's own model.
 
 ### 1. Getting Started
 
@@ -277,7 +277,7 @@ Internet Explorer is not supported. On a phone every screen works, with a bottom
 
 #### 1.2 Accessing TrustCabinet
 
-Open your browser and go to the address your organisation gives you. On the test server this is https://app.trustcabinet.workspace-hub.space. You will see the sign-in page.
+Open your browser and go to the address your organization gives you. On the test server this is https://app.trustcabinet.workspace-hub.space. You will see the sign-in page.
 
 Figure 1: Sign-in page (the name on the Google button is blurred in this manual)
 
@@ -292,7 +292,7 @@ There is no self-registration. The administrator creates every account and gives
 | chutoa@trustcabinet.local | Chủ toạ | Create and approve meetings |
 | thanhvien@trustcabinet.local | Thành viên | Attend, read documents, vote |
 
-| Note: the test server is public. Enter only made-up data there — never real documents, recordings or personal information. |
+| Note: the test server is public. Enter only made-up data there - never real documents, recordings or personal information. |
 | --- |
 
 #### 1.4 Signing In
@@ -347,7 +347,7 @@ The link works once, for 60 minutes, and stops working when a newer link is sent
 
 Every screen sits in one window with a blue sidebar on the left. The sidebar can be collapsed with the arrow at its edge.
 
-Figure 3: Work calendar — a week with one approved meeting
+Figure 3: Work calendar - a week with one approved meeting
 
 | Part of the screen | What it does |
 | --- | --- |
@@ -382,7 +382,7 @@ Figure 5: Notification panel
 
 TrustCabinet also closes forgotten meetings by itself: a meeting that still has not started 24 hours after its planned start time is cancelled, and a meeting still in progress 24 hours after its planned end time is ended. This is why a meeting can be Đã huỷ without anybody pressing Cancel.
 
-Mức độ mật (Sensitivity) is shown next to the status: Thường (Normal), Nội bộ (Internal) and Mật (Secret — nothing can be downloaded; every document view is logged).
+Mức độ mật (Sensitivity) is shown next to the status: Thường (Normal), Nội bộ (Internal) and Mật (Secret - nothing can be downloaded; every document view is logged).
 
 ### 2. Administrator Guide
 
@@ -404,11 +404,11 @@ Figure 6: User list
 
 | Action icon | What it does |
 | --- | --- |
-| Pencil — Sửa tài khoản | Edit the name, email and role. |
-| Lock — Vô hiệu hoá / Kích hoạt lại | Deactivate the account (the person is signed out everywhere and cannot sign in) or reactivate it. History is kept; accounts are never deleted. |
-| Key — Gửi liên kết đặt lại mật khẩu | Email a one-time password-reset link valid for 60 minutes. |
-| Folder — Xem kho tài liệu | Read-only view of a deactivated person's document library, to recover files; every opening is logged. |
-| Microphone — Giọng nói thu hộ | Only for accounts that also have the Collect voice samples permission: record and manage that person's Voice ID samples. |
+| Pencil - Sửa tài khoản | Edit the name, email and role. |
+| Lock - Vô hiệu hoá / Kích hoạt lại | Deactivate the account (the person is signed out everywhere and cannot sign in) or reactivate it. History is kept; accounts are never deleted. |
+| Key - Gửi liên kết đặt lại mật khẩu | Email a one-time password-reset link valid for 60 minutes. |
+| Folder - Xem kho tài liệu | Read-only view of a deactivated person's document library, to recover files; every opening is logged. |
+| Microphone - Giọng nói thu hộ | Only for accounts that also have the Collect voice samples permission: record and manage that person's Voice ID samples. |
 
 #### 2.2 Creating an Account
 
@@ -463,7 +463,7 @@ Figure 13: Create role dialog
 
 #### 2.4 Audit Log
 
-Quản trị › Nhật ký hệ thống (Audit log) lists business and security events — sign-ins, account and role changes, meeting workflow, document access, voice consent — with time, person, object and IP address. Filter by object, period, person or event type; the eye icon shows the details. Entries cannot be edited or deleted.
+Quản trị › Nhật ký hệ thống (Audit log) lists business and security events - sign-ins, account and role changes, meeting workflow, document access, voice consent - with time, person, object and IP address. Filter by object, period, person or event type; the eye icon shows the details. Entries cannot be edited or deleted.
 
 Figure 14: Audit log (IP addresses and the names and e-mails of real people blurred in this manual)
 
@@ -495,13 +495,13 @@ Figure 15: Meeting list, seen by a Secretary (rows marked [QA] are test meetings
 
 - Under Người dự họp (Participants), type a name or email and pick the person. Choose each person's meeting role: exactly one Chủ toạ, a Thư ký to start the meeting, and Thành viên for the others.
 
-- In the right column choose Hình thức họp (Format) — Trực tiếp (in person), Trực tuyến (online) or Kết hợp (hybrid) — the room and/or online link, and the Mức độ mật.
+- In the right column choose Hình thức họp (Format) - Trực tiếp (in person), Trực tuyến (online) or Kết hợp (hybrid) - the room and/or online link, and the Mức độ mật.
 
 - Click Tạo cuộc họp. The meeting is saved as Nháp (Draft).
 
-Figure 16: Create meeting — details, time and format
+Figure 16: Create meeting - details, time and format
 
-Figure 17: Create meeting — participants and their meeting roles
+Figure 17: Create meeting - participants and their meeting roles
 
 | Field | Required? | Notes |
 | --- | --- | --- |
@@ -517,7 +517,7 @@ Figure 17: Create meeting — participants and their meeting roles
 
 The meeting page shows the title, status, time and format, a banner with the next step, the tabs, and Lịch sử trạng thái (Status history) on the right. While it is a draft, Chỉnh sửa (Edit) changes the details and Huỷ cuộc họp (Cancel meeting) cancels it with a reason.
 
-Figure 18: A draft meeting — Thông tin chung (General) tab
+Figure 18: A draft meeting - Thông tin chung (General) tab
 
 In the Nội dung cuộc họp (Agenda) tab, click Thêm nội dung (Add item), enter the item, an optional presenter and notes, then Lưu. Drag the handle to reorder items; the paper-clip attaches documents to an item; the pencil and bin edit and remove it.
 
@@ -535,25 +535,25 @@ Figure 21: Participants tab
 
 The Tài liệu (Documents) tab groups documents Theo nội dung họp (by agenda item), Biểu quyết (by vote) and Tài liệu chung (general). Click Thêm tài liệu chung, or the paper-clip of an agenda item or a vote, then choose where the documents come from:
 
-- Trong cuộc họp (In this meeting) — only when adding to an agenda item or a vote: pick documents already in the meeting; they stay where they are and are also attached here;
+- Trong cuộc họp (In this meeting) - only when adding to an agenda item or a vote: pick documents already in the meeting; they stay where they are and are also attached here;
 
-- Tải từ máy (Upload) — drag PDF, DOCX or XLSX files in, up to 10 MB each, 10 files and 100 MB at a time. The files are also saved in your document library, in the meeting's folder; or
+- Tải từ máy (Upload) - drag PDF, DOCX or XLSX files in, up to 10 MB each, 10 files and 100 MB at a time. The files are also saved in your document library, in the meeting's folder; or
 
-- Từ kho của tôi (From my library) — pick documents you already have.
+- Từ kho của tôi (From my library) - pick documents you already have.
 
 Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it. In a Secret meeting, a file that cannot carry this watermark, for example a password-protected PDF, cannot be opened.
 
 Figure 22: Documents tab, grouped by agenda item
 
-Figure 23: Adding documents — upload from the computer
+Figure 23: Adding documents - upload from the computer
 
-Figure 24: Adding documents — pick from my library
+Figure 24: Adding documents - pick from my library
 
 #### 3.6 Sending for Approval
 
 - When the banner says the details are complete, click Gửi duyệt (Send for approval).
 
-- Choose the Người duyệt (Approver) — anyone with the Approve meetings permission except yourself.
+- Choose the Người duyệt (Approver) - anyone with the Approve meetings permission except yourself.
 
 - Click Gửi duyệt. The status becomes Chờ duyệt and the approver is notified.
 
@@ -565,13 +565,13 @@ While it waits the details cannot be edited; Rút về nháp (Withdraw to draft)
 
 #### 3.7 Publishing, Rescheduling and Cancelling
 
-Once approved, the person who created the meeting — usually, but not necessarily, the Secretary — clicks Công bố (Publish) and confirms. Participants receive the invitation in the app and by email and can confirm attendance; the details can no longer be edited.
+Once approved, the person who created the meeting - usually, but not necessarily, the Secretary - clicks Công bố (Publish) and confirms. Participants receive the invitation in the app and by email and can confirm attendance; the details can no longer be edited.
 
 Figure 27: An approved meeting, ready to publish
 
 Figure 28: Publish confirmation
 
-A published meeting shows Bắt đầu họp (Start), Dời lịch (Reschedule — change the time, everybody is told) and Huỷ cuộc họp (Cancel — with a reason, cannot be undone). Like every participant you also answer the invitation with Tham dự or Không tham dự.
+A published meeting shows Bắt đầu họp (Start), Dời lịch (Reschedule - change the time, everybody is told) and Huỷ cuộc họp (Cancel - with a reason, cannot be undone). Like every participant you also answer the invitation with Tham dự or Không tham dự.
 
 Figure 29: A published meeting
 
@@ -617,7 +617,7 @@ Figure 36: Chat panel
 
 #### 3.10 Preparing a Vote
 
-In Biểu quyết click Tạo biểu quyết (Create vote). Enter the question, the options (Đồng ý, Không đồng ý, Không ý kiến by default; Thêm phương án (Add option) adds more), choose Công khai (open — after closing everybody sees who chose what) or Bỏ phiếu kín (secret ballot), tick who may vote, then Lưu nháp (Save draft). Votes can be prepared before the meeting and opened by the Chair during the meeting. A vote still in draft when the meeting ends is deleted, so open every vote you prepared before the meeting ends.
+In Biểu quyết click Tạo biểu quyết (Create vote). Enter the question, the options (Đồng ý, Không đồng ý, Không ý kiến by default; Thêm phương án (Add option) adds more), choose Công khai (open - after closing everybody sees who chose what) or Bỏ phiếu kín (secret ballot), tick who may vote, then Lưu nháp (Save draft). Votes can be prepared before the meeting and opened by the Chair during the meeting. A vote still in draft when the meeting ends is deleted, so open every vote you prepared before the meeting ends.
 
 Figure 37: Create vote
 
@@ -625,7 +625,7 @@ Figure 38: A vote saved as draft
 
 #### 3.11 Recordings and Transcript
 
-In an in-person or hybrid meeting the Secretary turns on the room microphone with Bật mic phòng; in the online room each person's microphone is recorded. Turning the microphone off saves that part and sends it to speech-to-text. In an in-person meeting that is in progress or ended, Tải tệp lên (Upload file) also accepts a recording made elsewhere (MP3, M4A, WAV…), after you confirm that the participants were told about the recording. The Bản ghi (Recordings) tab plays the whole meeting, lists the speakers, and shows the transcript line by line with the speaker and time. You can correct a speaker, listen to one line, download the transcript (.txt) or the MP3, and exclude a line from the minutes. Speakers are recognised with Voice ID for people who have enabled Voice ID.
+In an in-person or hybrid meeting the Secretary turns on the room microphone with Bật mic phòng; in the online room each person's microphone is recorded. Turning the microphone off saves that part and sends it to speech-to-text. In an in-person meeting that is in progress or ended, Tải tệp lên (Upload file) also accepts a recording made elsewhere (MP3, M4A, WAV…), after you confirm that the participants were told about the recording. The Bản ghi (Recordings) tab plays the whole meeting, lists the speakers, and shows the transcript line by line with the speaker and time. You can correct a speaker, listen to one line, download the transcript (.txt) or the MP3, and exclude a line from the minutes. Speakers are recognized with Voice ID for people who have enabled Voice ID.
 
 Figure 39: Recordings tab: an uploaded recording with its transcript and two speakers (sample audio made with a synthetic voice)
 
@@ -633,9 +633,9 @@ Figure 39: Recordings tab: an uploaded recording with its transcript and two spe
 
 The Biên bản (Minutes) tab opens when the meeting ends. It has two cards:
 
-- Dự thảo nội dung (Content draft): click Tạo dự thảo and the AI summarises the agenda, the votes and the transcript into sections I–III. Review and edit each section, then save. Tạo lại writes it again.
+- Dự thảo nội dung (Content draft): click Tạo dự thảo and the AI summarizes the agenda, the votes and the transcript into sections I–III. Review and edit each section, then save. Tạo lại writes it again.
 
-- Biên bản (Minutes): creates the minutes from the organisation's fixed template, filling in the meeting details, attendance, vote results and the draft. Edit the text directly; places still marked “……” are highlighted.
+- Biên bản (Minutes): creates the minutes from the organization's fixed template, filling in the meeting details, attendance, vote results and the draft. Edit the text directly; places still marked “……” are highlighted.
 
 - Click Gửi duyệt to send the minutes to the Chair. You cannot edit while they wait.
 
@@ -643,11 +643,11 @@ The Biên bản (Minutes) tab opens when the meeting ends. It has two cards:
 
 - To correct issued minutes, click Tạo bản đính chính (Create correction); it goes through the same approval and replaces the previous version. Tải xuống downloads any version.
 
-Figure 40: Minutes tab — approved AI content draft
+Figure 40: Minutes tab - approved AI content draft
 
-Figure 41: Issued minutes in the organisation's template
+Figure 41: Issued minutes in the organization's template
 
-| Note: the AI draft must be reviewed. In a Secret meeting the minutes are written the same way, on the organisation's own model, but they cannot be downloaded. |
+| Note: the AI draft must be reviewed. In a Secret meeting the minutes are written the same way, on the organization's own model, but they cannot be downloaded. |
 | --- |
 
 #### 3.13 Finding a Meeting Time
@@ -662,7 +662,7 @@ Tìm giờ họp (Find a time) looks for slots when the main participants are fr
 
 - Free slots are listed by day. Click one to see who is free, then Tạo nháp (Create draft) to create a draft meeting at that time.
 
-Figure 42: Find a time — search settings
+Figure 42: Find a time - search settings
 
 Figure 43: Participants who have not shared their calendar
 
@@ -676,7 +676,7 @@ The Lịch được chia sẻ (Shared calendars) tab shows the week of busy hour
 
 #### 3.14 Collecting Voice Samples for Others
 
-You can record Voice ID samples for another person, so that the transcript recognises them. Only people who have enabled Voice ID themselves can be recorded. There are two ways, with different conditions:
+You can record Voice ID samples for another person, so that the transcript recognizes them. Only people who have enabled Voice ID themselves can be recorded. There are two ways, with different conditions:
 
 | Condition | In a meeting, on the room microphone | At any time, without a meeting |
 | --- | --- | --- |
@@ -736,7 +736,7 @@ Figure 53: Speaking queue: a member has raised a hand and the Chair can invite t
 
 - Click Đóng phiếu (Close) when everybody has voted. The counts per option appear; for an open vote, Phiếu từng người (Ballots by person) shows who chose what.
 
-- Choose the conclusion — for example Thông qua (Passed) or Hoãn (Postponed) — add a short note and click Ghi kết luận (Record conclusion). The system never decides the conclusion from the counts; it is always the Chair's. Sửa kết luận (Edit conclusion) changes it later.
+- Choose the conclusion - for example Thông qua (Passed) or Hoãn (Postponed) - add a short note and click Ghi kết luận (Record conclusion). The system never decides the conclusion from the counts; it is always the Chair's. Sửa kết luận (Edit conclusion) changes it later.
 
 If documents are attached to the vote, every voter must open each one, read it to the last page and confirm reading it; until then Gửi phiếu stays disabled.
 
@@ -760,9 +760,9 @@ Figure 59: Leaving the room, which does not end the meeting
 
 When the Secretary sends the minutes you are notified. Open the Biên bản tab and read them, then:
 
-- Duyệt và ban hành (Approve and issue) — the minutes become Issued and everybody in the meeting can read and download them; or
+- Duyệt và ban hành (Approve and issue) - the minutes become Issued and everybody in the meeting can read and download them; or
 
-- Trả lại (Return) — enter what to change (up to 2,000 characters); the Secretary corrects and sends them again.
+- Trả lại (Return) - enter what to change (up to 2,000 characters); the Secretary corrects and sends them again.
 
 ### 5. Member Guide
 
@@ -818,7 +818,7 @@ Figure 68: Participants and attendance of an ended meeting
 
 #### 5.6 Joining as a Guest
 
-A person outside the organisation can be invited by email by the Secretary. A guest has no account:
+A person outside the organization can be invited by email by the Secretary. A guest has no account:
 
 - Open the link in the invitation email.
 
@@ -842,11 +842,11 @@ Figure 70: Creating a folder
 
 #### 6.2 Calendar Sharing
 
-Chia sẻ lịch (Calendar sharing), in the account menu, decides which meeting organisers may see when you are busy — never the names or content of your meetings. Sharing exists so that organisers can find a common meeting time, with two rules:
+Chia sẻ lịch (Calendar sharing), in the account menu, decides which meeting organizers may see when you are busy - never the names or content of your meetings. Sharing exists so that organizers can find a common meeting time, with two rules:
 
-- Everybody has the column Người xem được lịch của tôi (Who can see my calendar): click Chia sẻ lịch (Share my calendar), choose a person and the period. Only people who can create meetings can be chosen. Requests from organisers appear here with Đồng ý (Accept, where you may shorten the period) and Từ chối (Decline).
+- Everybody has the column Người xem được lịch của tôi (Who can see my calendar): click Chia sẻ lịch (Share my calendar), choose a person and the period. Only people who can create meetings can be chosen. Requests from organizers appear here with Đồng ý (Accept, where you may shorten the period) and Từ chối (Decline).
 
-- Only people who can create meetings also see the column Lịch được chia sẻ với tôi (Calendars shared with me) and the button Xin xem lịch (Ask to see a calendar), choosing the level — Normal meetings only, or Normal and Internal. Secret meetings never show. A Member sees one column only.
+- Only people who can create meetings also see the column Lịch được chia sẻ với tôi (Calendars shared with me) and the button Xin xem lịch (Ask to see a calendar), choosing the level - Normal meetings only, or Normal and Internal. Secret meetings never show. A Member sees one column only.
 
 - The ⋮ menu ends a sharing; ended ones are listed under Chia sẻ đã kết thúc (Ended sharings).
 
@@ -860,9 +860,9 @@ Figure 74: Accepting, with the period to share
 
 #### 6.3 My Voice (Voice ID)
 
-Giọng nói của tôi (My voice) lets the system recognise you in the transcript of meetings you attend. Your voice is sensitive biometric data under the Personal Data Protection Law 2025, so it is used only with your consent:
+Giọng nói của tôi (My voice) lets the system recognize you in the transcript of meetings you attend. Your voice is sensitive biometric data under the Personal Data Protection Law 2025, so it is used only with your consent:
 
-- Read the terms (version 1.4): what is stored (voice samples and a voice signature, both encrypted), who records them (you; the Secretary of a meeting you attend, with the room microphone; or a person the administrator gave the Collect voice samples permission, at any time — you are notified each time), and where they are used.
+- Read the terms (version 1.4): what is stored (voice samples and a voice signature, both encrypted), who records them (you; the Secretary of a meeting you attend, with the room microphone; or a person the administrator gave the Collect voice samples permission, at any time - you are notified each time), and where they are used.
 
 - Tick the consent box and click Đồng ý và bật (Agree and enable).
 
@@ -876,7 +876,7 @@ Figure 75: Voice ID consent, terms version 1.4
 
 #### 6.4 Reports
 
-Báo cáo (Reports) summarises the meetings you can see over a period of up to 24 months: average attendance, average length, time from the end of a meeting to issued minutes, meetings per month, by status and by sensitivity. Xuất Excel (Export to Excel) downloads the figures.
+Báo cáo (Reports) summarizes the meetings you can see over a period of up to 24 months: average attendance, average length, time from the end of a meeting to issued minutes, meetings per month, by status and by sensitivity. Xuất Excel (Export to Excel) downloads the figures.
 
 Figure 76: Reports (figures come from the test server, where test meetings left open inflate the average length)
 

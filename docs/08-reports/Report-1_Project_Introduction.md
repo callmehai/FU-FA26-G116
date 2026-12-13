@@ -31,7 +31,7 @@ Table of Contents
 
 | Acronym | Definition |
 | --- | --- |
-| IMDMS | TrustCabinet — Internal Meeting and Document Management System for TrustSoft Company |
+| IMDMS | TrustCabinet - Internal Meeting and Document Management System for TrustSoft Company |
 | FE | Feature |
 | LI | Limitation |
 | EX | Exclusion |
@@ -40,7 +40,7 @@ Table of Contents
 
 ### 1. Project Information
 
-- English name: TrustCabinet — Internal Meeting and Document Management System for TrustSoft Company
+- English name: TrustCabinet - Internal Meeting and Document Management System for TrustSoft Company
 
 - Project code: IMDMS
 
@@ -50,7 +50,17 @@ Table of Contents
 
 ### 2. Project Purpose
 
-The purpose of this project is to develop TrustCabinet, a centralized Internal Meeting and Document Management System for TrustSoft. At present, meeting-related documents are scattered across many separate applications such as chat tools, email and shared drives; TrustCabinet brings agendas, supporting files, recordings and minutes into a single platform, so employees no longer have to search through multiple tools to find the information they need. By handling document preparation and the approval of meetings and minutes digitally, the system also removes the reliance on paper copies for meeting preparation and record keeping. Because the platform is hosted internally and protected by user and role management, access control and audit logging, TrustSoft retains full control over its data and ensures that confidential internal information is accessible only to authorized people. In addition, TrustCabinet gives the company better control over its meeting schedule: every Meeting follows a clear scheduling, approval and publication process, which lets organizers easily arrange, organize and schedule meetings, coordinate participants and guests, and prepare agendas and documents in advance. Finally, the system provides tools that support the compilation of meeting minutes, including in-meeting recording or audio upload, speaker-attributed transcription with Voice ID and AI draft generation, which the Chair and the Secretary review, edit and consolidate into formal minutes.
+The purpose of this project is to develop TrustCabinet, a centralized Internal Meeting and Document Management System for TrustSoft. The system aims to:
+
+- Bring all meeting information into one place. Meeting-related documents are currently scattered across chat tools, email and shared drives. TrustCabinet keeps agendas, supporting files, recordings and minutes on a single platform, so employees no longer have to search through several tools to find what they need.
+
+- Remove paper from meeting work. Document preparation and the approval of meetings and minutes are handled digitally, so the company no longer relies on paper copies to prepare meetings or to keep their records.
+
+- Keep internal information under the company’s control. The platform is hosted inside TrustSoft and protected by user and role management, access control and audit logging, so confidential internal information is seen only by authorized people.
+
+- Give better control over the meeting schedule. Every Meeting follows a clear scheduling, approval and publication process, which lets organizers arrange meetings, coordinate participants and guests, and prepare agendas and documents in advance.
+
+- Support the writing of meeting minutes. The system records the meeting in the room or accepts an uploaded audio file, transcribes it with the speaker of each sentence identified by Voice ID, and drafts the minutes with AI. The Chair and the Secretary then review, edit and finalize the formal minutes.
 
 ### 3. Project Stakeholders
 
@@ -60,7 +70,7 @@ The purpose of this project is to develop TrustCabinet, a centralized Internal M
 | Dinh Van Toi | Product Owner (TrustSoft) |
 | Tran Viet Hai | Team Leader, Frontend Lead |
 | Pham Gia Khanh | Business Analyst, UI/UX |
-| Nguyen Quang Huy | Architecture, Member (Backend, Frontend) |
+| Nguyen Quang Huy | Architecture, Backend, Frontend |
 | Hoang Duc Loc | Backend Lead |
 | Nguyen Truong Huy | Test Lead, Quality Assurance |
 
@@ -70,7 +80,7 @@ TrustSoft is a Hanoi-based technology company where project teams run three to f
 
 Meeting-related documents are also handled separately from the meeting process. Agendas, specifications, reports, and other supporting files may be shared through chat messages, document links, or shared folders before a meeting. As a result, participants may need to search across several conversations or folders to find the latest version of a document, confirm what was reviewed, or locate materials from an earlier meeting. There is no single place where the meeting, its supporting documents, discussion records, and subsequent results can be accessed together.
 
-A typical project lead at TrustSoft spends considerable time before each meeting reviewing previous documents, notes, and chat history to recall what was agreed, what remains unresolved, and what needs to be discussed again. During the meeting itself, whoever is designated to take notes participates less actively in the discussion, while important details—such as decisions, responsibilities, and deadlines—depend on that person capturing everything correctly in real time.
+A typical project lead at TrustSoft spends considerable time before each meeting reviewing previous documents, notes, and chat history to recall what was agreed, what remains unresolved, and what needs to be discussed again. During the meeting itself, whoever is designated to take notes participates less actively in the discussion, while important details-such as decisions, responsibilities, and deadlines-depend on that person capturing everything correctly in real time.
 
 Decision-making is similarly fragmented. When the team needs to vote on matters such as approving a technical approach or prioritizing a backlog item, voting is often handled informally through verbal responses or chat messages such as “yes” or “agree.” The result is not maintained as a structured voting record linked to the meeting or the issue being decided. If the decision is questioned later, the team may have to search through chat history or meeting notes to determine who participated, what options were considered, and what conclusion was reached.
 
@@ -116,7 +126,7 @@ Fireflies.ai is an AI meeting assistant that automatically records, transcribes,
 | Core Features | Video conferencing via Zoom, custom script processing via AI Studio, and project task tracking in Asana |
 | Strengths | High flexibility, powerful standalone tools for each specific step of the process |
 | Weaknesses | Requires manual effort to bridge data across platforms, fragmented user experience, high overhead cost for multiple SaaS subscriptions |
-| GAP for this project | Combining separate platforms lacks a cohesive workflow, leading to data silos, extra manual work to sync information, and missing integrated security mechanisms like role-based access to meeting records and audit logging. |
+| GAP for this project | Combining separate platforms lacks a cohesive workflow: meeting data ends up scattered across tools that do not share it, staff must copy information between them by hand, and there is no common security such as role-based access to meeting records or audit logging. |
 
 ### 4. ClickUp
 
@@ -160,16 +170,16 @@ The web interface supports browser-based participation and review without a sepa
 
 ## V. Project Scope & Limitations
 
-For traceability, the gaps identified in Section III – Existing Solutions are consolidated and given the identifiers below. Every feature listed in Section V.1 is mapped to one or more of these gaps, and no feature is in scope unless it closes at least one of them.
+The gaps found in existing solutions are listed below with an identifier each. Every feature in scope closes at least one of these gaps.
 
 | ID | Gap | Description |
 | --- | --- | --- |
-| GAP-01 | No self-hosted deployment option | Confidential meeting content — audio, transcripts, minutes and strategic decisions — is captured automatically (typically by a recording bot that joins the call), processed on third-party cloud infrastructure and locked behind recurring subscription fees. None of the reviewed products can be deployed inside the company's own infrastructure, and none leaves the decision to capture a conversation under explicit human control. |
+| GAP-01 | No self-hosted deployment option | Confidential meeting content - audio, transcripts, minutes and strategic decisions - is captured automatically (typically by a recording bot that joins the call), processed on third-party cloud infrastructure and locked behind recurring subscription fees. None of the reviewed products can be deployed inside the company's own infrastructure, and none leaves the decision to capture a conversation under explicit human control. |
 | GAP-02 | Conferencing is an external dependency | The reviewed meeting-intelligence tools attach to a separate conferencing service rather than providing the meeting room themselves, so the conversation, its recording and its supporting documents are split across different vendors and account systems. |
-| GAP-03 | Fragmented toolchain and data silos | Agenda, supporting documents, minutes and follow-up tasks are held in different platforms, which forces manual synchronisation, fragments the user experience and leaves no single source of truth for a given meeting. |
+| GAP-03 | Fragmented tools and scattered data | Agenda, supporting documents, minutes and follow-up tasks are held in different platforms, which forces manual synchronization, fragments the user experience and leaves no single source of truth for a given meeting. |
 | GAP-04 | Discussion outcomes are not turned into a structured record | What is said in a meeting depends on one note-taker capturing it in real time, reaches participants late as long unstructured text, and is not consolidated with the decisions and votes that followed, so meeting outcomes are hard to find, verify or report on afterwards. |
 | GAP-05 | No formal meeting governance | In-meeting voting with recorded tallies and Chair conclusions, approved and issued meeting minutes and an audit trail of governance actions are needed to maintain formal meeting outcomes within the same meeting record. TrustCabinet does not create a separate Resolution object. |
-| GAP-06 | Meeting intelligence and document governance never coexist | Vietnamese E-Office platforms provide document management, approval flows, role-based access and digital signatures but treat meetings only as scheduling; AI meeting platforms provide transcription and summarisation but lack organisation-specific access control, archiving and management reporting. |
+| GAP-06 | Meeting intelligence and document governance never coexist | Vietnamese E-Office platforms provide document management, approval flows, role-based access and digital signatures but treat meetings only as scheduling; AI meeting platforms provide transcription and summarization but lack organization-specific access control, archiving and management reporting. |
 
 ### 1. Major Features
 
@@ -202,8 +212,8 @@ For traceability, the gaps identified in Section III – Existing Solutions are 
 | LI-05 | Integration with external conferencing platforms (Zoom, Google Meet, Microsoft Teams) | TrustCabinet provides its own built-in meeting room. Bridging into third-party conferencing services would reintroduce the external dependency identified in GAP-02, so meetings held on external platforms are supported only by uploading their audio afterwards. |
 | LI-06 | Electronic and certificate-authority digital signatures (USB token / CA-issued certificates) | v1 does not apply electronic or CA-issued signatures to minutes; instead, the Chair formally approves and issues them. Signatures from a licensed certification authority require commercial agreements and formal certification outside a capstone project's scope. |
 | LI-07 | Integration with external systems (HRM, ERP, Google Calendar, Outlook, chat platforms) and a public API | v1 provides no public API or integrations with HRM, ERP, external calendars or chat tools. External interfaces are limited to optional Google sign-in and Resend email, while LiveKit conferencing, speech recognition and AI minutes drafting all run self-hosted with no data sent to external AI. |
-| LI-08 | Large-scale conferencing and advanced media features (webinars, live streaming, breakout rooms, virtual backgrounds) | The online meeting room targets internal team meetings of ordinary size. Broadcast-scale and media-production features do not address any gap identified in Section III. |
-| LI-09 | Conversation analytics (sentiment analysis, talk-time coaching, engagement scoring) | These capabilities serve meeting coaching rather than meeting governance and are not traceable to any gap in Section III. |
+| LI-08 | Large-scale conferencing and advanced media features (webinars, live streaming, breakout rooms, virtual backgrounds) | The online meeting room targets internal team meetings of ordinary size. Broadcast-scale and media-production features do not address any of the identified gaps. |
+| LI-09 | Conversation analytics (sentiment analysis, talk-time coaching, engagement scoring) | These capabilities serve meeting coaching rather than meeting governance and do not close any of the identified gaps. |
 | LI-10 | Native mobile application | v1 is delivered as a responsive web application, which covers mobile participation and review. A native iOS/Android client is deferred until post-launch usage data justifies the additional effort. |
-| LI-11 | Multi-tenant SaaS deployment | The system is installed for a single organisation on TrustSoft's own infrastructure, consistent with the self-hosted approach described in Section IV. Multi-tenancy and tenant isolation are out of scope. |
-| LI-12 | Task assignment, action-item tracking and deadline management | Action items agreed in a meeting are recorded as text in the approved summary and the minutes, but they are not converted into tracked tasks with an owner, a deadline or a status, and later meetings do not update them. This is consistent with the project purpose in Section I.2. |
+| LI-11 | Multi-tenant SaaS deployment | The system is installed for a single organization on TrustSoft's own infrastructure, in line with the self-hosted approach of the project. Multi-tenancy and tenant isolation are out of scope. |
+| LI-12 | Task assignment, action-item tracking and deadline management | Action items agreed in a meeting are recorded as text in the approved summary and the minutes, but they are not converted into tracked tasks with an owner, a deadline or a status, and later meetings do not update them. |

@@ -1,56 +1,56 @@
 <mxfile host="Electron">
   <diagram name="FE-15 Calendar Sharing" id="0">
-    <mxGraphModel dx="2076" dy="1471" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1254" pageHeight="1160" math="0" shadow="0">
+    <mxGraphModel dx="1326" dy="1355" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1326" pageHeight="1355" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="FE-15 · Calendar Sharing and Meeting Time Search" vertex="1">
           <mxGeometry height="24" width="381" x="29" y="1" as="geometry" />
         </mxCell>
-        <mxCell id="sharingPage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;CalendarSharingPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list shares and find candidates&lt;br&gt;+ request / share directly&lt;br&gt;+ accept / decline / change&lt;br&gt;+ withdraw / end&lt;br&gt;+ viewSharedWeek(week)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="132" width="216" x="454" y="51" as="geometry" />
+        <mxCell id="sharingPage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;CalendarSharingPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listShares()&lt;br&gt;+ findCandidates(query)&lt;br&gt;+ requestShare(ownerId)&lt;br&gt;+ shareDirectly(viewerId)&lt;br&gt;+ accept(id)&lt;br&gt;+ decline(id)&lt;br&gt;+ change(id)&lt;br&gt;+ withdraw(id)&lt;br&gt;+ end(id)&lt;br&gt;+ viewSharedWeek(week)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="212" width="216" x="491" y="51" as="geometry" />
         </mxCell>
-        <mxCell id="sharingCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;CalendarSharingController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list() / candidates(query)&lt;br&gt;+ request(ownerId, values)&lt;br&gt;+ shareDirectly(viewerId, dates)&lt;br&gt;+ accept(id, values) / decline(id)&lt;br&gt;+ change(id, values)&lt;br&gt;+ withdraw(id) / end(id)&lt;br&gt;+ sharedWeek(week)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="164" width="214" x="454" y="227" as="geometry" />
+        <mxCell id="sharingCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;CalendarSharingController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list()&lt;br&gt;+ candidates(query)&lt;br&gt;+ request(ownerId, values)&lt;br&gt;+ shareDirectly(viewerId, dates)&lt;br&gt;+ accept(id, values)&lt;br&gt;+ decline(id)&lt;br&gt;+ change(id, values)&lt;br&gt;+ withdraw(id)&lt;br&gt;+ end(id)&lt;br&gt;+ sharedWeek(week)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="212" width="214" x="491" y="307" as="geometry" />
         </mxCell>
-        <mxCell id="sharingSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;CalendarSharingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(actorId) / candidates(actorId, query)&lt;br&gt;+ request(actorId, ownerId, values)&lt;br&gt;+ shareDirectly(actorId, viewerId, dates)&lt;br&gt;+ accept(actorId, id, values) / decline()&lt;br&gt;+ change(actorId, id, values)&lt;br&gt;+ withdraw(actorId, id) / end(actorId, id)&lt;br&gt;- saveSharingNotifications()&lt;/div&gt;" vertex="1">
-          <mxGeometry height="164" width="265" x="752" y="424" as="geometry" />
+        <mxCell id="sharingSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;CalendarSharingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(actorId)&lt;br&gt;+ candidates(actorId, query)&lt;br&gt;+ request(actorId, ownerId, values)&lt;br&gt;+ shareDirectly(actorId, viewerId, dates)&lt;br&gt;+ accept(actorId, id, values)&lt;br&gt;+ decline(actorId, id)&lt;br&gt;+ change(actorId, id, values)&lt;br&gt;+ withdraw(actorId, id)&lt;br&gt;+ end(actorId, id)&lt;br&gt;- saveSharingNotifications()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="212" width="265" x="809" y="552" as="geometry" />
         </mxCell>
-        <mxCell id="shareRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;CalendarShareRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ find / list shares and candidates&lt;br&gt;+ save changes to sharing&lt;/div&gt;" vertex="1">
-          <mxGeometry height="81" width="210" x="750" y="670" as="geometry" />
+        <mxCell id="shareRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;CalendarShareRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ findListed(userId)&lt;br&gt;+ findCandidates(userId, query)&lt;br&gt;+ save(share)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="99" width="210" x="807" y="846" as="geometry" />
         </mxCell>
-        <mxCell id="notifSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;NotificationService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ create sharing notifications&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="197" x="999" y="614" as="geometry" />
+        <mxCell id="notifSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;NotificationService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ createSharingNotifications(share)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="230" x="1056" y="790" as="geometry" />
         </mxCell>
         <mxCell id="calendarShare" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;CalendarShare&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- ownerId: UUID&lt;br&gt;- viewerId: UUID&lt;br&gt;- initiatedBy: CalendarShareInitiator&lt;br&gt;- level: CalendarShareLevel&lt;br&gt;- startDate: DateOnly&lt;br&gt;- endDate: DateOnly&lt;br&gt;- status: CalendarShareStatus&lt;br&gt;- pendingLevel: CalendarShareLevel [0..1]&lt;br&gt;- pendingEndDate: DateOnly [0..1]&lt;br&gt;- pendingRequestedAt: DateTimeOffset [0..1]&lt;br&gt;- decidedAt: DateTimeOffset [0..1]&lt;br&gt;- closedAt: DateTimeOffset [0..1]&lt;br&gt;- closedById: UUID [0..1]&lt;/div&gt;" vertex="1">
-          <mxGeometry height="276" width="288" x="700" y="844" as="geometry" />
+          <mxGeometry height="276" width="288" x="757" y="1039" as="geometry" />
         </mxCell>
         <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- fullName: string&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="130" x="1080" y="930" as="geometry" />
+          <mxGeometry height="84" width="130" x="1137" y="1126" as="geometry" />
         </mxCell>
-        <mxCell id="slotPage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;FindMeetingTimePage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ view shared calendar week&lt;br&gt;+ find available slots&lt;br&gt;+ create draft from slot with roles&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="209" x="62" y="51" as="geometry" />
+        <mxCell id="slotPage" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;FindMeetingTimePage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ viewSharedWeek(week)&lt;br&gt;+ findAvailableSlots(criteria)&lt;br&gt;+ createDraftFromSlot(slot, roles)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="220" x="62" y="51" as="geometry" />
         </mxCell>
         <mxCell id="slotCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;MeetingTimeController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ find(input)&lt;br&gt;+ createDraft(input, roles)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="164" x="59" y="238" as="geometry" />
+          <mxGeometry height="84" width="170" x="59" y="318" as="geometry" />
         </mxCell>
         <mxCell id="slotSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;MeetingTimeService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ find(actorId, input)&lt;br&gt;+ createDraft(actorId, input,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;roles)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="187" x="30" y="424" as="geometry" />
+          <mxGeometry height="100" width="187" x="30" y="552" as="geometry" />
         </mxCell>
         <mxCell id="sharedSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;SharedCalendarService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ readWeek(actorId, week)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="184" x="501" y="467" as="geometry" />
+          <mxGeometry height="68" width="184" x="538" y="595" as="geometry" />
         </mxCell>
-        <mxCell id="meetingSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IMeetingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ createDraft(actorId, input)&lt;br&gt;{Reuses meeting creation UC-13}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="81" width="210" x="27" y="595" as="geometry" />
+        <mxCell id="meetingSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IMeetingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ createDraft(actorId, input)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67" width="210" x="27" y="771" as="geometry" />
         </mxCell>
-        <mxCell id="busyReader" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;CalendarBusyReader&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ read permitted busy intervals&lt;br&gt;{Same share view for search and recheck}&lt;br&gt;{Secret meetings excluded from shared view}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="96" width="270" x="342" y="590" as="geometry" />
+        <mxCell id="busyReader" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;CalendarBusyReader&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ readBusyIntervals(viewerId, ownerIds, range)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67" width="290" x="379" y="766" as="geometry" />
         </mxCell>
         <mxCell id="sharedWeek" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«dto»&lt;br&gt;SharedWeek&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- people: SharedPerson [0..*]&lt;br&gt;- weekStart: DateOnly&lt;br&gt;- weekEnd: DateOnly&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="196" x="735" y="230" as="geometry" />
+          <mxGeometry height="100" width="196" x="792" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="sharedPerson" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«dto»&lt;br&gt;SharedPerson&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- owner: SharePerson&lt;br&gt;- status: CalendarShareStatus&lt;br&gt;- days: SharedDay [0..*]&lt;br&gt;{Stopped shares have no days}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="111" width="190" x="999" y="224" as="geometry" />
+        <mxCell id="sharedPerson" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«dto»&lt;br&gt;SharedPerson&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;- owner: SharePerson&lt;br&gt;- status: CalendarShareStatus&lt;br&gt;- days: SharedDay [0..*]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="99" width="200" x="1056" y="304" as="geometry" />
         </mxCell>
         <mxCell id="e1" edge="1" parent="1" source="sharingPage" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.490741;exitY=1;exitDx=0;exitDy=0;entryX=0.495327;entryY=0;entryDx=0;entryDy=0;" target="sharingCtl" value="">
           <mxGeometry relative="1" as="geometry">
@@ -60,69 +60,69 @@
         <mxCell id="e2" edge="1" parent="1" source="sharingCtl" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sharingSvc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="720" y="309" />
-              <mxPoint x="720" y="506" />
+              <mxPoint x="777" y="413" />
+              <mxPoint x="777" y="658" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e4" edge="1" parent="1" source="sharingSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="shareRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="840" y="650" />
-              <mxPoint x="840" y="650" />
+              <mxPoint x="897" y="826" />
+              <mxPoint x="897" y="826" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e5" edge="1" parent="1" source="sharingSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="notifSvc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1030" y="510" />
-              <mxPoint x="1030" y="510" />
+              <mxPoint x="1087" y="638" />
+              <mxPoint x="1087" y="638" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e6" edge="1" parent="1" source="shareRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="calendarShare" value="">
           <mxGeometry relative="1" x="0.0108" as="geometry">
             <Array as="points">
-              <mxPoint x="844" y="771" />
-              <mxPoint x="844" y="771" />
+              <mxPoint x="901" y="965" />
+              <mxPoint x="901" y="965" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="weekBusy" edge="1" parent="1" source="sharedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="busyReader" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567" y="553" />
-              <mxPoint x="567" y="553" />
+              <mxPoint x="604" y="681" />
+              <mxPoint x="604" y="681" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="slotBusy" edge="1" parent="1" source="slotSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="busyReader" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="392" y="438" />
+              <mxPoint x="429" y="566" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sharedCalendarUi" edge="1" parent="1" source="slotPage" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="sharingCtl" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="254" y="309" />
+              <mxPoint x="280" y="413" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sharedCalendarRead" edge="1" parent="1" source="sharingCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="sharedSvc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="552" y="433" />
-              <mxPoint x="552" y="433" />
+              <mxPoint x="589" y="561" />
+              <mxPoint x="589" y="561" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sharedCalendarSource" edge="1" parent="1" source="sharedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="shareRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="668" y="702" />
+              <mxPoint x="725" y="878" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -137,16 +137,16 @@
         <mxCell id="slotActions" edge="1" parent="1" source="slotCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.518717;entryY=0;entryDx=0;entryDy=0;" target="slotSvc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="127" y="330" />
-              <mxPoint x="127" y="330" />
+              <mxPoint x="127" y="410" />
+              <mxPoint x="127" y="410" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="slotSharingRead" edge="1" parent="1" source="slotSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="shareRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="286" y="495" />
-              <mxPoint x="286" y="740" />
+              <mxPoint x="323" y="623" />
+              <mxPoint x="323" y="916" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -154,8 +154,8 @@
           <mxGeometry relative="1" x="-0.0057" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="117" y="570" />
-              <mxPoint x="117" y="570" />
+              <mxPoint x="117" y="698" />
+              <mxPoint x="117" y="698" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -175,7 +175,7 @@
           <mxGeometry relative="1" x="-0.2868" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="1111" y="1078.6" />
+              <mxPoint x="1168" y="1275" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -186,17 +186,11 @@
         </mxCell>
         <mxCell id="calendarViewer-m1" connectable="0" parent="calendarViewer" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint y="19" as="offset" />
+            <mxPoint y="19" as="offset" x="0" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="sharedWeekResult" edge="1" parent="1" source="sharedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="sharedWeek" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="630" y="490" />
-              <mxPoint x="630" y="405" />
-              <mxPoint x="833" y="405" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="sharedWeekResult" edge="1" parent="1" source="sharedSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.22;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="sharedWeek" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="610"/><mxPoint x="760" y="450"/><mxPoint x="890" y="450"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="sharedWeekTosharedPerson" edge="1" parent="1" source="sharedWeek" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.504505;entryDx=0;entryDy=0;" target="sharedPerson" value="">
           <mxGeometry relative="1" as="geometry">
@@ -210,15 +204,15 @@
           <mxGeometry relative="1" x="0.64" y="8" as="geometry" />
         </mxCell>
         <mxCell id="draftMeetingImplementation" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;MeetingService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ createDraft(actorId, input)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="66" width="170" x="47" y="730" as="geometry" />
+          <mxGeometry height="67" width="180" x="47" y="906" as="geometry" />
         </mxCell>
-        <mxCell id="draftMeetingRepository" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IMeetingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ save draft meeting&lt;/div&gt;" vertex="1">
-          <mxGeometry height="66" width="140" x="65" y="859" as="geometry" />
+        <mxCell id="draftMeetingRepository" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«interface»&lt;br&gt;IMeetingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ add(meeting)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67" width="150" x="65" y="1054" as="geometry" />
         </mxCell>
         <mxCell id="createMeetingRealization" edge="1" parent="1" source="draftMeetingImplementation" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.488235;exitY=0;exitDx=0;exitDy=0;entryX=0.480952;entryY=1;entryDx=0;entryDy=0;" target="meetingSvc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="128" y="730" />
+              <mxPoint x="128" y="906" />
             </Array>
           </mxGeometry>
         </mxCell>

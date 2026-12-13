@@ -1,68 +1,68 @@
 <mxfile host="Electron" pages="4">
   <diagram name="FE-11 Voting Management" id="0">
-    <mxGraphModel dx="492" dy="348" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1584" pageHeight="1500" math="0" shadow="0">
+    <mxGraphModel dx="1699" dy="1771" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1699" pageHeight="1771" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="FE-11 · Voting Management — Class Diagram" vertex="1">
           <mxGeometry height="24" width="343" x="29" y="1" as="geometry" />
         </mxCell>
-        <mxCell id="page" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MeetingManagementPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list / view votes&lt;br&gt;+ create / update / delete draft&lt;br&gt;+ open / cast / close&lt;br&gt;+ record conclusion&lt;br&gt;+ attach / detach documents&lt;/div&gt;" vertex="1">
-          <mxGeometry height="132" width="201" x="269.5" y="219" as="geometry" />
+        <mxCell id="page" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MeetingManagementPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listVotes(meetingId)&lt;br&gt;+ viewVote(voteId)&lt;br&gt;+ createDraft(input)&lt;br&gt;+ updateDraft(voteId, input)&lt;br&gt;+ deleteDraft(voteId)&lt;br&gt;+ openVote(voteId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId)&lt;br&gt;+ recordConclusion(voteId, text)&lt;br&gt;+ attachDocuments(voteId, ids)&lt;br&gt;+ detachDocument(voteId, documentId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="228" width="250" x="269.5" y="219" as="geometry" />
         </mxCell>
-        <mxCell id="controller" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;VoteController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes / getVoteStatus&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote / deleteVoteDraft&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId) / recordConclusion&lt;/div&gt;" vertex="1">
-          <mxGeometry height="126" width="240" x="540" y="222" as="geometry" />
+        <mxCell id="controller" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;VoteController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes(meetingId)&lt;br&gt;+ getVoteStatus(voteId)&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote(voteId)&lt;br&gt;+ deleteVoteDraft(voteId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId)&lt;br&gt;+ recordConclusion(voteId, text)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="179" width="260" x="589" y="222" as="geometry" />
         </mxCell>
-        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;VoteService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes / getVoteStatus&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote / deleteVoteDraft&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId) / recordConclusion&lt;br&gt;- requireAllAttachedDocsRead(voteId, voter)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="141" width="260" x="530" y="388" as="geometry" />
+        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;VoteService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes(meetingId)&lt;br&gt;+ getVoteStatus(voteId)&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote(voteId)&lt;br&gt;+ deleteVoteDraft(voteId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId)&lt;br&gt;+ recordConclusion(voteId, text)&lt;br&gt;- requireAllAttachedDocsRead(voteId, voter)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="195" width="280" x="579" y="537" as="geometry" />
         </mxCell>
         <mxCell id="policy" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«policy»&lt;br&gt;MeetingAccessPolicy&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ canRead(meeting, actor): bool&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="216" x="247" y="423" as="geometry" />
+          <mxGeometry height="68" width="216" x="247" y="572" as="geometry" />
         </mxCell>
-        <mxCell id="voteRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list and project voting sessions&lt;br&gt;+ find options, eligible voters and receipts&lt;br&gt;+ add choice / receipt&lt;br&gt;+ listAttachedDocumentReadStatus(voteId, voter)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="116" width="290" x="891" y="427" as="geometry" />
+        <mxCell id="voteRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId, viewer)&lt;br&gt;+ options(voteId)&lt;br&gt;+ isEligible(voteId, viewer)&lt;br&gt;+ hasVoted(voteId, viewer)&lt;br&gt;+ addChoice(choice)&lt;br&gt;+ addReceipt(receipt)&lt;br&gt;+ listAttachedDocumentReadStatus(voteId, voter)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="164" width="300" x="980" y="576" as="geometry" />
         </mxCell>
         <mxCell id="meeting" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Meeting&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- status: MeetingStatus&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="160" x="290" y="553" as="geometry" />
+          <mxGeometry height="84" width="160" x="290" y="804" as="geometry" />
         </mxCell>
         <mxCell id="vote" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingSession&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- title: string&lt;br&gt;- description: string&lt;br&gt;- isAnonymous: bool&lt;br&gt;- status: VotingStatus&lt;br&gt;- eligibleRoles: MeetingRole[*]&lt;br&gt;- openedAt: DateTimeOffset [0..1]&lt;br&gt;- closedAt: DateTimeOffset [0..1]&lt;br&gt;- eligibleCount: int&lt;br&gt;- createdById: UUID&lt;br&gt;- conclusion: VoteConclusion [0..1]&lt;br&gt;- conclusionNote: string&lt;br&gt;- concludedById: UUID [0..1]&lt;br&gt;- concludedAt: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
-          <mxGeometry height="292" width="236" x="609" y="638" as="geometry" />
+          <mxGeometry height="292" width="236" x="658" y="889" as="geometry" />
         </mxCell>
-        <mxCell id="option" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingOption&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- position: int&lt;br&gt;- label: string&lt;br&gt;- ballotCount: int&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Secret ballots increment ballotCount without&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;a per-voter VoteChoice}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="174" width="289" x="920" y="668" as="geometry" />
+        <mxCell id="option" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingOption&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- position: int&lt;br&gt;- label: string&lt;br&gt;- ballotCount: int&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="289" x="1009" y="919" as="geometry" />
         </mxCell>
-        <mxCell id="eligible" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteEligibleVoter&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of userId or guestInvitationId is&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;set}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="158" width="281" x="622" y="1026" as="geometry" />
+        <mxCell id="eligible" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteEligibleVoter&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="126" width="281" x="671" y="1277" as="geometry" />
         </mxCell>
         <mxCell id="voteDoc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteDocument&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- votingSessionId: UUID&lt;br&gt;- meetingDocumentId: UUID&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="192" x="160" y="720" as="geometry" />
+          <mxGeometry height="84" width="192" x="160" y="971" as="geometry" />
         </mxCell>
-        <mxCell id="receipt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteReceipt&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- castAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of voterId or guestInvitationId&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is set}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="174" width="271" x="927" y="965" as="geometry" />
+        <mxCell id="receipt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteReceipt&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- castAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="271" x="1016" y="1216" as="geometry" />
         </mxCell>
-        <mxCell id="choice" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteChoice&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- votingOptionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of voterId or guestInvitationId&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is set}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="174" width="271" x="1273" y="681" as="geometry" />
+        <mxCell id="choice" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteChoice&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- votingOptionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="271" x="1372" y="932" as="geometry" />
         </mxCell>
-        <mxCell id="readConf" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;DocumentReadConfirmation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingDocumentId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- confirmedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of userId or guestInvitationId is&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;set}&lt;br&gt;{Unique per document and reader}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="190" width="281" x="45" y="1126" as="geometry" />
+        <mxCell id="readConf" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;DocumentReadConfirmation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingDocumentId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- confirmedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="281" x="45" y="1377" as="geometry" />
         </mxCell>
         <mxCell id="md" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingDocument&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- storedFileId: UUID&lt;br&gt;- documentId: UUID [0..1]&lt;br&gt;- fileName: string&lt;br&gt;- addedById: UUID&lt;br&gt;- addedAt: DateTimeOffset&lt;br&gt;- removedAt: DateTimeOffset [0..1]&lt;br&gt;- removedById: UUID [0..1]&lt;/div&gt;" vertex="1">
-          <mxGeometry height="196" width="227" x="70" y="880" as="geometry" />
+          <mxGeometry height="196" width="227" x="70" y="1131" as="geometry" />
         </mxCell>
         <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- fullName: string&lt;br&gt;- isActive: bool&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="130" x="971" y="1278" as="geometry" />
+          <mxGeometry height="100" width="130" x="1060" y="1529" as="geometry" />
         </mxCell>
         <mxCell id="guest" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingGuestInvitation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- invitedName: string&lt;br&gt;- revokedAt: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
-          <mxGeometry height="116" width="222" x="380" y="1320" as="geometry" />
+          <mxGeometry height="116" width="222" x="380" y="1571" as="geometry" />
         </mxCell>
         <mxCell id="eStatus" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;VotingStatus&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;Draft&lt;br&gt;Open&lt;br&gt;Closed&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="130" x="438" y="645" as="geometry" />
+          <mxGeometry height="100" width="130" x="438" y="896" as="geometry" />
         </mxCell>
         <mxCell id="eConc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;VoteConclusion&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;Passed&lt;br&gt;NotPassed&lt;br&gt;Deferred&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="130" x="431" y="777" as="geometry" />
+          <mxGeometry height="100" width="130" x="431" y="1028" as="geometry" />
         </mxCell>
         <mxCell id="eRole" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;MeetingRole&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;Chair&lt;br&gt;Secretary&lt;br&gt;Member&lt;br&gt;Guest&lt;/div&gt;" vertex="1">
-          <mxGeometry height="116" width="130" x="430" y="901" as="geometry" />
+          <mxGeometry height="116" width="130" x="430" y="1152" as="geometry" />
         </mxCell>
         <mxCell id="e1" edge="1" parent="1" source="page" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="controller" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -85,14 +85,14 @@
         <mxCell id="r_vote" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="vote" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="907" y="662" />
+              <mxPoint x="996" y="913" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_mv" edge="1" parent="1" source="meeting" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="vote" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="727" y="595" />
+              <mxPoint x="776" y="846" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -103,7 +103,7 @@
         </mxCell>
         <mxCell id="a_mv_t" connectable="0" parent="a_mv" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint y="24" as="offset" />
+            <mxPoint y="24" as="offset" x="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_eligible" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.385593;exitY=1;exitDx=0;exitDy=0;entryX=0.27758;entryY=0;entryDx=0;entryDy=0;" target="eligible" value="">
@@ -120,7 +120,7 @@
         <mxCell id="a_v_receipt" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1063" y="905" />
+              <mxPoint x="1152" y="1156" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -137,13 +137,13 @@
         <mxCell id="a_v_choice" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" target="choice" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1503" y="879" />
+              <mxPoint x="1602" y="1130" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_choice_s" connectable="0" parent="a_v_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint x="-79" as="offset" />
+            <mxPoint x="-79" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_choice_t" connectable="0" parent="a_v_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
@@ -161,20 +161,20 @@
         </mxCell>
         <mxCell id="a_v_option_t" connectable="0" parent="a_v_option" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="2..*" vertex="1">
           <mxGeometry relative="1" x="0.62" y="8" as="geometry">
-            <mxPoint y="-2" as="offset" />
+            <mxPoint y="-2" as="offset" x="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_voteDoc" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="voteDoc" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="543" y="761" />
-              <mxPoint x="543" y="761" />
+              <mxPoint x="592" y="1013" />
+              <mxPoint x="592" y="1013" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_voteDoc_s" connectable="0" parent="a_v_voteDoc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint x="15" as="offset" />
+            <mxPoint x="15" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_voteDoc_t" connectable="0" parent="a_v_voteDoc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
@@ -192,20 +192,20 @@
         </mxCell>
         <mxCell id="a_option_choice_t" connectable="0" parent="a_option_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint x="-4" as="offset" />
+            <mxPoint x="-4" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_voteDoc_md" edge="1" parent="1" source="voteDoc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="md" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="210" y="820" />
-              <mxPoint x="210" y="820" />
+              <mxPoint x="210" y="1071" />
+              <mxPoint x="210" y="1071" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_voteDoc_md_s" connectable="0" parent="a_voteDoc_md" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint x="-10" as="offset" />
+            <mxPoint x="-10" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_voteDoc_md_t" connectable="0" parent="a_voteDoc_md" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
@@ -244,7 +244,7 @@
         <mxCell id="a_choice_user" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="user" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1305" y="1370" />
+              <mxPoint x="1404" y="1621" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -265,7 +265,7 @@
         </mxCell>
         <mxCell id="a_receipt_user-m0" connectable="0" parent="a_receipt_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint y="-12" as="offset" />
+            <mxPoint y="-12" as="offset" x="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_user-m1" connectable="0" parent="a_receipt_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
@@ -276,7 +276,7 @@
         <mxCell id="a_eligible_user" edge="1" parent="1" source="eligible" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="user" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="762.5" y="1370" />
+              <mxPoint x="812" y="1621" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -287,19 +287,19 @@
         </mxCell>
         <mxCell id="a_eligible_user-m1" connectable="0" parent="a_eligible_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint y="-6" as="offset" />
+            <mxPoint y="-6" as="offset" x="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_guest" edge="1" parent="1" source="eligible" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="491" y="1105" />
+              <mxPoint x="540" y="1340" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_guest-m0" connectable="0" parent="a_eligible_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint x="23" as="offset" />
+            <mxPoint x="23" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_eligible_guest-m1" connectable="0" parent="a_eligible_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
@@ -310,8 +310,8 @@
         <mxCell id="a_receipt_guest" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.15;exitY=1;exitDx=0;exitDy=0;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="968" y="1250" />
-              <mxPoint x="582" y="1250" />
+              <mxPoint x="1057" y="1501" />
+              <mxPoint x="631" y="1501" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -328,7 +328,7 @@
         <mxCell id="a_choice_guest" edge="1" parent="1" source="choice" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1385" y="1427" />
+              <mxPoint x="1484" y="1678" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -345,24 +345,24 @@
         <mxCell id="r_choice" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="choice" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1408" y="498" />
+              <mxPoint x="1508" y="647" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="r_receipt" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1560" y="453" />
-              <mxPoint x="1560" y="1052" />
+              <mxPoint x="1659" y="602" />
+              <mxPoint x="1659" y="1287" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="readConfTouser" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="user" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;reader&lt;/font&gt;">
           <mxGeometry relative="1" x="-0.0051" as="geometry">
-            <mxPoint x="1" as="offset" />
+            <mxPoint x="1" as="offset" y="0" />
             <Array as="points">
-              <mxPoint x="120" y="1480" />
-              <mxPoint x="1035" y="1480" />
+              <mxPoint x="120" y="1731" />
+              <mxPoint x="1125" y="1731" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -379,13 +379,13 @@
         <mxCell id="readConfToguest" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="guest" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;guest reader&lt;/font&gt;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="185.5" y="1378" />
+              <mxPoint x="185.5" y="1629" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="readConfToguest-m0" connectable="0" parent="readConfToguest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint y="-20" as="offset" />
+            <mxPoint y="-20" as="offset" x="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="readConfToguest-m1" connectable="0" parent="readConfToguest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
@@ -395,33 +395,33 @@
     </mxGraphModel>
   </diagram>
   <diagram id="None-detail-1" name="Vote lifecycle and permissions">
-    <mxGraphModel dx="934" dy="662" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="930" pageHeight="672" math="0" shadow="0">
+    <mxGraphModel dx="1019" dy="923" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1019" pageHeight="923" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="Vote lifecycle and permissions" vertex="1">
           <mxGeometry height="24" width="238" x="29" y="1" as="geometry" />
         </mxCell>
-        <mxCell id="page" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MeetingManagementPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list / view votes&lt;br&gt;+ create / update / delete draft&lt;br&gt;+ open / cast / close&lt;br&gt;+ record conclusion&lt;br&gt;+ attach / detach documents&lt;/div&gt;" vertex="1">
-          <mxGeometry height="132" width="201" x="374" y="52" as="geometry" />
+        <mxCell id="page" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MeetingManagementPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ listVotes(meetingId)&lt;br&gt;+ viewVote(voteId)&lt;br&gt;+ createDraft(input)&lt;br&gt;+ updateDraft(voteId, input)&lt;br&gt;+ deleteDraft(voteId)&lt;br&gt;+ openVote(voteId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId)&lt;br&gt;+ recordConclusion(voteId, text)&lt;br&gt;+ attachDocuments(voteId, ids)&lt;br&gt;+ detachDocument(voteId, documentId)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="228" width="250" x="374" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="controller" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;VoteController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes / getVoteStatus&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote / deleteVoteDraft&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId) / recordConclusion&lt;/div&gt;" vertex="1">
-          <mxGeometry height="126" width="240" x="355" y="218" as="geometry" />
+        <mxCell id="controller" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«control»&lt;br&gt;VoteController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes(meetingId)&lt;br&gt;+ getVoteStatus(voteId)&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote(voteId)&lt;br&gt;+ deleteVoteDraft(voteId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId)&lt;br&gt;+ recordConclusion(voteId, text)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="179" width="260" x="355" y="314" as="geometry" />
         </mxCell>
-        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;VoteService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes / getVoteStatus&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote / deleteVoteDraft&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId) / recordConclusion&lt;br&gt;- requireAllAttachedDocsRead(voteId, voter)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="141" width="260" x="345" y="390" as="geometry" />
+        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;VoteService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listMeetingVotes(meetingId)&lt;br&gt;+ getVoteStatus(voteId)&lt;br&gt;+ saveVoteDraft(input, openImmediately)&lt;br&gt;+ openVote(voteId)&lt;br&gt;+ deleteVoteDraft(voteId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;+ closeVote(voteId)&lt;br&gt;+ recordConclusion(voteId, text)&lt;br&gt;- requireAllAttachedDocsRead(voteId, voter)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="195" width="280" x="345" y="539" as="geometry" />
         </mxCell>
         <mxCell id="policy" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«policy»&lt;br&gt;MeetingAccessPolicy&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ canRead(meeting, actor): bool&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="216" x="674" y="403" as="geometry" />
+          <mxGeometry height="68" width="216" x="763" y="552" as="geometry" />
         </mxCell>
         <mxCell id="partRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IParticipantRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ loadMeeting(meetingId)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="178" x="692" y="543" as="geometry" />
+          <mxGeometry height="68" width="180" x="781" y="794" as="geometry" />
         </mxCell>
-        <mxCell id="voteRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list and project voting sessions&lt;br&gt;+ find options, eligible voters and receipts&lt;br&gt;+ add choice / receipt&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="281" x="31" y="380" as="geometry" />
+        <mxCell id="voteRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId, viewer)&lt;br&gt;+ options(voteId)&lt;br&gt;+ isEligible(voteId, viewer)&lt;br&gt;+ hasVoted(voteId, viewer)&lt;br&gt;+ addChoice(choice)&lt;br&gt;+ addReceipt(receipt)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="148" width="281" x="31" y="529" as="geometry" />
         </mxCell>
         <mxCell id="votePublisher" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteChangePublisher&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ publish(change: VoteChange, managersOnly:&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;bool)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="306" x="30" y="548" as="geometry" />
+          <mxGeometry height="84" width="306" x="30" y="799" as="geometry" />
         </mxCell>
         <mxCell id="e1" edge="1" parent="1" source="page" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.497917;entryY=0;" target="controller" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -437,7 +437,7 @@
         <mxCell id="s_partRepo" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="partRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="539" y="577" />
+              <mxPoint x="539" y="828" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -447,7 +447,7 @@
         <mxCell id="votePublisherDependency" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="votePublisher" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="475" y="590" />
+              <mxPoint x="485" y="841" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -455,7 +455,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="None-detail-2" name="Ballots and result data">
-    <mxGraphModel dx="406" dy="288" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1226" pageHeight="874" math="0" shadow="0">
+    <mxGraphModel dx="1151" dy="874" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1151" pageHeight="874" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -465,17 +465,17 @@
         <mxCell id="vote" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingSession&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- title: string&lt;br&gt;- description: string&lt;br&gt;- isAnonymous: bool&lt;br&gt;- status: VotingStatus&lt;br&gt;- eligibleRoles: MeetingRole[*]&lt;br&gt;- openedAt: DateTimeOffset [0..1]&lt;br&gt;- closedAt: DateTimeOffset [0..1]&lt;br&gt;- eligibleCount: int&lt;br&gt;- createdById: UUID&lt;br&gt;- conclusion: VoteConclusion [0..1]&lt;br&gt;- conclusionNote: string&lt;br&gt;- concludedById: UUID [0..1]&lt;br&gt;- concludedAt: DateTimeOffset [0..1]&lt;/div&gt;" vertex="1">
           <mxGeometry height="292" width="236" x="244" y="83" as="geometry" />
         </mxCell>
-        <mxCell id="option" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingOption&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- position: int&lt;br&gt;- label: string&lt;br&gt;- ballotCount: int&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Secret ballots increment ballotCount without&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;a per-voter VoteChoice}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="174" width="289" x="562" y="60" as="geometry" />
+        <mxCell id="option" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingOption&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- position: int&lt;br&gt;- label: string&lt;br&gt;- ballotCount: int&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="289" x="562" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="eligible" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteEligibleVoter&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of userId or guestInvitationId is&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;set}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="158" width="281" x="84" y="468" as="geometry" />
+        <mxCell id="eligible" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteEligibleVoter&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="126" width="281" x="84" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="receipt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteReceipt&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- castAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of voterId or guestInvitationId&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is set}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="174" width="271" x="451" y="468" as="geometry" />
+        <mxCell id="receipt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteReceipt&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- castAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="271" x="451" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="choice" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteChoice&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- votingOptionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of voterId or guestInvitationId&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;is set}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="174" width="271" x="840" y="245" as="geometry" />
+        <mxCell id="choice" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteChoice&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- votingSessionId: UUID&lt;br&gt;- votingOptionId: UUID&lt;br&gt;- voterId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="271" x="840" y="245" as="geometry" />
         </mxCell>
         <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- fullName: string&lt;br&gt;- isActive: bool&lt;/div&gt;" vertex="1">
           <mxGeometry height="100" width="130" x="297" y="700" as="geometry" />
@@ -499,7 +499,7 @@
         </mxCell>
         <mxCell id="a_v_eligible_t" connectable="0" parent="a_v_eligible" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry">
-            <mxPoint x="-3" as="offset" />
+            <mxPoint x="-3" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_receipt" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="receipt" value="">
@@ -529,12 +529,12 @@
         </mxCell>
         <mxCell id="a_v_choice_s" connectable="0" parent="a_v_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="-10" as="geometry">
-            <mxPoint x="-36" as="offset" />
+            <mxPoint x="-36" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_choice_t" connectable="0" parent="a_v_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="27" as="offset" />
+            <mxPoint x="27" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_v_option" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.195205;exitDx=0;exitDy=0;entryX=0;entryY=0.45977;entryDx=0;entryDy=0;" target="option" value="">
@@ -553,13 +553,13 @@
         <mxCell id="a_option_choice" edge="1" parent="1" source="option" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="choice" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="976" y="147" />
+              <mxPoint x="976" y="131" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a_option_choice_s" connectable="0" parent="a_option_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="-23" as="offset" />
+            <mxPoint x="-23" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_option_choice_t" connectable="0" parent="a_option_choice" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
@@ -569,11 +569,7 @@
         </mxCell>
         <mxCell id="d_status" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.85;exitDx=0;exitDy=0;" target="eStatus" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="140" y="331" />
-              <mxPoint x="140" y="331" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
         <mxCell id="d_conc" edge="1" parent="1" source="vote" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.195205;exitDx=0;exitDy=0;entryX=1;entryY=0.4;entryDx=0;entryDy=0;" target="eConc" value="">
           <mxGeometry relative="1" as="geometry">
@@ -589,7 +585,7 @@
         </mxCell>
         <mxCell id="a_choice_user-m0" connectable="0" parent="a_choice_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="78" as="offset" />
+            <mxPoint x="78" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_choice_user-m1" connectable="0" parent="a_choice_user" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
@@ -645,13 +641,13 @@
         </mxCell>
         <mxCell id="a_eligible_guest-m1" connectable="0" parent="a_eligible_guest" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="83" as="offset" />
+            <mxPoint x="83" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a_receipt_guest" edge="1" parent="1" source="receipt" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="guest" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="839" y="555" />
+              <mxPoint x="839" y="539" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -687,7 +683,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="None-detail-3" name="Documents and read confirmation">
-    <mxGraphModel dx="1334" dy="946" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1138" pageHeight="788" math="0" shadow="0">
+    <mxGraphModel dx="1211" dy="815" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1211" pageHeight="815" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -697,31 +693,31 @@
         <mxCell id="controller" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;VoteController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ attach(meetingId, voteId, input)&lt;br&gt;+ detach(meetingId, voteId, documentId)&lt;/div&gt;" vertex="1">
           <mxGeometry height="84" width="291" x="334" y="56" as="geometry" />
         </mxCell>
-        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;VoteService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ attach / detach vote documents&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;- requireAllAttachedDocsRead(voteId, voter)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="96" width="260" x="349" y="181" as="geometry" />
+        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;VoteService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ attachDocuments(voteId, ids)&lt;br&gt;+ detachDocument(voteId, documentId)&lt;br&gt;+ castVote(voteId, optionId)&lt;br&gt;- requireAllAttachedDocsRead(voteId, voter)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="280" x="349" y="181" as="geometry" />
         </mxCell>
-        <mxCell id="voteRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list and project voting sessions&lt;br&gt;+ find options, eligible voters and receipts&lt;br&gt;+ add choice / receipt&lt;br&gt;+ listAttachedDocumentReadStatus(voteId, voter)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="116" width="290" x="848" y="196" as="geometry" />
+        <mxCell id="voteRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IVoteRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ list(meetingId, viewer)&lt;br&gt;+ options(voteId)&lt;br&gt;+ isEligible(voteId, viewer)&lt;br&gt;+ hasVoted(voteId, viewer)&lt;br&gt;+ addChoice(choice)&lt;br&gt;+ addReceipt(receipt)&lt;br&gt;+ listAttachedDocumentReadStatus(voteId, voter)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="164" width="300" x="871" y="196" as="geometry" />
         </mxCell>
         <mxCell id="vote" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VotingSession&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- status: VotingStatus&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="150" x="878" y="380" as="geometry" />
+          <mxGeometry height="84" width="150" x="901" y="447" as="geometry" />
         </mxCell>
         <mxCell id="voteDoc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;VoteDocument&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- votingSessionId: UUID&lt;br&gt;- meetingDocumentId: UUID&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="192" x="491" y="380" as="geometry" />
+          <mxGeometry height="84" width="192" x="492" y="447" as="geometry" />
         </mxCell>
-        <mxCell id="readConf" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;DocumentReadConfirmation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingDocumentId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- confirmedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Exactly one of userId or guestInvitationId is&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;set}&lt;br&gt;{Unique per document and reader}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="190" width="281" x="30" y="514" as="geometry" />
+        <mxCell id="readConf" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;DocumentReadConfirmation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingDocumentId: UUID&lt;br&gt;- userId: UUID [0..1]&lt;br&gt;- guestInvitationId: UUID [0..1]&lt;br&gt;- confirmedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="142" width="281" x="30" y="581" as="geometry" />
         </mxCell>
         <mxCell id="md" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingDocument&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- meetingId: Guid&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="139" x="254" y="380" as="geometry" />
+          <mxGeometry height="84" width="140" x="254" y="447" as="geometry" />
         </mxCell>
         <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="130" x="491" y="520" as="geometry" />
+          <mxGeometry height="68" width="130" x="492" y="587" as="geometry" />
         </mxCell>
         <mxCell id="guest" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingGuestInvitation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="168" x="500" y="640" as="geometry" />
+          <mxGeometry height="68" width="170" x="501" y="707" as="geometry" />
         </mxCell>
-        <mxCell id="voteAttacher" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IMeetingDocumentAttacher&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ attach documents to vote()&lt;/div&gt;" vertex="1">
+        <mxCell id="voteAttacher" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IMeetingDocumentAttacher&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ attachToVote(voteId, ids)&lt;/div&gt;" vertex="1">
           <mxGeometry height="68" width="196" x="58" y="196" as="geometry" />
         </mxCell>
         <mxCell id="e2" edge="1" parent="1" source="controller" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.498282;exitY=1;entryX=0.5;entryY=0;" target="service" value="">
@@ -736,8 +732,8 @@
         <mxCell id="r_vote" edge="1" parent="1" source="voteRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.489655;exitY=1;exitDx=0;exitDy=0;" target="vote" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="990" y="370" />
-              <mxPoint x="990" y="370" />
+              <mxPoint x="1013" y="437" />
+              <mxPoint x="1013" y="437" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -766,7 +762,7 @@
         <mxCell id="a_read_md" edge="1" parent="1" source="readConf" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="md" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="170.5" y="422" />
+              <mxPoint x="170.5" y="489" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -787,8 +783,8 @@
           <mxGeometry relative="1" x="0.0044" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="470" y="542" />
-              <mxPoint x="470" y="542" />
+              <mxPoint x="471" y="609" />
+              <mxPoint x="471" y="609" />
             </Array>
           </mxGeometry>
         </mxCell>
