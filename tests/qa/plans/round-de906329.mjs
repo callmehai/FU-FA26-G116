@@ -1254,27 +1254,29 @@ const docCriteria = [
   {
     id: 'DOC_FT52',
     role: 'member',
-    title: 'PDF cuộc họp Mật mở là bản do server gắn watermark, có ghi nhật ký (DOC_FT52)',
+    title: 'PDF cuộc họp Mật mở như tệp lưu, có lớp watermark của trình xem, có ghi nhật ký (DOC_FT52)',
     steps: ['Mở PDF của cuộc họp Mật', 'Rê (i) cạnh "Chỉ xem trực tuyến"', 'Quản trị xem nhật ký "Xem tài liệu cuộc họp Mật"'],
-    expected: 'Trang nào cũng có dòng watermark vẽ vào trang, không có lớp phủ thứ hai; (i) không có câu về bản tải về; nhật ký có dòng cho người đọc kèm dòng watermark.',
+    expected: 'Trang như tệp lưu, có lớp chữ "<tên> · <email> · <giờ>" của trình xem phủ lên, không có "Tải về"; (i) không có câu về bản tải về; nhật ký có dòng cho người đọc, không kèm dòng watermark (ADR-0111).',
     async run(qa) {
       const u = await users(qa)
       const m = await docMeeting(qa, 'Secret')
       await openDoc(qa, m, 'Báo cáo')
       await qa.expect(qa.page.getByText('Chỉ xem trực tuyến').first()).toBeVisible({ timeout: 20_000 })
-      await qa.page.waitForTimeout(1500)
-      await qa.expect(qa.page.locator('.viewer-watermark')).toHaveCount(0)
+      const overlay = qa.page.locator('.viewer-watermark span').first()
+      await qa.expect(overlay).toBeVisible({ timeout: 20_000 })
+      await qa.expect(overlay).toHaveText(watermarkLine(u.member))
+      await qa.expect(qa.page.getByRole('button', { name: /Tải về/ })).toHaveCount(0)
       const tip = qa.page.locator('[data-tooltip^="Tên, email của bạn và giờ mở"]').first()
       await qa.expect(tip).toHaveAttribute('data-tooltip', 'Tên, email của bạn và giờ mở hiện trên tài liệu để truy được nguồn nếu tài liệu bị lộ.')
       await settled(qa)
-      await qa.shot('pdf-mat-dong-dau-server')
+      await qa.shot('pdf-mat-lop-watermark')
       const view = await as(qa, 'member').raw(`/api/meetings/${m.id}/documents/${docId(m, 'Báo cáo')}/content`)
       qa.expect(view.status).toBe(200)
-      qa.expect(view.bytes.equals(makePdf(2, 'QA R1 bao cao')), 'the Secret view is the original, not a stamped copy').toBe(false)
-      const rows = (await as(qa, 'admin').get('/api/audit-log?pageSize=100')).body.items
-        .filter((r) => /Xem tài liệu cuộc họp Mật/.test(r.actionLabel) && r.actor?.id === u.member.id)
+      qa.expect(view.bytes.equals(makePdf(2, 'QA R1 bao cao')), 'the Secret view is the stored file').toBe(true)
+      const rows = (await auditRows(qa, 'document.viewed')).filter((r) => r.actor?.id === u.member.id && r.objectId === docId(m, 'Báo cáo'))
       qa.expect(rows.length, 'no "Xem tài liệu cuộc họp Mật" row').toBeGreaterThan(0)
-      qa.expect(JSON.stringify(rows[0].details)).toContain(u.member.email)
+      qa.note(`Chi tiết nhật ký: ${JSON.stringify(rows[0].details)}`)
+      qa.expect(rows[0].details?.watermark ?? null, 'no stamped line in the audit row').toBeNull()
     },
   },
   {
@@ -1338,19 +1340,26 @@ const docCriteria = [
   {
     id: 'DOC_FT55',
     role: 'member',
-    title: 'Tệp cuộc họp Mật không gắn được watermark thì không hiện, không có "Thử lại" (DOC_FT55)',
+    title: 'Tệp cuộc họp Mật không gắn được watermark vẫn mở để xem, có lớp watermark (DOC_FT55)',
     steps: ['Mở tài liệu không gắn được watermark của cuộc họp Mật'],
-    expected: '"Không gắn được watermark vào tài liệu này nên không mở được." (MSG488), không có "Thử lại"; mở lại vẫn vậy; bản gốc không bao giờ hiện.',
+    expected: 'Tệp mở như mọi tệp khác, có lớp chữ tên, email, giờ của người đọc; không có "Tải về", không có MSG488 (ADR-0111); lần xem có ghi nhật ký.',
     async run(qa) {
+      const u = await users(qa)
       const m = await docMeeting(qa, 'Secret')
+      const id = docId(m, 'Không gắn được')
       await openDoc(qa, m, 'Không gắn được')
-      await qa.expect(qa.page.getByText('Không gắn được watermark vào tài liệu này nên không mở được.')).toBeVisible({ timeout: 60_000 })
-      await qa.expect(qa.page.getByRole('button', { name: 'Thử lại' })).toHaveCount(0)
-      await qa.shot('mat-khong-mo-duoc')
-      await qa.page.reload()
-      await qa.expect(qa.page.getByText('Không gắn được watermark vào tài liệu này nên không mở được.')).toBeVisible({ timeout: 60_000 })
-      const view = await as(qa, 'member').raw(`/api/meetings/${m.id}/documents/${docId(m, 'Không gắn được')}/content`)
-      qa.expect(view.status).toBe(422)
+      const overlay = qa.page.locator('.viewer-watermark span').first()
+      await qa.expect(overlay).toBeVisible({ timeout: 60_000 })
+      await qa.expect(overlay).toHaveText(watermarkLine(u.member))
+      await qa.expect(qa.page.getByText('Không gắn được watermark vào tài liệu này nên không mở được.')).toHaveCount(0)
+      await qa.expect(qa.page.getByRole('button', { name: /Tải về/ })).toHaveCount(0)
+      await settled(qa)
+      await qa.shot('mat-khong-gan-duoc-van-xem')
+      const view = await as(qa, 'member').raw(`/api/meetings/${m.id}/documents/${id}/content`)
+      qa.expect(view.status).toBe(200)
+      qa.expect(view.bytes.equals(makeDocx('QA R1 không gắn được watermark', true)), 'the stored bytes').toBe(true)
+      const rows = (await auditRows(qa, 'document.viewed')).filter((r) => r.actor?.id === u.member.id && r.objectId === id)
+      qa.expect(rows.length, 'the view is audited').toBeGreaterThan(0)
     },
   },
 ]

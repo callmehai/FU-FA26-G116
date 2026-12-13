@@ -497,9 +497,9 @@ export default {
     {
       id: 'SYS_WF08_TC08',
       role: 'member',
-      title: 'Cuộc họp Mật: bản xem do server gắn watermark, mỗi lần xem một dòng nhật ký (SYS_WF08_TC08)',
+      title: 'Cuộc họp Mật: xem tệp lưu dưới lớp watermark của trình xem, mỗi lần xem một dòng nhật ký (SYS_WF08_TC08)',
       steps: ['= DOC_FT52', 'Mở lại PDF; Quản trị lọc "Xem tài liệu cuộc họp Mật"'],
-      expected: 'Trang có dòng của Thành viên vẽ vào trang, không có "Tải về"; một dòng mỗi lần xem, kèm dòng watermark.',
+      expected: 'Trang như tệp lưu, có lớp chữ của Thành viên, không có "Tải về"; một dòng mỗi lần xem, không kèm dòng watermark (ADR-0111).',
       async run(qa) {
         const u = await users(qa)
         await runUi(qa, 'DOC_FT52')
@@ -512,7 +512,7 @@ export default {
         const after = await count()
         qa.note(`Dòng "Xem tài liệu cuộc họp Mật" của Thành viên: ${before} → ${after}`)
         qa.expect(after, 'a second view writes a row').toBeGreaterThan(before)
-        qa.expect(JSON.stringify((await auditRows(qa, 'document.viewed'))[0].details)).toMatch(watermarkLine(u.member))
+        qa.expect((await auditRows(qa, 'document.viewed'))[0].details?.watermark ?? null, 'no stamped line').toBeNull()
       },
     },
   ],

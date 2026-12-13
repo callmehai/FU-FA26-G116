@@ -62,7 +62,7 @@
         "version": "1.6",
         "item": "WorkFlow4, WorkFlow6",
         "type": "A",
-        "description": "Code of app de906329: +3 cases at the end of their workflows (no ID shifted): the administrator reads what the AI was given for a draft (SYS_WF04_TC11, ADR-0109), the person recorded on their behalf confirms or refuses (SYS_WF06_TC06), an unconfirmed consent lapses after 30 days and samples expire after 6 months (SYS_WF06_TC07; ADR-0107, ADR-0110). Round 1 run for the 12 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well; 69/69 Passed.",
+        "description": "Code of app de906329: +3 cases at the end of their workflows (no ID shifted): the administrator reads what the AI was given for a draft (SYS_WF04_TC11, ADR-0109), the person recorded on their behalf confirms or refuses (SYS_WF06_TC06), an unconfirmed consent lapses after 30 days and samples expire after 6 months (SYS_WF06_TC07; ADR-0107, ADR-0110). Round 1 run for the 12 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. SYS_WF08_TC08 (group renamed \"Secret Meeting View Watermark\") rewritten for ADR-0111 (app 90388656, PR #650) and back to Pending; 68 Passed, 1 Pending.",
         "reference": "Report 5.0 Test Documentation"
       }
     ]
@@ -204,7 +204,7 @@
         "XLSX Workbook",
         "Watermark on Download",
         "Internal Meeting Downloads",
-        "Secret Meeting View Stamped"
+        "Secret Meeting View Watermark"
       ]
     },
     {

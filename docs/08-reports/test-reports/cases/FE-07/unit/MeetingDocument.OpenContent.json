@@ -207,20 +207,11 @@
             "Meeting InProgress (Secret sensitivity); reader is a current Member with a full name and email; M1 is a PDF in the meeting."
           ],
           "inputs": "meetingDocumentId: M1; download: false.",
-          "return": "Content stream of a stamped copy of M1 (not the stored bytes); size is the size of the copy.",
+          "return": "Content stream of M1 as stored (no stamped copy, ADR-0111); size is the stored size; the watermarker is not called.",
           "exception": "N/A",
-          "log": "Audit row \"document.viewed\" for M1 recorded before streaming, details carry meetingId, fileName, sensitivity \"Secret\" and watermark = the line stamped on the copy.",
+          "log": "Audit row \"document.viewed\" for M1 recorded before streaming, details carry meetingId, fileName, sensitivity \"Secret\" and watermark = null.",
           "type": "Normal",
-          "note": "UC-35b · BR-010 · BR-011 · BR-157",
-          "round1": "Passed",
-          "date1": "2026-12-13",
-          "tester1": "Nguyễn Trường Huy",
-          "round2": "Passed",
-          "date2": "2026-12-13",
-          "tester2": "Nguyễn Trường Huy",
-          "round3": "Passed",
-          "date3": "2026-12-13",
-          "tester3": "Nguyễn Trường Huy"
+          "note": "UC-35b · BR-010 · BR-011 · BR-157 · ADR-0111"
         },
         {
           "id": "UTC011",
@@ -249,20 +240,11 @@
             "Meeting InProgress (Secret sensitivity); reader is a current Member; M1 is stored as a damaged PDF."
           ],
           "inputs": "meetingDocumentId: M1; download: false.",
-          "return": "Failure WatermarkFailed (HTTP 422, MSG488 \"Không gắn được watermark vào tài liệu này nên không mở được.\"); the stored original is not returned either.",
+          "return": "Content stream of M1 as stored: a file the stamper would refuse still opens for viewing (MSG488 retired, ADR-0111); the watermarker is not called.",
           "exception": "N/A",
-          "log": "Warning log \"Could not stamp document\"; no \"document.viewed\" audit row.",
-          "type": "Abnormal",
-          "note": "UC-35b · BR-081 · BR-157 · MSG488",
-          "round1": "Passed",
-          "date1": "2026-12-13",
-          "tester1": "Nguyễn Trường Huy",
-          "round2": "Passed",
-          "date2": "2026-12-13",
-          "tester2": "Nguyễn Trường Huy",
-          "round3": "Passed",
-          "date3": "2026-12-13",
-          "tester3": "Nguyễn Trường Huy"
+          "log": "Audit row \"document.viewed\" for M1, watermark = null; no warning log.",
+          "type": "Normal",
+          "note": "UC-35b · BR-081 · BR-157 · ADR-0111"
         },
         {
           "id": "UTC013",

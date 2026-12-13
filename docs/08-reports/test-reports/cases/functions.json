@@ -52,7 +52,7 @@
         "version": "2.5",
         "item": "FE-03, FE-10",
         "type": "A",
-        "description": "Code of app de906329: +37 UTCs in 9 new sheets (Summary.GetInputForAudit, SummaryWriter.Input, VoiceId.GetConfirmation, VoiceId.Confirm, VoiceId.Refuse, VoiceIdRules.Consent, VoiceIdRetention.EndUnconfirmed, VoiceIdRetention.WarnExpiring, VoiceIdRetention.DeleteExpired; ADR-0107, ADR-0109, ADR-0110). Round 1 run for the 60 UTCs written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well; 686/686 Passed.",
+        "description": "Code of app de906329: +37 UTCs in 9 new sheets (Summary.GetInputForAudit, SummaryWriter.Input, VoiceId.GetConfirmation, VoiceId.Confirm, VoiceId.Refuse, VoiceIdRules.Consent, VoiceIdRetention.EndUnconfirmed, VoiceIdRetention.WarnExpiring, VoiceIdRetention.DeleteExpired; ADR-0107, ADR-0109, ADR-0110). Round 1 run for the 60 UTCs written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. MeetingDocument.OpenContent UTC010 and UTC012 rewritten for ADR-0111 (app 90388656, PR #650: a Secret meeting's view is never stamped, MSG488 retired) and back to Pending; 684 Passed, 2 Pending.",
         "reference": "Report 5.0 Test Documentation"
       }
     ],

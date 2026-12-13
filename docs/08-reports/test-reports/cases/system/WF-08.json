@@ -219,32 +219,23 @@
       ]
     },
     {
-      "title": "Secret Meeting View Stamped",
+      "title": "Secret Meeting View Watermark",
       "cases": [
         {
           "id": "SYS_WF08_TC08",
-          "description": "In a Mật meeting the member views a copy stamped with their name, and each view is logged with that line.",
+          "description": "In a Mật meeting the member views the stored file under a watermark of their name, and each view is logged.",
           "procedure": [
             "As Member C open the PDF of the Mật meeting of TC04.",
             "As the Administrator open \"Nhật ký hệ thống\" and filter on \"Xem tài liệu cuộc họp Mật\"."
           ],
           "expected": [
-            "The pages carry Member C's line drawn into the page; still no \"Tải về\".",
-            "One row per view by Member C, whose details carry the watermark line."
+            "The pages show as stored with Member C's line laid over them by the viewer; still no \"Tải về\".",
+            "One row per view by Member C; its details carry no stamped line (ADR-0111)."
           ],
           "preconditions": [
             "TC04 passed."
           ],
-          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · ADR-0103 · 5.2: DOC_FT45, DOC_FT52 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
-          "round1": "Passed",
-          "date1": "2026-12-13",
-          "tester1": "Nguyễn Trường Huy",
-          "round2": "Passed",
-          "date2": "2026-12-13",
-          "tester2": "Nguyễn Trường Huy",
-          "round3": "Passed",
-          "date3": "2026-12-13",
-          "tester3": "Nguyễn Trường Huy"
+          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · ADR-0103, ADR-0111 · 5.2: DOC_FT45, DOC_FT52 · Rewritten for ADR-0111 (app 90388656, PR #650)."
         }
       ]
     }

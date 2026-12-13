@@ -1398,31 +1398,23 @@
           "tester3": "Nguyễn Trường Huy"
         },
         {
-          "description": "Verify a Secret meeting's PDF opens as a copy stamped by the server.",
+          "description": "Verify a Secret meeting's PDF opens as stored, under the reader's watermark overlay, and each view is logged.",
           "procedure": [
             "Open a PDF of a Secret meeting.",
-            "Hover (i) next to \"Chỉ xem trực tuyến\"."
+            "Hover (i) next to \"Chỉ xem trực tuyến\".",
+            "As the Admin open \"Nhật ký hệ thống\" and filter on \"Xem tài liệu cuộc họp Mật\"."
           ],
           "expected": [
-            "Every page carries the rows of \"<họ tên> · <email> · <HH:mm dd/MM/yyyy>\" drawn into the page itself; no second layer is drawn over it.",
+            "The pages show as stored, with diagonal rows of \"<họ tên> · <email> · <HH:mm dd/MM/yyyy>\" laid over them by the viewer; no \"Tải về\".",
             "Tooltip: \"Tên, email của bạn và giờ mở hiện trên tài liệu để truy được nguồn nếu tài liệu bị lộ.\" (no sentence about the downloaded copy).",
-            "Nhật ký hệ thống shows \"Xem tài liệu cuộc họp Mật\" for this reader, with the watermark line in its details."
+            "A \"Xem tài liệu cuộc họp Mật\" row for this reader; its details carry no watermark line (nothing was stamped)."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Secret meeting with a PDF; an Admin to read the audit log."
           ],
-          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable) · Evidence: QA run R1-de906329 20261213-082353-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
-          "id": "DOC_FT52",
-          "round1": "Passed",
-          "date1": "2026-12-13",
-          "tester1": "Nguyễn Trường Huy",
-          "round2": "Passed",
-          "date2": "2026-12-13",
-          "tester2": "Nguyễn Trường Huy",
-          "round3": "Passed",
-          "date3": "2026-12-13",
-          "tester3": "Nguyễn Trường Huy"
+          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103, ADR-0111 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable) · Rewritten for ADR-0111 (app 90388656, PR #650).",
+          "id": "DOC_FT52"
         },
         {
           "description": "Verify a Guest sees the name and email of their invitation in the watermark.",

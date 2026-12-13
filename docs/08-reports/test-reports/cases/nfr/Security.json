@@ -234,12 +234,9 @@
       "role": "Member, Guest",
       "given": "A Thường meeting with a PDF, a DOCX and an XLSX; a Mật meeting with a PDF; a verified guest",
       "when": "Download each document as a member and as the guest; view the Mật PDF; open the audit log",
-      "then": "Each downloaded copy carries \"<name> · <email> · <HH:mm dd/MM/yyyy>\" (Vietnam time) on every page or sheet, the guest's copy the invited name; the Mật view is a stamped copy; Nội bộ downloads and Mật views are logged with that line; a file that cannot be stamped is never handed over unstamped (MSG487 for a download, MSG488 for a Mật view)",
+      "then": "Each downloaded copy carries \"<name> · <email> · <HH:mm dd/MM/yyyy>\" (Vietnam time) on every page or sheet, the guest's copy the invited name; the Mật view is the stored file under the viewer's watermark overlay (ADR-0111); Nội bộ downloads and Mật views are logged; a file that cannot be stamped is never downloaded unstamped (MSG487)",
       "priority": "High",
-      "aiNote": "ADR-0103 · SCRUM-286 · BR-157. Measured: = SYS_WF08_TC06, TC07, TC08 and DOC_FT54, DOC_FT55 — PDF, DOCX and XLSX copies carry \"<name> · <email> · <HH:mm dd/MM/yyyy>\", the guest's copy the invited name; Nội bộ downloads and Mật views logged; the unstampable DOCX answers MSG487 (download) and MSG488 (Mật view); the watermark time matched Asia/Ho_Chi_Minh within 2 minutes. · Evidence: QA run R1-NFR-de906329 20261213-090514-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
-      "status": "Pass",
-      "date": "2026-12-13",
-      "tester": "Nguyễn Trường Huy"
+      "aiNote": "ADR-0103, ADR-0111 · SCRUM-286 · BR-157. Rewritten for ADR-0111 (app 90388656, PR #650); not yet run on it."
     },
     {
       "id": "TC-SEC-018",

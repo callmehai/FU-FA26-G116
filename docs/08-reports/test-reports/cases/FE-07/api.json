@@ -1843,31 +1843,22 @@
           "tester3": "Nguyễn Trường Huy"
         },
         {
-          "description": "Verify a Secret meeting's document is viewed as a stamped copy and the view is audited, but cannot be downloaded.",
+          "description": "Verify a Secret meeting's document is viewed as the stored bytes and the view is audited, but cannot be downloaded.",
           "procedure": [
             "Sign in as a Member of the meeting (POST /api/auth/login) and keep the access token.",
             "Send GET .../content with Authorization: Bearer <accessToken>.",
             "Send GET .../content?download=true."
           ],
           "expected": [
-            "Step 2: HTTP 200 with a copy stamped with the reader's line (not the stored bytes); one audit row \"document.viewed\" (objectType MeetingDocument, details meetingId, fileName, sensitivity and watermark = the line on the copy) is written (BR-011).",
+            "Step 2: HTTP 200 with the stored bytes unchanged (ADR-0111: the viewer draws the watermark); one audit row \"document.viewed\" (objectType MeetingDocument, details meetingId, fileName, sensitivity and watermark null) is written (BR-011).",
             "Step 3: HTTP 403 Forbidden with { \"code\": \"MSG159\", \"message\": \"Tài liệu của cuộc họp Mật chỉ được xem trực tuyến, không được tải về.\" } (BR-081), also for the Chair; no extra audit row."
           ],
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead. A Secret meeting with an uploaded PDF."
           ],
-          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable)",
-          "id": "DOC_API_IT66",
-          "round1": "Passed",
-          "date1": "2026-10-17",
-          "tester1": "Phạm Gia Khánh",
-          "round2": "Passed",
-          "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy",
-          "round3": "Passed",
-          "date3": "2026-12-11",
-          "tester3": "Nguyễn Trường Huy"
+          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103, ADR-0111 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable) · Rewritten for ADR-0111 (app 90388656, PR #650).",
+          "id": "DOC_API_IT66"
         },
         {
           "description": "Verify a document attached only to a Draft vote is 404 MSG156 for a Member.",
