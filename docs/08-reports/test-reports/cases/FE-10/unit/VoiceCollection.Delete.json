@@ -9,7 +9,7 @@
       "method": "VoiceCollectionService.DeletePersonSampleAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-      "line": 204,
+      "line": 217,
       "cases": [
         {
           "id": "UTC001",

@@ -169,7 +169,16 @@
           "exception": "N/A",
           "log": "N/A (a Normal meeting audits no download).",
           "type": "Normal",
-          "note": "UC-35b · BR-157"
+          "note": "UC-35b · BR-157",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC009",
@@ -181,7 +190,16 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Normal",
-          "note": "UC-35b · UC-04 · BR-157"
+          "note": "UC-35b · UC-04 · BR-157",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC010",
@@ -193,7 +211,16 @@
           "exception": "N/A",
           "log": "Audit row \"document.viewed\" for M1 recorded before streaming, details carry meetingId, fileName, sensitivity \"Secret\" and watermark = the line stamped on the copy.",
           "type": "Normal",
-          "note": "UC-35b · BR-010 · BR-011 · BR-157"
+          "note": "UC-35b · BR-010 · BR-011 · BR-157",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC011",
@@ -205,7 +232,16 @@
           "exception": "N/A",
           "log": "Warning log \"Could not stamp document {DocumentId} ({ContentType})\".",
           "type": "Abnormal",
-          "note": "UC-35b · BR-157 · MSG487"
+          "note": "UC-35b · BR-157 · MSG487",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC012",
@@ -217,7 +253,16 @@
           "exception": "N/A",
           "log": "Warning log \"Could not stamp document\"; no \"document.viewed\" audit row.",
           "type": "Abnormal",
-          "note": "UC-35b · BR-081 · BR-157 · MSG488"
+          "note": "UC-35b · BR-081 · BR-157 · MSG488",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC013",
@@ -230,7 +275,16 @@
           "exception": "N/A",
           "log": "Error log \"No name to stamp document {DocumentId} with for its reader\".",
           "type": "Abnormal",
-          "note": "UC-35b · BR-157 · MSG487"
+          "note": "UC-35b · BR-157 · MSG487",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC014",
@@ -243,7 +297,16 @@
           "exception": "N/A",
           "log": "Error log \"Failed to read stored object {StorageKey} for document {DocumentId}\".",
           "type": "Abnormal",
-          "note": "UC-35b · MSG160"
+          "note": "UC-35b · MSG160",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC015",
@@ -256,7 +319,16 @@
           "exception": "N/A",
           "log": "Error log \"Failed to audit access to document {DocumentId}\".",
           "type": "Abnormal",
-          "note": "UC-35b · BR-010 · BR-011 · MSG160"
+          "note": "UC-35b · BR-010 · BR-011 · MSG160",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

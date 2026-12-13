@@ -9,7 +9,7 @@
       "method": "SummaryService.EditAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-      "line": 123,
+      "line": 169,
       "cases": [
         {
           "id": "UTC001",

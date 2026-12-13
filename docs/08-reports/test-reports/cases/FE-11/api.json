@@ -1143,7 +1143,16 @@
             "An InProgress meeting with fifty Members; an open secret (anonymous) vote with three options."
           ],
           "note": "UC-65 · UC-66 · BR-092, BR-093 · MSG227 · MSG229 · ADR-0105 · SCRUM-292 · Automated: tests/TrustCabinet.Web.Tests/Votes/VoteEndpointTests.cs (Fifty_simultaneous_secret_ballots_are_all_counted)",
-          "id": "VOTE_API_IT40"
+          "id": "VOTE_API_IT40",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },

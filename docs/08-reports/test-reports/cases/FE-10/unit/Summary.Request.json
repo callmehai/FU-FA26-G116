@@ -9,7 +9,7 @@
       "method": "SummaryService.RequestAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-      "line": 79,
+      "line": 113,
       "cases": [
         {
           "id": "UTC001",
@@ -117,6 +117,27 @@
           "tester2": "Nguyễn Trường Huy",
           "round3": "Passed",
           "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Ended meeting with transcript lines; actor is the current Secretary; no draft is being written."
+          ],
+          "inputs": "meetingId: that meeting; actorId: the Secretary.",
+          "return": "Success; the draft is queued.",
+          "exception": "N/A",
+          "log": "Audit row \"summary.requested\" (actor the Secretary, details role, summaryId, regenerated = false) saved in the same transaction as the queueing; a refused request writes none.",
+          "type": "Normal",
+          "note": "UC-58 · BR-010 · ADR-0109",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
           "tester3": "Nguyễn Trường Huy"
         }
       ]

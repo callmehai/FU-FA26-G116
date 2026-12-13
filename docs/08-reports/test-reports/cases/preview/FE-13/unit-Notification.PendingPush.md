@@ -6,7 +6,7 @@ Precondition: Notifications with push state.
 
 ## NotificationService.PendingPushAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Notifications/NotificationService.cs:166`
+Layer: Application · `backend/TrustCabinet.Application/Notifications/NotificationService.cs:172`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

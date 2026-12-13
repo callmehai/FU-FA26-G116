@@ -333,7 +333,16 @@
             "Active internal user (the Owner) with a personal library holding one PDF."
           ],
           "note": "UC-39 · UC-40b · MSG177 · MSG347 · MSG183 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (An_xlsx_goes_into_the_library_filters_by_type_and_keeps_its_extension)",
-          "id": "DOC_API_IT12"
+          "id": "DOC_API_IT12",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1729,7 +1738,16 @@
             "A Published Normal meeting; a valid .xlsx file under 10 MB."
           ],
           "note": "UC-36a · BR-069 · MSG161 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (An_xlsx_is_uploaded_listed_and_served_back_unchanged)",
-          "id": "DOC_API_IT62"
+          "id": "DOC_API_IT62",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST /api/meetings/{meetingId}/documents/upload refuses .xls, .xlsm, an Excel template and a name that does not match the bytes.",
@@ -1748,7 +1766,16 @@
             "A Published meeting; the sample files listed in the procedure."
           ],
           "note": "UC-36a · BR-069 · MSG164 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentFileRulesTests.cs (An_xlsx_name_must_agree_with_xlsx_bytes; Xlsx_is_recognised_by_its_bytes_but_not_its_macro_enabled_or_template_kin)",
-          "id": "DOC_API_IT63"
+          "id": "DOC_API_IT63",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an uploaded document is stored encrypted and comes back whole.",
@@ -1769,7 +1796,16 @@
             "Encryption:Key configured; access to the file store for the operator check."
           ],
           "note": "UC-36a · UC-35b · ADR-0105 · SCRUM-291 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (A_document_comes_back_whole_and_is_stored_unreadable)",
-          "id": "DOC_API_IT64"
+          "id": "DOC_API_IT64",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1956,7 +1992,16 @@
             "A Published Normal meeting with a 3-page PDF that mixes portrait, landscape and rotated pages."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · SCRUM-286 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (Every_pdf_page_carries_the_line_and_the_pages_stay; The_pdf_watermark_reaches_every_edge_of_pages_of_any_size_and_turn; Page_sizes_come_from_the_page_tree_inherited_cropped_and_turned)",
-          "id": "DOC_API_IT71"
+          "id": "DOC_API_IT71",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a reader with a long name still gets every PDF page stamped alike.",
@@ -1973,7 +2018,16 @@
             "A Published Normal meeting with a multi-page PDF; a Member with a very long name."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_name_long_enough_to_wrap_still_stamps_every_page_alike)",
-          "id": "DOC_API_IT72"
+          "id": "DOC_API_IT72",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a DOCX with no header gets one carrying the watermark.",
@@ -1991,7 +2045,16 @@
             "A Published Normal meeting with a DOCX that has no header."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_without_headers_gets_one_with_the_watermark)",
-          "id": "DOC_API_IT73"
+          "id": "DOC_API_IT73",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a DOCX keeps its own header text and gains the watermark in every section and header kind.",
@@ -2009,7 +2072,16 @@
             "A Published Normal meeting with a DOCX of two sections, with default, first-page (titlePg) and even-page headers."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_header_keeps_its_text_and_gains_the_watermark_in_every_section_and_kind; A_later_section_with_a_first_page_header_gets_the_watermark_through_the_first_section)",
-          "id": "DOC_API_IT74"
+          "id": "DOC_API_IT74",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a DOCX watermark is parallel diagonal rows across the whole page, even for a long Guest line.",
@@ -2028,7 +2100,16 @@
             "A Published Normal meeting with a DOCX; a verified Guest invitation with a long name."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_watermark_is_diagonal_rows_across_the_whole_page; A_guest_line_long_enough_for_word_to_skip_a_wide_shape_still_gets_shapes_word_draws)",
-          "id": "DOC_API_IT75"
+          "id": "DOC_API_IT75",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an XLSX download prints a watermark picture in the header of every worksheet.",
@@ -2046,7 +2127,16 @@
             "A Published Normal meeting with an XLSX of two worksheets with different paper sizes."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (Every_xlsx_worksheet_prints_a_header_picture_where_the_schema_wants_it; The_xlsx_header_picture_is_the_printed_area_and_one_png_per_size)",
-          "id": "DOC_API_IT76"
+          "id": "DOC_API_IT76",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an XLSX download shows the watermark as the background of every worksheet on screen.",
@@ -2064,7 +2154,16 @@
             "A Published Normal meeting with an XLSX."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (Every_xlsx_worksheet_shows_the_line_as_its_background_on_screen)",
-          "id": "DOC_API_IT77"
+          "id": "DOC_API_IT77",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a chartsheet, and a worksheet with header pictures of its own, get the line as text in their header.",
@@ -2082,7 +2181,16 @@
             "A Published Normal meeting with an XLSX holding a chartsheet and a worksheet that already has a header picture."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_chartsheet_is_stamped_and_the_header_goes_before_excels_alternate_content; A_worksheet_with_header_pictures_of_its_own_gets_the_line_in_its_header)",
-          "id": "DOC_API_IT78"
+          "id": "DOC_API_IT78",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an XLSX header keeps its left and right sections within Excel's 255-character limit.",
@@ -2100,7 +2208,16 @@
             "A Published Normal meeting with XLSX files whose header has left and right sections, one full of \"&\", one with very long sides."
           ],
           "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (An_xlsx_header_keeps_its_left_and_right_sections; A_header_full_of_ampersands_stays_within_excels_limit_and_never_splits_one; Sides_too_long_to_leave_room_for_the_line_give_way_to_it)",
-          "id": "DOC_API_IT79"
+          "id": "DOC_API_IT79",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a file that cannot be stamped is viewable but not downloadable (422 MSG487).",
@@ -2119,7 +2236,16 @@
             "A Published Normal meeting with a document stored as a damaged PDF (\"%PDF-1.7\" followed by text) or a password-protected PDF."
           ],
           "note": "UC-35b · BR-157 · MSG487 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_file_that_cannot_be_stamped_is_viewable_but_not_downloadable) · tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_damaged_pdf_or_an_unknown_type_is_not_stamped)",
-          "id": "DOC_API_IT80"
+          "id": "DOC_API_IT80",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a DOCX or XLSX whose XML part unpacks past 64 MB is not stamped (422 MSG487).",
@@ -2136,7 +2262,16 @@
             "A Published Normal meeting with a DOCX whose document.xml unpacks to more than 64 MB."
           ],
           "note": "UC-35b · BR-157 · MSG487 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_part_that_unpacks_past_the_limit_is_not_rewritten)",
-          "id": "DOC_API_IT81"
+          "id": "DOC_API_IT81",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a file store failing while the copy is read answers \"try again\" (503 MSG160), not MSG487.",
@@ -2154,7 +2289,16 @@
             "A Published Normal meeting with a PDF; QA lead can inject a file store failure."
           ],
           "note": "UC-35b · MSG160 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_store_that_fails_mid_read_is_not_taken_for_a_file_that_cannot_be_stamped)",
-          "id": "DOC_API_IT82"
+          "id": "DOC_API_IT82",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secret meeting's document that cannot be stamped is not shown at all (422 MSG488).",
@@ -2173,7 +2317,16 @@
             "A Published Secret meeting with a document stored as a damaged PDF."
           ],
           "note": "UC-35b · BR-081 · BR-157 · MSG488 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped)",
-          "id": "DOC_API_IT83"
+          "id": "DOC_API_IT83",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a document stored before encryption was switched on is still read as it is.",
@@ -2190,7 +2343,16 @@
             "A document uploaded before Encryption:Key was configured (an object with no encryption marker in the store)."
           ],
           "note": "UC-35b · ADR-0105 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (A_document_stored_before_encryption_is_read_as_it_is)",
-          "id": "DOC_API_IT84"
+          "id": "DOC_API_IT84",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },

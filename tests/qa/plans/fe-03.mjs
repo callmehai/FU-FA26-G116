@@ -1277,7 +1277,7 @@ export default {
     {
       id: 'AC25',
       role: 'admin',
-      title: 'Danh sách vai trò tải lỗi thì báo và "Thử lại" tải được (RBAC_FT28)',
+      title: 'Danh sách vai trò tải lỗi thì báo và "Thử lại" tải được (RBAC_FT31)',
       steps: ['Mở Vai trò khi GET /api/roles lần đầu treo rồi 500', 'Bấm "Thử lại" khi máy chủ đã trả bình thường'],
       expected: 'Câu lỗi tiếng Việt trong bảng, không mã thô, nút "Thử lại"; bấm Thử lại thì danh sách hiện',
       async run(qa) {
@@ -1527,7 +1527,7 @@ export default {
     {
       id: 'AC33',
       role: 'admin',
-      title: 'Sửa vai trò đã bị xoá nơi khác: hộp đóng, báo không còn, danh sách tải lại (RBAC_FT27)',
+      title: 'Sửa vai trò đã bị xoá nơi khác: hộp đóng, báo không còn, danh sách tải lại (RBAC_FT30)',
       steps: ['Mở hộp Sửa của vai trò [QA]', 'Xoá vai trò đó (API), đổi tên, bấm Lưu'],
       expected: 'Hộp đóng; toast "Vai trò này không còn tồn tại."; danh sách tải lại không còn vai trò',
       async run(qa) {

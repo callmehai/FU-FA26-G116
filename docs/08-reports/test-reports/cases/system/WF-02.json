@@ -283,7 +283,16 @@
           "preconditions": [
             "TC01 passed; Member A and Member C share their calendars with the Organizer."
           ],
-          "aiNote": "BF-02 · UC-81, UC-81b · MSG29 · 5.2: CAL_FT32, CAL_FT39"
+          "aiNote": "BF-02 · UC-81, UC-81b · MSG29 · 5.2: CAL_FT32, CAL_FT39 · Evidence: QA run R1-SYS-de906329 20261213-084943-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

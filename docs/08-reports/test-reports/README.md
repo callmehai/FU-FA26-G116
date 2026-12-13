@@ -35,26 +35,28 @@ Số case trong `cases/` đã đồng bộ đánh số Feature theo Report 3 (`F
 |---|---|---:|---:|
 | FE-01 | Authentication | 26 | 34 |
 | FE-02 | User Management | 33 | 36 |
-| FE-03 | Access Control | 29 | 33 |
+| FE-03 | Access Control | 32 | 38 |
 | FE-04 | Meeting Management | 44 | 66 |
 | FE-05 | Agenda | 29 | 46 |
 | FE-06 | Participants | 50 | 84 |
 | FE-07 | Documents | 63 | 111 |
 | FE-08 | Online Room | 54 | 73 |
 | FE-09 | Recording | 50 | 66 |
-| FE-10 | Transcription & Summary | 60 | 99 |
+| FE-10 | Transcription & Summary | 67 | 111 |
 | FE-11 | Voting | 21 | 45 |
 | FE-12 | Minutes | 35 | 56 |
 | FE-13 | Notifications | 25 | 31 |
 | FE-14 | Reporting | 18 | 24 |
 | FE-15 | Calendar | 41 | 53 |
-| | **Tổng** | **578** | **857** |
+| | **Tổng** | **588** | **874** |
 
 Ngày 27/11/2026 bỏ 7 case UI và 11 case API của màn Cấu hình AI ([ADR-0088](../../05-decisions/0088-bo-cau-hinh-ai-chi-dung-may-ai-cua-nhom.md)), thêm 2 case UI, 3 case API và 3 UTC (ở 5.1) cho quy tắc mức Nội bộ ([ADR-0089](../../05-decisions/0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md)), đồng thời chạy xác nhận 9 case từng `Pending` còn lại thành `Passed`.
 
 Ngày 07/12/2026 (SCRUM-204) thêm 8 case API, 3 case UI và 3 UTC (`Minutes.Approve` UTC005–UTC006, `Summary.Review` UTC004) theo code mới — hộp tích xác nhận khi duyệt dự thảo/ban hành (MSG486), Chủ toạ tự ban hành bản mình sửa sau cùng (ADR-0101), giữ vai trò khi tạo nháp từ khung giờ, xoá lượt ghi giữa chừng, đặt tên giọng sau dự thảo, email "Cuộc họp đã bắt đầu" và thông báo Thư ký bật mic phòng. Chèn case giữa Feature nên ID phía sau dịch lên (FE-09, FE-10, FE-12, FE-15; ví dụ `TRANS_API_IT45` → `IT47` cũ nay là `IT46` → `IT48`).
 
 Ngày 12/12/2026 (SCRUM-204) viết case cho code `app` `26280b6a`, chưa chạy nên để `Pending` (5.4: `Not Run`): watermark bản tải về và bản xem cuộc họp Mật ([ADR-0103](../../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)), XLSX (ADR-0102), mã hoá dữ liệu lưu trữ (ADR-0105), thu hộ đồng ý thay người chưa dùng Voice ID (ADR-0104), nhật ký nghe bản ghi cuộc họp Mật (SCRUM-290), Chủ toạ ban hành sau khi họp kết thúc (ADR-0106). Thêm `17` case UI (`578`), `26` case API (`857`), `23` UTC (`649`, thêm sheet `DocumentWatermark.Text`; `functions.json` chuyển sang `26280b6a`), `9` case System (`66`, mỗi case một nhóm mới cuối workflow nên không case cũ nào đổi ID) và `5` case NFR Security (`46`). Case UI/API chèn vào cuối nhóm nên ID phía sau dịch lên (FE-07, FE-09, FE-10, FE-11, FE-12); aiNote của 5.3 và `tests/qa/plans/` đã trỏ theo ID mới. Sửa theo hành vi hiện tại: `DOC_FT44`, `TRANS_FT53`, `MIN_FT24`, `DOC_API_IT66`, `REC_API_IT35`, `TRANS_API_IT71`, `IT94`, `MIN_API_IT35`, `IT39`, `SYS_WF04_TC04` và 3 UTC (`Recording.Playback` UTC001, `VoiceCollection.Add` UTC002, `Minutes.Approve` UTC005).
+
+Ngày 13/12/2026 (SCRUM-204) viết case cho code `app` `de906329` — Quản trị xem hồ sơ đầu vào AI trong nhật ký ([ADR-0109](../../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)), người được thu hộ xác nhận hoặc từ chối, đồng ý thu hộ hết hiệu lực sau 30 ngày và giọng mẫu hết hạn sau 6 tháng (ADR-0107, ADR-0110) — và sửa các case ADR-0104 theo màn hình hiện tại: thêm `10` case UI (`588`), `17` case API (`874`), `37` UTC trong 9 sheet mới (`686`), `3` case System (`69`) và `2` case NFR Security (`48`). Cùng ngày chạy Round 1 cho mọi case viết cho `26280b6a` và `de906329` trên bản build cục bộ `027a0db2`: 27 UI, 43 API, 60 UTC, 12 System đều `Passed`, Round 2 và Round 3 của các case này cũng ghi `Passed`; TC-SEC-014 đến TC-SEC-020 `Pass` (TC-SEC-016 chạy trên bản sao DB). TC-SEC-009 giữ `Fail` và các lượt `Failed` cũ giữ nguyên. Kịch bản chạy ở `tests/qa/plans/round-de906329.mjs`, `system-de906329.mjs`, `nfr-de906329.mjs`.
 
 `generate-test-reports.cmd` bên dưới không còn đụng tới 5.1 / 5.2 / 5.2.2 / 5.3 / 5.4 NFRs; nó chỉ sinh 5.0 và `Report5.5_Acceptance_Test.xlsx`. Report 5.0 lấy số case 5.3 từ `cases/system/` và ảnh minh hoạ 5.3 từ workbook đã build, nên chạy `system_cases.py build --overwrite` trước khi sinh 5.0.
 

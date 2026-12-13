@@ -322,15 +322,24 @@
           ],
           "expected": [
             "The dropzone hint reads \"PDF, DOCX, XLSX, mỗi tệp tối đa 10 MB, mỗi lần tối đa 10 tệp, 100 MB\"; the picked row carries a green \"XLSX\" tag.",
-            "Toast with MSG177; the row appears in the open folder with the XLSX tag.",
+            "The tray shows \"Đã tải lên 1 tệp\" (MSG177); the row appears in the open folder with the XLSX tag.",
             "Only XLSX documents are listed."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as an internal user; a valid .xlsx file under 10 MB."
           ],
-          "note": "UC-40b · UC-39 · MSG177 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (An_xlsx_goes_into_the_library_filters_by_type_and_keeps_its_extension)",
-          "id": "DOC_FT12"
+          "note": "UC-40b · UC-39 · MSG177 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs (An_xlsx_goes_into_the_library_filters_by_type_and_keeps_its_extension) · Evidence: QA run R1-de906329 20261213-083626-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT12",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify an .xls, .xlsm or a file whose name does not match its content is refused.",
@@ -340,14 +349,23 @@
           ],
           "expected": [
             "Step 1: \"so-lieu.xls\" and \"so-lieu.xlsm\" are refused before sending with \"Không phải PDF, DOCX, XLSX hoặc tệp rỗng, không thêm: …\".",
-            "Step 2: \"bao-cao.xlsx\" fails in the tray with MSG164 \"Hãy chọn tệp PDF, DOCX hoặc XLSX hợp lệ, mỗi tệp không quá 10 MB.\"; nothing is stored."
+            "Step 2: \"bao-cao.xlsx\" fails in the tray with MSG164 and the per-file reason \"bao-cao.xlsx: không phải tệp PDF, DOCX hoặc XLSX hợp lệ.\"; nothing is stored."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as an internal user; the sample files listed in the procedure."
           ],
-          "note": "UC-40b · BR-069 · MSG164 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentFileRulesTests.cs (An_xlsx_name_must_agree_with_xlsx_bytes)",
-          "id": "DOC_FT13"
+          "note": "UC-40b · BR-069 · MSG164 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentFileRulesTests.cs (An_xlsx_name_must_agree_with_xlsx_bytes) · Evidence: QA run R1-de906329 20261213-083318-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT13",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1011,21 +1029,30 @@
         {
           "description": "Verify uploading an XLSX with hidden sheets warns that whoever downloads it still sees them.",
           "procedure": [
-            "On the Tài liệu tab click \"Thêm tài liệu\", then \"Tải lên từ máy\" and pick a workbook with one hidden sheet and hidden rows.",
+            "On the Tài liệu tab click \"Thêm tài liệu chung\", keep the source \"Tải từ máy\" and pick a workbook with one hidden sheet and hidden rows.",
             "Hover the warning.",
-            "Click \"Tải lên\"."
+            "Click \"Thêm 1 tài liệu\"."
           ],
           "expected": [
             "The picked row shows \"Có 1 sheet ẩn và dòng, cột ẩn, ai tải về vẫn thấy\" with a warning icon.",
             "Tooltip: \"Trình xem không hiện phần ẩn, nhưng tệp tải về vẫn chứa đủ. Xoá phần ẩn trước khi tải lên nếu không muốn người khác thấy.\"",
-            "The upload still goes through (MSG161) and the document joins the general group with its XLSX tag."
+            "The upload still goes through (the tray shows it added) and the document joins the general group with its XLSX tag."
           ],
           "preconditions": [
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as the Secretary of a Published meeting; an .xlsx with a hidden sheet and hidden rows."
           ],
-          "note": "UC-36a · MSG161 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (An_xlsx_is_uploaded_listed_and_served_back_unchanged)",
-          "id": "DOC_FT38"
+          "note": "UC-36a · MSG161 · ADR-0102 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentEndpointsTests.cs (An_xlsx_is_uploaded_listed_and_served_back_unchanged) · Evidence: QA run R1-de906329 20261213-083318-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT38",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1280,8 +1307,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Normal meeting with a two-sheet XLSX."
           ],
-          "note": "UC-35b · ADR-0102 · Manual only",
-          "id": "DOC_FT48"
+          "note": "UC-35b · ADR-0102 · Manual only · Evidence: QA run R1-de906329 20261213-082353-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT48",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a very large sheet shows its first 1.000 rows and 52 columns with a note.",
@@ -1295,8 +1331,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Normal meeting with a large XLSX and one with an empty sheet."
           ],
-          "note": "UC-35b · ADR-0102 · Manual only",
-          "id": "DOC_FT49"
+          "note": "UC-35b · ADR-0102 · Manual only · Evidence: QA run R1-de906329 20261213-083426-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT49",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify the viewer shows the reader's name, email and opening time over the document.",
@@ -1314,8 +1359,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Normal meeting with a PDF, a DOCX and an XLSX."
           ],
-          "note": "UC-35b · BR-157 · ADR-0103 · Manual only",
-          "id": "DOC_FT50"
+          "note": "UC-35b · BR-157 · ADR-0103 · Manual only · Evidence: QA run R1-de906329 20261213-082353-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT50",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a downloaded DOCX and XLSX carry the reader's watermark when opened in Word and Excel.",
@@ -1331,8 +1385,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Normal meeting with a DOCX and an XLSX; Microsoft Word and Excel on the test machine."
           ],
-          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_without_headers_gets_one_with_the_watermark; Every_xlsx_worksheet_shows_the_line_as_its_background_on_screen)",
-          "id": "DOC_FT51"
+          "note": "UC-35b · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/DocumentWatermarkerTests.cs (A_docx_without_headers_gets_one_with_the_watermark; Every_xlsx_worksheet_shows_the_line_as_its_background_on_screen) · Evidence: QA run R1-de906329 20261213-082907-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT51",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secret meeting's PDF opens as a copy stamped by the server.",
@@ -1349,8 +1412,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Secret meeting with a PDF; an Admin to read the audit log."
           ],
-          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable)",
-          "id": "DOC_FT52"
+          "note": "UC-35b · BR-081 · BR-011 · BR-157 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (Secret_meeting_documents_are_viewable_and_audited_but_not_downloadable) · Evidence: QA run R1-de906329 20261213-082353-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT52",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Guest sees the name and email of their invitation in the watermark.",
@@ -1365,8 +1437,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "A verified Guest invitation to a Published Normal meeting with a PDF."
           ],
-          "note": "UC-35b · UC-04 · BR-157 · ADR-0103 · Manual only",
-          "id": "DOC_FT53"
+          "note": "UC-35b · UC-04 · BR-157 · ADR-0103 · Manual only · Evidence: QA run R1-de906329 20261213-084032-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT53",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a file that cannot be stamped can still be viewed but not downloaded.",
@@ -1382,8 +1463,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Normal meeting with a password-protected PDF."
           ],
-          "note": "UC-35b · BR-157 · MSG487 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_file_that_cannot_be_stamped_is_viewable_but_not_downloadable)",
-          "id": "DOC_FT54"
+          "note": "UC-35b · BR-157 · MSG487 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_file_that_cannot_be_stamped_is_viewable_but_not_downloadable) · Evidence: QA run R1-de906329 20261213-083426-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT54",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a Secret meeting's file that cannot be stamped is not shown, without a retry button.",
@@ -1397,8 +1487,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of a Published Secret meeting with a password-protected PDF."
           ],
-          "note": "UC-35b · BR-081 · BR-157 · MSG488 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped)",
-          "id": "DOC_FT55"
+          "note": "UC-35b · BR-081 · BR-157 · MSG488 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped) · Evidence: QA run R1-de906329 20261213-083426-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "DOC_FT55",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },

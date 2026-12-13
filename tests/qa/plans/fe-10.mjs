@@ -3352,7 +3352,7 @@ export default {
     {
       id: 'AC51',
       role: 'admin',
-      title: 'Người giữ quyền mở sổ thu hộ của một người: đếm "<n>/5", nút "Thu" khi đã đồng ý, vắng khi chưa (TRANS_FT53)',
+      title: 'Người giữ quyền mở sổ thu hộ của một người: đếm "<n>/5", nút "Thu" khi đã đồng ý, vắng khi chưa (TRANS_FT59)',
       steps: [
         'qa-fe10-a@ đã đồng ý (1.5), qa-fe10-b@ chưa; admin mở "/mgmt/admin/users", bấm "Quản lý giọng nói thu hộ" ở dòng từng người',
         'Đối chiếu API GET /api/users/{id}/voice-collection',
@@ -3391,7 +3391,7 @@ export default {
     {
       id: 'AC52',
       role: 'admin',
-      title: 'Người giữ quyền thu cho người đã đồng ý: đánh dấu hỏi ý, ghi, lưu; người đó nhận thông báo và thấy mẫu ở thẻ thu hộ (TRANS_FT54)',
+      title: 'Người giữ quyền thu cho người đã đồng ý: đánh dấu hỏi ý, ghi, lưu; người đó nhận thông báo và thấy mẫu ở thẻ thu hộ (TRANS_FT60)',
       steps: [
         'qa-fe10-a@ đã đồng ý; admin mở sổ thu hộ, bấm "Thu", đánh dấu "Đã hỏi, <name> đồng ý…", ghi micro giả 8 giây, dừng, nghe thử',
         'Lưu mẫu thật qua API (201 MSG473); đọc lại sổ (số lượng tăng, "Ngoài cuộc họp"); phía qa-fe10-a@: thông báo + thẻ "Người khác thu hộ"',
@@ -3448,7 +3448,7 @@ export default {
     {
       id: 'AC53',
       role: 'admin',
-      title: 'Mẫu thu hộ không đạt: quá ngắn 422 MSG309, hộp thoại ở lại cho "Ghi lại" (TRANS_FT55)',
+      title: 'Mẫu thu hộ không đạt: quá ngắn 422 MSG309, hộp thoại ở lại cho "Ghi lại" (TRANS_FT61)',
       steps: [
         'qa-fe10-a@ đã đồng ý; tải mẫu 1 giây qua API thu hộ → 422; trong hộp "Thu giọng mẫu" ghi micro giả rồi "Lưu giọng mẫu"',
       ],
@@ -3494,7 +3494,7 @@ export default {
     {
       id: 'AC54',
       role: 'admin',
-      title: 'Người giữ quyền nghe lại mẫu thu hộ: phát thành "Dừng", bấm nữa thôi, mỗi lượt nghe ghi nhật ký (TRANS_FT56)',
+      title: 'Người giữ quyền nghe lại mẫu thu hộ: phát thành "Dừng", bấm nữa thôi, mỗi lượt nghe ghi nhật ký (TRANS_FT62)',
       steps: [
         'Thu 1 mẫu cho qa-fe10-a@ (API); admin mở sổ, bấm "Nghe lại mẫu 1 của <name>" rồi bấm lại',
         'Đối chiếu nhật ký kiểm toán (action voice.sample_played, người nghe là admin)',
@@ -3531,7 +3531,7 @@ export default {
     {
       id: 'AC55',
       role: 'admin',
-      title: 'Người giữ quyền xoá mẫu thu hộ: "Giữ lại" không đổi, "Xoá" thì mất, vẫn thu tiếp được (TRANS_FT57)',
+      title: 'Người giữ quyền xoá mẫu thu hộ: "Giữ lại" không đổi, "Xoá" thì mất, vẫn thu tiếp được (TRANS_FT63)',
       steps: [
         'Thu 1 mẫu cho qa-fe10-a@ (API); admin mở sổ, bấm thùng rác "Xoá mẫu 1 của <name>" → "Giữ lại"',
         'Bấm rác lại → "Xoá"; đọc lại sổ và số lượng',
@@ -3571,7 +3571,7 @@ export default {
     {
       id: 'AC56',
       role: 'admin',
-      title: 'Tài khoản thiếu "Thu giọng mẫu hộ" mà vẫn quản trị người dùng: dòng người dùng không nút "Giọng nói", gọi thẳng 403 (TRANS_FT58)',
+      title: 'Tài khoản thiếu "Thu giọng mẫu hộ" mà vẫn quản trị người dùng: dòng người dùng không nút "Giọng nói", gọi thẳng 403 (TRANS_FT64)',
       steps: [
         'QA lead gỡ "Thu giọng mẫu hộ" khỏi vai Quản trị viên (API ma trận), khôi phục cuối bài; admin mở "/mgmt/admin/users"',
         'Gọi thẳng GET /api/users/{id}/voice-collection (403); trả quyền, đọc lại sổ thu hộ',

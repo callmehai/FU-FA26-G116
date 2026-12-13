@@ -128,7 +128,7 @@
       "cases": [
         {
           "id": "SYS_WF06_TC05",
-          "description": "The Administrator reads the Voice ID notice to a person who never used Voice ID, agrees for them with the take and records a sample; the person is told and can withdraw.",
+          "description": "The Administrator reads the Voice ID notice to a person who never used Voice ID, agrees for them, provisionally, with the take and records a sample; the person is told and asked to confirm.",
           "procedure": [
             "As the Administrator open \"Quản lý giọng nói thu hộ của <name>\" for a person who never signed in.",
             "Click \"Thu\", read the notice to them, record them reading the passage, tick \"Đã đọc điều khoản, <name> đồng ý dùng Voice ID và cho thu giọng mẫu lần này\" and click \"Lưu giọng mẫu\".",
@@ -136,13 +136,90 @@
           ],
           "expected": [
             "\"Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác nhận họ đồng ý.\" with the button \"Thu\".",
-            "\"Lưu giọng mẫu\" stays off until the box is ticked; then \"Đã lưu giọng mẫu thu hộ.\"; the log shows \"Đồng ý Voice ID\" made on their behalf by the Administrator.",
-            "The notification says the collector also confirmed their agreement and how to withdraw; Voice ID is on with the sample under \"Người khác thu hộ\"."
+            "\"Lưu giọng mẫu\" stays off until the box is ticked; then \"Đã lưu giọng mẫu thu hộ.\"; the log shows \"Đồng ý Voice ID\" made on their behalf by the Administrator; the page reads \"Chờ người này tự xác nhận đồng ý; giọng mẫu đã được dùng, quá hạn chưa xác nhận thì bị xoá.\"",
+            "The notification says the collector agreed for them, asks them to confirm or refuse on \"Giọng nói của tôi\" before a date 30 days on and that the sample is used straight away; Voice ID is on, waiting for their confirmation, with the sample under \"Người khác thu hộ\"."
           ],
           "preconditions": [
             "TC04 passed; an active person who never signed in; the speech worker is running."
           ],
-          "aiNote": "BF-04 · UC-57, UC-56b · MSG473 · ADR-0104 · 5.2: TRANS_FT59"
+          "aiNote": "BF-04 · UC-57, UC-56b · MSG473 · ADR-0104, ADR-0107, ADR-0110 · 5.2: TRANS_FT65 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Confirm or Refuse an On-behalf Consent",
+      "cases": [
+        {
+          "id": "SYS_WF06_TC06",
+          "description": "The person recorded on their behalf in TC05 signs in, is asked to confirm, and confirms; a second person recorded the same way refuses and every sample of theirs is deleted.",
+          "procedure": [
+            "As the person of TC05 sign in.",
+            "Click \"Xác nhận đồng ý\"; open \"/mgmt/my-voice\".",
+            "As the Administrator record a second person who never used Voice ID as in TC05; sign in as that person and click \"Từ chối và xoá\".",
+            "As the Administrator open \"Nhật ký hệ thống\" and \"Quản lý giọng nói thu hộ\" of the second person."
+          ],
+          "expected": [
+            "On the first page after signing in, the dialog \"Xác nhận Voice ID\" names the Administrator, the number of samples, the deadline 30 days on and the notice.",
+            "Toast \"Đã xác nhận đồng ý Voice ID. Giọng mẫu của bạn được dùng để nhận ra bạn.\"; Voice ID is on with no waiting banner and the sample kept.",
+            "Toast \"Đã từ chối Voice ID và xoá toàn bộ giọng mẫu người khác thu hộ bạn.\"; Voice ID is off with no sample.",
+            "The log shows the confirmation (naming the collector) and the refusal; the collector can no longer record the second person (\"Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi.\")."
+          ],
+          "preconditions": [
+            "TC05 passed; a second active person who never signed in."
+          ],
+          "aiNote": "BF-04 · UC-56b, UC-57 · MSG489, MSG490 · ADR-0107 · 5.2: TRANS_FT53, TRANS_FT54, TRANS_FT55 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Unconfirmed Consent Lapses and Samples Expire",
+      "cases": [
+        {
+          "id": "SYS_WF06_TC07",
+          "description": "An on-behalf consent left unanswered is used to name the person straight away, then lapses with its samples; a sample past its retention period is deleted after a warning.",
+          "procedure": [
+            "On a test build with VoiceId:ProxyConfirmationDays = 1, VoiceId:SampleRetentionMonths and VoiceId:ExpiryWarningDays set so a sample recorded today expires within the run, and VoiceId:RetentionIntervalMinutes = 1, record a person on their behalf as in TC05 and do not answer.",
+            "Transcribe a recording in which that person speaks.",
+            "Wait past the confirmation period for the retention job, then read the transcript and the person's notifications.",
+            "For a person who confirmed, wait for the warning and then the expiry; read their notifications and \"/mgmt/my-voice\"."
+          ],
+          "expected": [
+            "The sample is saved and the consent waits.",
+            "The person's lines carry their name at once (ADR-0110).",
+            "The samples are deleted and the machine-filled name goes with them; the notification \"Giọng mẫu thu hộ đã bị xoá\" opens \"/mgmt/my-voice\"; the log shows the end with reason \"unconfirmed\".",
+            "One notification \"Giọng mẫu Voice ID sắp hết hạn\", then \"Giọng mẫu Voice ID đã hết hạn\"; the sample is gone, Voice ID stays on and the page asks for a new sample."
+          ],
+          "preconditions": [
+            "TC05 passed; the speech worker is running; a build whose VoiceId options can be set for the run."
+          ],
+          "aiNote": "BF-04 · UC-56b · BR-124 · ADR-0107, ADR-0110 · 5.2: TRANS_FT58; 5.2.2: TRANS_API_IT64, TRANS_API_IT65 · Evidence: QA run R1-SYS-de906329 20261213-085118-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

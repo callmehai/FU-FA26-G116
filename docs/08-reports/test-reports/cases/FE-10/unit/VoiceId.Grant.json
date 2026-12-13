@@ -9,17 +9,17 @@
       "method": "VoiceIdService.GrantAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-      "line": 35,
+      "line": 37,
       "cases": [
         {
           "id": "UTC001",
           "preconditions": [
             "User has no active consent."
           ],
-          "inputs": "actorId: a user without consent; noticeVersion: \"1.5\".",
+          "inputs": "actorId: a user without consent; noticeVersion: the current notice \"1.7\".",
           "return": "Success with the voice profile showing the new consent (MSG305 \"Đã bật nhận diện giọng nói cho tài khoản của bạn.\").",
           "exception": "N/A",
-          "log": "Saved: consent row with notice 1.5 and its purpose; audit row records the grant.",
+          "log": "Saved: consent row with the current notice 1.7 and its purpose; audit row records the grant.",
           "type": "Normal",
           "note": "UC-56b · BR-116 · BR-116, BR-124 · MSG305",
           "round1": "Passed",
@@ -37,8 +37,8 @@
           "preconditions": [
             "User consented to notice \"1.2\" and keeps voice samples."
           ],
-          "inputs": "actorId: a user consented to \"1.2\"; noticeVersion: \"1.5\".",
-          "return": "Success (MSG305); the consent is renewed in place to 1.5 and the samples stay.",
+          "inputs": "actorId: a user consented to \"1.2\"; noticeVersion: the current notice \"1.7\".",
+          "return": "Success (MSG305); the consent is renewed in place to the current notice 1.7 and the samples stay.",
           "exception": "N/A",
           "log": "Saved: consent notice renewed; audit row records the renewal with the old and new versions.",
           "type": "Normal",
@@ -56,7 +56,7 @@
         {
           "id": "UTC003",
           "preconditions": [
-            "Current notice is \"1.5\"."
+            "Current notice is \"1.7\"."
           ],
           "inputs": "actorId: a user; noticeVersion: \"1.2\".",
           "return": "Failure Invalid (MSG313); errors[noticeVersion] = [\"Nội dung thông báo đã thay đổi. Hãy tải lại trang và đọc lại trước khi đồng ý.\"]; nothing is stored.",
@@ -93,6 +93,27 @@
           "tester2": "Nguyễn Trường Huy",
           "round3": "Passed",
           "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "The person has an on-behalf consent recorded by collector Nguyễn Thu (GrantedById set, not confirmed, not withdrawn) 10 days ago, with 2 proxy samples."
+          ],
+          "inputs": "actorId: the person; noticeVersion: \"1.7\".",
+          "return": "Success with the profile (MSG305); the waiting on-behalf consent is confirmed instead of a second consent being made.",
+          "exception": "N/A",
+          "log": "Audit row \"voice.consent_confirmed\" naming the collector.",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107 · MSG305",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
           "tester3": "Nguyễn Trường Huy"
         }
       ]

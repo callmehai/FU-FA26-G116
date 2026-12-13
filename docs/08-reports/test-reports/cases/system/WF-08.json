@@ -141,7 +141,16 @@
           "preconditions": [
             "TC02 passed; a two-sheet .xlsx under 10 MB."
           ],
-          "aiNote": "BF-05 · UC-40b, UC-36a, UC-35b · ADR-0102 · 5.2: DOC_FT12, DOC_FT48"
+          "aiNote": "BF-05 · UC-40b, UC-36a, UC-35b · ADR-0102 · 5.2: DOC_FT12, DOC_FT48 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -164,7 +173,16 @@
           "preconditions": [
             "TC05 passed; Microsoft Word and Excel on the test machine; a verified guest invitation allowing downloads."
           ],
-          "aiNote": "BF-05 · UC-35b · BR-157 · ADR-0103 · SCRUM-286 · 5.2: DOC_FT44, DOC_FT51, DOC_FT53"
+          "aiNote": "BF-05 · UC-35b · BR-157 · ADR-0103 · SCRUM-286 · 5.2: DOC_FT44, DOC_FT51, DOC_FT53 · Evidence: QA run R1-SYS-de906329 20261213-084943-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -187,7 +205,16 @@
           "preconditions": [
             "TC06 passed; a published Nội bộ meeting with the same roster, the PDF and a verified guest."
           ],
-          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · MSG485 · ADR-0089, ADR-0103 · 5.2: DOC_FT46, RBAC_FT26"
+          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · MSG485 · ADR-0089, ADR-0103 · 5.2: DOC_FT46, RBAC_FT26 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -208,7 +235,16 @@
           "preconditions": [
             "TC04 passed."
           ],
-          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · ADR-0103 · 5.2: DOC_FT45, DOC_FT52"
+          "aiNote": "BF-05 · UC-35b · BR-011, BR-081 · ADR-0103 · 5.2: DOC_FT45, DOC_FT52 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

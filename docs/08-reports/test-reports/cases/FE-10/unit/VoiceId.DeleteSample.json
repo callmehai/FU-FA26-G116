@@ -9,7 +9,7 @@
       "method": "VoiceIdService.DeleteSampleAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-      "line": 181,
+      "line": 282,
       "cases": [
         {
           "id": "UTC001",

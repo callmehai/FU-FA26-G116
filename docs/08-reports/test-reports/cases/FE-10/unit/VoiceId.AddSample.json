@@ -9,7 +9,7 @@
       "method": "VoiceIdService.AddSampleAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-      "line": 106,
+      "line": 204,
       "cases": [
         {
           "id": "UTC001",
@@ -94,6 +94,27 @@
           "tester2": "Nguyễn Trường Huy",
           "round3": "Passed",
           "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "The person has an on-behalf consent recorded by collector Nguyễn Thu (GrantedById set, not confirmed, not withdrawn) 10 days ago, with 2 proxy samples."
+          ],
+          "inputs": "actorId: the person; a clear 20-second recording.",
+          "return": "Failure NoConsent (409 MSG308 \"Cần đồng ý nhận diện giọng nói trước khi ghi giọng mẫu.\"): the person records nothing of their own before confirming.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107 · MSG308",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
           "tester3": "Nguyễn Trường Huy"
         }
       ]

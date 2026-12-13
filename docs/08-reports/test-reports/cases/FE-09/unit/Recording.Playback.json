@@ -107,7 +107,16 @@
           "exception": "N/A",
           "log": "Audit row \"recording.played\" for the recording (actor = the Member; details carry meetingId, fileName and sensitivity \"Secret\"), recorded before the link is signed.",
           "type": "Normal",
-          "note": "UC-51b · BR-010 · BR-011"
+          "note": "UC-51b · BR-010 · BR-011",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC006",
@@ -120,7 +129,16 @@
           "exception": "N/A",
           "log": "No second \"recording.played\" row: one row per listener while a link lasts.",
           "type": "Boundary",
-          "note": "UC-51b · BR-010"
+          "note": "UC-51b · BR-010",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC007",
@@ -133,7 +151,16 @@
           "exception": "PersistenceException caught; logged.",
           "log": "Error log 'Failed to sign playback'.",
           "type": "Abnormal",
-          "note": "UC-51b · BR-011 · MSG297"
+          "note": "UC-51b · BR-011 · MSG297",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

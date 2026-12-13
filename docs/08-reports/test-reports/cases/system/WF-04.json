@@ -294,7 +294,48 @@
           "preconditions": [
             "TC01 passed; an ended Mật meeting with a stored recording and the same roster."
           ],
-          "aiNote": "BF-04 · UC-51b · BR-010 · SCRUM-290 · 5.2: REC_FT10"
+          "aiNote": "BF-04 · UC-51b · BR-010 · SCRUM-290 · 5.2: REC_FT10 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "AI Input in the Audit Log",
+      "cases": [
+        {
+          "id": "SYS_WF04_TC11",
+          "description": "After the AI draft of the meeting is generated, the Administrator reads in the audit log what the AI was given; the officers cannot.",
+          "procedure": [
+            "As the Administrator open \"Nhật ký hệ thống\" and the newest \"Tạo dự thảo AI\" row of the WF-04 meeting.",
+            "Click \"Hồ sơ đầu vào AI\" and expand the last call.",
+            "As the Secretary of the meeting, call GET /api/audit-log/<id>/ai-input with their token."
+          ],
+          "expected": [
+            "The row names the Secretary who asked for the draft.",
+            "The sheet shows the meeting, agenda, transcript lines, documents and votes it was given, and each call with its prompt and answer; the last step is \"Viết mục I và III\".",
+            "HTTP 403: the log is the administrators'."
+          ],
+          "preconditions": [
+            "The WF-04 AI draft was generated and is Ready; the meeting is Thường."
+          ],
+          "aiNote": "BF-04 · UC-12, UC-58 · BR-012 · ADR-0109 · 5.2: RBAC_FT27; 5.2.2: RBAC_API_IT34, RBAC_API_IT35 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

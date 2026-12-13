@@ -527,7 +527,16 @@
             "An InPerson meeting in InProgress with a Chair, a Secretary and a Member on its participant list; the Secretary has opened a take (partSize 320000); access to the server disk for the operator check."
           ],
           "note": "UC-52a · ADR-0105 · SCRUM-291 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (A_recording_is_read_and_written_anywhere_like_the_plain_file; A_recording_stored_before_encryption_is_read_and_appended_to_as_it_is)",
-          "id": "REC_API_IT19"
+          "id": "REC_API_IT19",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1047,7 +1056,16 @@
             "A Secret and a Normal meeting, each Ended with a stored recording; the same roles on both."
           ],
           "note": "UC-51b · BR-010 · SCRUM-290 · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Each_listener_of_a_secret_meetings_recording_is_logged_once_per_link_lifetime)",
-          "id": "REC_API_IT37"
+          "id": "REC_API_IT37",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1126,7 +1144,16 @@
             "An InPerson meeting in Ended with a recording uploaded after Encryption:Key was configured; access to the server disk."
           ],
           "note": "UC-51b · ADR-0105 · SCRUM-291 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (Recordings_are_encrypted_on_disk_and_play_back_through_the_store)",
-          "id": "REC_API_IT40"
+          "id": "REC_API_IT40",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify seeking in an encrypted recording returns the same bytes from any position.",
@@ -1142,7 +1169,16 @@
             "An Ended meeting with an encrypted recording of more than 200 KB."
           ],
           "note": "UC-51b · ADR-0105 · Automated: tests/TrustCabinet.Web.Tests/Encryption/FileEncryptionTests.cs (The_encrypting_stream_gives_the_same_bytes_when_read_again_from_anywhere)",
-          "id": "REC_API_IT41"
+          "id": "REC_API_IT41",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },

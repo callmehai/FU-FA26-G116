@@ -1,0 +1,80 @@
+{
+  "feature": "FE-10",
+  "module": "TRANS",
+  "sheet": "VoiceIdRetention.EndUnconfirmed",
+  "description": "Voice ID retention: an on-behalf consent unconfirmed after the period lapses.",
+  "precondition": "On-behalf consents of various ages.",
+  "methods": [
+    {
+      "method": "VoiceIdRetentionService.EndUnconfirmedAsync",
+      "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdRetentionService.cs",
+      "line": 65,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "An on-behalf consent recorded 30 days and 1 minute ago, unconfirmed, with 2 samples; ProxyConfirmationDays 30."
+          ],
+          "inputs": "Run of the retention job.",
+          "return": "Returns 1; the consent is withdrawn and its samples and suggestions deleted.",
+          "exception": "N/A",
+          "log": "Audit row with reason \"unconfirmed\" (no actor); notification \"Giọng mẫu thu hộ đã bị xoá\" telling the person they did not confirm within 30 days.",
+          "type": "Normal",
+          "note": "UC-56b · BR-124 · ADR-0107, ADR-0110",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "An on-behalf consent recorded 40 days ago that the person confirmed on day 5."
+          ],
+          "inputs": "Run of the retention job.",
+          "return": "Returns 0; a confirmed on-behalf consent never lapses.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "An on-behalf consent recorded 29 days ago, unconfirmed."
+          ],
+          "inputs": "Run of the retention job.",
+          "return": "Returns 0; the consent and samples stay until the period is over.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-56b · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Application"
+    }
+  ]
+}

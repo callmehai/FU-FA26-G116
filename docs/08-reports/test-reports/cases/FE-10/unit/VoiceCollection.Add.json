@@ -9,7 +9,7 @@
       "method": "VoiceCollectionService.AddForPersonAsync",
       "layer": "Application",
       "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-      "line": 79,
+      "line": 88,
       "cases": [
         {
           "id": "UTC001",
@@ -105,11 +105,20 @@
             "The person never had a Voice ID consent (never signed in); audio holds 20 seconds of one clear voice."
           ],
           "inputs": "actorId: the collector; userId: the person; audio: a clear voice recording; contentType: audio/mpeg; personAgreed: true.",
-          "return": "Success with the collected sample (MSG473 \"Đã lưu giọng mẫu thu hộ.\"); a consent to the current notice is created for the person with this take, and the sample belongs to it.",
+          "return": "Success with the collected sample (MSG473 \"Đã lưu giọng mẫu thu hộ.\"); a provisional consent to the current notice is created for the person (GrantedById = the collector, not confirmed); the sample is used for matching straight away.",
           "exception": "N/A",
-          "log": "Saved: consent and encrypted sample; audit row \"voice.consent_granted\" with onBehalf = true and actor = the collector; audit row \"voice.sample_added\" with consentedFor = true; notification to the person that also says the collector confirmed their agreement to the Voice ID notice.",
+          "log": "Saved: consent and encrypted sample; audit row \"voice.consent_granted\" with onBehalf = true and actor = the collector; audit row \"voice.sample_added\" with consentedFor = true; notification to the person saying the collector agreed for them, to confirm or refuse on \"Giọng nói của tôi\" before <dd/MM/yyyy> (30 days), that the sample is used straight away and that every sample is deleted if they refuse or let the date pass.",
           "type": "Normal",
-          "note": "UC-57b · BR-118, BR-119 · BR-011 · MSG473 · ADR-0104"
+          "note": "UC-57b · BR-118, BR-119 · BR-011 · MSG473 · ADR-0104, ADR-0107, ADR-0110",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC006",
@@ -122,7 +131,16 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-57b · BR-118, BR-119 · MSG483 · ADR-0104"
+          "note": "UC-57b · BR-118, BR-119 · MSG483 · ADR-0104",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC007",
@@ -135,7 +153,16 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-57b · BR-118, BR-119 · MSG475 · ADR-0104"
+          "note": "UC-57b · BR-118, BR-119 · MSG475 · ADR-0104",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

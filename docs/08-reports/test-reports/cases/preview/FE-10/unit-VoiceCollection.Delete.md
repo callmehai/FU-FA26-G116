@@ -6,7 +6,7 @@ Precondition: Active person with Voice ID consent; collector holds the Thu giọ
 
 ## VoiceCollectionService.DeletePersonSampleAsync
 
-Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs:204`
+Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs:217`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

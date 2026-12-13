@@ -269,8 +269,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of an Ended Secret meeting with a recording; the same Member on an Ended Normal meeting with a recording; the Chair in a second browser; an Admin."
           ],
-          "note": "UC-51b · BR-010 · SCRUM-290 · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Each_listener_of_a_secret_meetings_recording_is_logged_once_per_link_lifetime)",
-          "id": "REC_FT10"
+          "note": "UC-51b · BR-010 · SCRUM-290 · Automated: tests/TrustCabinet.Web.Tests/Recordings/RecordingEndpointTests.cs (Each_listener_of_a_secret_meetings_recording_is_logged_once_per_link_lifetime) · Evidence: QA run R1-de906329 20261213-082213-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "REC_FT10",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },

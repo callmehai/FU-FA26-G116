@@ -453,8 +453,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as a Member of an Ended Internal meeting with issued minutes; an Admin."
           ],
-          "note": "UC-69 · BR-010 · BR-011 · Manual only",
-          "id": "MIN_FT16"
+          "note": "UC-69 · BR-010 · BR-011 · Manual only · Evidence: QA run R1-de906329 20261213-082213-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "MIN_FT16",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -759,8 +768,17 @@
             "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
             "Signed in as the Chair of an Ended meeting whose minutes are waiting for approval."
           ],
-          "note": "UC-73 · UC-74 · MSG427 · ADR-0106 · Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (The_chair_issues_a_revision_they_returned_without_it_being_sent_again)",
-          "id": "MIN_FT27"
+          "note": "UC-73 · UC-74 · MSG427 · ADR-0106 · Automated: tests/TrustCabinet.Web.Tests/Summaries/MinutesApprovalEndpointTests.cs (The_chair_issues_a_revision_they_returned_without_it_being_sent_again) · Evidence: QA run R1-de906329 20261213-081850-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "MIN_FT27",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },

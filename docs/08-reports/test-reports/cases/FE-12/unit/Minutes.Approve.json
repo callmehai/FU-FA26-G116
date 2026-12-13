@@ -156,7 +156,16 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-73 · BR-135, BR-136 · MSG426 · ADR-0106"
+          "note": "UC-73 · BR-135, BR-136 · MSG426 · ADR-0106",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC008",
@@ -170,7 +179,16 @@
           "exception": "N/A",
           "log": "Saved: status, approver and issue times; audit row \"minutes.issued\" with confirmed = true; notification \"Biên bản đã ban hành\" to every reader except the Chair.",
           "type": "Normal",
-          "note": "UC-73 · UC-74 · BR-137, BR-138 · MSG427 · ADR-0106"
+          "note": "UC-73 · UC-74 · BR-137, BR-138 · MSG427 · ADR-0106",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC009",
@@ -183,7 +201,16 @@
           "exception": "N/A",
           "log": "N/A",
           "type": "Abnormal",
-          "note": "UC-73 · MSG429"
+          "note": "UC-73 · MSG429",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

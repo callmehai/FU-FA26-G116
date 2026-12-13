@@ -6,7 +6,7 @@ Precondition: User with consent; speech worker replaced.
 
 ## VoiceIdService.AddSampleAsync
 
-Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:106`
+Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:204`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|
@@ -14,3 +14,4 @@ Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.c
 | UTC002 | User never consented. | actorId: a user without consent; audio: a clear voice recording; contentType: audio/mpeg. | Return: Failure NoConsent (MSG308 "Cần đồng ý nhận diện giọng nói trước khi ghi giọng mẫu."); the audio never goes to the worker.<br>Exception: N/A<br>Log Message: N/A | Abnormal | UC-56c · BR-116 · MSG308 |
 | UTC003 | User consented and already keeps 5 own samples. | actorId: a user with 5 own samples; audio: a clear voice recording; contentType: audio/mpeg. | Return: Failure LimitReached (MSG310 "Đã đủ 5 giọng mẫu. Xoá bớt rồi ghi lại."); nothing is kept.<br>Exception: N/A<br>Log Message: N/A | Abnormal | UC-56c · BR-118, BR-119 · MSG310 |
 | UTC004 | User consented and keeps 4 own samples. | actorId: a user with 4 own samples; audio: a clear voice recording; contentType: audio/mpeg. | Return: Success (MSG307); the 5th sample is stored, a 6th would be refused.<br>Exception: N/A<br>Log Message: Saved: encrypted sample; audit row records the new sample. | Boundary | UC-56c · BR-118, BR-119 · MSG307 |
+| UTC005 | The person has an on-behalf consent recorded by collector Nguyễn Thu (GrantedById set, not confirmed, not withdrawn) 10 days ago, with 2 proxy samples. | actorId: the person; a clear 20-second recording. | Return: Failure NoConsent (409 MSG308 "Cần đồng ý nhận diện giọng nói trước khi ghi giọng mẫu."): the person records nothing of their own before confirming.<br>Exception: N/A<br>Log Message: N/A | Abnormal | UC-56b · BR-116, BR-124 · ADR-0107 · MSG308 |

@@ -720,6 +720,88 @@
           "round2": "Passed",
           "date2": "2026-12-11",
           "tester2": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify the Administrator opens \"Hồ sơ đầu vào AI\" from a \"Tạo dự thảo AI\" entry.",
+          "procedure": [
+            "As the Secretary generate an AI draft for an ended Normal meeting and wait until it is ready.",
+            "Sign in as the Administrator, open \"Nhật ký hệ thống\" and open the newest \"Tạo dự thảo AI\" row.",
+            "Click the sparkles icon \"Hồ sơ đầu vào AI\" in the sheet header.",
+            "Expand one call in \"Lời nhắc gửi AI\"."
+          ],
+          "expected": [
+            "Step 2: the entry names the Secretary; its header shows the icon with tooltip \"Hồ sơ đầu vào AI\".",
+            "Step 3: a sheet \"Hồ sơ đầu vào AI\" with \"Dự thảo lúc <HH:mm dd/MM/yyyy> · <model> · <n> lần gọi, <duration>\"; \"Hồ sơ đã dùng\" lists Cuộc họp, Chương trình, Lời thoại, Tài liệu and Biểu quyết.",
+            "Step 4: the call shows \"Lời nhắc hệ thống\", \"Gửi cho AI\" and \"AI trả lời\" word for word."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "The AI server configured; Administrator and Secretary accounts."
+          ],
+          "note": "UC-12 · UC-58 · BR-012 · ADR-0109 · Automated: tests/TrustCabinet.Web.Tests/Summaries/SummaryEndpointTests.cs (The_request_is_logged_and_the_administrator_reads_what_the_ai_was_given_from_that_entry) · Evidence: QA run R1-de906329 20261213-081850-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "RBAC_FT27",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify the AI input sheet explains why an entry has nothing to show, and other entries offer no icon.",
+          "procedure": [
+            "As the Administrator open a \"Tạo dự thảo AI\" row whose draft was later generated again, and click \"Hồ sơ đầu vào AI\".",
+            "Open the row of a request still being written.",
+            "Open a \"Tạo dự thảo AI\" row of a Mật meeting, and a row of another action (\"Duyệt dự thảo AI\")."
+          ],
+          "expected": [
+            "Step 1: \"Dự thảo của lần tạo này đã được thay bằng một lần tạo sau. Mở dòng “Tạo dự thảo AI” mới hơn để xem.\"",
+            "Step 2: \"AI đang viết dự thảo của lần tạo này. Mở lại khi viết xong.\"",
+            "Step 3: neither sheet header shows the \"Hồ sơ đầu vào AI\" icon."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "Requests in those states; a Mật meeting with a draft."
+          ],
+          "note": "UC-12 · BR-081 · ADR-0109 · Automated: tests/TrustCabinet.Web.Tests/Summaries/SummaryEndpointTests.cs (A_later_request_replaces_the_input_and_a_secret_meeting_shows_none) · Evidence: QA run R1-de906329 20261213-082213-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "RBAC_FT28",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "description": "Verify the AI input sheet reads on a phone.",
+          "procedure": [
+            "On a 390px phone, open a ready \"Hồ sơ đầu vào AI\" as in the first case.",
+            "Expand and collapse a call; scroll a long prompt."
+          ],
+          "expected": [
+            "The sheet fits the width with no sideways scroll of the page; the facts table and the calls stay readable; long prompts wrap or scroll inside their block; the close button stays reachable."
+          ],
+          "preconditions": [
+            "Frontend and backend running on the test build; browser Chrome (latest), fresh profile or Incognito.",
+            "A ready AI input; a phone or a 390px touch viewport."
+          ],
+          "note": "UC-12 · ADR-0109 · ADR-0070 · Evidence: QA run R1-de906329 20261213-082213-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "id": "RBAC_FT29",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -730,7 +812,7 @@
       ],
       "cases": [
         {
-          "id": "RBAC_FT27",
+          "id": "RBAC_FT30",
           "description": "Verify a user without AdminUsers sees no \"Quản trị\" menu.",
           "procedure": [
             "Sign in as a Secretary and open the sidebar."
@@ -754,7 +836,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "RBAC_FT28",
+          "id": "RBAC_FT31",
           "description": "Verify admin URLs render the same not-found page for a user without AdminUsers.",
           "procedure": [
             "Sign in as a Secretary.",
@@ -779,7 +861,7 @@
           "tester2": "Nguyễn Trường Huy"
         },
         {
-          "id": "RBAC_FT29",
+          "id": "RBAC_FT32",
           "description": "Verify the API refuses an admin call even if the screen is reached by tampering.",
           "procedure": [
             "Sign in as a Secretary and, in the browser console, call GET /api/roles with the session's access token."
