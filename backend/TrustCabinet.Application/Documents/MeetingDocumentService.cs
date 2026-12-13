@@ -58,9 +58,9 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
                 if (found is null) return ((Meeting?)null, (AttachedDocumentFile?)null, (DocumentReaderIdentity?)null);
                 var attached = await documents.FindAttachedFileAsync(meetingId, meetingDocumentId,
                     SeesDrafts(found, reader), token);
-                // A download is stamped with who took it, and so is a Secret meeting's view: viewing is all its reader
-                // gets, so the bytes the viewer receives must not be the clean original (ADR-0103, review 03–10/12/2026).
-                var who = Stamped(found, download) && attached is not null
+                // A download is stamped with who took it (ADR-0103). A view, a Secret meeting's included, is the stored
+                // bytes: the viewer lays the reader's name over them (ADR-0111).
+                var who = download && attached is not null
                     ? await documents.FindReaderIdentityAsync(reader.UserId, reader.Guest?.InvitationId, token)
                     : null;
                 return (found, attached, who);
@@ -93,11 +93,11 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
             return new(ex is FileNotFoundException ? DocumentReadFailure.FileMissing : DocumentReadFailure.ReadFailed);
         }
 
-        // ADR-0103: a download, and a Secret meeting's view, is a copy stamped with who took it and when; the stored
-        // original is never written. A copy that cannot be stamped is not handed over unstamped.
+        // ADR-0103: a download is a copy stamped with who took it and when; the stored original is never written. A copy
+        // that cannot be stamped is not handed over unstamped.
         string? watermark = null;
         var byteSize = file.ByteSize;
-        if (Stamped(meeting, download))
+        if (download)
         {
             if (identity is null)
             {
@@ -134,6 +134,7 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
 
         // A Secret meeting's views and an Internal meeting's downloads are audited (BR-010, ADR-0089); only a view of a
         // Secret meeting reaches here, and only an internal user downloads from an Internal one (both refused above).
+        // A Secret view carries no stamped line (ADR-0111): its watermark is the one the viewer draws.
         var auditAction = meeting.Sensitivity switch
         {
             Sensitivity.Secret => AuditActions.DocumentViewed,
@@ -166,13 +167,6 @@ public sealed class MeetingDocumentService(IMeetingRepository meetings, IMeeting
 
         return new(Content: new(content, file.FileName, file.ContentType, byteSize));
     }
-
-    /// <summary>
-    /// Whether the copy handed over is stamped (ADR-0103): every download, and every view of a Secret meeting, whose
-    /// documents are read online only. A Normal or Internal view stays the stored bytes: its reader may download a
-    /// stamped copy anyway, and the viewer lays the reader's name over it.
-    /// </summary>
-    internal static bool Stamped(Meeting meeting, bool download) => download || meeting.Sensitivity == Sensitivity.Secret;
 
     /// <summary>Whether <paramref name="reader"/> sees draft votes and their documents: the Chair and the Secretary (BR-086, BR-087).</summary>
     internal static bool SeesDrafts(Meeting meeting, ParticipantActor reader)
