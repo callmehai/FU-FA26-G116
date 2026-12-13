@@ -57,7 +57,7 @@ export interface SummaryState {
   canManage: boolean
   aiReady: boolean
   readiness: SummaryReadiness | null
-  /** The records the draft was written from (ADR-0111). Chair and Secretary only; null for a draft that kept none. */
+  /** The records the draft was written from (ADR-0112). Chair and Secretary only; null for a draft that kept none. */
   inputFacts: SummaryInputFacts | null
 }
 

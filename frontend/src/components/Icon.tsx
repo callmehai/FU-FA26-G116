@@ -271,7 +271,7 @@ const ICONS = {
   vote: Vote,
   /** Marks text an AI wrote (SCRUM-36), as AI-eCabinet's AiLabel does. */
   sparkles: Sparkles,
-  /** What the AI was given to write a draft (ADR-0109, ADR-0111). */
+  /** What the AI was given to write a draft (ADR-0109, ADR-0112). */
   aiInput: RotateCcwFadingClock,
   // SCRUM-32: the minutes editor's toolbar.
   bold: Bold,

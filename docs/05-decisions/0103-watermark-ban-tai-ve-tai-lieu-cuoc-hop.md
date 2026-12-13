@@ -4,6 +4,8 @@
 - **Ngày:** 2026-12-07
 - **Người quyết định:** chờ PO duyệt
 - **Ticket:** SCRUM-286
+- **Thay một phần bởi:** [ADR-0111](0111-xem-tai-lieu-mat-chi-phu-watermark-tren-trinh-xem.md) — lần xem tài liệu cuộc họp Mật
+  trả tệp gốc, trình xem phủ lớp chữ lên mọi loại tệp, `MSG488` ngừng dùng (PO 13/12/2026)
 - **Liên quan:** [ADR-0018](0018-tai-lieu-khong-phien-ban-chi-giu-tham-chieu.md) (giữ tệp gốc, trình duyệt tự dựng bản xem),
   [ADR-0089](0089-quy-tac-muc-noi-bo-chan-khach-tai-va-ghi-nhat-ky.md) (mức Nội bộ, nhật ký tải về),
   [ADR-0102](0102-nhan-tai-lieu-xlsx-khong-nhan-xls.md) (nhận XLSX)

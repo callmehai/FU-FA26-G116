@@ -398,7 +398,7 @@ function SummaryCard({
         </ConfirmDialog>
       )}
 
-      {/* Only the records: the prompts and the answers stay in the audit log, for administrators (ADR-0111). */}
+      {/* Only the records: the prompts and the answers stay in the audit log, for administrators (ADR-0112). */}
       {showingInput && inputFacts && (
         <Dialog size="sheet" title="Hồ sơ đầu vào AI" onClose={() => setShowingInput(false)}>
           <AiInputFacts facts={inputFacts} />

@@ -6,7 +6,7 @@ namespace TrustCabinet.Web;
 /// ADR-0103: the stamping of a meeting document's copy runs in a child process (<c>--stamp-document</c>,
 /// <see cref="ChildProcess"/>), as the PDF check does (ADR-0044). A PDF is stamped by qpdf, native code inside QuestPDF:
 /// a file that passed the upload check but makes qpdf crash would otherwise end the server at every open. In the child
-/// a crash, the memory cap or the time limit each read as "cannot be stamped" (MSG487, MSG488).
+/// a crash, the memory cap or the time limit each read as "cannot be stamped" (MSG487).
 /// </summary>
 public sealed class DocumentStamper(ILogger<DocumentStamper> logger) : IDocumentWatermarker
 {
@@ -18,7 +18,10 @@ public sealed class DocumentStamper(ILogger<DocumentStamper> logger) : IDocument
     /// <summary>The child's GC heap cap: a DOCX or XLSX part is rewritten in memory, at most 64 MB unpacked.</summary>
     private const long HeapLimitBytes = 512L * 1024 * 1024;
 
-    /// <summary>At most two stampings at once, so many readers opening at once cannot take the server's memory.</summary>
+    /// <summary>
+    /// At most two stampings at once, so many readers downloading at once cannot take the server's memory. Only a download
+    /// is stamped (ADR-0111): a meeting's readers opening its papers together never queue here.
+    /// </summary>
     private static readonly SemaphoreSlim Slots = new(2);
 
     /// <summary>How long an open waits for a free slot; past this it answers "try again" rather than queue.</summary>

@@ -418,7 +418,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task The_officers_read_the_records_the_draft_was_written_from_but_never_the_prompts()
     {
-        // ADR-0111: the Biên bản tab shows the records only; the prompts and the answers stay in the audit log.
+        // ADR-0112: the Biên bản tab shows the records only; the prompts and the answers stay in the audit log.
         var s = await Drafted();
         foreach (var actor in new[] { s.Secretary, s.Chair })
         {
@@ -446,7 +446,7 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task No_document_name_reaches_the_ai()
     {
-        // ADR-0111 (Lộc 13/12/2026): names without their content sometimes made the model invent some.
+        // ADR-0112 (Lộc 13/12/2026): names without their content sometimes made the model invent some.
         f.Model.Reset();
         var s = await f.Seed(MeetingStatus.Ended);
         const string name = "Tờ trình mua sắm số 12.pdf";

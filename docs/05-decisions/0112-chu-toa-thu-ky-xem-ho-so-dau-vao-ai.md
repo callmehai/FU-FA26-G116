@@ -1,4 +1,4 @@
-# ADR-0111: Chủ toạ, Thư ký xem hồ sơ AI đã dùng ngay ở tab Biên bản; AI không nhận tên tài liệu nữa
+# ADR-0112: Chủ toạ, Thư ký xem hồ sơ AI đã dùng ngay ở tab Biên bản; AI không nhận tên tài liệu nữa
 
 - **Trạng thái:** Đề xuất — Lộc 13/12/2026
 - **Ngày:** 2026-12-13

@@ -4,7 +4,7 @@ import type { SummaryInputFacts } from '../../types/summary'
 
 /**
  * "Hồ sơ đã dùng": the records as rows, what each source gave the AI, and which never reached it. Shown to the officers
- * from the Biên bản tab (ADR-0111) and to administrators from the audit log, above the prompts (ADR-0109).
+ * from the Biên bản tab (ADR-0112) and to administrators from the audit log, above the prompts (ADR-0109).
  */
 export function AiInputFacts({ facts }: { facts: SummaryInputFacts }) {
   const span = facts.from && facts.to ? ` · ${formatClock(facts.from)}–${formatClock(facts.to)}` : ''

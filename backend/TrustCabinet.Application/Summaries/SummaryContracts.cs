@@ -35,7 +35,7 @@ public sealed record SummaryInput(string Rules, SummaryInputFacts Facts, IReadOn
 
 /// <summary>
 /// The records a draft drew on. <see cref="Votes"/> are the lines the system copied into section III itself: the model
-/// never saw them. Nothing of the meeting's documents is given to it, not even their names (ADR-0111).
+/// never saw them. Nothing of the meeting's documents is given to it, not even their names (ADR-0112).
 /// </summary>
 public sealed record SummaryInputFacts(string Title, int AgendaItems, int AgendaConclusions, int Lines,
     IReadOnlyList<string> Speakers, DateTimeOffset? From, DateTimeOffset? To, IReadOnlyList<string> Votes,
@@ -93,7 +93,7 @@ public sealed record SummaryView(string Status, SummaryDraft? Draft, string Mode
 /// the Secretary until the draft is reviewed: an unreviewed AI text never reaches the other participants.
 /// </summary>
 /// <param name="InputFacts">
-/// The records the draft was written from (ADR-0111), for the Chair and the Secretary only; null without a draft, or for
+/// The records the draft was written from (ADR-0112), for the Chair and the Secretary only; null without a draft, or for
 /// one written before its input was kept. The prompts and the answers themselves are read from the audit log alone.
 /// </param>
 public sealed record SummaryState(SummaryView? Summary, bool CanManage, bool AiReady, SummaryReadiness? Readiness,
