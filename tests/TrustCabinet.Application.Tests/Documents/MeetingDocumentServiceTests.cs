@@ -181,37 +181,21 @@ public sealed class MeetingDocumentServiceTests
     }
 
     [Fact]
-    public async Task A_secret_meetings_view_is_a_stamped_copy_and_its_audit_row_records_the_line()
+    public async Task A_secret_meetings_view_is_the_stored_bytes_and_is_audited_without_a_stamped_line()
     {
         SeedManagerMeeting(MeetingStatus.Published);
         _meetings.Meetings[0].Sensitivity = Sensitivity.Secret;
         SeedAttachedFile();
         _documents.ReaderIdentity = new("Trần Thị B", "b@trustcabinet.local");
+        _watermarker.Refuse = true;
 
         var view = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), false);
 
-        // Viewing is all a Secret meeting's reader gets, so the viewer's bytes are not the clean original (review
-        // 03–10/12/2026, ADR-0103).
-        const string line = "Trần Thị B · b@trustcabinet.local · 09:00 04/11/2026";
-        Assert.Equal([(DocumentFileRules.DocxContentType, line)], _watermarker.Stamps);
-        using var reader = new StreamReader(view.Content!.Content);
-        Assert.Equal(line, await reader.ReadLineAsync());
-        Assert.Equal(view.Content.Content.Length, view.Content.ByteSize);
-        Assert.Equivalent(new { watermark = line }, _audit.Details.Single());
-    }
-
-    [Fact]
-    public async Task A_secret_document_that_cannot_be_stamped_is_not_shown()
-    {
-        SeedManagerMeeting(MeetingStatus.Published);
-        _meetings.Meetings[0].Sensitivity = Sensitivity.Secret;
-        SeedAttachedFile();
-        _watermarker.Refuse = true;
-
-        var outcome = await Service().OpenContentAsync(_meeting, Guid.CreateVersion7(), new ParticipantActor(_secretary), false);
-
-        Assert.Equal(DocumentReadFailure.WatermarkFailed, outcome.Failure);
-        Assert.Empty(_audit.Actions);
+        // ADR-0111: the viewer draws the reader's name, so the view is never stamped and never waits for a stamping slot;
+        // a file the stamper would refuse opens all the same.
+        Assert.Equal(3, view.Content!.ByteSize);
+        Assert.Empty(_watermarker.Stamps);
+        Assert.Equivalent(new { watermark = (string?)null }, _audit.Details.Single());
     }
 
     [Fact]
