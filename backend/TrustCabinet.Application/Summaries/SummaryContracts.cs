@@ -35,11 +35,11 @@ public sealed record SummaryInput(string Rules, SummaryInputFacts Facts, IReadOn
 
 /// <summary>
 /// The records a draft drew on. <see cref="Votes"/> are the lines the system copied into section III itself: the model
-/// never saw them. <see cref="Documents"/> are names only; the model never reads a document's content.
+/// never saw them. Nothing of the meeting's documents is given to it, not even their names (ADR-0112).
 /// </summary>
 public sealed record SummaryInputFacts(string Title, int AgendaItems, int AgendaConclusions, int Lines,
-    IReadOnlyList<string> Speakers, DateTimeOffset? From, DateTimeOffset? To, IReadOnlyList<string> Documents,
-    IReadOnlyList<string> Votes, int HandOutLines);
+    IReadOnlyList<string> Speakers, DateTimeOffset? From, DateTimeOffset? To, IReadOnlyList<string> Votes,
+    int HandOutLines);
 
 /// <summary>One call to the model: which step of the draft it wrote, what it was asked, what it answered and how long it took.</summary>
 public sealed record SummaryCall(string Step, string Prompt, string Answer, long Milliseconds);
@@ -92,7 +92,12 @@ public sealed record SummaryView(string Status, SummaryDraft? Draft, string Mode
 /// What the caller sees. <see cref="Summary"/> is null when there is none yet, and for someone who is not the Chair or
 /// the Secretary until the draft is reviewed: an unreviewed AI text never reaches the other participants.
 /// </summary>
-public sealed record SummaryState(SummaryView? Summary, bool CanManage, bool AiReady, SummaryReadiness? Readiness);
+/// <param name="InputFacts">
+/// The records the draft was written from (ADR-0112), for the Chair and the Secretary only; null without a draft, or for
+/// one written before its input was kept. The prompts and the answers themselves are read from the audit log alone.
+/// </param>
+public sealed record SummaryState(SummaryView? Summary, bool CanManage, bool AiReady, SummaryReadiness? Readiness,
+    SummaryInputFacts? InputFacts);
 
 public enum SummaryFailure
 {
@@ -197,9 +202,6 @@ public interface ISummarySourceQuery
 
     /// <summary>The agenda in order, with each item's presenter, conclusion and actual times.</summary>
     Task<IReadOnlyList<AgendaFacts>> ListAgendaAsync(Guid meetingId, CancellationToken ct);
-
-    /// <summary>The names of the documents not removed, oldest first.</summary>
-    Task<IReadOnlyList<string>> ListDocumentNamesAsync(Guid meetingId, CancellationToken ct);
 
     /// <summary>The closed votes in the order they closed, each option's count in the option's order.</summary>
     Task<IReadOnlyList<ClosedVote>> ListClosedVotesAsync(Guid meetingId, CancellationToken ct);

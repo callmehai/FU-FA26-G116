@@ -1,4 +1,5 @@
 import {
+  createLucideIcon,
   ChartColumn,
   Hand,
   NotebookPen,
@@ -135,6 +136,20 @@ import {
 } from 'lucide-react'
 
 /**
+ * A clock turned back, the stretch already past in dashes (Lộc 13/12/2026, after his picture). Lucide has it only turned
+ * the other way (RotateCwFadingClock), so this one is drawn on its grid.
+ */
+const RotateCcwFadingClock = createLucideIcon('rotate-ccw-fading-clock', [
+  ['path', { d: 'M3 3v5h5', key: 'arrow' }],
+  ['path', { d: 'M3 8A9.75 9.75 0 0 1 12 3a9 9 0 0 1 2.6 17.62', key: 'arc' }],
+  ['path', { d: 'M11.6 21a9 9 0 0 1-1.3-.16', key: 'dash-1' }],
+  ['path', { d: 'M7.3 19.67a9 9 0 0 1-1.1-.77', key: 'dash-2' }],
+  ['path', { d: 'M4.3 16.7a9 9 0 0 1-.6-1.2', key: 'dash-3' }],
+  ['path', { d: 'M3.02 12.6a9 9 0 0 1 0-1.2', key: 'dash-4' }],
+  ['path', { d: 'M12 7v5l4 2', key: 'hands' }],
+])
+
+/**
  * The app's icons, drawn from Lucide — the same open-source set (ISC licence) the AI-eCabinet
  * reference uses, so line weight and corners match it. Screens ask for an icon by its meaning
  * here and never import Lucide directly, so swapping a glyph is a single edit.
@@ -256,6 +271,8 @@ const ICONS = {
   vote: Vote,
   /** Marks text an AI wrote (SCRUM-36), as AI-eCabinet's AiLabel does. */
   sparkles: Sparkles,
+  /** What the AI was given to write a draft (ADR-0109, ADR-0112). */
+  aiInput: RotateCcwFadingClock,
   // SCRUM-32: the minutes editor's toolbar.
   bold: Bold,
   italic: Italic,

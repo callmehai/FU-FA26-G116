@@ -57,9 +57,11 @@ export interface SummaryState {
   canManage: boolean
   aiReady: boolean
   readiness: SummaryReadiness | null
+  /** The records the draft was written from (ADR-0112). Chair and Secretary only; null for a draft that kept none. */
+  inputFacts: SummaryInputFacts | null
 }
 
-/** The records a draft drew on, counted. `votes` never reach the AI; `documents` are names only. */
+/** The records a draft drew on, counted. `votes` never reach the AI. */
 export interface SummaryInputFacts {
   title: string
   agendaItems: number
@@ -68,7 +70,6 @@ export interface SummaryInputFacts {
   speakers: string[]
   from: string | null
   to: string | null
-  documents: string[]
   votes: string[]
   handOutLines: number
 }

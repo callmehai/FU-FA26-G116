@@ -8,7 +8,7 @@ public sealed class TaskGroundingTests
     private static readonly DateTimeOffset At = new(2026, 11, 30, 2, 0, 0, TimeSpan.Zero);
 
     private static MeetingFacts Facts(params (string Speaker, string Text)[] lines)
-        => new("Họp tiến độ", [], [], [], [.. lines.Select((l, i) => new TranscriptLine($"c:{i}", At.AddMinutes(i), l.Speaker, l.Text))]);
+        => new("Họp tiến độ", [], [], [.. lines.Select((l, i) => new TranscriptLine($"c:{i}", At.AddMinutes(i), l.Speaker, l.Text))]);
 
     [Fact]
     public void A_record_where_nobody_is_given_work_has_no_tasks()
@@ -82,11 +82,11 @@ public sealed class TaskGroundingTests
         const string written = "- Quản lý tài liệu: Tài liệu chỉ nhận PDF và Word.";
         Assert.Equal("Không có.", TaskGrounding.Conclusions(written, Facts(("Hoàng Đức Lộc", "Tài liệu chỉ nhận PDF và Word."))));
         Assert.Equal("Không có.", TaskGrounding.Conclusions(written, Facts(("Hoàng Đức Lộc", "Vậy chốt là chỉ nhận PDF và Word."))));
-        var voted = new MeetingFacts("Họp", [], ["Họp tiếp: Đồng ý 4 phiếu. Kết luận: Thông qua."], [], []);
+        var voted = new MeetingFacts("Họp", [], ["Họp tiếp: Đồng ý 4 phiếu. Kết luận: Thông qua."], []);
         Assert.Equal(written, TaskGrounding.Conclusions(written, voted));
         // The Chair's recorded conclusions are copied, whatever the model wrote.
         var withAgenda = new MeetingFacts("Họp", [new AgendaFacts(Guid.NewGuid(), "Tài liệu", null, "Chỉ nhận PDF và Word", null, null),
-            new AgendaFacts(Guid.NewGuid(), "Khác", null, null, null, null)], [], [], []);
+            new AgendaFacts(Guid.NewGuid(), "Khác", null, null, null, null)], [], []);
         Assert.Equal("- Tài liệu: Chỉ nhận PDF và Word.", TaskGrounding.Conclusions("Không có.", withAgenda));
     }
 

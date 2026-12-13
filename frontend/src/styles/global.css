@@ -5033,13 +5033,15 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
   .name-voice-play { width: 36px; height: 36px; }
   .name-voices-actions .btn { flex: 1; }
 }
-/* The audit entry's way into what the AI was given (Lộc 12/12/2026: an icon, easy to see): tinted like a call to act,
-   so it stands apart from the grey close button beside it. */
-.audit-ai-input {
+/* The way into what the AI was given, in the audit entry and on the Dự thảo card (Lộc 12/12/2026: an icon, easy to
+   see): tinted like a call to act, so it stands apart from the grey close button beside it. */
+.ai-input-button {
   width: 32px; height: 32px; border: 1px solid var(--brand-wash-line); background: var(--brand-wash); color: var(--brand);
 }
-.audit-ai-input:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
-@media (pointer: coarse) { .audit-ai-input { width: 40px; height: 40px; } }
+.ai-input-button:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: #fff; }
+/* As tall as the small buttons beside it on the Dự thảo card. */
+.minutes-card-actions .ai-input-button { width: 28px; height: 28px; }
+@media (pointer: coarse) { .ai-input-button, .minutes-card-actions .ai-input-button { width: 40px; height: 40px; } }
 /* "Hồ sơ đầu vào AI" (ADR-0109): the records the AI drew on as a two-column table, then each call to the model folded
    to one line — its number, its step, how long it took — and opened to the prompt and the answer word for word. Wider
    than the other sheets: a prompt is read line by line. */
@@ -5057,7 +5059,6 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
 .ai-input-facts th { width: 128px; color: var(--muted-ink); font-weight: 500; white-space: nowrap; }
 .ai-input-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; overflow-wrap: anywhere; }
 .ai-input-speakers { flex-basis: 100%; }
-.ai-input-list { color: var(--ink-soft); }
 .ai-input-calls { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ai-call { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .ai-call > summary {

@@ -8,7 +8,7 @@ public sealed class DeadlineGroundingTests
     private static readonly DateTimeOffset Start = new(2026, 11, 20, 7, 0, 0, TimeSpan.Zero);
 
     private static MeetingFacts Said(params string[] lines)
-        => new("Test thu hộ 20/11", [], [], [], [.. lines.Select((t, i) => new TranscriptLine($"c:{i}", Start.AddMinutes(i), "Người nói 1", t))]);
+        => new("Test thu hộ 20/11", [], [], [.. lines.Select((t, i) => new TranscriptLine($"c:{i}", Start.AddMinutes(i), "Người nói 1", t))]);
 
     [Fact]
     public void A_weekday_nobody_said_is_dropped_and_the_task_and_owner_stay()
@@ -56,7 +56,7 @@ public sealed class DeadlineGroundingTests
     public void The_agenda_and_its_conclusions_count_as_the_record()
     {
         var facts = new MeetingFacts("Họp", [new AgendaFacts(Guid.NewGuid(), "Kế hoạch", null, "Hoàn thành trước thứ Sáu.", null, null)],
-            [], [], []);
+            [], []);
         Assert.Equal("- Hoàn thành kế hoạch — Phòng A — trước thứ Sáu",
             DeadlineGrounding.Apply("- Hoàn thành kế hoạch — Phòng A — trước thứ Sáu", facts));
     }

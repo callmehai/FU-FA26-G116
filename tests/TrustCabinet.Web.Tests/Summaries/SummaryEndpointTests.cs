@@ -416,6 +416,64 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
     }
 
     [Fact]
+    public async Task The_officers_read_the_records_the_draft_was_written_from_but_never_the_prompts()
+    {
+        // ADR-0112: the Biên bản tab shows the records only; the prompts and the answers stay in the audit log.
+        var s = await Drafted();
+        foreach (var actor in new[] { s.Secretary, s.Chair })
+        {
+            using var client = f.Client(actor);
+            var state = await State(client, s);
+            Assert.Equal(2, state.GetProperty("inputFacts").GetProperty("lines").GetInt32());
+            Assert.DoesNotContain("TÊN CUỘC HỌP", state.GetRawText());
+            Assert.DoesNotContain("thư ký cuộc họp của một cơ quan", state.GetRawText());
+        }
+
+        // Reviewed, the draft reaches the other readers; the records behind it still do not.
+        using var chair = f.Client(s.Chair);
+        await AssertCode(await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
+        using var member = f.Client(s.Member);
+        var read = await State(member, s);
+        Assert.NotEqual(JsonValueKind.Null, read.GetProperty("summary").ValueKind);
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("inputFacts").ValueKind);
+
+        // A draft written before its input was kept has nothing to show.
+        await using (var db = f.Db())
+            await db.MeetingSummaries.Where(x => x.MeetingId == s.MeetingId).ExecuteUpdateAsync(x => x.SetProperty(r => r.AiInput, ""));
+        Assert.Equal(JsonValueKind.Null, (await State(chair, s)).GetProperty("inputFacts").ValueKind);
+    }
+
+    [Fact]
+    public async Task No_document_name_reaches_the_ai()
+    {
+        // ADR-0112 (Lộc 13/12/2026): names without their content sometimes made the model invent some.
+        f.Model.Reset();
+        var s = await f.Seed(MeetingStatus.Ended);
+        const string name = "Tờ trình mua sắm số 12.pdf";
+        var fileId = Guid.CreateVersion7();
+        await using (var db = f.Db())
+        {
+            db.MeetingDocuments.Add(new MeetingDocument
+            {
+                MeetingId = s.MeetingId, FileName = name, AddedById = s.Secretary, AddedAt = DateTimeOffset.UtcNow,
+                StoredFile = new StoredFile
+                {
+                    Id = fileId, StorageKey = $"test/{fileId}", OriginalFileName = name, ContentType = "application/pdf",
+                    ContentSha256 = new string('a', 64), ByteSize = 10, UploadedById = s.Secretary, UploadedAt = DateTimeOffset.UtcNow,
+                },
+            });
+            await db.SaveChangesAsync();
+        }
+        using var secretary = f.Client(s.Secretary);
+        await AssertCode(await secretary.PostAsync(s.Summary, null), 202, "MSG384");
+        await f.ProcessAll();
+
+        Assert.NotEmpty(f.Model.Prompts);
+        Assert.DoesNotContain(f.Model.Prompts, p => p.Contains(name) || p.Contains("TÀI LIỆU"));
+        Assert.DoesNotContain(name, (await State(secretary, s)).GetRawText());
+    }
+
+    [Fact]
     public async Task A_later_request_replaces_the_input_and_a_secret_meeting_shows_none()
     {
         var s = await Drafted();
