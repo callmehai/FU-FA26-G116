@@ -368,12 +368,25 @@ const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:'])
  * docx-preview copies a hyperlink's target into `href` as written in the file, so an uploaded DOCX
  * could carry `javascript:` and run in our origin, where the access token lives. Keep web, mail and
  * in-document links only; the outside ones open in a new tab, away from the viewer.
+ *
+ * An in-document link (a table of contents line) scrolls here instead of navigating: the browser cannot find a
+ * bookmark inside the shadow root, and the new history entry would drop the state that keeps the viewer open
+ * (SCRUM-299).
  */
 function neutralizeLinks(root: HTMLElement) {
   root.querySelectorAll('iframe, object, embed, script').forEach((el) => el.remove())
   root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
     const href = a.getAttribute('href') ?? ''
-    if (href.startsWith('#')) return
+    if (href.startsWith('#')) {
+      const bookmark = href.slice(1)
+      a.addEventListener('click', (event) => {
+        event.preventDefault()
+        // `_top` is Word's built-in "Top of the Document": the file holds no bookmark for it.
+        const place = bookmark === '_top' ? root : root.querySelector(`[id="${CSS.escape(bookmark)}"]`)
+        place?.scrollIntoView()
+      })
+      return
+    }
     let protocol = ''
     try {
       protocol = new URL(href, window.location.href).protocol
