@@ -98,21 +98,29 @@ export function RecorderCard({
     },
   }
 
-  // The page scrolls past the card (it reads the height here), and a card that grew is pulled back inside the window.
+  // The page scrolls past the card (it reads the height here), a listing's paging keeps clear of it (the room it takes
+  // from the window's right edge), and a card that grew is pulled back inside the window.
   useEffect(() => {
     const el = dock.current
     if (!el) return
     const root = document.documentElement
     const observer = new ResizeObserver(() => {
       root.style.setProperty('--mic-dock-h', `${el.offsetHeight + 8}px`)
+      root.style.setProperty('--mic-dock-w', `${Math.round(window.innerWidth - el.getBoundingClientRect().left) + 8}px`)
       refit()
     })
     observer.observe(el)
     return () => {
       observer.disconnect()
       root.style.removeProperty('--mic-dock-h')
+      root.style.removeProperty('--mic-dock-w')
     }
   }, [dock, refit])
+  // Dragged sideways, the card takes another share of the window's width.
+  useEffect(() => {
+    const el = dock.current
+    if (el) document.documentElement.style.setProperty('--mic-dock-w', `${Math.round(window.innerWidth - el.getBoundingClientRect().left) + 8}px`)
+  }, [dock, box.rect.right, box.rect.width, min])
 
   const kept = !on && phase !== 'starting' && unfinished !== null
   // A take open that is not this laptop's: on another device, or this one's own that a closed tab left behind.

@@ -4972,6 +4972,15 @@ audio.recording-player { height: 40px; }
 .mic-notice-error { border-color: var(--edge-red); background: var(--chip-red-bg); color: var(--chip-red-fg); }
 /* The page scrolls past the card, so the last row of a list is never left under it. */
 body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px) + 16px); }
+/* A listing that fills the window scrolls inside its own table, so the room the page kept under the card came out of
+   the table: four rows were left on a laptop (Khánh 13/12/2026). There the card floats over the listing, as
+   AI-eCabinet's does, the table scrolls its last rows up clear of it, and the paging moves left of it (24px is the
+   page's own right padding). A phone's listing grows and the page scrolls (Meetings on a phone), so it keeps the room. */
+@media (min-width: 721px) {
+  body:has(.mic-dock) .content:has(.list-fill) { --content-pad-bottom: 32px; }
+  body:has(.mic-dock) .list-fill .table-fill { padding-bottom: var(--mic-dock-h, 0px); }
+  body:has(.mic-dock) .list-fill > .pagination { padding-right: max(16px, calc(var(--mic-dock-w, 0px) - 24px)); }
+}
 /* A phone keeps the sidebar's rail on the left: the card stays clear of it. */
 @media (max-width: 560px) {
   .mic-card { width: min(320px, calc(100vw - var(--sidebar-width-collapsed) - 24px)); }
