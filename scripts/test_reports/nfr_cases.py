@@ -34,6 +34,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from excel_recalc import recalc  # noqa: E402
 from integration_cases import (  # noqa: E402
     TEMPLATE as INT_TEMPLATE, apply, clear_from, harmonise, height_for, styles_of)
 
@@ -371,6 +372,7 @@ def cmd_build(a):
         shutil.copy2(target, bak)
         print(f'backup  {bak.relative_to(ROOT)}')
     build_book(p).save(target)
+    recalc(target)
     print(f'wrote   {target.relative_to(ROOT)} ({date.today()})')
     return 0
 

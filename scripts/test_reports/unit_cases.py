@@ -49,6 +49,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / 'docs/08-reports/test-reports'
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from excel_recalc import recalc  # noqa: E402
 UNIT = REPORTS / 'cases'
 MANIFEST = UNIT / 'functions.json'
 TEMPLATE = Path(__file__).resolve().parent / 'templates/unit-template.xlsx'
@@ -895,6 +898,7 @@ def build_book(m):
         wb.save(target)
     except PermissionError:
         sys.exit(f'Cannot write {target.name}: close it in Excel and build again.')
+    recalc(target)
     total = sum(n for _, _, n in built)
     print(f'{target.relative_to(ROOT)}: {len(built)} sheets, {total} UTCs')
 

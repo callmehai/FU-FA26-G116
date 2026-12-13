@@ -29,6 +29,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from excel_recalc import recalc  # noqa: E402
 from integration_cases import (  # noqa: E402  shared Excel helpers, same template layout
     ROOT, REPORTS, TEMPLATE, apply, bulleted, clear_from, load, numbered, save_json, styles_of)
 from openpyxl.utils import get_column_letter  # noqa: E402
@@ -448,6 +449,7 @@ def build_workbook(p, target):
         wb.save(target)
     except PermissionError:
         sys.exit(f'Cannot write {target.name}: close it in Excel and build again.')
+    recalc(target)
     return built
 
 
