@@ -160,7 +160,7 @@ def seed(base: str, cases: list[dict]) -> None:
                     "insert into voting_options(id,voting_session_id,position,label,ballot_count,created_at,updated_at) "
                     f"values ({q(str(uuid.uuid4()))},{q(vote_id)},{position},{q(label)},{count},now(),now());")
         for name in case["documents"]:
-            # Only the name reaches the model (as in AI-eCabinet); no file is stored.
+            # Nothing of a document reaches the model, not even its name (ADR-0111); no file is stored.
             stored = str(uuid.uuid4())
             sql.append(
                 "insert into stored_files(id,storage_key,original_file_name,content_type,byte_size,content_sha256,uploaded_by_id,"

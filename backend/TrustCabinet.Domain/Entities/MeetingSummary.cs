@@ -23,8 +23,9 @@ public class MeetingSummary : Entity
 
     /// <summary>
     /// What the AI was given to write <see cref="Content"/>, as JSON (<c>SummaryInput</c>): the rules, each prompt and each
-    /// answer word for word. Shown to the Chair and the Secretary so they can see how the draft was reached (ADR-0109).
-    /// Replaced with the draft; empty for a draft written before it was kept.
+    /// answer word for word. Administrators read it from the audit log (ADR-0109); the Chair and the Secretary see only
+    /// the counted records, never the prompts or the answers (ADR-0111). Replaced with the draft;
+    /// empty for a draft written before it was kept.
     /// </summary>
     public string AiInput { get; set; } = string.Empty;
 

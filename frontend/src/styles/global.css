@@ -5021,7 +5021,7 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
 .ai-input-button {
   width: 32px; height: 32px; border: 1px solid var(--brand-wash-line); background: var(--brand-wash); color: var(--brand);
 }
-.ai-input-button:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+.ai-input-button:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: #fff; }
 /* As tall as the small buttons beside it on the Dự thảo card. */
 .minutes-card-actions .ai-input-button { width: 28px; height: 28px; }
 @media (pointer: coarse) { .ai-input-button, .minutes-card-actions .ai-input-button { width: 40px; height: 40px; } }

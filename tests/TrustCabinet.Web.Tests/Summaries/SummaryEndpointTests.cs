@@ -444,6 +444,36 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
     }
 
     [Fact]
+    public async Task No_document_name_reaches_the_ai()
+    {
+        // ADR-0111 (Lộc 13/12/2026): names without their content sometimes made the model invent some.
+        f.Model.Reset();
+        var s = await f.Seed(MeetingStatus.Ended);
+        const string name = "Tờ trình mua sắm số 12.pdf";
+        var fileId = Guid.CreateVersion7();
+        await using (var db = f.Db())
+        {
+            db.MeetingDocuments.Add(new MeetingDocument
+            {
+                MeetingId = s.MeetingId, FileName = name, AddedById = s.Secretary, AddedAt = DateTimeOffset.UtcNow,
+                StoredFile = new StoredFile
+                {
+                    Id = fileId, StorageKey = $"test/{fileId}", OriginalFileName = name, ContentType = "application/pdf",
+                    ContentSha256 = new string('a', 64), ByteSize = 10, UploadedById = s.Secretary, UploadedAt = DateTimeOffset.UtcNow,
+                },
+            });
+            await db.SaveChangesAsync();
+        }
+        using var secretary = f.Client(s.Secretary);
+        await AssertCode(await secretary.PostAsync(s.Summary, null), 202, "MSG384");
+        await f.ProcessAll();
+
+        Assert.NotEmpty(f.Model.Prompts);
+        Assert.DoesNotContain(f.Model.Prompts, p => p.Contains(name) || p.Contains("TÀI LIỆU"));
+        Assert.DoesNotContain(name, (await State(secretary, s)).GetRawText());
+    }
+
+    [Fact]
     public async Task A_later_request_replaces_the_input_and_a_secret_meeting_shows_none()
     {
         var s = await Drafted();
