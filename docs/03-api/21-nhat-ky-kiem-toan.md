@@ -117,7 +117,6 @@ chỉ trỏ tới nó. Màn nhật ký mở nó bằng nút biểu tượng tron
     "facts": {
       "title": "…", "agendaItems": 2, "agendaConclusions": 1, "lines": 184,
       "speakers": ["Hoàng Đức Lộc", "Người nói 1"], "from": "ISO", "to": "ISO",
-      "documents": ["Kế hoạch.pdf"],      // chỉ tên tệp, AI không đọc nội dung tài liệu
       "votes": ["… Kết luận: Thông qua."], // hệ thống tự chép vào mục III, không gửi cho AI
       "handOutLines": 3                   // câu giao việc đưa riêng cho bước viết mục I và III
     },

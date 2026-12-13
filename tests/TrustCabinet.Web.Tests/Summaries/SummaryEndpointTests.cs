@@ -416,6 +416,34 @@ public sealed class SummaryEndpointTests(SummaryFixture f) : IClassFixture<Summa
     }
 
     [Fact]
+    public async Task The_officers_read_the_records_the_draft_was_written_from_but_never_the_prompts()
+    {
+        // ADR-0111: the Biên bản tab shows the records only; the prompts and the answers stay in the audit log.
+        var s = await Drafted();
+        foreach (var actor in new[] { s.Secretary, s.Chair })
+        {
+            using var client = f.Client(actor);
+            var state = await State(client, s);
+            Assert.Equal(2, state.GetProperty("inputFacts").GetProperty("lines").GetInt32());
+            Assert.DoesNotContain("TÊN CUỘC HỌP", state.GetRawText());
+            Assert.DoesNotContain("thư ký cuộc họp của một cơ quan", state.GetRawText());
+        }
+
+        // Reviewed, the draft reaches the other readers; the records behind it still do not.
+        using var chair = f.Client(s.Chair);
+        await AssertCode(await chair.PostAsJsonAsync(s.Summary + "/review", Confirmed), 200, "MSG391");
+        using var member = f.Client(s.Member);
+        var read = await State(member, s);
+        Assert.NotEqual(JsonValueKind.Null, read.GetProperty("summary").ValueKind);
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("inputFacts").ValueKind);
+
+        // A draft written before its input was kept has nothing to show.
+        await using (var db = f.Db())
+            await db.MeetingSummaries.Where(x => x.MeetingId == s.MeetingId).ExecuteUpdateAsync(x => x.SetProperty(r => r.AiInput, ""));
+        Assert.Equal(JsonValueKind.Null, (await State(chair, s)).GetProperty("inputFacts").ValueKind);
+    }
+
+    [Fact]
     public async Task A_later_request_replaces_the_input_and_a_secret_meeting_shows_none()
     {
         var s = await Drafted();

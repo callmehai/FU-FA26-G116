@@ -66,7 +66,8 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
                 // Every meeting is written by the team's own model (ADR-0088), so readiness is that model's configuration.
                 var ready = model.IsConfigured;
                 return new(Data: new SummaryState(visible ? View(row!) : null, manages, ready,
-                    manages ? await sources.ReadinessAsync(meetingId, token) : null));
+                    manages ? await sources.ReadinessAsync(meetingId, token) : null,
+                    manages && row is not null ? ReadInput(row)?.Facts : null));
             }, ct);
         }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -311,8 +312,7 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
     {
         var title = await sources.FindTitleAsync(meetingId, ct);
         var agenda = await sources.ListAgendaAsync(meetingId, ct);
-        var documents = await sources.ListDocumentNamesAsync(meetingId, ct);
-        return new(title, agenda, await VoteLinesAsync(sources, meetingId, ct), documents, await transcript.ReadAsync(meetingId, ct));
+        return new(title, agenda, await VoteLinesAsync(sources, meetingId, ct), await transcript.ReadAsync(meetingId, ct));
     }
 
     /// <summary>

@@ -57,15 +57,24 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
     "sentences": 16, "unnamedVoices": 0, "transcribing": 0, "failedTranscripts": 0,
     "agendaItems": 2, "agendaItemsTimed": 2, "closedVotes": 1,
     "transcriptChangedAt": "2026-11-05T03:12:40Z"
+  },
+  "inputFacts": {                  // chỉ Chủ toạ, Thư ký; null với người khác, khi chưa có dự thảo, hoặc dự thảo viết trước khi lưu hồ sơ
+    "title": "…", "agendaItems": 2, "agendaConclusions": 1, "lines": 184,
+    "speakers": ["Hoàng Đức Lộc", "Người nói 1"], "from": "ISO", "to": "ISO",
+    "votes": ["… Kết luận: Thông qua."], // hệ thống tự chép vào mục III, không gửi cho AI
+    "handOutLines": 3              // câu giao việc đưa riêng cho bước viết mục I và III
   }
 }
 ```
 
 - **Hồ sơ đầu vào AI** (Hải 12/12/2026: thầy hỏi AI lấy kết quả từ đâu) được lưu cùng dự thảo trong
   `meeting_summaries.ai_input`, mã hoá như `content`, và bị thay cùng lúc với dự thảo khi AI viết lại. Sửa tay dự thảo
-  không đổi nó. Không đọc từ tab Biên bản: quản trị mở nó từ dòng *Tạo dự thảo AI* của nhật ký hệ thống,
+  không đổi nó. Chủ toạ, Thư ký xem phần *Hồ sơ đã dùng* (`inputFacts`) bằng nút biểu tượng trên thẻ *Dự thảo nội dung*
+  (Lộc 13/12/2026, [ADR-0111](../05-decisions/0111-chu-toa-thu-ky-xem-ho-so-dau-vao-ai.md)). Lời nhắc và câu trả lời nguyên văn
+  không có trong `SummaryState`: quản trị mở chúng từ dòng *Tạo dự thảo AI* của nhật ký hệ thống,
   [`GET /api/audit-log/{id}/ai-input`](21-nhat-ky-kiem-toan.md#get-apiaudit-logidai-input) (Lộc 12/12/2026,
   [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)).
+- **Tài liệu cuộc họp** không được đưa cho AI, kể cả tên tệp (ADR-0111).
 - **Polling:** FE gọi lại `GET` mỗi 5 giây khi `status` là `Queued` hoặc `Running`.
 - **`Failed`:** `errorMessage` ghi lý do bằng lời Thư ký hiểu được, ví dụ máy AI tắt.
 - **`transcriptChangedAt`:** lần cuối lời thoại thay đổi (câu mới, câu được sửa, bỏ ra hay xoá, giọng được gán tên hay

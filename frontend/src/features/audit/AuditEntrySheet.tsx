@@ -84,12 +84,12 @@ export function AuditEntrySheet({ item, onClose }: { item: AuditLogItem; onClose
           <button
             type="button"
             id="audit-ai-input"
-            className="icon-button audit-ai-input"
+            className="icon-button ai-input-button"
             aria-label="Hồ sơ đầu vào AI"
             data-tooltip="Hồ sơ đầu vào AI"
             onClick={() => setShowingInput(true)}
           >
-            <Icon name="sparkles" size={18} />
+            <Icon name="aiInput" size={18} />
           </button>
         )
       }

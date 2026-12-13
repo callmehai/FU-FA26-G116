@@ -16,6 +16,7 @@ import {
 import { Badge, type BadgeTone } from '../../components/Badge'
 import { BlockedButton } from '../../components/BlockedButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { Dialog } from '../../components/Dialog'
 import { Icon } from '../../components/Icon'
 import { MenuButton } from '../../components/MenuButton'
 import { Select } from '../../components/Select'
@@ -27,6 +28,7 @@ import type { MeetingMinutes, MinutesState, SummaryReadiness, SummaryState } fro
 import { FileTypeTag } from '../documents/DocumentTags'
 import { saveBlob } from '../documents/documentFile'
 import { useMeetingEvents } from '../meetings/useMeetingEvents'
+import { AiInputFacts } from './AiInputFacts'
 import { MinutesPaper } from './MinutesPaper'
 import { NameVoicesSheet } from './NameVoicesSheet'
 import { OutlineSections, type OutlineValues } from './OutlineSections'
@@ -185,6 +187,7 @@ function SummaryCard({
   const [reviewing, setReviewing] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [naming, setNaming] = useState(false)
+  const [showingInput, setShowingInput] = useState(false)
 
   if (state.kind === 'loading') return <section className="card minutes-card" aria-busy="true"><div className="skeleton minutes-skeleton" /></section>
   if (state.kind === 'error')
@@ -200,7 +203,7 @@ function SummaryCard({
       </section>
     )
 
-  const { summary, canManage, aiReady, readiness } = state.data
+  const { summary, canManage, aiReady, readiness, inputFacts } = state.data
   const draft = summary?.draft ?? null
   // Someone who only reads has nothing to do with a draft that is not there yet: no card that only says so.
   if (!canManage && !draft) return null
@@ -267,6 +270,18 @@ function SummaryCard({
         {summary && <SummaryStatusChip state={state.data} />}
         {canManage && (
           <div className="row-actions minutes-card-actions">
+            {draft && inputFacts && (
+              <button
+                type="button"
+                id="summary-ai-input"
+                className="icon-button ai-input-button"
+                aria-label="Hồ sơ đầu vào AI"
+                data-tooltip="Hồ sơ đầu vào AI"
+                onClick={() => setShowingInput(true)}
+              >
+                <Icon name="aiInput" size={18} />
+              </button>
+            )}
             {draft && !running && !summary?.reviewedAt && (
               <BlockedButton
                 id="summary-review"
@@ -381,6 +396,13 @@ function SummaryCard({
         >
           Sau khi duyệt, mọi người dự họp đọc được dự thảo. Hệ thống ghi lại người duyệt.
         </ConfirmDialog>
+      )}
+
+      {/* Only the records: the prompts and the answers stay in the audit log, for administrators (ADR-0111). */}
+      {showingInput && inputFacts && (
+        <Dialog size="sheet" title="Hồ sơ đầu vào AI" onClose={() => setShowingInput(false)}>
+          <AiInputFacts facts={inputFacts} />
+        </Dialog>
       )}
 
       {naming && (

@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getAuditAiInput } from '../../api/auditLog'
 import { Dialog } from '../../components/Dialog'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toastContext'
 import { errorMessage } from '../../lib/errors'
-import { formatClock, formatDateTime } from '../../lib/format'
-import type { SummaryCall, SummaryInputFacts, SummaryInputState, SummaryInputStatus } from '../../types/summary'
+import { formatDateTime } from '../../lib/format'
+import type { SummaryCall, SummaryInputState, SummaryInputStatus } from '../../types/summary'
+import { AiInputFacts } from '../minutes/AiInputFacts'
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: SummaryInputState }
 
@@ -66,12 +67,7 @@ export function AiInputSheet({ entryId, onClose }: { entryId: string; onClose: (
       {data && data.state !== 'ready' && <p className="field-hint ai-input-none">{NONE[data.state]}</p>}
       {input && (
         <div className="ai-input">
-          <section aria-labelledby="ai-input-facts">
-            <h3 id="ai-input-facts" className="ai-input-heading">
-              Hồ sơ đã dùng
-            </h3>
-            <Facts facts={input.facts} />
-          </section>
+          <AiInputFacts facts={input.facts} />
 
           <section aria-labelledby="ai-input-calls">
             <h3 id="ai-input-calls" className="ai-input-heading">
@@ -101,69 +97,6 @@ export function AiInputSheet({ entryId, onClose }: { entryId: string; onClose: (
         </div>
       )}
     </Dialog>
-  )
-}
-
-/** The records as rows: what each source gave the AI, and which never reached it. */
-function Facts({ facts }: { facts: SummaryInputFacts }) {
-  const span = facts.from && facts.to ? ` · ${formatClock(facts.from)}–${formatClock(facts.to)}` : ''
-  return (
-    <table className="ai-input-facts">
-      <tbody>
-        <Row label="Cuộc họp">{facts.title}</Row>
-        <Row label="Chương trình">
-          {facts.agendaItems === 0
-            ? 'Không có, AI tự chia theo vấn đề'
-            : `${facts.agendaItems} nội dung${facts.agendaConclusions > 0 ? ` · ${facts.agendaConclusions} kết luận của chủ trì` : ''}`}
-        </Row>
-        <Row label="Lời thoại">
-          <span>
-            {facts.lines} câu{span}
-          </span>
-          {facts.speakers.length > 0 && (
-            <span className="chip-row ai-input-speakers">
-              {facts.speakers.map((s) => (
-                <span key={s} className="badge badge-slate">
-                  {s}
-                </span>
-              ))}
-            </span>
-          )}
-        </Row>
-        {facts.handOutLines > 0 && <Row label="Câu giao việc">{facts.handOutLines} câu, đưa riêng cho bước viết mục I và III</Row>}
-        <Row label="Tài liệu">
-          {facts.documents.length === 0 ? (
-            'Không có'
-          ) : (
-            <>
-              <span className="badge badge-outline">Chỉ tên tệp</span>
-              <span className="ai-input-list">{facts.documents.join(' · ')}</span>
-            </>
-          )}
-        </Row>
-        <Row label="Biểu quyết">
-          {facts.votes.length === 0 ? (
-            'Không có'
-          ) : (
-            <>
-              <span className="badge badge-emerald">Không qua AI</span>
-              <span>Hệ thống tự chép {facts.votes.length} kết quả vào mục III</span>
-            </>
-          )}
-        </Row>
-      </tbody>
-    </table>
-  )
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <tr>
-      <th scope="row">{label}</th>
-      <td>
-        <div className="ai-input-cell">{children}</div>
-      </td>
-    </tr>
   )
 }
 

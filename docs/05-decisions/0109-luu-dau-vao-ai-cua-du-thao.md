@@ -1,7 +1,8 @@
 # ADR-0109: Lưu nguyên văn hồ sơ đầu vào AI của dự thảo, quản trị xem từ nhật ký hệ thống
 
 - **Trạng thái:** Đã chấp nhận — PO (Hải) quyết định 12/12/2026; chỗ xem chuyển sang nhật ký hệ thống theo review PR #643
-  của Lộc cùng ngày, Hải đồng ý ("theo lộc hết")
+  của Lộc cùng ngày, Hải đồng ý ("theo lộc hết"). Điểm 5 (tab Biên bản không có nút xem, bảng có dòng tài liệu) bị thay bởi
+  [ADR-0111](0111-chu-toa-thu-ky-xem-ho-so-dau-vao-ai.md) ngày 13/12/2026
 - **Ngày:** 2026-12-12
 - **Người quyết định:** Hải (PO)
 - **Liên quan:** [ADR-0054](0054-ai-du-thao-bien-ban-chay-tai-cho.md) (AI viết dự thảo chạy tại chỗ),
