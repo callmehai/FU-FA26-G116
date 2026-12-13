@@ -38,7 +38,7 @@ Góp ý trong trình xem tài liệu của Khách dùng chung `CommentsPanel` n�
 | Danh sách cuộc họp và các thẻ thống kê | mọi thông báo có `meetingId` | có, giữ bộ lọc, sắp xếp, trang; bảng mờ đi trong lúc tải như khi lọc |
 | Lịch làm việc | mọi thông báo có `meetingId` | có, giữ khoảng ngày đang xem |
 | Ô xem nhanh trên lịch | thông báo của đúng cuộc họp đó | — |
-| Trang Voice ID | `VoiceSampleCollected` | — |
+| Trang Voice ID | `VoiceSampleCollected`, `VoiceSampleExpired`, `VoiceConsentLapsed` (ADR-0107); trả lời câu hỏi xác nhận đồng ý thu hộ ở hộp thoại sau đăng nhập | — |
 | Tìm giờ họp (danh sách người đã chia sẻ) | `CalendarShare*` | — |
 | Người dùng | — | có, trừ khi đang mở hộp thoại |
 | Vai trò và ma trận quyền | — | có, trừ khi còn dòng đang sửa chưa lưu, đang lưu hoặc mở hộp thoại |

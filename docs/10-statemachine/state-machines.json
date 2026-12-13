@@ -790,11 +790,21 @@
       [
         "Issued",
         "Superseded",
-        "Correction issued as new revision\n[UC-83]"
+        "Correction issued as new revision\n[UC-75]"
+      ],
+      [
+        "Draft",
+        "Issued",
+        "Chair issues directly\n[meeting Ended]"
+      ],
+      [
+        "Rejected",
+        "Issued",
+        "Chair issues directly\n[meeting Ended]"
       ]
     ],
-    "initial": "Secretary creates draft\n[meeting Ended]",
-    "source": "UC59–61, UC64–65, UC83; BR404–413",
+    "initial": "Chair or Secretary creates draft\n[meeting Ended]",
+    "source": "UC-70–UC-75; BR-131–BR-139; ADR-0106",
     "provisional": false,
     "final_states": [
       "Superseded"

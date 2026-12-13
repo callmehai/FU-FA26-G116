@@ -9,6 +9,7 @@ import { formatDate, formatDateTime } from '../../lib/format'
 import { routes } from '../../lib/routes'
 import type { VoiceProfile } from '../../types/voice'
 import { formatDuration } from '../recordings/format'
+import { SampleExpiry } from './SampleExpiry'
 import { useSamplePlayer } from './samplePlayer'
 
 /**
@@ -83,6 +84,7 @@ export function ProxyTab({
                   {sample.collectedByName} · {formatDate(sample.createdAt)}
                 </span>
               </span>
+              <SampleExpiry expiresAt={sample.expiresAt} months={profile.retentionMonths} />
               {sample.playable && (
                 <button
                   type="button"

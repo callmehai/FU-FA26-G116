@@ -131,10 +131,21 @@ public static class AuditActions
     /// <summary>A person agreed to a newer Voice ID notice while consenting already; the details name both versions.</summary>
     public const string VoiceConsentRenewed = "voice.consent_renewed";
 
-    /// <summary>A person withdrew Voice ID; the details say how many samples were erased with it.</summary>
+    /// <summary>
+    /// A person's Voice ID ended; the details say why (<c>withdrawn</c>, <c>accountDeactivated</c>, ADR-0107's
+    /// <c>refused</c> and <c>unconfirmed</c>) and how many samples were erased with it.
+    /// </summary>
     public const string VoiceConsentWithdrawn = "voice.consent_withdrawn";
 
+    /// <summary>
+    /// ADR-0107 — a person confirmed, themself, the consent a holder of "Thu giọng mẫu hộ" recorded for them; the details
+    /// name that collector and the notice versions.
+    /// </summary>
+    public const string VoiceConsentConfirmed = "voice.consent_confirmed";
+
     public const string VoiceSampleAdded = "voice.sample_added";
+
+    /// <summary>A sample deleted by its owner or a collector, or by the retention job (ADR-0107, <c>reason: "expired"</c>).</summary>
     public const string VoiceSampleDeleted = "voice.sample_deleted";
 
     /// <summary>
@@ -260,6 +271,13 @@ public static class AuditActions
     /// The <c>ObjectId</c> is the meeting (one draft per meeting); the details name the draft and a hash of the text reviewed.
     /// </summary>
     public const string SummaryReviewed = "summary.reviewed";
+
+    /// <summary>
+    /// SCRUM-36, UC-58 — the Chair or the Secretary asked the AI for a draft (Lộc 12/12/2026). The <c>ObjectId</c> is the
+    /// meeting; the details name the draft and the request time, which is how the log finds what the AI was given for that
+    /// draft (ADR-0109). The input itself stays encrypted on the draft; the log copies none of it.
+    /// </summary>
+    public const string SummaryRequested = "summary.requested";
 
     /// <summary>UC-69, UC-71, ADR-0089 — someone downloaded the minutes of an Internal meeting as Word or PDF (BR-010).</summary>
     public const string MinutesDownloaded = "minutes.downloaded";

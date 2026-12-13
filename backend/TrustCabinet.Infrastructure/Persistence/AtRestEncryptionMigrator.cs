@@ -83,9 +83,10 @@ public sealed class AtRestEncryptionMigrator(TrustCabinetDbContext db, S3FileSto
             if (property.FindAnnotation(ColumnEncryption.Annotation) is null || property.GetValueConverter() is not { } converter) continue;
             var table = entity.GetTableName()!;
             var column = property.GetColumnName();
-            // Names from the model, never from input.
+            // Names from the model, never from input. An empty value holds nothing to protect: it is what a column added
+            // later with a '' default (meeting_summaries.ai_input, ADR-0109) gives the rows written before it.
             var select = $"SELECT id, {column} AS value FROM {table} "
-                + $"WHERE id > {{0}} AND {column} IS NOT NULL AND {column} NOT LIKE 'enc:v1:%' ORDER BY id LIMIT {Batch}";
+                + $"WHERE id > {{0}} AND {column} IS NOT NULL AND {column} <> '' AND {column} NOT LIKE 'enc:v1:%' ORDER BY id LIMIT {Batch}";
             // Only if it is still the value read: one saved meanwhile is already encrypted.
             var update = $"UPDATE {table} SET {column} = {{0}} WHERE id = {{1}} AND {column} = {{2}}";
             var last = Guid.Empty;

@@ -300,8 +300,10 @@ bản đang `Processing` giữ nguyên và quay về `Pending` ở lần khởi 
 hoặc dưới 3 giây mà dưới 20 ký tự (câu nói nhanh mà đủ dài như "Nó có còn phải test là có nền không?" vẫn giữ, PO
 22/11/2026). Câu ngắn bị bỏ khi giọng của nó không khớp giọng mẫu của ai (không có gợi ý tên), hoặc khi cả câu chỉ
 là tiếng đệm ("Ừ.", "À. Ừ.", "Ờm"). Câu dài luôn giữ nguyên. Giọng nào không còn câu nào thì không thành
-"Người nói N", và các nhãn còn lại được đánh số lại theo thứ tự lên tiếng (`SPEAKER_00`, `SPEAKER_01`…), không
-nhảy số.
+"Người nói N", và các nhãn còn lại được đánh số lại (`SPEAKER_00`, `SPEAKER_01`…), không nhảy số: trước là các giọng
+máy không tự gán được tên, theo thứ tự lên tiếng, sau là các giọng máy đã tự gán tên. Nhờ vậy "Người nói N" chỉ đếm
+giọng lạ (ADR-0108): cuộc họp có một người không có giọng mẫu thì người đó là "Người nói 1". Số đã lưu giữ nguyên khi
+Thư ký gán tên tay.
 
 Danh sách bản ghi trả thêm cho mỗi dòng: `transcriptStatus`, `transcriptProgressPercent` (0–99 khi `Processing`, 100
 khi `Completed`), `transcriptProcessingStartedAt` (lúc lượt chạy hiện tại hay lượt cuối bắt đầu; `null` khi đang chờ,

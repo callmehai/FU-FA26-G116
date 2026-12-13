@@ -19,6 +19,16 @@ Nguồn: [Master Use Case Inventory](../01-requirements/00-master-use-case-inven
 | Guest | [uc-guest.png](uc-guest.png) |
 | Tổng thể (System Overview) | [uc-system-overview.png](uc-system-overview.png) |
 
+## Đồng bộ bố cục sơ đồ với đặc tả UC
+
+Các trang Chair, Secretary, Participant và Guest cập nhật bố cục và điểm neo của các cạnh
+«extend». Sơ đồ vẫn dùng bảy quan hệ đã nêu trong đặc tả và danh mục Use Case.
+Trên trang Participant, cạnh *Register to Speak* nối vào *Join Meeting Room*.
+Trang System Overview cập nhật bố cục các nhóm chức năng và đường nối.
+
+Bốn PNG theo actor được dùng trong Report 3 §I.4.3 và mục 1.4.2 của Report 7.
+Ảnh System Overview là ảnh tra cứu trong thư mục này.
+
 ## Bỏ AI Drafting Service và hình tổng thể khỏi Report 3 (26/11/2026)
 
 Theo review Report 3 của KhanhPG và quyết định của nhóm (26/11/2026), dự thảo AI chạy trên máy của nhóm nên không còn là actor ngoài: bỏ ô *AI Drafting Service* và cạnh nối *Generate / Regenerate Meeting Summary* trên trang Chair, Secretary, và ô `ov-ai` trên trang System Overview; xuất lại `uc-chair.png`, `uc-secretary.png`, `uc-system-overview.png`. Hình System Overview không còn trong Report 3 §I.4.3 (các hình sau lùi một số); trang vẫn giữ trong file. Các mục dưới đây là lịch sử.

@@ -1,8 +1,9 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { Icon } from '../../components/Icon'
 import { avatarColors, initials } from '../../lib/avatar'
 import type { AuditActor, AuditLogItem } from '../../types/auditLog'
+import { AiInputSheet } from './AiInputSheet'
 import { detailLabel, detailValue } from './detailLabels'
 import { objectTypeLabel } from './objectTypes'
 
@@ -67,6 +68,10 @@ export function AuditEntrySheet({ item, onClose }: { item: AuditLogItem; onClose
       : item.details == null
         ? []
         : [['', item.details] as [string, unknown]]
+  // Lộc 12/12/2026: a "Tạo dự thảo AI" entry opens what the AI was given for that draft (ADR-0109). Nothing of a Mật
+  // meeting is shown in the log, so it has no button.
+  const hasAiInput = item.action === 'summary.requested' && !item.objectSecret
+  const [showingInput, setShowingInput] = useState(false)
 
   return (
     <Dialog
@@ -74,6 +79,20 @@ export function AuditEntrySheet({ item, onClose }: { item: AuditLogItem; onClose
       description={withSeconds.format(new Date(item.occurredAt)).replace(', ', ' ')}
       onClose={onClose}
       size="sheet"
+      actions={
+        hasAiInput && (
+          <button
+            type="button"
+            id="audit-ai-input"
+            className="icon-button audit-ai-input"
+            aria-label="Hồ sơ đầu vào AI"
+            data-tooltip="Hồ sơ đầu vào AI"
+            onClick={() => setShowingInput(true)}
+          >
+            <Icon name="sparkles" size={18} />
+          </button>
+        )
+      }
     >
       <dl className="audit-facts">
         <div>
@@ -117,6 +136,7 @@ export function AuditEntrySheet({ item, onClose }: { item: AuditLogItem; onClose
           ))}
         </dl>
       )}
+      {showingInput && <AiInputSheet entryId={item.id} onClose={() => setShowingInput(false)} />}
     </Dialog>
   )
 }

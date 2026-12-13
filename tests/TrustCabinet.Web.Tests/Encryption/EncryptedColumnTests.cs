@@ -196,9 +196,19 @@ public sealed class EncryptedColumnTests(ParticipantFixture f) : IClassFixture<P
         await using var db = f.Db();
         var before = db.Database.GetMigrations().TakeWhile(m => !m.EndsWith("_EncryptMeetingDataAtRest", StringComparison.Ordinal)).Last();
 
-        var refused = await Assert.ThrowsAsync<PostgresException>(() => db.Database.GetService<IMigrator>().MigrateAsync(before));
+        var migrator = db.Database.GetService<IMigrator>();
+        try
+        {
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => migrator.MigrateAsync(before));
+            Assert.Contains("restore the pg_dump", refused.MessageText);
+        }
+        finally
+        {
+            // Each migration commits on its own, so the ones after the encryption were rolled back before it refused:
+            // bring the shared database back to the latest model for the tests that run after this one.
+            await migrator.MigrateAsync();
+        }
 
-        Assert.Contains("restore the pg_dump", refused.MessageText);
         await AssertReadsAsWritten(db, x);
     }
 

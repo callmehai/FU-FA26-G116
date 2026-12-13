@@ -1,4 +1,5 @@
 using TrustCabinet.Application.Audit;
+using TrustCabinet.Application.Summaries;
 using TrustCabinet.Domain.Audit;
 
 namespace TrustCabinet.Web.Endpoints;
@@ -60,6 +61,20 @@ public static class AuditLogEndpoints
         });
 
         group.MapGet("/event-types", () => Results.Ok(AuditEventCatalog.All));
+
+        // What the AI was given for the draft one "Tạo dự thảo AI" entry asked for (Lộc 12/12/2026, ADR-0109): the
+        // prompts and answers word for word, read from the draft, never copied into the log. 404 for any other entry.
+        group.MapGet("/{id:guid}/ai-input", async (Guid id, ISummaryService service, CancellationToken ct) =>
+        {
+            var result = await service.GetInputForAuditAsync(id, ct);
+            return result.Failure switch
+            {
+                SummaryFailure.None => Results.Ok(result.Data),
+                SummaryFailure.NotFound => Results.NotFound(),
+                _ => Results.Json(new { code = Msg470ReadFailed, message = "Không tải được nhật ký hệ thống. Vui lòng thử lại." },
+                    statusCode: StatusCodes.Status500InternalServerError),
+            };
+        });
     }
 }
 

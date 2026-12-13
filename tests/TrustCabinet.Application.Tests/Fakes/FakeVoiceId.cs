@@ -67,6 +67,28 @@ public sealed class FakeVoiceIdRepository : IVoiceIdRepository
         return Task.FromResult(0);
     }
 
+    public Task<IReadOnlyList<VoiceConsent>> ListAwaitingConfirmationAsync(DateTimeOffset grantedBefore, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<VoiceConsent>>([.. Consents.Where(c => c.WithdrawnAt == null && c.GrantedById != null
+            && c.ConfirmedAt == null && c.GrantedAt <= grantedBefore)]);
+
+    public Task<IReadOnlyList<VoiceSampleStamp>> ListSampleStampsAsync(DateTimeOffset recordedBefore, Guid? userId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<VoiceSampleStamp>>([.. Samples
+            .Where(s => s.CreatedAt < recordedBefore && (userId == null || s.UserId == userId)).OrderBy(s => s.CreatedAt)
+            .Select(s => new VoiceSampleStamp(s.Id, s.UserId, s.ConsentId, s.CreatedAt, s.ExpiryWarnedAt, s.CollectedById))]);
+
+    public Task<int> DeleteSamplesAsync(Guid userId, IReadOnlyCollection<Guid> sampleIds, CancellationToken ct)
+    {
+        Steps.Add($"delete expired samples {userId}");
+        return Task.FromResult(Samples.RemoveAll(s => s.UserId == userId && sampleIds.Contains(s.Id)));
+    }
+
+    public Task<int> MarkExpiryWarnedAsync(IReadOnlyCollection<Guid> sampleIds, DateTimeOffset now, CancellationToken ct)
+    {
+        var unwarned = Samples.Where(s => sampleIds.Contains(s.Id) && s.ExpiryWarnedAt == null).ToList();
+        foreach (var sample in unwarned) sample.ExpiryWarnedAt = now;
+        return Task.FromResult(unwarned.Count);
+    }
+
     public Task<VoiceSample?> FindProxySampleAsync(Guid userId, Guid sampleId, bool tracked, CancellationToken ct)
         => Task.FromResult(Samples.SingleOrDefault(s => s.Id == sampleId && s.UserId == userId && s.CollectedById != null));
 

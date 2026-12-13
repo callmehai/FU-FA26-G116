@@ -38,7 +38,7 @@ họp. Sơ đồ SM-06 hiện còn các giá trị cũ `Excused`, `Delegated` v�
 việc đối chiếu toàn bộ nghiệp vụ này nằm ngoài chỉnh sửa ký hiệu kết thúc.
 
 `Rejected` của Meeting và `Failed` của Transcript còn đường quay lại; `Issued` của
-Minutes còn đường tới `Superseded` khi bản đính chính mới được ban hành (UC-83), nên không
+Minutes còn đường tới `Superseded` khi bản đính chính mới được ban hành (UC-75), nên không
 nối completion transition tại các state này. `Failed` của Recording chỉ kết thúc
 lần upload theo sơ đồ draft hiện có; `Failed` của EmailDelivery kết thúc sau khi hết
 số lần thử. Các điểm kết thúc của sơ đồ draft vẫn cần được xác nhận khi hoàn thiện UC.

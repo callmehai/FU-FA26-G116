@@ -59,6 +59,52 @@ export interface SummaryState {
   readiness: SummaryReadiness | null
 }
 
+/** The records a draft drew on, counted. `votes` never reach the AI; `documents` are names only. */
+export interface SummaryInputFacts {
+  title: string
+  agendaItems: number
+  agendaConclusions: number
+  lines: number
+  speakers: string[]
+  from: string | null
+  to: string | null
+  documents: string[]
+  votes: string[]
+  handOutLines: number
+}
+
+/** One call to the model: the step of the draft it wrote, the prompt and the answer word for word. */
+export interface SummaryCall {
+  step: string
+  prompt: string
+  answer: string
+  milliseconds: number
+}
+
+/** What the AI was given to write the draft (ADR-0109); Chair and Secretary only. */
+export interface SummaryInput {
+  /** The system prompt every call carried. */
+  rules: string
+  facts: SummaryInputFacts
+  calls: SummaryCall[]
+}
+
+/**
+ * Why an audit entry's AI input is or is not shown: `ready` has it; `pending` (still writing), `failed` (no draft),
+ * `replaced` (a later request rewrote the one draft a meeting has), `secret` (a Mật meeting) and `not-kept` do not.
+ */
+export type SummaryInputStatus = 'ready' | 'pending' | 'failed' | 'replaced' | 'secret' | 'not-kept'
+
+/** GET /api/audit-log/{id}/ai-input — what the AI was given for the draft one "Tạo dự thảo AI" entry asked for. */
+export interface SummaryInputState {
+  state: SummaryInputStatus
+  meetingId: string
+  /** Set only when `state` is `ready`. */
+  input: SummaryInput | null
+  model: string
+  generatedAt: string | null
+}
+
 export interface SummaryEdit {
   objectives: string
   discussion: string

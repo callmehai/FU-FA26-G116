@@ -130,7 +130,21 @@ ClickUp is an all-in-one productivity platform that integrates task management, 
 | Weaknesses | High platform complexity, recurring subscription costs, and lack of specialized internal governance workflows |
 | GAP for this project | ClickUp is a general-purpose cloud SaaS platform that lacks self-hosted enterprise deployment options, a formal approval workflow for meeting minutes, and specialized organizational meeting governance tailored specifically for TrustSoft. |
 
-### 5. Section Summary
+### 5. Bkav eCabinet
+
+Bkav eCabinet is a Vietnamese paperless-meeting suite: the agenda, the meeting documents, voting and requests to speak are handled on screen instead of on paper.
+
+Figure 1: Main functions of Bkav eCabinet (vendor material)
+
+| Vendor | Bkav, Vietnam |
+| --- | --- |
+| Target Users | Organizations holding paperless meetings |
+| Core Features | Meeting organization; agenda; meeting documents; voting and opinion polls; meeting operation and registration to speak |
+| Strengths | Covers the full meeting flow; Vietnamese vendor with on-site deployment support |
+| Weaknesses | Costly: 624 million VND per unit per year, or 12.48 million VND per user per year |
+| GAP for this project | Bkav eCabinet digitizes the in-room meeting but keeps no transcript and drafts no minutes with AI. TrustCabinet adds Vietnamese transcription with speaker attribution and locally AI-drafted minutes that the Chair approves and issues, at hosting cost only. |
+
+### 6. Section Summary
 
 Existing meeting-intelligence and productivity products address capture, summaries, collaboration and task follow-up, while document-governance platforms emphasize approvals, access control and signatures. TrustCabinet combines meeting preparation and approval, a browser-based meeting room, meeting documents, in-meeting voting with recorded Chair conclusions, and reviewed post-meeting transcripts, summaries and approved minutes around one independent Meeting. Its scope ends at the formal meeting record rather than extending into task tracking.
 

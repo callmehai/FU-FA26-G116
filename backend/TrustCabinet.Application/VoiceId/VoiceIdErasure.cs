@@ -9,10 +9,11 @@ namespace TrustCabinet.Application.VoiceId;
 /// SCRUM-35 — the one way a person's Voice ID ends, whoever ends it. Takes the consent row for update, the lock a new
 /// sample and a running transcription's matching also take, so nothing about the person is stored after it. One consent
 /// covers both sets of samples, so both go: the ones the person recorded and the ones Secretaries recorded (ADR-0060).
+/// ADR-0107: also the way an on-behalf consent ends when the person refuses it or lets the confirmation period pass.
 /// </summary>
 public sealed class VoiceIdErasure(IVoiceIdRepository repository, IUnitOfWork unitOfWork, IAuditService audit, TimeProvider clock) : IVoiceIdErasure
 {
-    public async Task<bool> EndAsync(Guid userId, Guid actorId, VoiceIdEndReason reason, CancellationToken ct)
+    public async Task<bool> EndAsync(Guid userId, Guid? actorId, VoiceIdEndReason reason, CancellationToken ct)
     {
         var consent = await repository.FindActiveConsentAsync(userId, true, ct);
         if (consent is null) return false;
@@ -24,7 +25,13 @@ public sealed class VoiceIdErasure(IVoiceIdRepository repository, IUnitOfWork un
         await audit.RecordAsync(AuditActions.VoiceConsentWithdrawn, AuditActions.VoiceConsentObjectType, consent.Id, actorId,
             new
             {
-                reason = reason == VoiceIdEndReason.AccountDeactivated ? "accountDeactivated" : "withdrawn",
+                reason = reason switch
+                {
+                    VoiceIdEndReason.AccountDeactivated => "accountDeactivated",
+                    VoiceIdEndReason.Refused => "refused",
+                    VoiceIdEndReason.Unconfirmed => "unconfirmed",
+                    _ => "withdrawn",
+                },
                 userId, erasedSamples = erased, clearedSuggestions = suggestions,
             }, ct);
         await unitOfWork.SaveChangesAsync(ct);

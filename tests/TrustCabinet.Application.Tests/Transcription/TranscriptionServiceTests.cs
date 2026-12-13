@@ -133,6 +133,35 @@ public sealed class TranscriptionServiceTests
         Assert.Null(voice.AssignedById);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADR_0110_samples_under_a_consent_a_collector_gave_name_the_person_before_they_confirm_it(bool confirmed)
+    {
+        var transcript = Queued();
+        var consent = new VoiceConsent
+        {
+            UserId = _meeting.Member, GrantedAt = Now.AddDays(-1), NoticeVersion = VoiceIdRules.NoticeVersion, Purpose = VoiceIdRules.Purpose,
+            GrantedById = Guid.CreateVersion7(), ConfirmedAt = confirmed ? Now.AddHours(-1) : null,
+        };
+        _voices.Consents.Add(consent);
+        var sampleId = Guid.CreateVersion7();
+        _voices.Samples.Add(new VoiceSample
+        {
+            Id = sampleId, UserId = _meeting.Member, ConsentId = consent.Id, EmbeddingModel = "test-model",
+            Ciphertext = _protector.Protect([1f, 0f], _meeting.Member, sampleId, "test-model"), CollectedById = consent.GrantedById,
+        });
+        _engine.Result = new SpeechTranscription(2000, "vi", "test", "test-model",
+            [new SpeechSegment(0, 1000, "SPEAKER_00", "Xin chào")], [new SpeechSpeaker("SPEAKER_00", 1000, [1f, 0f])]);
+
+        Assert.True(await Service().ProcessNextAsync());
+
+        // Confirmed or not, the on-behalf samples name the person straight away (ADR-0110 reverses ADR-0107 point 1).
+        var voice = Assert.Single(transcript.Speakers);
+        Assert.Equal((_meeting.Member, _meeting.Member), (voice.SuggestedUserId, voice.AssignedUserId));
+        Assert.Equal(!confirmed, VoiceIdRules.AwaitsConfirmation(consent));
+    }
+
     [Fact]
     public async Task A_finished_run_matches_voices_under_the_consent_lock_names_a_sure_one_and_is_announced_after_the_commit()
     {
@@ -200,15 +229,15 @@ public sealed class TranscriptionServiceTests
 
         // SPEAKER_00 matched nobody and said only short lines: gone. SPEAKER_01 is the member, so their short "À." goes
         // only for being an interjection; SPEAKER_02's long lines stay (a quick one of 20+ characters too), its short
-        // one does not.
+        // one does not. The member's voice is named, so it is numbered after the unnamed one, which reads "Người nói 1".
         Assert.Equal(
-            [("SPEAKER_00", "Kính thưa các đồng chí, hôm nay chúng ta họp."), ("SPEAKER_01", "Nó có còn phải test là có nền không?"),
-                ("SPEAKER_01", "Tiếp theo là phần báo cáo của phòng tài chính.")],
+            [("SPEAKER_01", "Kính thưa các đồng chí, hôm nay chúng ta họp."), ("SPEAKER_00", "Nó có còn phải test là có nền không?"),
+                ("SPEAKER_00", "Tiếp theo là phần báo cáo của phòng tài chính.")],
             transcript.Segments.OrderBy(s => s.Position).Select(s => (s.SpeakerLabel, s.Text)));
         Assert.Equal([1, 2, 3], transcript.Segments.Select(s => s.Position).Order());
         Assert.Equal(["SPEAKER_00", "SPEAKER_01"], transcript.Speakers.Select(s => s.Label).Order());
-        Assert.Equal(_meeting.Member, transcript.Speakers.Single(s => s.Label == "SPEAKER_00").SuggestedUserId);
-        Assert.Null(transcript.Speakers.Single(s => s.Label == "SPEAKER_01").SuggestedUserId);
+        Assert.Equal(_meeting.Member, transcript.Speakers.Single(s => s.Label == "SPEAKER_01").AssignedUserId);
+        Assert.Null(transcript.Speakers.Single(s => s.Label == "SPEAKER_00").SuggestedUserId);
     }
 
     [Fact]
@@ -534,9 +563,8 @@ public sealed class TranscriptionServiceTests
 
         Assert.True(await Service().ProcessNextAsync());
 
-        var presenter = Voice(transcript, "SPEAKER_00");
         // Still suggested, for the Secretary to see, but the name is the one they gave.
-        Assert.Equal(_meeting.Secretary, presenter.SuggestedUserId);
+        var presenter = transcript.Speakers.Single(s => s.SuggestedUserId == _meeting.Secretary);
         Assert.Equal((_meeting.Member, _meeting.Secretary), (presenter.AssignedUserId, presenter.AssignedById));
         Assert.DoesNotContain(AuditActions.TranscriptSpeakerAssigned, _audit.Actions);
     }

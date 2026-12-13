@@ -180,7 +180,7 @@ public sealed class FakeVoiceIdErasure : IVoiceIdErasure
 {
     public List<Guid> Ended { get; } = [];
 
-    public Task<bool> EndAsync(Guid userId, Guid actorId, VoiceIdEndReason reason, CancellationToken ct)
+    public Task<bool> EndAsync(Guid userId, Guid? actorId, VoiceIdEndReason reason, CancellationToken ct)
     {
         Ended.Add(userId);
         return Task.FromResult(false);

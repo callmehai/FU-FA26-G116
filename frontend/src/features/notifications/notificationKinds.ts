@@ -42,6 +42,9 @@ const KINDS: Record<NotificationType, Kind> = {
   CalendarShareEnded: { icon: 'calendarX', tone: 'slate' },
   CalendarShareStopped: { icon: 'calendarX', tone: 'red' },
   VoiceSampleCollected: { icon: 'mic', tone: 'violet' },
+  VoiceSampleExpiring: { icon: 'clock', tone: 'amber' },
+  VoiceSampleExpired: { icon: 'mic', tone: 'slate' },
+  VoiceConsentLapsed: { icon: 'mic', tone: 'slate' },
 }
 
 /** A kind added on the backend later still renders, as a plain bell. */

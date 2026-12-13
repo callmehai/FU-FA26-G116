@@ -89,6 +89,7 @@ JOBS = [
     ("Close overdue meetings", "Scheduled", "Every 15 minutes: cancels meetings nobody started a day after their planned start and ends meetings nobody ended 24 hours after their planned end (BR-029, BR-027)."),
     ("Erase expired recordings", "Scheduled", "Every 15 minutes: erases recordings and per-microphone sentences whose retention period has run out, and saves a room-microphone take that was left open for hours."),
     ("Apply data retention rules", "Scheduled", "At start-up and then hourly: removes orphaned audio files, vote drafts of cancelled meetings, old notifications, expired guest codes and old email bodies."),
+    ("Apply Voice ID retention", "Scheduled", "At start-up and then hourly: deletes voice samples older than 6 months after a 14-day warning, and ends on-behalf Voice ID consents not confirmed within 30 days (BR-158, BR-159)."),
     ("Purge orphaned files", "Scheduled", "At start-up and then hourly, while file storage is configured: deletes stored files no document points at once their 24-hour grace period is over, and writes one audit entry with the count."),
 ]
 

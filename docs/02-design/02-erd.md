@@ -19,11 +19,11 @@ Bội số thể hiện bằng đầu nối crow’s foot, không ghi số trên
 để tập trung vào thực thể và quan hệ, bố trí quanh Meeting và User theo DB design hiện có.
 [Bản dạng bảng](../13-erd/muc-tieu/README.md) được giữ để đối chiếu các thuộc tính và thiết kế dữ liệu.
 
-**Mã hoá lúc lưu (SCRUM-292, [ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)):** bảy cột lưu dạng `enc:v1:<base64>`
-(AES-256-GCM, dữ liệu liên kết là tên cột): `meeting_summaries.content`, `meeting_minutes.content`, `meeting_minutes.rejection_reason`,
+**Mã hoá lúc lưu (SCRUM-292, [ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)):** tám cột lưu dạng `enc:v1:<base64>`
+(AES-256-GCM, dữ liệu liên kết là tên cột): `meeting_summaries.content`, `meeting_summaries.ai_input` (dữ liệu AI đã dùng để viết dự thảo, thêm ngày 12/12/2026, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)), `meeting_minutes.content`, `meeting_minutes.rejection_reason`,
 `voting_sessions.conclusion`, `voting_sessions.conclusion_note`, `voting_options.ballot_count` (đổi `int` → `text`) và
 `vote_choices.voting_option` (thay `voting_option_id`, bỏ khoá ngoại và hai index). Giá trị chưa có tiền tố là dữ liệu cũ, vẫn đọc được.
-Thuộc tính trong ERD giữ kiểu nghiệp vụ; cột vật lý là `text`. `DatabaseModelTests` liệt kê đúng bảy cột này.
+Thuộc tính trong ERD giữ kiểu nghiệp vụ; cột vật lý là `text`. `DatabaseModelTests` liệt kê đúng tám cột này.
 
 Hiện thực: EF Core 10 code-first, PostgreSQL qua Npgsql
 ([ADR-0003](../05-decisions/0003-chon-postgresql-thay-cho-sql-server.md)). Entity ở
@@ -71,15 +71,15 @@ Các trạng thái dưới đây nói về code/schema hiện tại. `NOT IMPLEM
 | TranscriptSegment | Đoạn transcript | IMPLEMENTED | Giữ. `SpeakerAssignedById`/`SpeakerAssignedAt` (có thể null): Thư ký chuyển câu sang giọng khác, để chuyển chữ lại chuyển câu thêm lần nữa ([ADR-0077](../05-decisions/0077-giu-phan-sua-tay-khi-go-bang-lai.md)). `WordStartsMs` (`bigint[]`, có thể null): mốc bắt đầu của từng từ do worker đo, để bản gỡ băng tô theo từng từ khi phát; xoá khi Thư ký sửa chữ. `WordConfidence` (`integer[]`, có thể null): độ chắc của máy nhận dạng với từng từ (0–100, lấy token kém chắc nhất của từ), để FE tô vàng nhạt từ máy không chắc; cùng quy tắc null như `WordStartsMs` (họp thử 21/11/2026). |
 | TranscriptSpeaker | Một giọng trong bản gỡ băng và người được gán tên (SCRUM-35) | IMPLEMENTED (migration `TranscriptSpeakerGuest`) | `TranscriptId`, `Label` (SPEAKER_00…), `SpeechMs`; máy gợi ý `SuggestedUserId` + `SuggestionScore`, và từ 03/11/2026 (ADR-0045) tự **điền** `AssignedUserId` khi điểm khớp đạt ngưỡng tự gán (mặc định 0,75) và người đó đã đồng ý thông báo 1.2; Thư ký gán hoặc đổi sang `AssignedUserId` **hoặc** `AssignedGuestId` (Khách còn lời mời). `AssignedById` rỗng nghĩa là máy điền, có người là Thư ký điền; cờ `autoAssigned` chỉ có trong phản hồi API, không lưu. Không lưu vector giọng. |
 | MeetingMinutes | Phiên bản biên bản | IMPLEMENTED (migration `MinutesApproval`) | Trạng thái `Draft`/`WaitingApproval`/`Rejected`/`Issued`/`Superseded` theo luồng SCRUM-33 đã chốt: Thư ký gửi duyệt, Chủ tọa duyệt là ban hành, trả lại kèm lý do (`RejectionReason`, tối đa 2.000 ký tự); `SubmittedById`, `ReturnedById`, `ReturnedAt` ghi ai gửi, ai trả lại. Chủ tọa ban hành bất cứ lúc nào sau khi họp kết thúc, Thư ký gửi duyệt hay chưa (ADR-0106), nên không lưu người sửa sau cùng: cột `LastEditedById` thêm ở migration `MinutesLastEditor` (03/12/2026) đã bỏ ở migration `DropMinutesLastEditor` (12/12/2026). Không ghi đè bản đã ban hành: đính chính là revision mới trỏ `SupersedesId` về bản cũ, bản cũ thành `Superseded` khi bản mới ban hành. Không ký số theo PO 14/11/2026 (SCRUM-37 đóng); bảng `minutes_signatures` đã xoá (migration `DropMinutesSignature`). |
-| MeetingSummary | Dự thảo AI hiện hành của cuộc họp (SCRUM-36, [ADR-0054](../05-decisions/0054-ai-du-thao-bien-ban-chay-tai-cho.md)) | IMPLEMENTED (migration `AiMeetingSummaryJob`) | Tối đa một mỗi Meeting. `Content` là JSON 3 mục I–III và khoảng giờ lời thoại của từng phần. `Status` Queued/Running/Ready/Failed là hàng chờ của máy AI (`RequestedById`, `RequestedAt`, `ErrorMessage`). Duyệt = `ReviewedById`/`ReviewedAt`: trước đó chỉ Chủ toạ, Thư ký thấy; sửa (`EditedById`, `EditedAt`) thì bỏ duyệt. Duyệt và công bố gộp làm một bước, khác dự kiến cũ (Draft/Approved/Published). |
+| MeetingSummary | Dự thảo AI hiện hành của cuộc họp (SCRUM-36, [ADR-0054](../05-decisions/0054-ai-du-thao-bien-ban-chay-tai-cho.md)) | IMPLEMENTED (migration `AiMeetingSummaryJob`) | Tối đa một mỗi Meeting. `Content` là JSON 3 mục I–III và khoảng giờ lời thoại của từng phần. `Status` Queued/Running/Ready/Failed là hàng chờ của máy AI (`RequestedById`, `RequestedAt`, `ErrorMessage`). Duyệt = `ReviewedById`/`ReviewedAt`: trước đó chỉ Chủ toạ, Thư ký thấy; sửa (`EditedById`, `EditedAt`) thì bỏ duyệt. Duyệt và công bố gộp làm một bước, khác dự kiến cũ (Draft/Approved/Published). `AiInput` (migration `AddSummaryAiInput`, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)) giữ nguyên văn dữ liệu AI đã dùng, thay cùng `Content`. |
 | EmailMessage | Bản ghi gửi email/outbox | IMPLEMENTED | Giữ khóa chống trùng và thông tin thử gửi lại; id thư phía Resend và kết quả giao thư từ webhook ([ADR-0031](../05-decisions/0031-gui-email-qua-resend.md)). |
 | AuditLogEntry | Bằng chứng kiểm toán nghiệp vụ | IMPLEMENTED | Chỉ ghi thêm. |
 | CallSession | Lượt gọi hoặc phòng trực tuyến | NEED MIGRATION / RESTRUCTURE | StartedById nullable; phòng gắn với Meeting. |
 | CallParticipant | Một lượt kết nối của User hoặc khách | DONE (SCRUM-59) | UserId XOR GuestSessionId (`ck_call_participants_one_member`). Tối đa một lượt đang mở (`left_at IS NULL`) cho mỗi người trong một phiên: unique index `ux_call_participants_open_user_stint` / `ux_call_participants_open_guest_stint`. |
 | GuestSession | Phiên Khách đã xác minh email; hạn 12 giờ, thu hồi khi Khách tự thoát hoặc lời mời bị thu hồi | IMPLEMENTED (SCRUM-116, bảng `guest_sessions`) | `InvitationId` → `MeetingGuestInvitation`; một lời mời có nhiều phiên (mỗi thiết bị một phiên); `ExpiresAt`, `RevokedAt`; xoá theo lời mời. Lượt vào/ra phòng họp trỏ tới phiên qua `CallParticipant.GuestSessionId`. |
 | SpeechClip | Một câu nói thu từ chính micro của người dự họp, kèm âm thanh để nghe lại từng câu | IMPLEMENTED (SCRUM-109, bảng `speech_clips`; Khách từ SCRUM-129) | `MeetingId`; người nói là **đúng một** trong `SpeakerId` (thành viên) và `GuestInvitationId` (Khách — gắn với **lời mời**, không với phiên; ADR-0051), ràng buộc `ck_speech_clips_one_speaker`; `ClientClipId` chống gửi trùng khi mất mạng; `StartedAt`, `DurationMs`, `Text`, `EditedById/EditedAt` (Thư ký sửa chữ), `ExcludedAt/ExcludedById/ExclusionReason` (loại khỏi bản ghi, không xoá), `Segments` (jsonb, số đo tiếng lọt giữa các micro — ADR-0038, kèm `WordStartsMs` mốc từng từ và `WordConfidence` độ chắc từng từ), `AudioPath`/`AudioContentType`, `Peaks` (dạng sóng). Là dữ liệu cá nhân: xoá cùng hạn với bản ghi (`Recordings:RetentionDays`, ADR-0040). |
-| VoiceConsent | Sự đồng ý Voice ID của một người, tách hẳn khỏi đồng ý ghi âm | IMPLEMENTED (SCRUM-35, bảng `voice_consents`, ADR-0027, ADR-0060) | `UserId` (mỗi người tối đa một dòng đang hiệu lực, cho cả mẫu tự thu lẫn mẫu thu hộ — ADR-0060), `GrantedAt`, `NoticeVersion` (bản câu thông báo đã đọc), `Purpose`, `WithdrawnAt` (một lần, **không hồi**); rút đồng ý là xoá mọi giọng mẫu và lần đồng ý lại tạo dòng mới. Giọng dùng để nhận người là **dữ liệu cá nhân nhạy cảm** theo Luật 91/2025/QH15. |
-| VoiceSample | Một mẫu giọng đã mã hoá, dùng để gợi ý tên người nói | IMPLEMENTED (SCRUM-35, bảng `voice_samples`, ADR-0027) | `UserId`, `ConsentId`; `Ciphertext` (AES-256-GCM: nonce + ciphertext + tag, gắn người/mẫu/model), `EmbeddingModel` (`eres2net-base-200k@<sha12>`), `SpeechMs`, `AudioCiphertext` + `AudioContentType` (bản ghi gốc, cũng mã hoá, để chủ nhân nghe lại), `CollectedById` (người có quyền thu hộ đã thu mẫu này — ADR-0073, ADR-0075) + `MeetingId` (chỉ còn với mẫu thu hộ trong cuộc họp trước ADR-0075; hỏi BE có bỏ cột này không — note 58; cả hai rỗng với mẫu tự thu; mẫu thu ngoài cuộc họp chỉ có `CollectedById` — ADR-0071; check constraint: có `MeetingId` thì phải có `CollectedById`). Không lưu vector giọng ở bất kỳ bảng nào khác — `DatabaseModelTests` chặn. |
+| VoiceConsent | Sự đồng ý Voice ID của một người, tách hẳn khỏi đồng ý ghi âm | IMPLEMENTED (SCRUM-35, bảng `voice_consents`, ADR-0027, ADR-0060) | `UserId` (mỗi người tối đa một dòng đang hiệu lực, cho cả mẫu tự thu lẫn mẫu thu hộ — ADR-0060), `GrantedAt`, `NoticeVersion` (bản câu thông báo đã đọc), `Purpose`, `WithdrawnAt` (một lần, **không hồi**), `GrantedById` (người thu hộ đã ghi nhận đồng ý thay, rỗng khi tự đồng ý — ADR-0104) + `ConfirmedAt` (chính chủ xác nhận; có `GrantedById` mà chưa có `ConfirmedAt` là đồng ý chờ xác nhận, mẫu chưa được dùng, quá 30 ngày thì kết thúc — [ADR-0107](../05-decisions/0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md)); rút đồng ý là xoá mọi giọng mẫu và lần đồng ý lại tạo dòng mới. Giọng dùng để nhận người là **dữ liệu cá nhân nhạy cảm** theo Luật 91/2025/QH15. |
+| VoiceSample | Một mẫu giọng đã mã hoá, dùng để gợi ý tên người nói | IMPLEMENTED (SCRUM-35, bảng `voice_samples`, ADR-0027) | `UserId`, `ConsentId`; `Ciphertext` (AES-256-GCM: nonce + ciphertext + tag, gắn người/mẫu/model), `EmbeddingModel` (`eres2net-base-200k@<sha12>`), `SpeechMs`, `AudioCiphertext` + `AudioContentType` (bản ghi gốc, cũng mã hoá, để chủ nhân nghe lại), `CollectedById` (người có quyền thu hộ đã thu mẫu này — ADR-0073, ADR-0075) + `MeetingId` (chỉ còn với mẫu thu hộ trong cuộc họp trước ADR-0075; hỏi BE có bỏ cột này không — note 58; cả hai rỗng với mẫu tự thu; mẫu thu ngoài cuộc họp chỉ có `CollectedById` — ADR-0071; check constraint: có `MeetingId` thì phải có `CollectedById`), `ExpiryWarnedAt` (đã báo sắp hết hạn; mỗi mẫu lưu tối đa 6 tháng kể từ `CreatedAt` — ADR-0107). Không lưu vector giọng ở bất kỳ bảng nào khác — `DatabaseModelTests` chặn. |
 
 `MeetingSession` (bảng `meeting_sessions`) **đã bị bỏ** từ 09/10/2026 ([ADR-0013](../05-decisions/0013-mot-cuoc-hop-la-mot-buoi-hop.md)). Migration `MeetingOwnsScheduleDropSessions` chép lịch về `meetings` rồi drop bảng; migration cũ trên `main` giữ nguyên.
 
@@ -432,6 +432,7 @@ erDiagram
     User o|--o{ SpeechClip : "speaking into"
     MeetingGuestInvitation o|--o{ SpeechClip : "speaking as guest into"
     User ||--o{ VoiceConsent : "granting"
+    User o|--o{ VoiceConsent : "consenting on behalf"
     VoiceConsent ||--o{ VoiceSample : "covering"
     User ||--o{ VoiceSample : "owning"
     User o|--o{ VoiceSample : "collecting as Secretary"
@@ -516,6 +517,8 @@ erDiagram
         string NoticeVersion
         string Purpose
         timestamptz WithdrawnAt "nullable; đặt rồi không hồi"
+        uuid GrantedById FK "nullable; người thu hộ ghi nhận thay (ADR-0104)"
+        timestamptz ConfirmedAt "nullable; chính chủ xác nhận (ADR-0107)"
     }
     VoiceSample {
         uuid Id PK
@@ -528,6 +531,7 @@ erDiagram
         string AudioContentType "nullable"
         uuid CollectedById FK "nullable; người có quyền Thu giọng mẫu hộ đã thu mẫu này (ADR-0073, ADR-0075)"
         uuid MeetingId FK "nullable; chỉ còn với mẫu thu hộ trong cuộc họp trước ADR-0075, rỗng với mọi mẫu mới (hỏi BE: có bỏ cột này không — note 58)"
+        timestamptz ExpiryWarnedAt "nullable; đã báo sắp hết hạn 6 tháng (ADR-0107)"
     }
     MeetingMinutes {
         uuid Id PK
@@ -551,6 +555,7 @@ erDiagram
         uuid Id PK
         uuid MeetingId FK UK
         string Content "JSON: objectives, discussion, conclusions, sources; mã hoá (ADR-0105)"
+        string AiInput "JSON: lời nhắc và câu trả lời từng lần gọi AI; mã hoá (ADR-0109)"
         string Model
         string Status "Queued|Running|Ready|Failed"
         string ErrorMessage

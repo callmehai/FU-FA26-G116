@@ -63,4 +63,23 @@ public sealed class VoiceIdOptions
     /// knows who that is (Luật Bảo vệ dữ liệu cá nhân 91/2025, Điều 9.2.b). Each deployment sets its own legal name.
     /// </summary>
     public string Controller { get; set; } = "";
+
+    /// <summary>
+    /// ADR-0107 (PO 12/12/2026): a sample, recorded by the person or for them, is kept at most this many months from when it
+    /// was recorded, then deleted. A voice changes over time, and sensitive data is kept only as long as its purpose
+    /// needs (Luật 91/2025/QH15).
+    /// </summary>
+    public int SampleRetentionMonths { get; set; } = 6;
+
+    /// <summary>ADR-0107: how many days before a sample is deleted its owner is asked to record a new one, once.</summary>
+    public int ExpiryWarningDays { get; set; } = 14;
+
+    /// <summary>
+    /// ADR-0107: how many days a consent a collector recorded for the person (ADR-0104) waits for the person's own
+    /// confirmation, counted from that first on-behalf take. Then it ends and its samples are deleted.
+    /// </summary>
+    public int ProxyConfirmationDays { get; set; } = 30;
+
+    /// <summary>How often the Voice ID retention job runs. Its periods are days and months, so an hour is plenty.</summary>
+    public int RetentionIntervalMinutes { get; set; } = 60;
 }

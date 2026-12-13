@@ -3,6 +3,7 @@ import { ApiError, configureAuth } from '../../api/client'
 import type { SignInResponse } from '../../types/auth'
 import type { CurrentUser } from '../../types/user'
 import { clearNoteDrafts } from '../notes/noteDrafts'
+import { clearVoiceConfirmationLater } from '../voice/confirmationLater'
 
 /**
  * Token handling for the signed-in session (SCRUM-11), kept outside React so `api/client.ts` can
@@ -90,6 +91,8 @@ function endSession(expired: boolean) {
   accessTokenExpiresAt = 0
   tokenUser = null
   markSignedIn(false)
+  // ADR-0107: the next sign-in asks again about a Voice ID consent given on the person's behalf.
+  clearVoiceConfirmationLater()
   emit(null, expired)
 }
 

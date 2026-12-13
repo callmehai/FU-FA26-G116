@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đo tải họp trực tuyến 12/12/2026</title>
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --ok:#15803d; --bad:#b91c1c; --bar:#2563eb; --bar2:#93c5fd; }
+  body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); max-width: 980px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 36px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .meta { color: var(--muted); margin: 0 0 20px; }
+  .answer { border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+  .answer p { margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 4px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; background: #f9fafb; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.limit td { font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  .ok { color: var(--ok); }
+  .wrap { overflow-x: auto; }
+  .chart { margin: 12px 0 4px; }
+  .row { display: grid; grid-template-columns: 120px 1fr 110px; align-items: center; gap: 10px; margin: 4px 0; font-size: 13px; }
+  .track { background: #f3f4f6; border-radius: 4px; height: 16px; position: relative; }
+  .fill { background: var(--bar); height: 100%; border-radius: 4px; }
+  .fill.lost { background: var(--bad); }
+  .legend { color: var(--muted); font-size: 13px; }
+  ul { padding-left: 20px; }
+  li { margin: 3px 0; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>Server chịu được bao nhiêu cuộc họp trực tuyến cùng lúc?</h1>
+<p class="meta">Đo ngày 12/12/2026 trên server test Lightsail 4 vCPU, 8 GB · commit <code>26280b6a</code> · LiveKit v1.13.7 · LiveKit CLI 3.0.1</p>
+
+<div class="answer">
+  <p><b>Cuộc họp 6 người:</b> khoảng <b>10 cuộc cùng lúc (60 người)</b>, mất gói 0%.</p>
+  <p><b>Cuộc họp 8 người:</b> khoảng <b>6 cuộc cùng lúc (48 người)</b>, mất gói 0%.</p>
+  <p><b>Chia sẻ màn hình:</b> khoảng <b>8 người chia sẻ cùng lúc</b>, mỗi người trong một cuộc họp 6 người riêng.</p>
+  <p class="legend">Đây là mức thấp: bộ tạo tải chạy trên chính server và chiếm khoảng 2 trong 4 vCPU. Cái cạn trước là CPU cả máy, không phải LiveKit. RAM luôn dưới 70%, không ai bị rớt khỏi phòng.</p>
+</div>
+
+<h2>1. Cuộc họp 6 người cùng lúc</h2>
+<p class="legend">Mỗi cuộc: 6 mic, 3 camera 720p simulcast, cả 6 người xem lưới. Mỗi bậc chạy 60 giây.</p>
+
+<div class="chart" aria-label="Mất gói trung bình theo số cuộc họp 6 người">
+  <div class="row"><span>2 cuộc (12)</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>4 cuộc (24)</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>6 cuộc (36)</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>8 cuộc (48)</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span><b>10 cuộc (60)</b></span><div class="track"><div class="fill" style="width:0.3%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>12 cuộc (72)</span><div class="track"><div class="fill lost" style="width:50%"></div></div><span class="bad">3,3%</span></div>
+  <div class="row"><span>14 cuộc (84)</span><div class="track"><div class="fill lost" style="width:66.8%"></div></div><span class="bad">4,3%</span></div>
+</div>
+<p class="legend">Thanh = mất gói trung bình (thang 0–6,5%).</p>
+
+<div class="wrap"><table>
+  <tr><th>Cuộc họp (người)</th><th>CPU LiveKit TB / max</th><th>Bộ tạo tải</th><th>CPU cả máy</th><th>RAM</th><th>Luồng nhận</th><th>Bitrate / người xem</th><th>Mất gói TB / max</th></tr>
+  <tr><td>2 (12)</td><td>22% / 23%</td><td>35%</td><td>14%</td><td>37%</td><td>108/108</td><td>1,8 Mbps</td><td>0%</td></tr>
+  <tr><td>4 (24)</td><td>45% / 49%</td><td>64%</td><td>30%</td><td>42%</td><td>216/216</td><td>1,8 Mbps</td><td>0%</td></tr>
+  <tr><td>6 (36)</td><td>64% / 70%</td><td>100%</td><td>45%</td><td>47%</td><td>324/324</td><td>1,8 Mbps</td><td>0%</td></tr>
+  <tr><td>8 (48)</td><td>77% / 93%</td><td>141%</td><td>66%</td><td>51%</td><td>432/432</td><td>1,8 Mbps</td><td>0%</td></tr>
+  <tr class="limit"><td>10 (60)</td><td>98% / 111%</td><td>176%</td><td>82%</td><td>56%</td><td>540/540</td><td>1,7–1,8 Mbps</td><td>0% / 0,02%</td></tr>
+  <tr><td>12 (72)</td><td>123% / 128%</td><td>198%</td><td>90%</td><td>63%</td><td>648/648</td><td>1,0–1,5 Mbps</td><td class="bad">3,3% / 5,4%</td></tr>
+  <tr><td>14 (84)</td><td>117% / 123%</td><td>210%</td><td>91%</td><td>70%</td><td>756/756</td><td>0,7–1,0 Mbps</td><td class="bad">4,3% / 6,5%</td></tr>
+</table></div>
+<p class="legend">CPU LiveKit và bộ tạo tải: 400% = 4 vCPU. CPU cả máy và RAM: 100% = cả máy.</p>
+
+<h2>2. Cuộc họp 8 người cùng lúc</h2>
+<p class="legend">Mỗi cuộc: 8 mic, 4 camera, 8 người xem.</p>
+<div class="wrap"><table>
+  <tr><th>Cuộc họp (người)</th><th>CPU LiveKit TB / max</th><th>Bộ tạo tải</th><th>CPU cả máy</th><th>RAM</th><th>Luồng nhận</th><th>Mất gói TB / max</th></tr>
+  <tr class="limit"><td>6 (48)</td><td>106% / 111%</td><td>160%</td><td>73%</td><td>52%</td><td>576/576</td><td>0%</td></tr>
+  <tr><td>8 (64)</td><td>125% / 129%</td><td>180%</td><td>86%</td><td>61%</td><td>768/768</td><td class="bad">5,5% / 6,2%</td></tr>
+</table></div>
+
+<h2>3. Chia sẻ màn hình cùng lúc</h2>
+<p class="legend">Mỗi màn hình chia sẻ nằm trong một cuộc họp 6 người như trên, phát 720p <b>không</b> simulcast (cách nặng nhất với server). App chỉ giữ một màn hình chia sẻ mỗi cuộc, nên đây cũng là số cuộc họp đang trình chiếu cùng lúc.</p>
+
+<div class="chart" aria-label="Mất gói trung bình theo số màn hình chia sẻ">
+  <div class="row"><span>1 màn hình</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>2 màn hình</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>4 màn hình</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>6 màn hình</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span><b>8 màn hình</b></span><div class="track"><div class="fill" style="width:0%"></div></div><span class="ok">0%</span></div>
+  <div class="row"><span>10 màn hình</span><div class="track"><div class="fill lost" style="width:30.6%"></div></div><span class="bad">2,0%</span></div>
+</div>
+
+<div class="wrap"><table>
+  <tr><th>Màn hình (cuộc họp)</th><th>CPU LiveKit TB / max</th><th>Bộ tạo tải</th><th>CPU cả máy</th><th>RAM</th><th>Luồng nhận</th><th>Bitrate / người xem</th><th>Mất gói TB / max</th></tr>
+  <tr><td>1 (1)</td><td>13% / 14%</td><td>20%</td><td>9%</td><td>44%</td><td>60/60</td><td>3,1 Mbps</td><td>0%</td></tr>
+  <tr><td>2 (2)</td><td>26% / 28%</td><td>42%</td><td>17%</td><td>40%</td><td>120/120</td><td>3,1 Mbps</td><td>0%</td></tr>
+  <tr><td>4 (4)</td><td>53% / 57%</td><td>80%</td><td>39%</td><td>45%</td><td>240/240</td><td>3,1 Mbps</td><td>0%</td></tr>
+  <tr><td>6 (6)</td><td>72% / 85%</td><td>128%</td><td>60%</td><td>51%</td><td>360/360</td><td>3,1 Mbps</td><td>0%</td></tr>
+  <tr class="limit"><td>8 (8)</td><td>85% / 108%</td><td>163%</td><td>75%</td><td>57%</td><td>480/480</td><td>3,1 Mbps</td><td>0%</td></tr>
+  <tr><td>10 (10)</td><td>103% / 123%</td><td>186%</td><td>86%</td><td>64%</td><td>600/600</td><td>—</td><td class="bad">2,0% / 2,3%</td></tr>
+</table></div>
+
+<h2>4. Nhận xét</h2>
+<ul>
+  <li><b>CPU cả máy cạn trước, không phải LiveKit.</b> Lúc bắt đầu mất gói, LiveKit mới dùng khoảng 1,2 trong 4 vCPU; bộ tạo tải dùng khoảng 2 vCPU.</li>
+  <li><b>Đây là mức thấp.</b> Không có bộ tạo tải, server còn thêm khoảng 2 vCPU. Mỗi cuộc họp 6 người tốn khoảng 10–11% CPU LiveKit, nên có thể gánh gấp đôi. Đó là ngoại suy, chưa đo.</li>
+  <li><b>Mạng chưa phải giới hạn.</b> 10 cuộc họp 6 người ≈ 110 Mbps ra từ LiveKit; 8 màn hình chia sẻ ≈ 150 Mbps. Đo trong mạng Docker nên chưa biết giới hạn băng thông thật của Lightsail.</li>
+  <li><b>RAM LiveKit</b> lên khoảng 900 MB ở bậc 14 cuộc; sau đợt đo còn giữ khoảng 540 MB (lúc rảnh ~45 MB).</li>
+  <li><b>Máy chuyển chữ rảnh trong lúc đo.</b> Nếu các cuộc họp cũng ghi âm và gỡ băng thì dùng chung CPU, số cuộc họp chịu được sẽ thấp hơn.</li>
+  <li><b>So với 03/11 (2 vCPU):</b> trước chạm trần ở ~24 người xem 12 hình; nay 60 người trong 10 cuộc họp, 0% mất gói.</li>
+</ul>
+
+<h2>5. Cách đo</h2>
+<ul>
+  <li><code>lk perf load-test --legacy-auth</code> chạy trong container trên chính server, nối thẳng <code>ws://livekit:7880</code>. Mỗi cuộc họp một container, chạy song song; mỗi bậc 60 giây, nghỉ 10 giây.</li>
+  <li>Công cụ tách người phát và người xem thành hai kết nối, nên số đo hơi nặng hơn thực tế (mỗi người xem nhận cả hình, tiếng của chính mình).</li>
+  <li>CPU LiveKit, bộ tạo tải lấy từ <code>docker stats</code>; CPU cả máy, RAM từ <code>/proc/stat</code> và <code>free</code>; 6 mẫu mỗi bậc, cách nhau ~10 giây. Luồng, bitrate, mất gói lấy từ bảng tổng kết của CLI. CLI không đo độ trễ.</li>
+  <li>Bản đầy đủ: <a href="README.md">tests/load/README.md</a>, mục "Kết quả 12/12/2026".</li>
+</ul>
+
+</body>
+</html>

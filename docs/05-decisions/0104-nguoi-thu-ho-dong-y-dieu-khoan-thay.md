@@ -1,6 +1,6 @@
 # ADR-0104: Người thu giọng mẫu hộ xác nhận đồng ý điều khoản Voice ID thay người chưa đồng ý
 
-- **Trạng thái:** Đề xuất — chờ PO xác nhận
+- **Trạng thái:** Bị thay bởi [ADR-0107](0107-voice-id-thu-ho-cho-xac-nhan-va-thoi-han-luu.md) ngày 12/12/2026. Trước đó: Đề xuất — chờ PO xác nhận
 - **Ngày:** 2026-12-10
 - **Người quyết định:** Lộc (báo lỗi 10/12/2026)
 - **Thay một điểm của:** [ADR-0073](0073-hoi-y-nguoi-duoc-thu-moi-lan-thu-ho.md) ("đồng ý thường trực chỉ do chính người đó

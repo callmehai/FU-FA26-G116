@@ -102,6 +102,12 @@ public sealed class NotificationService(
                 && await repository.IsOwnVoiceSampleAsync(sampleId, userId, ct);
         }
 
+        // ADR-0107: a Voice ID retention notice opens the person's own page; the id is theirs.
+        if (notification.TargetType == "VoiceId")
+        {
+            return notification.TargetId == userId;
+        }
+
         if (notification.TargetType != "Meeting"
             || notification.TargetId is not { } meetingId
             || notification.MeetingId != meetingId)

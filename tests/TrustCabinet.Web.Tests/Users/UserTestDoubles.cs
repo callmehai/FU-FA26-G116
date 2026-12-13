@@ -389,9 +389,9 @@ internal sealed class FakePasswordResetEmailSender : IPasswordResetEmailSender
 /// </summary>
 internal sealed class FakeVoiceIdErasure(FakeAdministratorInvariantGuard? guard = null) : IVoiceIdErasure
 {
-    public List<(Guid UserId, Guid ActorId, VoiceIdEndReason Reason, bool InsideGuard)> Ended { get; } = [];
+    public List<(Guid UserId, Guid? ActorId, VoiceIdEndReason Reason, bool InsideGuard)> Ended { get; } = [];
 
-    public Task<bool> EndAsync(Guid userId, Guid actorId, VoiceIdEndReason reason, CancellationToken ct)
+    public Task<bool> EndAsync(Guid userId, Guid? actorId, VoiceIdEndReason reason, CancellationToken ct)
     {
         Ended.Add((userId, actorId, reason, guard?.IsInsideWrite ?? false));
         return Task.FromResult(true);

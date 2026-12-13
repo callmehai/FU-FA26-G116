@@ -5,6 +5,7 @@ import { DocumentOverlayProvider } from '../documents/DocumentOverlay'
 import { NotificationsProvider } from '../notifications/NotificationsProvider'
 import { RoomMicProvider } from '../recordings/RoomMicProvider'
 import { UploadsProvider } from '../uploads/UploadsProvider'
+import { VoiceConfirmationPrompt } from '../voice/VoiceConfirmation'
 import { useAuth } from './useAuth'
 
 /** Session gate for every screen inside a workspace. Sends signed-out visitors to the login page. */
@@ -37,6 +38,8 @@ export function RequireAuth() {
         <DocumentOverlayProvider>
           <RoomMicProvider>
             <Outlet />
+            {/* ADR-0107: a consent a collector gave for this person waits for them; asked once per sign-in. */}
+            <VoiceConfirmationPrompt />
           </RoomMicProvider>
         </DocumentOverlayProvider>
       </UploadsProvider>
