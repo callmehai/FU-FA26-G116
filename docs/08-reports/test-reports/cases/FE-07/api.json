@@ -2301,32 +2301,23 @@
           "tester3": "Nguyễn Trường Huy"
         },
         {
-          "description": "Verify a Secret meeting's document that cannot be stamped is not shown at all (422 MSG488).",
+          "description": "Verify a Secret meeting's document that cannot be stamped is still served for viewing, unchanged and audited.",
           "procedure": [
             "Sign in as a Member of a Secret meeting (POST /api/auth/login) and keep the access token.",
             "Send GET .../content (view).",
             "As the Admin, open the audit log filtered on the document."
           ],
           "expected": [
-            "Step 2: HTTP 422 with { \"code\": \"MSG488\", \"message\": \"Không gắn được watermark vào tài liệu này nên không mở được.\" }; the original is not sent either.",
-            "Step 3: no \"document.viewed\" row: nothing was handed over."
+            "Step 2: HTTP 200 with the stored bytes unchanged (ADR-0111: a view is never stamped; MSG488 is retired).",
+            "Step 3: one \"document.viewed\" row for the view."
           ],
           "preconditions": [
             "Backend running on the test build (GET /api/health answers 200).",
             "A meeting with a Chair, a Secretary, a Member and an Organizer, in the needed status, supplied by QA lead.",
             "A Published Secret meeting with a document stored as a damaged PDF."
           ],
-          "note": "UC-35b · BR-081 · BR-157 · MSG488 · ADR-0103 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped)",
-          "id": "DOC_API_IT83",
-          "round1": "Passed",
-          "date1": "2026-12-13",
-          "tester1": "Nguyễn Trường Huy",
-          "round2": "Passed",
-          "date2": "2026-12-13",
-          "tester2": "Nguyễn Trường Huy",
-          "round3": "Passed",
-          "date3": "2026-12-13",
-          "tester3": "Nguyễn Trường Huy"
+          "note": "UC-35b · BR-081 · BR-157 · ADR-0103, ADR-0111 · Automated: tests/TrustCabinet.Web.Tests/Documents/MeetingDocumentReadEndpointsTests.cs (A_secret_document_that_cannot_be_stamped_is_still_shown) · Rewritten for app 90388656 (PR #650); the Round 1 result on 027a0db2 was for 422 MSG488 and no longer applies.",
+          "id": "DOC_API_IT83"
         },
         {
           "description": "Verify a document stored before encryption was switched on is still read as it is.",

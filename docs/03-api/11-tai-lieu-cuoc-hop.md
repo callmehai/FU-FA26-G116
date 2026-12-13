@@ -201,16 +201,16 @@ tên và email trên lời mời (`InvitedName`, không phải tên tự khai). 
 Không gắn được (PDF hỏng hay có mật khẩu mở, một part XML giải nén vượt 64 MB, hay không tìm được tên người đọc) thì **không** trả bản chưa gắn:
 `422/MSG487`. Lần xem vẫn được. Kho tệp lỗi giữa lúc đọc để gắn thì vẫn là `503/MSG160` (thử lại), không phải `MSG487`.
 
-**Lần xem tài liệu cuộc họp `Secret`** (review tuần 03–10/12/2026): người đọc chỉ được xem, nên byte trình duyệt nhận là
-**bản sao có watermark**, gắn như bản tải về, không còn là tệp gốc. Ai mở DevTools hay gọi thẳng `content` cũng chỉ lấy
-được bản có tên mình. Không gắn được thì `422/MSG488`, không trả tệp gốc và không ghi nhật ký xem. Trình xem không phủ
-lớp chữ lên PDF của cuộc họp Mật nữa, vì trang PDF đã có watermark; DOCX và XLSX vẫn phủ lớp chữ, vì `docx-preview` và
-bộ đọc XLSX không vẽ watermark trong tệp.
+**Lần xem tài liệu cuộc họp `Secret`** trả **tệp gốc**, như cuộc họp Thường và Nội bộ
+([ADR-0111](../05-decisions/0111-xem-tai-lieu-mat-chi-phu-watermark-tren-trinh-xem.md), thay điểm 3 của ADR-0103): trình
+xem phủ lớp chữ tên người xem lên mọi loại tệp (PDF, DOCX, XLSX, ảnh), nên mở tài liệu không phải chờ dựng bản sao. Mỗi
+lần xem vẫn ghi `DocumentViewed` vào nhật ký kiểm toán, `watermark` trong `details` là `null`. Tải về vẫn bị chặn
+(`MSG159`).
 
 **Gắn watermark chạy trong tiến trình con** (`--stamp-document`, như bộ đếm trang PDF của ADR-0044): qpdf là mã native,
 một tệp làm qpdf crash chỉ làm chết tiến trình con. Tiến trình con bị lỗi, vượt 512 MB heap hay quá 30 giây thì coi như
-không gắn được (`MSG487`/`MSG488`). Tối đa 2 lượt gắn cùng lúc; chờ quá 30 giây không có lượt trống thì trả "thử lại"
-(`MSG158`/`MSG160`). Đo trên máy dev: PDF 12 MB, 300 trang gắn xong trong 2,0 giây kể cả khởi động tiến trình con.
+không gắn được (`MSG487`). Chỉ bản tải về được gắn. Tối đa 2 lượt gắn cùng lúc; chờ quá 30 giây không có lượt trống thì trả "thử lại"
+(`MSG158`/`MSG160`); trình xem và nút Tải về tự thử lại `503` sau khoảng 2, 4 rồi 8 giây trước khi báo lỗi. Đo trên máy dev: PDF 12 MB, 300 trang gắn xong trong 2,0 giây kể cả khởi động tiến trình con.
 
 | Header | Giá trị |
 |---|---|
@@ -260,7 +260,7 @@ cuộc họp `Internal` chỉ ghi lần tải về. Object đã mất (`MSG382`)
 | 503 | `MSG158` | `content` | Không đưa được tệp, lỗi tạm thời: kho chưa cấu hình hoặc lỗi, DB lỗi, không ghi được nhật ký kiểm toán |
 | 410 | `MSG382` | `content` (xem và tải về) | Dòng tài liệu còn nhưng object đã mất hẳn khỏi kho (`NoSuchKey`, ví dụ ai đó xoá thẳng trong bucket). Trước 02/11/2026 trả `MSG158` "Vui lòng thử lại", thử lại không bao giờ được |
 | 422 | `MSG487` | `content?download=true` | Không gắn được watermark vào bản tải về (PDF hỏng hay có mật khẩu, part XML quá lớn, tiến trình con gắn watermark lỗi hay quá giờ); không trả bản chưa gắn, xem vẫn được ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md)) |
-| 422 | `MSG488` | `content` (xem) | Cuộc họp `Secret`: không gắn được watermark vào bản xem; không trả tệp gốc, không ghi kiểm toán, FE không hiện nút Thử lại |
+| — | ~~`MSG488`~~ | — | **Ngừng dùng** ([ADR-0111](../05-decisions/0111-xem-tai-lieu-mat-chi-phu-watermark-tren-trinh-xem.md)): lần xem tài liệu cuộc họp `Secret` không còn gắn watermark vào tệp |
 | 503 | `MSG160` | `content?download=true` | Như `MSG158`. Riêng lỗi DB ở bước kiểm tài khoản đang hoạt động (trước khi đọc tham số) luôn trả `MSG158` |
 
 ### Khách đọc tài liệu (SCRUM-123)
@@ -348,6 +348,8 @@ gắn và gỡ mục (SCRUM-58) phát cùng event này.
 - DOCX là nội dung người dùng tải lên, được dựng ngay trong origin của mình: trình xem tắt `renderAltChunks` (HTML nhúng
   sẽ thành `iframe` cùng origin) và chỉ giữ link `http:`, `https:`, `mailto:`, `#…` — link `javascript:` bị bỏ `href`,
   link ngoài mở ở tab mới. CSP của server test là lớp chặn thứ hai, không phải lớp duy nhất.
+- Link nội bộ của DOCX (dòng mục lục, `#_Toc…`) cuộn tới bookmark ngay trong khung xem, không đổi URL (SCRUM-299):
+  trình duyệt không tìm được bookmark nằm trong shadow root, còn thêm hash vào URL thì mất state giữ khung xem đang mở.
 - CSS docx-preview sinh từ tệp (tên style, tên font) không được lọt ra trang (SCRUM-131): DOCX được vẽ trong một
   **shadow root**, nên selector của tệp chỉ khớp bên trong khung xem; tờ giấy `.docx-sheet` có `contain: paint`, nên
   nội dung `position: fixed`, `z-index` hay `:host` của tệp chỉ vẽ trong tờ giấy, không che được header. CSP không

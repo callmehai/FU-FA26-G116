@@ -179,7 +179,7 @@
         "version": "2.6",
         "item": "FE-03, FE-07, FE-09, FE-10, FE-12",
         "type": "A",
-        "description": "Code of app de906329: +10 cases for the AI input an administrator reads in the audit log (RBAC_FT27–29, ADR-0109) and the Voice ID consent recorded on someone's behalf, which they confirm or refuse and which lapses after 30 days, with samples expiring after 6 months (TRANS_FT53–58, TRANS_FT67, ADR-0107, ADR-0110); the ADR-0104 cases rewritten to the current screens. DOC_FT12, DOC_FT13 and DOC_FT38 expected texts corrected to the upload tray. Round 1 run for the 27 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well; 588/588 Passed.",
+        "description": "Code of app de906329: +10 cases for the AI input an administrator reads in the audit log (RBAC_FT27–29, ADR-0109) and the Voice ID consent recorded on someone's behalf, which they confirm or refuse and which lapses after 30 days, with samples expiring after 6 months (TRANS_FT53–58, TRANS_FT67, ADR-0107, ADR-0110); the ADR-0104 cases rewritten to the current screens. DOC_FT12, DOC_FT13 and DOC_FT38 expected texts corrected to the upload tray. Round 1 run for the 27 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. DOC_FT55 rewritten for ADR-0111 (app 90388656, PR #650: a Secret meeting's file that cannot be stamped is still viewed, MSG488 retired) and back to Pending; 587 Passed, 1 Pending.",
         "reference": "Report 5.0 Test Documentation",
         "books": [
           "ui"
@@ -190,7 +190,7 @@
         "version": "2.8",
         "item": "FE-03, FE-10",
         "type": "A",
-        "description": "Code of app de906329: +17 cases for GET /api/audit-log/{id}/ai-input (RBAC_API_IT34–38, ADR-0109) and the on-behalf Voice ID consent: GET/POST/DELETE /api/me/voice/confirmation, lapse, expiry warning and expiry (TRANS_API_IT07, 64, 65, 88, 95–101, 104; ADR-0107, ADR-0110). Round 1 run for the 43 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well; 874/874 Passed.",
+        "description": "Code of app de906329: +17 cases for GET /api/audit-log/{id}/ai-input (RBAC_API_IT34–38, ADR-0109) and the on-behalf Voice ID consent: GET/POST/DELETE /api/me/voice/confirmation, lapse, expiry warning and expiry (TRANS_API_IT07, 64, 65, 88, 95–101, 104; ADR-0107, ADR-0110). Round 1 run for the 43 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. DOC_API_IT83 rewritten for ADR-0111 (app 90388656, PR #650) and back to Pending; 873 Passed, 1 Pending.",
         "reference": "Report 5.0 Test Documentation",
         "books": [
           "api"

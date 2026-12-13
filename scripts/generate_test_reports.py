@@ -13,6 +13,7 @@ sys.path.insert(0,str(ROOT/'scripts/test_reports'))
 from manual_cases import scenarios
 from template_workbooks import uat_book
 from template_document import make_document,refresh_cached_toc
+from excel_recalc import recalc
 # Report 5.1 (Unit) is no longer generated here: it is built from
 # docs/08-reports/test-reports/cases/FE-xx/unit/*.json by scripts/test_reports/unit_cases.py build.
 # This script leaves the workbook untouched; its tests stay in inventory.json, marked by level.
@@ -131,6 +132,7 @@ def main():
     subprocess.run([a.node,str(ROOT/'scripts/test_reports/author_workbooks.mjs'),str(specs),str(authored),str(a.artifact_module)],cwd=ROOT,check=True)
     out.mkdir(parents=True,exist_ok=True)
     for k,book in books.items():book.save(out/FILES[k],authored/FILES[k])
+    recalc(*(out/FILES[k] for k in books))
     subprocess.run([a.node,str(ROOT/'scripts/test_reports/render_workbooks.mjs'),str(out),str(build/'previews'),str(a.artifact_module)],cwd=ROOT,check=True)
     make_document(a.template_dir/TEMPLATES['DOCX'],out/'Report5.0_Test_Documentation.docx',tests,manual,meta,build)
     pdf=build/'final-word.pdf'

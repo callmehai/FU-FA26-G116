@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ApiError } from '../../api/client'
 import { getMeetingDocumentContent } from '../../api/documents'
 import { Icon } from '../../components/Icon'
 import { NotFound } from '../../components/NotFound'
@@ -14,6 +15,7 @@ import { SensitivityBadge } from '../meetings/StatusBadge'
 import { useMeeting } from '../meetings/useMeeting'
 import { ReadConfirmButton, type ReadProgress } from '../votes/ReadConfirmButton'
 import { fileKind } from './documentFile'
+import { documentRetryDelay, wait } from './documentRetry'
 import { FileTypeTag, OnlineOnly } from './DocumentTags'
 import { DocxView, PdfView, XlsxView } from './renderers'
 import { ViewerZoom } from './ViewerZoom'
@@ -261,11 +263,9 @@ function Viewer({
 
       <div className="viewer-body">
         <main className="viewer-stage" ref={stage}>
-          {/* ADR-0103: every meeting document shows who is reading it; a downloaded copy is stamped by the server. */}
-          {/* A Secret meeting's PDF comes stamped by the server, its pages carry the lines themselves (ADR-0103);
-              docx-preview and the XLSX grid do not draw theirs, and a guest is not told the sensitivity: those keep the
-              overlay. */}
-          {content.state.kind === 'loaded' && !(kind === 'pdf' && sensitivity === 'Secret') && <ViewerWatermark />}
+          {/* ADR-0103, ADR-0111: every meeting document, a Secret meeting's included, is shown as stored and carries
+              the reader's name as an overlay; only a downloaded copy is stamped by the server. */}
+          {content.state.kind === 'loaded' && <ViewerWatermark />}
           {content.state.kind === 'error' ? (
             <div className="viewer-message">
               <div className="alert alert-error" role="alert">
@@ -413,7 +413,10 @@ const BACK_TABS = [
   { id: 'votes', label: 'Biểu quyết' },
 ]
 
-/** The file's bytes, read once per open; MSG158 is temporary, so "Thử lại" reads again — MSG382 is not. */
+/**
+ * The file's bytes, read once per open. A busy server (503, MSG158) is tried again by itself after about 2, 4 and 8
+ * seconds while "Đang tải" stays up (ADR-0111); after that "Thử lại" reads again. MSG382 is final.
+ */
 function useContent(meetingId: string, documentId: string) {
   const handleAccessLost = useAccessLost()
   const [state, setState] = useState<Content>({ kind: 'loading' })
@@ -421,22 +424,33 @@ function useContent(meetingId: string, documentId: string) {
 
   const load = useCallback(async () => {
     const current = ++generation.current
-    try {
-      const blob = await getMeetingDocumentContent(meetingId, documentId)
-      if (current === generation.current) setState({ kind: 'loaded', blob })
-    } catch (err) {
-      if (current !== generation.current || handleAccessLost(err)) return
-      setState(
-        isApiError(err, 404)
-          ? { kind: 'gone' }
-          : {
-              kind: 'error',
-              message: errorMessage(err),
-              // A file gone from the store, or a Secret meeting's file that cannot be stamped with the reader's name
-              // (ADR-0103): trying again gives the same answer.
-              final: isApiError(err, 410, 'MSG382') || isApiError(err, 422, 'MSG488'),
-            },
-      )
+    for (let failures = 1; ; failures++) {
+      try {
+        const blob = await getMeetingDocumentContent(meetingId, documentId)
+        if (current === generation.current) setState({ kind: 'loaded', blob })
+        return
+      } catch (err) {
+        if (current !== generation.current) return
+        const delay = documentRetryDelay(failures, err instanceof ApiError ? err.status : null)
+        if (delay !== null) {
+          await wait(delay)
+          // Left the page, or opened another document, while waiting.
+          if (current !== generation.current) return
+          continue
+        }
+        if (handleAccessLost(err)) return
+        setState(
+          isApiError(err, 404)
+            ? { kind: 'gone' }
+            : {
+                kind: 'error',
+                message: errorMessage(err),
+                // A file gone from the store: trying again gives the same answer.
+                final: isApiError(err, 410, 'MSG382'),
+              },
+        )
+        return
+      }
     }
   }, [meetingId, documentId, handleAccessLost])
 

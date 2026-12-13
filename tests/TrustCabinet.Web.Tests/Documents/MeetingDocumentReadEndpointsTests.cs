@@ -197,20 +197,15 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
         var id = await AddDocument(s.MeetingId, s.Secretary, "Tuyệt mật.pdf", bytes);
         using var client = fixture.Client(s.Member);
 
-        // Viewing is all a reader gets of a Secret meeting, so the view is a stamped copy, never the clean original
-        // (review 03–10/12/2026, ADR-0103), and the audit row records the line it carries.
-        var copy = await client.GetByteArrayAsync(s.ContentUrl(id));
-        Assert.NotEqual(bytes, copy);
-        string email;
-        await using (var db = fixture.Db()) email = await db.Users.Where(u => u.Id == s.Member).Select(u => u.Email).SingleAsync();
-        using (var pdf = UglyToad.PdfPig.PdfDocument.Open(copy))
-            Assert.Contains(email, pdf.GetPage(1).Text.Replace(" ", ""));
+        // ADR-0111: a Secret meeting's view is the stored bytes, as any view; the viewer draws the reader's name over it.
+        // Every view is still audited (BR-011), with no stamped line to record.
+        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id)));
         var viewed = Assert.Single(await Audit(id));
         Assert.Equal(AuditActions.DocumentViewed, viewed.Action);
         Assert.Equal(AuditActions.MeetingDocumentObjectType, viewed.ObjectType);
         Assert.Equal(s.Member, viewed.ActorId);
         Assert.Contains(s.MeetingId.ToString(), viewed.Details);
-        Assert.Contains($" · {email} · ", JsonDocument.Parse(viewed.Details).RootElement.GetProperty("watermark").GetString());
+        Assert.Equal(JsonValueKind.Null, JsonDocument.Parse(viewed.Details).RootElement.GetProperty("watermark").ValueKind);
 
         // Also the Chair: no role may download from a Secret meeting (BR-081).
         using var chair = fixture.Client(s.Chair);
@@ -279,16 +274,16 @@ public sealed class MeetingDocumentReadEndpointsTests(DocumentFixture fixture) :
     }
 
     [Fact]
-    public async Task A_secret_document_that_cannot_be_stamped_is_not_shown_unstamped()
+    public async Task A_secret_document_that_cannot_be_stamped_is_still_shown()
     {
         var s = await fixture.Seed(sensitivity: Sensitivity.Secret);
-        var id = await AddDocument(s.MeetingId, s.Secretary, "Hỏng.pdf", "%PDF-1.7\nnot a real PDF"u8.ToArray());
+        var bytes = "%PDF-1.7\nnot a real PDF"u8.ToArray();
+        var id = await AddDocument(s.MeetingId, s.Secretary, "Hỏng.pdf", bytes);
         using var client = fixture.Client(s.Member);
 
-        var body = await AssertCode(await client.GetAsync(s.ContentUrl(id)), 422, "MSG488");
-        Assert.Equal("Không gắn được watermark vào tài liệu này nên không mở được.", body.GetProperty("message").GetString());
-        // Nothing handed over, so nothing viewed to audit.
-        Assert.Empty(await Audit(id));
+        // ADR-0111: a view is never stamped, so a file the stamper refuses opens like any other, and is audited.
+        Assert.Equal(bytes, await client.GetByteArrayAsync(s.ContentUrl(id)));
+        Assert.Single(await Audit(id));
     }
 
     /// <summary>A vote of the meeting linking <paramref name="documents"/>, written straight to the database.</summary>
