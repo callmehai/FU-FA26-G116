@@ -163,6 +163,30 @@ public sealed class TranscriptionServiceTests
     }
 
     [Fact]
+    public async Task A_voices_time_is_the_length_of_its_lines_not_all_the_audio_the_worker_heard_from_it()
+    {
+        // Team test 13/12/2026: a voice with two lines of 6 s read 40 s, because the worker counts every piece of audio
+        // it put under that voice, the ones it wrote no word of included.
+        var transcript = Queued();
+        _engine.Result = new SpeechTranscription(60_000, "vi", "test", "",
+            [
+                new SpeechSegment(0, 3_000, "SPEAKER_00", "Tôi xin phép trình bày nội dung chính."),
+                new SpeechSegment(3_000, 20_000, "SPEAKER_00", ""),
+                new SpeechSegment(20_000, 23_000, "SPEAKER_00", "Là."),
+                new SpeechSegment(30_000, 33_000, "SPEAKER_00", "Phần tiếp theo của báo cáo hôm nay."),
+                new SpeechSegment(40_000, 50_000, "SPEAKER_01", "Cảm ơn anh, mời các đồng chí cho ý kiến."),
+            ],
+            [new SpeechSpeaker("SPEAKER_00", 40_000, [1f, 0f]), new SpeechSpeaker("SPEAKER_01", 12_000, [0f, 1f])]);
+
+        Assert.True(await Service().ProcessNextAsync());
+
+        // The silent piece and the short "Là." no one was matched to are not lines, so they are not its time either.
+        Assert.Equal(["Tôi xin phép trình bày nội dung chính.", "Phần tiếp theo của báo cáo hôm nay.", "Cảm ơn anh, mời các đồng chí cho ý kiến."],
+            transcript.Segments.OrderBy(s => s.Position).Select(s => s.Text));
+        Assert.Equal((6_000L, 10_000L), (Voice(transcript, "SPEAKER_00").SpeechMs, Voice(transcript, "SPEAKER_01").SpeechMs));
+    }
+
+    [Fact]
     public async Task A_finished_run_matches_voices_under_the_consent_lock_names_a_sure_one_and_is_announced_after_the_commit()
     {
         var transcript = Queued();
@@ -658,6 +682,7 @@ public sealed class TranscriptionServiceTests
         var theirs = Voice(transcript, moved.SpeakerLabel);
         Assert.Equal(("SPEAKER_02", _meeting.Secretary, 900L), (theirs.Label, theirs.AssignedUserId, theirs.SpeechMs));
         Assert.Equal((_meeting.Secretary, NamedAt), (moved.SpeakerAssignedById, moved.SpeakerAssignedAt));
-        Assert.Equal(7_000 - 900L, Voice(transcript, "SPEAKER_01").SpeechMs);
+        // Voice A's lines ran 7.9 s (the worker said 7 s, not counting the extra line); the one moved away leaves 7 s.
+        Assert.Equal(7_000L, Voice(transcript, "SPEAKER_01").SpeechMs);
     }
 }

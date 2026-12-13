@@ -210,7 +210,7 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
         fixture.Speech.Result = new(40000, "vi", "gipformer-1.5-68m-int8@abc123def456", Model,
             [new(0, 9000, "SPEAKER_00", "Câu thứ nhất."), new(10000, 19000, "SPEAKER_00", "Câu hai, của người khác."),
                 new(20000, 29000, "SPEAKER_00", "Câu thứ ba đây."), new(30000, 34000, "SPEAKER_01", "Câu thứ tư đây.")],
-            // The diarizer measures speech its own way: the second voice spoke 6 s over a 4 s line.
+            // The diarizer measures speech its own way (6 s for a 4 s line); a voice's time is the length of its lines.
             [new("SPEAKER_00", 27000, [0f, 0f, 1f]), new("SPEAKER_01", 6000, [0f, 1f, 0f])]);
         await ProcessAll();
         await AssertCode(await secretary.PutAsJsonAsync($"/api/recordings/{id}/speakers/SPEAKER_00", new { userId = s.Chair }), 200, "MSG316");
@@ -283,7 +283,7 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
         Assert.Equal(["SPEAKER_00", "SPEAKER_01", "SPEAKER_00", "SPEAKER_01"], labels);
         Assert.Equal(2, voices.Count);
         // The line's 9 s move with it: a voice taking a line never reads as having spoken less.
-        Assert.Equal(15000, voices["SPEAKER_01"].GetProperty("speechMs").GetInt64());
+        Assert.Equal(13000, voices["SPEAKER_01"].GetProperty("speechMs").GetInt64());
         Assert.Equal(18000, voices["SPEAKER_00"].GetProperty("speechMs").GetInt64());
 
         // Back to the voice it was taken from.
@@ -292,7 +292,7 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
         Assert.Equal(["SPEAKER_00", "SPEAKER_00", "SPEAKER_00", "SPEAKER_01"], labels);
         // Moved back, each voice has its time back.
         Assert.Equal(27000, voices["SPEAKER_00"].GetProperty("speechMs").GetInt64());
-        Assert.Equal(6000, voices["SPEAKER_01"].GetProperty("speechMs").GetInt64());
+        Assert.Equal(4000, voices["SPEAKER_01"].GetProperty("speechMs").GetInt64());
         // Its own voice again, or its own person: nothing changes and nothing is written.
         await AssertCode(await MoveLine(secretary, lines[1], new { label = "SPEAKER_00" }), 200, "MSG407");
         await AssertCode(await MoveLine(secretary, lines[1], new { userId = s.Chair }), 200, "MSG407");
@@ -337,8 +337,8 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
             var at = (await db.TranscriptSegments.SingleAsync(x => x.Id == lines[1])).SpeakerLabel;
             // The line left SPEAKER_00 once, and its 9 s are counted in exactly one voice.
             Assert.Equal(18000, voices["SPEAKER_00"].SpeechMs);
-            Assert.Equal(27000 + 6000, voices.Values.Sum(v => v.SpeechMs));
-            Assert.Equal(at == "SPEAKER_01" ? 15000 : 6000, voices["SPEAKER_01"].SpeechMs);
+            Assert.Equal(27000 + 4000, voices.Values.Sum(v => v.SpeechMs));
+            Assert.Equal(at == "SPEAKER_01" ? 13000 : 4000, voices["SPEAKER_01"].SpeechMs);
             Assert.Single(voices.Values, v => v.AssignedUserId == s.Member);
             // Back where it started, for the next round.
             await AssertCode(await MoveLine(secretary, lines[1], new { label = "SPEAKER_00" }), 200, "MSG407");

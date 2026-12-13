@@ -216,6 +216,9 @@ Mẫu người đó tự thu, hoặc mẫu của người khác: `404`.
 "people": [ { "id": "…", "fullName": "…", "guest": false }, { "id": "…", "fullName": "Bà Lan", "guest": true } ]
 ```
 
+`speechMs` là tổng độ dài các câu của giọng đó trong bản gỡ băng, không phải số worker đo: worker tính cả những đoạn âm
+thanh của giọng đó mà không ra chữ, hoặc ra câu ngắn đã bị bỏ, nên một giọng có hai câu 6 giây từng hiện 40 giây.
+
 `people` là thành phần hiện tại của cuộc họp và Khách được mời chưa bị thu hồi lời mời (`guest: true`, tên Khách tự
 khai, chưa khai thì tên lúc mời; như AI-eCabinet), chỉ trả cho Thư ký (để chọn tên); người khác nhận mảng rỗng. Khách
 không có giọng mẫu nên không bao giờ được gợi ý. **`suggestedUserId`, `suggestedName`, `suggestionScore` cũng chỉ trả cho Thư ký**: đó là phỏng đoán
