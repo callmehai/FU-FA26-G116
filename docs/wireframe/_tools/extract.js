@@ -162,7 +162,11 @@
           n.rt = [[a, c, R(cx - (a * w / 2 + c * h / 2))], [b, d, R(cy - (b * w / 2 + d * h / 2))]]
         }
         const kids = [...extra]
-        walk(ch, n, { x: tf ? rect.left : rect.left, y: tf ? rect.top : rect.top }, kids)
+        // A rotated frame's children are placed in its own, unrotated space (v21: the viewer's watermark lines).
+        const turn = ch.style.transform; if (tf) ch.style.transform = 'none'
+        const flat = tf ? ch.getBoundingClientRect() : rect
+        walk(ch, n, { x: flat.left, y: flat.top }, kids)
+        ch.style.transform = turn
         if (kids.length) n.ch = kids
         // keep key order like v4: ch last
         out.push(n)

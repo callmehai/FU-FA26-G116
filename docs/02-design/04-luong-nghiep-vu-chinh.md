@@ -198,7 +198,9 @@ bị huỷ trước khi diễn ra.
    (BR-131).
 6. **Duyệt và ban hành (UC-72 → UC-74):** Thư ký gửi duyệt (BR-135). Chủ toạ duyệt là ban hành luôn: biên bản bị khoá,
    ghi nhật ký kiểm toán, người được đọc được báo trong ứng dụng và qua email (BR-010, BR-136, BR-137). Không duyệt thì trả
-   lại kèm lý do cho Thư ký sửa rồi gửi lại.
+   lại kèm lý do cho Thư ký sửa rồi gửi lại. Bước duyệt của Chủ toạ là bắt buộc, bước gửi duyệt thì không: họp đã kết thúc
+   thì Chủ toạ duyệt và ban hành được cả bản Thư ký chưa gửi (UC-73 AF-2, BR-136, [ADR-0106](../05-decisions/0106-chu-toa-ban-hanh-bien-ban-sau-hop.md)).
+   Sơ đồ chỉ vẽ luồng chính có gửi duyệt.
 7. **Đính chính (UC-75):** sau khi báo người đọc, sơ đồ có quyết định *Correction Needed?*. Cần sửa thì Thư ký tạo bản
    đính chính từ bản đã ban hành rồi quay lại bước sửa biên bản, gửi duyệt, Chủ toạ duyệt là ban hành bản mới; bản cũ thành
    `Superseded` (BR-138). Mỗi lúc chỉ có một bản đính chính chưa ban hành.

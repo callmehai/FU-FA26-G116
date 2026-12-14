@@ -16,15 +16,16 @@ Một phiên bản mới (ví dụ v5 → v6) nộp đủ ba phần:
 
 Chỉ sửa HTML bằng tay. Plugin và ảnh luôn sinh ra từ HTML bằng script trong `_tools/`. Giữ file HTML và thư mục `figma-v<N>` của bản cũ.
 
-## Bản hiện có — v20
+## Bản hiện có — v21
 
 | Thành phần | Đường dẫn | Vai trò |
 |---|---|---|
-| HTML | [TrustCabinet-wireframe-v20.html](TrustCabinet-wireframe-v20.html) | Bản thiết kế gốc. |
-| Plugin Figma | [figma-v20/](figma-v20/) (`manifest.json`, `code.js`) | Dựng lại màn trong Figma Desktop. |
-| Ảnh | [screens/](screens/) | PNG từng màn của v20. |
+| HTML | [TrustCabinet-wireframe-v21.html](TrustCabinet-wireframe-v21.html) | Bản thiết kế gốc. |
+| Plugin Figma | [figma-v21/](figma-v21/) (`manifest.json`, `code.js`) | Dựng lại màn trong Figma Desktop. |
+| Ảnh | [screens/](screens/) | PNG từng màn của v21. |
 | Tool | [_tools/](_tools/) | Sinh plugin và ảnh từ HTML. |
 
+Bản v20 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v20.html](TrustCabinet-wireframe-v20.html), [figma-v20/](figma-v20/).
 Bản v19 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v19.html](TrustCabinet-wireframe-v19.html), [figma-v19/](figma-v19/).
 Bản v18 giữ nguyên để đối chiếu: [TrustCabinet-wireframe-v18.html](TrustCabinet-wireframe-v18.html), [figma-v18/](figma-v18/).
 
@@ -386,5 +387,6 @@ LAYOUT = [ { code: 'FE-11', name: 'FE-11 · Biểu quyết',
 | v18 | 11/12/2026 | 8.2 lưới video một cột, chip ghi âm lên header; 8.5 bỏ thông báo nổi khi panel Biểu quyết đang mở. 12/12/2026, sửa plugin: file Figma ở v12–v14 có section FE-16 bị hiểu nhầm là đánh số cũ của v2 nên mọi nhóm từ FE-05 lệch một bậc, và nhảy cóc phiên bản thì màn đổi ở bản giữa không được cập nhật. Plugin nay nhận màn theo dấu nội dung; `mock.js` so từng màn với `LAYOUT`. Plugin v15–v17 vẫn còn lỗi này, chỉ dùng v18 |
 | v19 | 12/12/2026 | SCRUM-35 (PR #634, PR #644, ADR-0107, ADR-0110): cập nhật Voice ID lên điều khoản 1.7 (lưu giọng mẫu tối đa 6 tháng, báo trước 14 ngày; giọng mẫu thu hộ dùng ngay và tự xoá sau 30 ngày nếu chính chủ chưa xác nhận). Sửa 2.1b (nhãn Chờ xác nhận / dùng ngay bản 1.7, chip Còn N ngày, xác nhận người được thu đồng ý), 9.4 (thêm mục Lưu bao lâu), 9.4b và 9.4d (thêm chip Còn N ngày); thêm 9.4e hộp thoại Xác nhận Voice ID sau đăng nhập (Để sau / Từ chối và xoá / Xác nhận đồng ý) |
 | v20 | 12/12/2026 | SCRUM-36 (PR #643, ADR-0109): 3.3 thêm nút Hồ sơ đầu vào AI trong chi tiết dòng nhật ký "Tạo dự thảo AI"; thêm màn 3.3b, bảng hồ sơ đầu vào AI mở từ nút đó, chỉ quản trị viên xem được |
+| v21 | 14/12/2026 | Đối chiếu app sau PR #633, #649, #650, bù ADR-0102 (nhận XLSX) và ADR-0103 (watermark) mà v18–v20 bỏ sót. Sửa 3.3b (bỏ dòng Tài liệu, thêm người nói và câu giao việc), 7.2b và 7.4b (nhận XLSX, báo phần ẩn), 7.5, 7.5b, 7.5c (watermark tên người đọc, nút (i)), 10.2 và 12.1 (nút Hồ sơ đầu vào AI), 12.2 (Chủ tọa ban hành bản nháp chưa gửi); thêm 7.5d Xem tài liệu XLSX, 10.2b Hồ sơ đầu vào AI cho Chủ tọa, Thư ký. `extract.js` đặt đúng vị trí chữ nằm trong khung xoay |
 
 Ra bản mới thì thêm một dòng vào bảng này.
