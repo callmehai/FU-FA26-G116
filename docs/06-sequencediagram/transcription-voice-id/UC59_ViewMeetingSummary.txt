@@ -35,7 +35,7 @@ else The actor may read the Meeting
     deactivate Database
     MeetingSummaryRepository-->SummaryService: Draft / None
     alt Actor is the current Chair or Secretary
-        SummaryService-->SummaryController: 200 SummaryState with the draft and readiness
+        SummaryService-->SummaryController: 200 SummaryState with the draft, readiness and the records the AI was given
     else Draft reviewed
         SummaryService-->SummaryController: 200 SummaryState with the draft, without readiness
     else Draft not reviewed
@@ -56,6 +56,11 @@ else The last draft failed - AF-2
     DraftCard-->Actor: The reason, and the control to ask again (UC-58)
 else Read by another participant - AF-3
     DraftCard-->Actor: The approved draft, read-only, with no correction or review control
+end
+
+opt Chair or Secretary opens the AI input of a draft that kept it - AF-5
+    Actor->DraftCard: Open "Hồ sơ đầu vào AI"
+    DraftCard-->Actor: The records used, read-only: Meeting title, agenda items and conclusions, sentences with their time range and speakers,\nsentences handing out work, vote results the system copies itself (never sent to the AI); no prompt and no answer of the AI
 end
 
 deactivate DraftCard

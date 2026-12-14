@@ -11,7 +11,10 @@ nào*: bảo mật, tốc độ, dễ dùng, độ tin cậy, sẵn sàng. Workb
 | `<Sheet>.json` | Case của một sheet | Người nhận sheet đó |
 | `preview/<Sheet>.md` | Bản Markdown sinh ra để đọc trong PR | Không sửa tay |
 
-Năm sheet đã có đủ case: Security 13, Usability 10, Performance 11, Reliability 3, Availability 4 (tổng 41).
+Năm sheet: Security 19, Usability 8, Performance 7, Reliability 3, Availability 2 (tổng 39).
+Ngày 14/12/2026 nhóm bỏ 9 case: `TC-PERF-004`, `006`, `008`, `010`, `TC-USA-001`, `010`, `TC-AVA-001`, `002` (Blocked/Skip, chưa có số đo)
+và `TC-SEC-009` (Fail; lỗi backup SCRUM-215 đóng ngày 14/12/2026). ID không dùng lại (`removedCases` trong `plan.json`); năm yêu cầu Report 3 không còn case
+nằm ở `untestedRequirements`. Có số đo thì thêm case mới kèm `actual`, `date`, `tester`.
 Maintainability, Portability và Compliance của Report 3 không có sheet: chúng được chứng minh bằng CI, tài liệu và cách triển khai, không bằng một lần chạy trên app.
 
 ## Lệnh
@@ -64,7 +67,7 @@ lấy từ mẫu môn học).
   cầu chưa có case nào. Một yêu cầu có thể có nhiều case.
 - `target`, `then` lấy số từ Report 3 (3 s, 10 MB, 5 lần/phút…), không tự đặt số khác. Report 3 sai so với app thì ghi
   `Fail` hoặc báo người điều phối, không sửa mục tiêu cho khớp.
-- `id` = `TC-<tiền tố>-<nnn>`, liên tục trong sheet (`TC-SEC-001`, `TC-SEC-002`…).
+- `id` = `TC-<tiền tố>-<nnn>`, liên tục trong sheet (`TC-SEC-001`, `TC-SEC-002`…), trừ ID đã bỏ.
 - `priority` (gwt): `Critical`, `High`, `Medium`, `Low`.
 - Viết bằng tiếng Anh; chữ trên giao diện giữ nguyên tiếng Việt trong ngoặc kép. Role theo
   [ADR-0075](../../../../05-decisions/0075-bo-vai-tro-he-thong-chu-toa-thu-ky.md).

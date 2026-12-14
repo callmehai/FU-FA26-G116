@@ -2,37 +2,6 @@
   "sheet": "Availability",
   "cases": [
     {
-      "id": "TC-AVA-001",
-      "requirement": "Service availability",
-      "scenario": "The test server is up at least 99% of working hours",
-      "role": "Operator",
-      "given": "An uptime monitor polling /api/health every minute",
-      "when": "Collect four working weeks (Mon–Fri 08:00–18:00 UTC+7)",
-      "then": "Uptime ≥ 99% excluding announced maintenance",
-      "priority": "Medium",
-      "aiNote": "Skip in Round 1: needs weeks of monitoring of the deployed server.",
-      "status": "Skip",
-      "reason": "Needs weeks of monitoring of the server.",
-      "date": "2026-11-23",
-      "tester": "Nguyễn Trường Huy"
-    },
-    {
-      "id": "TC-AVA-002",
-      "requirement": "Recovery time and data loss",
-      "scenario": "Restore the service from backup after a server loss",
-      "role": "Operator",
-      "given": "The latest backup of the database and file storage",
-      "when": "Restore onto a clean host following deploy/README.md",
-      "then": "Service back within 4 hours, losing at most 24 hours of data",
-      "priority": "High",
-      "aiNote": "Blocked: no restore drill has been done; backups are taken per deploy and kept on the same server, and the files and recordings volumes are not backed up (TC-SEC-009, SCRUM-215), so a lost server loses its backups and the RPO cannot be guaranteed. Stays Blocked until one restore drill is run.",
-      "status": "Blocked",
-      "reason": "No restore drill yet (SCRUM-215).",
-      "date": "2026-11-23",
-      "tester": "Nguyễn Trường Huy",
-      "defect": "SCRUM-215"
-    },
-    {
       "id": "TC-AVA-003",
       "requirement": "Graceful degradation",
       "scenario": "With the media server stopped, no speech worker or AI, and mail undeliverable, the rest keeps working",

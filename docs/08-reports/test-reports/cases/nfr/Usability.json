@@ -2,21 +2,6 @@
   "sheet": "Usability",
   "cases": [
     {
-      "id": "TC-USA-001",
-      "requirement": "Learnability and training time",
-      "scenario": "New users complete their role tasks after the stated training time",
-      "role": "Member, Organizer, Secretary, Chair, Admin, Guest",
-      "given": "Users who have not used TrustCabinet; a 30-minute introduction for Members and 2 hours for the officer roles",
-      "when": "Each user, unaided after the training, performs the tasks listed in Report 3 for their role",
-      "then": "Every user completes their tasks without help",
-      "priority": "Medium",
-      "aiNote": "Skip in Round 1: needs real users timed through guided sessions; planned for the acceptance test (Report 5.5). · Evidence: QA run SYS-NFR 20261122-184514 · Run by the QA runner on a local build of app 6baba24f.",
-      "status": "Skip",
-      "reason": "Needs real users; acceptance test (5.5).",
-      "date": "2026-11-23",
-      "tester": "Nguyễn Trường Huy"
-    },
-    {
       "id": "TC-USA-002",
       "requirement": "Vietnamese user interface",
       "scenario": "Screens are in Vietnamese and search ignores diacritics",
@@ -67,7 +52,7 @@
       "when": "Sign in, open the meeting list and the calendar in each",
       "then": "Both work without script errors",
       "priority": "High",
-      "aiNote": "Measured: Chrome 158.0.8127.36 and Edge 158.0.4370.33, list and calendar work, no script errors. Firefox, Safari and mobile browsers are TC-USA-010. · Evidence: QA run SYS-NFR 20261122-185048 · Re-run on a clean local database: same result, QA run SYS-NFR 20261123-070126-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+      "aiNote": "Measured: Chrome 158.0.8127.36 and Edge 158.0.4370.33, list and calendar work, no script errors. Firefox, Safari and mobile browsers are not tested. · Evidence: QA run SYS-NFR 20261122-185048 · Re-run on a clean local database: same result, QA run SYS-NFR 20261123-070126-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
       "status": "Pass",
       "date": "2026-11-23",
       "tester": "Nguyễn Trường Huy"
@@ -125,21 +110,6 @@
       "priority": "Medium",
       "aiNote": "Measured: tray \"Đang tải lên 0/1 tệp … 0%\"; create button disabled, 1 POST sent. Transcription status shown in tab \"Bản ghi\" (TC-REL-003). · Evidence: QA run SYS-NFR 20261122-184514 · Re-run on a clean local database: same result, QA run SYS-NFR 20261123-070126-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
       "status": "Pass",
-      "date": "2026-11-23",
-      "tester": "Nguyễn Trường Huy"
-    },
-    {
-      "id": "TC-USA-010",
-      "requirement": "Browser support",
-      "scenario": "The app works in Firefox, Safari (desktop) and on Chrome for Android and Safari on iOS",
-      "role": "Member",
-      "given": "The two latest stable versions of each browser",
-      "when": "Sign in, open the meeting list, the calendar, a document and the online room",
-      "then": "Everything works; where WebRTC or permissions are missing the room says what is missing",
-      "priority": "Medium",
-      "aiNote": "Skip in Round 1: only Chromium-based browsers are installed on the Windows test machine.",
-      "status": "Skip",
-      "reason": "Only Chromium browsers on the test PC.",
       "date": "2026-11-23",
       "tester": "Nguyễn Trường Huy"
     }

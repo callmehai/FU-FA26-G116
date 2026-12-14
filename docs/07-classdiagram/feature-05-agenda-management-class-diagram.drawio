@@ -1,56 +1,56 @@
 <mxfile host="Electron">
   <diagram name="FE-05 Agenda Management" id="0">
-    <mxGraphModel dx="1099" dy="779" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2051" pageHeight="1785" math="0" shadow="0">
+    <mxGraphModel dx="1487" dy="1865" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1487" pageHeight="1865" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="FE-05 · Agenda Management — Class Diagram" vertex="1">
           <mxGeometry height="24" width="353" x="29" y="1" as="geometry" />
         </mxCell>
-        <mxCell id="boundary" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MeetingManagementPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ create / update / delete agenda item&lt;br&gt;+ reorderAgendaItems(meetingId, itemIds)&lt;br&gt;+ setCurrentAgendaItem(itemId)&lt;br&gt;+ completeAgendaItem(itemId)&lt;br&gt;+ viewMeetingAgenda(meetingId)&lt;br&gt;+ recordAgendaItemConclusion(itemId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;conclusion)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="164" width="274" x="530" y="340" as="geometry" />
+        <mxCell id="boundary" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;MeetingManagementPage&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ createAgendaItem(meetingId, input)&lt;br&gt;+ updateAgendaItem(itemId, input)&lt;br&gt;+ deleteAgendaItem(itemId)&lt;br&gt;+ reorderAgendaItems(meetingId, itemIds)&lt;br&gt;+ setCurrentAgendaItem(itemId)&lt;br&gt;+ completeAgendaItem(itemId)&lt;br&gt;+ viewMeetingAgenda(meetingId)&lt;br&gt;+ recordAgendaItemConclusion(itemId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;conclusion)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="196" width="274" x="550" y="340" as="geometry" />
         </mxCell>
         <mxCell id="controller" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;AgendaController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ createAgendaItem(input)&lt;br&gt;+ updateAgendaItem(id, input)&lt;br&gt;+ deleteAgendaItem(id)&lt;br&gt;+ reorderAgendaItems(meetingId, itemIds)&lt;br&gt;+ setCurrentAgendaItem(id)&lt;br&gt;+ completeAgendaItem(id)&lt;br&gt;+ getMeetingAgenda(meetingId)&lt;br&gt;+ recordAgendaItemConclusion(id, conclusion)&lt;br&gt;+ getForGuest(meetingId, guest)&lt;br&gt;+ editorOptions(meetingId)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="212" width="303" x="990" y="313" as="geometry" />
+          <mxGeometry height="212" width="303" x="1020" y="313" as="geometry" />
         </mxCell>
-        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;AgendaService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ create / update / delete agenda item&lt;br&gt;+ validate roles and lifecycle&lt;br&gt;+ validate presenter and documents&lt;br&gt;+ reorderAgendaItems(meetingId, itemIds)&lt;br&gt;+ setCurrentAgendaItem(itemId)&lt;br&gt;+ completeAgendaItem(itemId)&lt;br&gt;+ getMeetingAgenda(meetingId)&lt;br&gt;+ recordAgendaItemConclusion(itemId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;conclusion)&lt;br&gt;+ getForGuest(meetingId, guest)&lt;br&gt;+ editorOptions(meetingId)&lt;br&gt;- publishAgendaChanges()&lt;/div&gt;" vertex="1">
-          <mxGeometry height="244" width="274" x="980" y="613" as="geometry" />
+        <mxCell id="service" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;AgendaService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ createAgendaItem(meetingId, input)&lt;br&gt;+ updateAgendaItem(itemId, input)&lt;br&gt;+ deleteAgendaItem(itemId)&lt;br&gt;+ validateRolesAndStatus(meeting, actor)&lt;br&gt;+ validatePresenterAndDocuments(input)&lt;br&gt;+ reorderAgendaItems(meetingId, itemIds)&lt;br&gt;+ setCurrentAgendaItem(itemId)&lt;br&gt;+ completeAgendaItem(itemId)&lt;br&gt;+ getMeetingAgenda(meetingId)&lt;br&gt;+ recordAgendaItemConclusion(itemId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;conclusion)&lt;br&gt;+ getForGuest(meetingId, guest)&lt;br&gt;+ editorOptions(meetingId)&lt;br&gt;- publishAgendaChanges()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="276" width="274" x="1010" y="645" as="geometry" />
         </mxCell>
         <mxCell id="policy" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«policy»&lt;br&gt;MeetingAccessPolicy&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ canReadAgenda(meeting, actor)&lt;br&gt;+ canReadGuestAgenda(meeting, guest)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="81" width="250" x="612" y="682" as="geometry" />
+          <mxGeometry height="83" width="260" x="632" y="714" as="geometry" />
         </mxCell>
         <mxCell id="meetingRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«repository»&lt;br&gt;MeetingRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ findById(meetingId)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="68" width="152" x="610" y="880" as="geometry" />
+          <mxGeometry height="68" width="152" x="630" y="946" as="geometry" />
         </mxCell>
-        <mxCell id="agendaRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;AgendaRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ findOrderedByMeeting(meetingId)&lt;br&gt;+ create / update / remove pending item&lt;br&gt;+ saveOrder / saveExecutionState&lt;br&gt;+ saveConclusion(itemId, conclusion)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="111" width="240" x="886" y="950" as="geometry" />
+        <mxCell id="agendaRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;AgendaRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ findOrderedByMeeting(meetingId)&lt;br&gt;+ add(item)&lt;br&gt;+ update(item)&lt;br&gt;+ remove(itemId)&lt;br&gt;+ saveOrder(meetingId, itemIds)&lt;br&gt;+ saveExecutionState(item)&lt;br&gt;+ saveConclusion(itemId, conclusion)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="163" width="240" x="916" y="1019" as="geometry" />
         </mxCell>
         <mxCell id="meeting" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;Meeting&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- title: string&lt;br&gt;- status: MeetingStatus&lt;br&gt;- plannedStartTime: DateTimeOffset&lt;br&gt;- plannedEndTime: DateTimeOffset&lt;/div&gt;" vertex="1">
-          <mxGeometry height="132" width="236" x="540" y="1163" as="geometry" />
+          <mxGeometry height="132" width="236" x="560" y="1319" as="geometry" />
         </mxCell>
-        <mxCell id="agenda" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;AgendaItem&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- meetingId: Guid&lt;br&gt;- position: int&lt;br&gt;- title: string&lt;br&gt;- description: string&lt;br&gt;- presenterId: Guid [0..1]&lt;br&gt;- presenterGuestInvitationId: Guid [0..1]&lt;br&gt;- legacyPresenterName: string&lt;br&gt;- status: AgendaItemStatus&lt;br&gt;- actualStartedAt: DateTimeOffset [0..1]&lt;br&gt;- actualEndedAt: DateTimeOffset [0..1]&lt;br&gt;- conclusion: string? (max 2,000)&lt;br&gt;- conclusionUpdatedById: Guid [0..1]&lt;br&gt;- conclusionUpdatedAt: DateTimeOffset [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Presenters: at most one of user or guest}&lt;br&gt;{Presenter: current participant or guest&lt;br&gt;of this meeting (BR-064)}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="334" width="289" x="890" y="1163" as="geometry" />
+        <mxCell id="agenda" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;AgendaItem&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- meetingId: Guid&lt;br&gt;- position: int&lt;br&gt;- title: string&lt;br&gt;- description: string&lt;br&gt;- presenterId: Guid [0..1]&lt;br&gt;- presenterGuestInvitationId: Guid [0..1]&lt;br&gt;- legacyPresenterName: string&lt;br&gt;- status: AgendaItemStatus&lt;br&gt;- actualStartedAt: DateTimeOffset [0..1]&lt;br&gt;- actualEndedAt: DateTimeOffset [0..1]&lt;br&gt;- conclusion: string? (max 2,000)&lt;br&gt;- conclusionUpdatedById: Guid [0..1]&lt;br&gt;- conclusionUpdatedAt: DateTimeOffset [0..1]&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="286" width="289" x="920" y="1319" as="geometry" />
         </mxCell>
         <mxCell id="meetingDocument" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingDocument&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- storedFileId: UUID&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="142" x="670" y="1569" as="geometry" />
+          <mxGeometry height="100" width="142" x="690" y="1725" as="geometry" />
         </mxCell>
         <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;User&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- fullName: string&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="130" x="510" y="1440" as="geometry" />
+          <mxGeometry height="84" width="130" x="530" y="1596" as="geometry" />
         </mxCell>
         <mxCell id="agendaStatus" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«enumeration»&lt;br&gt;AgendaItemStatus&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;Pending&lt;br&gt;InProgress&lt;br&gt;Done&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="141" x="1274" y="1365" as="geometry" />
+          <mxGeometry height="100" width="141" x="1304" y="1521" as="geometry" />
         </mxCell>
         <mxCell id="agendaDocLink" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingDocumentAgendaItem&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- agendaItemId: Guid&lt;br&gt;- meetingDocumentId: Guid&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="214" x="980" y="1577" as="geometry" />
+          <mxGeometry height="84" width="214" x="1010" y="1733" as="geometry" />
         </mxCell>
         <mxCell id="guestPresenter" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingGuestInvitation&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: Guid&lt;br&gt;- meetingId: Guid&lt;/div&gt;" vertex="1">
-          <mxGeometry height="84" width="168" x="1247" y="1161" as="geometry" />
+          <mxGeometry height="84" width="170" x="1277" y="1317" as="geometry" />
         </mxCell>
         <mxCell id="a1" edge="1" parent="1" source="boundary" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="controller" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="945" y="422" />
-              <mxPoint x="945" y="422" />
+              <mxPoint x="975" y="438" />
+              <mxPoint x="975" y="438" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -61,49 +61,46 @@
         </mxCell>
         <mxCell id="a3" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="policy" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="750" y="735" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
         <mxCell id="a4" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="meetingRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="706" y="810" />
+              <mxPoint x="726" y="844" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a6" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="agendaRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1050" y="943" />
-              <mxPoint x="1050" y="943" />
+              <mxPoint x="1080" y="1012" />
+              <mxPoint x="1080" y="1012" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a9" edge="1" parent="1" source="meetingRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="meeting" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="686" y="1110" />
-              <mxPoint x="686" y="1110" />
+              <mxPoint x="706" y="1231" />
+              <mxPoint x="706" y="1231" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a11" edge="1" parent="1" source="agendaRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.604167;exitY=1;exitDx=0;exitDy=0;" target="agenda" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1030" y="1091" />
+              <mxPoint x="1060" y="1212" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a15" edge="1" parent="1" source="meeting" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="agenda" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="860" y="1230" />
-              <mxPoint x="860" y="1230" />
+              <mxPoint x="880" y="1385" />
+              <mxPoint x="880" y="1385" />
             </Array>
-            <mxPoint x="775.9399999999998" y="1213.5" as="sourcePoint" />
-            <mxPoint x="889.94" y="1213.5" as="targetPoint" />
+            <mxPoint x="796" y="1369" as="sourcePoint" />
+            <mxPoint x="920" y="1369" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="a15-m0" connectable="0" parent="a15" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="1" vertex="1">
@@ -119,8 +116,8 @@
           <mxGeometry relative="1" x="0.0022" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="802" y="1464" />
-              <mxPoint x="802" y="1464" />
+              <mxPoint x="822" y="1620" />
+              <mxPoint x="822" y="1620" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -132,42 +129,38 @@
         <mxCell id="presenterRelation-m1" connectable="0" parent="presenterRelation" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="minutesRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;NotesRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list notes by author and item&lt;br&gt;+ find current item / check minutes&lt;br&gt;+ add / update note&lt;/div&gt;" vertex="1">
-          <mxGeometry height="96" width="210" x="170" y="1020" as="geometry" />
+        <mxCell id="minutesRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«repository»&lt;br&gt;NotesRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listByAuthor(meetingId, authorId)&lt;br&gt;+ findCurrentItem(meetingId)&lt;br&gt;+ hasMinutes(meetingId)&lt;br&gt;+ add(note)&lt;br&gt;+ update(note)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="131" width="220" x="170" y="1089" as="geometry" />
         </mxCell>
         <mxCell id="notesPanel" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«boundary»&lt;br&gt;NotesPanel&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getNotes(meetingId)&lt;br&gt;+ save(meetingId, agendaItemId, body,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;updatedAt)&lt;br&gt;+ keepUnsentText()&lt;br&gt;+ dropCopy()&lt;/div&gt;" vertex="1">
           <mxGeometry height="132" width="255" x="160.5" y="484" as="geometry" />
         </mxCell>
         <mxCell id="notesController" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;NotesController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getNotes(meetingId)&lt;br&gt;+ saveNotes(meetingId, agendaItemId, body,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;updatedAt)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="100" width="289" x="147" y="679" as="geometry" />
+          <mxGeometry height="100" width="289" x="147" y="711" as="geometry" />
         </mxCell>
         <mxCell id="notesService" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;NotesService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ listNotes(meetingId, actor)&lt;br&gt;+ saveNotes(meetingId, itemId, body, loadedAt)&lt;br&gt;- publishNoteChanges()&lt;/div&gt;" vertex="1">
-          <mxGeometry height="96" width="280" x="135.5" y="845" as="geometry" />
+          <mxGeometry height="99" width="290" x="135.5" y="879" as="geometry" />
         </mxCell>
-        <mxCell id="meetingNote" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingNote&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- agendaItemId: UUID [0..1]&lt;br&gt;- authorId: UUID&lt;br&gt;- body: string&lt;br&gt;- createdAt: DateTimeOffset&lt;br&gt;- updatedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;{Unique (meetingId, agendaItemId, authorId)}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="190" width="291" x="129.5" y="1177" as="geometry" />
+        <mxCell id="meetingNote" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«entity»&lt;br&gt;MeetingNote&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- id: UUID&lt;br&gt;- meetingId: UUID&lt;br&gt;- agendaItemId: UUID [0..1]&lt;br&gt;- authorId: UUID&lt;br&gt;- body: string&lt;br&gt;- createdAt: DateTimeOffset&lt;br&gt;- updatedAt: DateTimeOffset&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="174" width="291" x="129.5" y="1333" as="geometry" />
         </mxCell>
         <mxCell id="uc82_n1" edge="1" parent="1" source="notesPanel" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="notesController" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="300" y="620" />
-              <mxPoint x="300" y="620" />
+              <mxPoint x="300" y="652" />
+              <mxPoint x="300" y="652" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="uc82_n2" edge="1" parent="1" source="notesController" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="notesService" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="295" y="760" />
-              <mxPoint x="295" y="760" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
         <mxCell id="uc82_n3" edge="1" parent="1" source="notesService" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="meetingRepo" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="490" y="900" />
-              <mxPoint x="490" y="900" />
+              <mxPoint x="510" y="966" />
+              <mxPoint x="510" y="966" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -179,7 +172,7 @@
         <mxCell id="uc82_n7" edge="1" parent="1" source="meeting" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.65909;entryX=1;entryY=0.45789;" target="meetingNote" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="540" y="1264" />
+              <mxPoint x="560" y="1420" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -194,8 +187,8 @@
         <mxCell id="uc82_n8" edge="1" parent="1" source="agenda" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="meetingNote" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="581" y="1337" />
-              <mxPoint x="581" y="1337" />
+              <mxPoint x="601" y="1493" />
+              <mxPoint x="601" y="1493" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -206,14 +199,14 @@
         </mxCell>
         <mxCell id="uc82_n8-m1" connectable="0" parent="uc82_n8" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="-49" as="offset" />
+            <mxPoint x="-49" as="offset" y="0" />
           </mxGeometry>
         </mxCell>
         <mxCell id="agendaLink" edge="1" parent="1" source="agenda" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="agendaDocLink" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1080" y="1560" />
-              <mxPoint x="1080" y="1560" />
+              <mxPoint x="1110" y="1716" />
+              <mxPoint x="1110" y="1716" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -238,7 +231,7 @@
           <mxGeometry relative="1" x="-0.3274" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="1314" y="1330" />
+              <mxPoint x="1344" y="1462" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -261,7 +254,7 @@
           <mxGeometry relative="1" x="0.2457" y="-2" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="283" y="1490" />
+              <mxPoint x="283" y="1646" />
             </Array>
           </mxGeometry>
         </mxCell>

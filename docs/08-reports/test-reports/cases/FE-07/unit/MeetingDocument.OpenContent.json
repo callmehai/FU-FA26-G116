@@ -211,7 +211,16 @@
           "exception": "N/A",
           "log": "Audit row \"document.viewed\" for M1 recorded before streaming, details carry meetingId, fileName, sensitivity \"Secret\" and watermark = null.",
           "type": "Normal",
-          "note": "UC-35b · BR-010 · BR-011 · BR-157 · ADR-0111"
+          "note": "UC-35b · BR-010 · BR-011 · BR-157 · ADR-0111",
+          "round1": "Passed",
+          "date1": "2026-12-14",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-14",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-14",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC011",
@@ -244,7 +253,16 @@
           "exception": "N/A",
           "log": "Audit row \"document.viewed\" for M1, watermark = null; no warning log.",
           "type": "Normal",
-          "note": "UC-35b · BR-081 · BR-157 · ADR-0111"
+          "note": "UC-35b · BR-081 · BR-157 · ADR-0111",
+          "round1": "Passed",
+          "date1": "2026-12-14",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-14",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-14",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "id": "UTC013",
