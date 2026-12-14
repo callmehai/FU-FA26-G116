@@ -990,111 +990,163 @@ View the full-size image on Google Drive
 
 #### 4.4 Permission Matrix
 
-Full = unrestricted  ·  Restricted = conditions apply (see footnotes)  ·  No = denied
+Full = granted by default. Restricted = see the numbered condition. No = this role alone grants no right. Combine system and current meeting roles. Note 2 applies to every Guest action.
 
 | Entity | Action | System Admin | Member | Approver | Chair | Secretary | Participant | Guest |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | User account | View / search | Full | No | No | No | No | No | No |
 | User account | Create | Full | No | No | No | No | No | No |
 | User account | Update | Full | No | No | No | No | No | No |
-| User account | Deactivate / Reactivate | Full | No | No | No | No | No | No |
-| User account | Reset password | Full | No | No | No | No | No | No |
-| User account | Assign system role | Full | No | No | No | No | No | No |
-| Role & permission | View matrix | Full | No | No | No | No | No | No |
-| Role & permission | Configure permissions | Full | No | No | No | No | No | No |
-| Role & permission | Create role | Full | No | No | No | No | No | No |
-| Role & permission | Update role | Restricted ¹ | No | No | No | No | No | No |
-| Role & permission | Delete role | Restricted ¹ | No | No | No | No | No | No |
-| Audit log | View | Full | No | No | No | No | No | No |
-| Authentication | Sign in (email / Google) / Sign out | Full | Full | Full | Full | Full | Full | No |
-| Authentication | Access meeting via Guest invitation | No | No | No | No | No | No | Full |
-| Meeting | Create | Full | Full | Full | No | No | No | No |
-| Meeting | Update / Reschedule | Restricted ² | Restricted ² | Restricted ² | No | No | No | No |
-| Meeting | View list | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | No |
-| Meeting | View details | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ¹¹: Member rules within the invited Meeting |
-| Meeting | Submit for approval | Restricted ² | Restricted ² | Restricted ² | No | No | No | No |
-| Meeting | Approve / Reject | No | No | Restricted ⁴ | No | No | No | No |
-| Meeting | Publish | Restricted ⁵ | Restricted ⁵ | Restricted ⁵ | No | No | No | No |
-| Meeting | Start / End | No | No | No | Restricted ⁶ | No | No | No |
-| Agenda item | View | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ¹¹: Member rules within the invited Meeting |
-| Agenda item | Create / Update / Delete / Reorder | No | No | No | No | Restricted ⁸ | No | No |
-| Agenda item | Set current / Complete | No | No | No | Restricted ⁹ | No | No | No |
-| Participant | View participants / response status | No | No | No | Full from Published onward | Restricted ³: roster under existing rules; responses from Published onward | Restricted ³: roster and responses from Published onward | Restricted ¹¹: names and responses from Published onward; other people’s email addresses hidden |
-| Participant | Add participant / Invite Guest | Restricted ³ | Restricted ³ | Restricted ³ | No | Restricted ³ | No | No |
-| Participant | Manage meeting role | No | No | No | No | Restricted ³ | No | No |
-| Participant | Remove participant / Revoke Guest | No | No | No | No | Restricted ³ | No | No |
-| Invitation response | Respond (accept / decline) | No | No | No | No | Restricted ¹⁰ | Restricted ¹⁰ | Restricted ¹¹ |
-| Attendance | Record | No | No | No | No | Restricted ³ (InProgress only) | No | No |
-| Personal document library | View | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | No |
-| Personal document library | Upload / Organize (folders, rename, move, delete) | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | No |
-| Personal document library | View deactivated account library (System Admin only) | Restricted ²⁰ | No | No | No | No | No | No |
-| Meeting document | View list | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ¹³ |
-| Meeting document | Add / Remove document; Link / Unlink Agenda Item | No | No | No | Restricted ³: current Chair, before Meeting end | Restricted ³: current Secretary, before Meeting end | No | No |
-| Meeting document | Preview / Download (no download in a Secret Meeting) | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ¹¹: Member rules within the invited Meeting |
-| Meeting document | Comment before Meeting end | Full: only when the document is readable | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ¹¹: Member rules within the invited Meeting |
-| Audio recording | View media library / Play | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | No |
-| Audio recording | Upload | No | No | No | No | Restricted ³ | No | No |
-| Transcript | View / Edit (speaker attribution) | No | No | No | No | Restricted ³ | No | No |
-| Voice ID | Collect voice samples for attendees | No | No | No | No | Restricted | No | No |
-| Summary | Generate / Regenerate | No | No | No | No | Restricted ³ | No | No |
-| Summary | View / Edit | No | No | No | No | Restricted ³ | No | No |
-| Summary | Approve / Publish | No | No | No | No | Restricted ³ | No | No |
-| Vote | Create / Configure / Delete Draft | No | No | No | Restricted: current Chair; Approved, Published or InProgress | No | No | No |
-| Vote | Open / Close | No | No | No | Restricted: current Chair; open in InProgress, close in InProgress or Ended | No | No | No |
-| Vote | Cast (in-meeting) | No | No | No | Restricted ¹⁴ | Restricted ¹⁴ | Restricted ¹⁴ | Restricted ¹⁴: verified current Guest |
-| Vote | View votes / status | Full: Open/Closed only | Restricted ³: Open/Closed only | Restricted ³: Open/Closed only | Restricted ³; current Chair may also view Drafts in Approved | Restricted ³: Open/Closed only | Restricted ³: Open/Closed only | Restricted ¹¹: Open/Closed only |
-| Vote | Record vote conclusion | No | No | No | Restricted: current Chair; InProgress or Ended; Closed Vote without a conclusion | No | No | No |
-| Vote | View vote conclusion | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ¹¹: Member rules within the invited Meeting |
-| Minutes | View | Full | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | Restricted ³ | No |
-| Minutes | Generate / Edit | No | No | No | No | Restricted ¹⁵ | No | No |
-| Minutes | Submit for approval | No | No | No | No | Restricted ¹⁵ | No | No |
-| Notification | View | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | No |
-| Notification | Mark as read / Mark all / Open target | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | Restricted ¹² | No |
-| Report & statistics | View | Full | Restricted ¹⁸ | Restricted ¹⁸ | Restricted ¹⁸ | Restricted ¹⁸ | Restricted ¹⁸ | No |
-| Report & statistics | Export | Full | Restricted ¹⁸ | Restricted ¹⁸ | Restricted ¹⁸ | Restricted ¹⁸ | Restricted ¹⁸ | No |
-| Online meeting room | Join | No | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹¹ |
-| Online meeting room | Leave | No | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹¹ |
-| Online meeting room | Microphone / Camera / Screen sharing | No | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹¹ |
-| Online meeting room | View room participants / In-room chat | No | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹⁹ | Restricted ¹¹ |
-| Online meeting room | Moderate | No | No | No | Restricted ¹⁹ | No | No | No |
+| User account | Deactivate / reactivate | Restricted¹ | No | No | No | No | No | No |
+| User account | Send password reset link | Restricted¹ | No | No | No | No | No | No |
+| User account | Assign system role | Restricted¹ | No | No | No | No | No | No |
+| User account | Reset own password via link | Restricted¹ | Restricted¹ | Restricted¹ | Restricted¹ | Restricted¹ | Restricted¹ | No |
+| System role | View matrix | Full | No | No | No | No | No | No |
+| System role | Configure permissions | Restricted¹ | No | No | No | No | No | No |
+| System role | Create role | Full | No | No | No | No | No | No |
+| System role | Update role | Restricted¹ | No | No | No | No | No | No |
+| System role | Delete role | Restricted¹ | No | No | No | No | No | No |
+| Audit log | View | Restricted¹ | No | No | No | No | No | No |
+| Authentication | Sign in (email or Google) / sign out | Full | Full | Full | Full | Full | Full | No |
+| Authentication | Verify Guest invitation | No | No | No | No | No | No | Restricted² |
+| Meeting | Create with initial roster | Restricted³ | Restricted³ | Restricted³ | No | No | No | No |
+| Meeting | Update / submit for approval | Restricted³ | Restricted³ | Restricted³ | No | No | No | No |
+| Meeting | Reschedule | Restricted³ | Restricted³ | Restricted³ | No | No | No | No |
+| Meeting | Approve / reject | No | No | Restricted⁴ | No | No | No | No |
+| Meeting | Publish | Restricted⁴ | Restricted⁴ | Restricted⁴ | No | No | No | No |
+| Meeting | Cancel | Restricted⁴ | Restricted⁴ | Restricted⁴ | No | No | No | No |
+| Meeting | View list | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | No |
+| Meeting | View details | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ |
+| Meeting | Start | No | No | No | Restricted⁶ | Restricted⁶ | No | No |
+| Meeting | End | No | No | No | Restricted⁶ | No | No | No |
+| Agenda item | View | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ | Restricted⁵ |
+| Agenda item | Create / edit / delete / reorder | No | No | No | Restricted⁷ | Restricted⁷ | No | No |
+| Agenda item | Set current / complete | No | No | No | Restricted⁷ | No | No | No |
+| Agenda item | Record conclusion | No | No | No | Restricted⁸ | Restricted⁸ | No | No |
+| Meeting notes | Read | No | No | No | Restricted⁸ | Restricted⁸ | No | No |
+| Meeting notes | Write | No | No | No | No | Restricted⁸ | No | No |
+| Participant | View roster / responses | Restricted⁹ | Restricted⁹ | Restricted⁹ | Restricted⁹ | Restricted⁹ | Restricted⁹ | Restricted⁹ |
+| Participant | Add / remove participant | No | No | No | Restricted¹⁰ | Restricted¹⁰ | No | No |
+| Participant | Invite / revoke Guest | No | No | No | Restricted¹⁰ | Restricted¹⁰ | No | No |
+| Participant | Change meeting role | No | No | No | Restricted¹⁰ | Restricted¹⁰ | No | No |
+| Chair | Assign / replace | No | No | No | No | Restricted¹¹ | No | No |
+| Chair | Hand over | No | No | No | Restricted¹¹ | No | No | No |
+| Invitation | Accept / decline | No | No | No | No | Restricted¹² | Restricted¹² | Restricted¹² |
+| Attendance | Record / correct | No | No | No | No | Restricted¹² | No | No |
+| Personal library | View / upload / organize / delete | Restricted¹³ | Restricted¹³ | Restricted¹³ | Restricted¹³ | Restricted¹³ | Restricted¹³ | No |
+| Personal library | Read deactivated user’s library | Restricted¹³ | No | No | No | No | No | No |
+| Meeting document | List / preview | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ |
+| Meeting document | Download | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ |
+| Meeting document | Comment | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ | Restricted¹⁴ |
+| Meeting document | Add / remove / link or unlink agenda items | No | No | No | Restricted¹⁴ | Restricted¹⁴ | No | No |
+| Meeting room | Join / leave | No | No | No | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ |
+| Meeting room | Microphone / camera / devices | No | No | No | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ |
+| Meeting room | Share screen / use floating window | No | No | No | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ |
+| Meeting room | View participants / chat | No | No | No | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ |
+| Meeting room | Register to speak | No | No | No | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ | Restricted¹⁵ |
+| Meeting room | Mute others / manage turns | No | No | No | Restricted¹⁵ | No | No | No |
+| Recording | List / play | No | No | No | Restricted¹⁶ | Restricted¹⁶ | Restricted¹⁶ | No |
+| Recording | Download | No | No | No | Restricted¹⁶ | Restricted¹⁶ | No | No |
+| Recording | Control room microphone | No | No | No | No | Restricted¹⁷ | No | No |
+| Recording | Upload audio | No | No | No | No | Restricted¹⁷ | No | No |
+| Recording | Delete take / erase recording | No | No | No | No | Restricted¹⁷ | No | No |
+| Own speech | Review / delete sentences | No | No | No | Restricted¹⁸ | Restricted¹⁸ | Restricted¹⁸ | Restricted¹⁸ |
+| Transcript | View | No | No | No | Restricted¹⁶ | Restricted¹⁶ | Restricted¹⁶ | No |
+| Transcript | Export | No | No | No | Restricted¹⁶ | Restricted¹⁶ | No | No |
+| Transcript | Run / rerun | No | No | No | No | Restricted¹⁸ | No | No |
+| Transcript | Edit text / assign speaker | No | No | No | No | Restricted¹⁸ | No | No |
+| Transcript | Exclude / restore sentence | No | No | No | Restricted¹⁸ | Restricted¹⁸ | No | No |
+| Transcript | Delete any sentence | No | No | No | No | Restricted¹⁸ | No | No |
+| Voice ID | Manage own consent and samples | Restricted¹⁹ | Restricted¹⁹ | Restricted¹⁹ | Restricted¹⁹ | Restricted¹⁹ | Restricted¹⁹ | No |
+| Voice ID | Collect / play / delete samples for others | Restricted²⁰ | No | No | No | No | No | No |
+| AI summary | View draft before review | No | No | No | Restricted²¹ | Restricted²¹ | No | No |
+| AI summary | Generate / regenerate | No | No | No | Restricted²¹ | Restricted²¹ | No | No |
+| AI summary | Edit / approve | No | No | No | Restricted²¹ | Restricted²¹ | No | No |
+| AI summary | Read reviewed summary | Restricted²¹ | Restricted²¹ | Restricted²¹ | Restricted²¹ | Restricted²¹ | Restricted²¹ | No |
+| Vote | View / create / configure / delete Draft | No | No | No | Restricted²² | Restricted²² | No | No |
+| Vote | Attach / detach documents | No | No | No | Restricted²² | Restricted²² | No | No |
+| Vote | Open | No | No | No | Restricted²³ | No | No | No |
+| Vote | Confirm document read | No | No | No | Restricted²⁴ | Restricted²⁴ | Restricted²⁴ | Restricted²⁴ |
+| Vote | Cast ballot | No | No | No | Restricted²⁴ | Restricted²⁴ | Restricted²⁴ | Restricted²⁴ |
+| Vote | Close / tally | No | No | No | Restricted²³ | No | No | No |
+| Vote | Record conclusion | No | No | No | Restricted²³ | No | No | No |
+| Vote | View Open / Closed votes and conclusions | Restricted²⁵ | Restricted²⁵ | Restricted²⁵ | Restricted²⁵ | Restricted²⁵ | Restricted²⁵ | Restricted²⁵ |
+| Minutes | View unissued revision | No | No | No | Restricted²⁶ | Restricted²⁶ | No | No |
+| Minutes | Generate / edit | No | No | No | Restricted²⁶ | Restricted²⁶ | No | No |
+| Minutes | Submit for approval | No | No | No | No | Restricted²⁶ | No | No |
+| Minutes | Approve and issue | No | No | No | Restricted²⁷ | No | No | No |
+| Minutes | Return for revision | No | No | No | Restricted²⁷ | No | No | No |
+| Minutes | Start correction | No | No | No | Restricted²⁷ | Restricted²⁷ | No | No |
+| Minutes | Read / download issued versions | Restricted²⁸ | Restricted²⁸ | Restricted²⁸ | Restricted²⁸ | Restricted²⁸ | Restricted²⁸ | No |
+| Notification | View / mark read / open target | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | No |
+| Reports & statistics | View / export | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | Restricted²⁹ | No |
+| Calendar | Share own calendar / manage shares | Restricted³⁰ | Restricted³⁰ | Restricted³⁰ | Restricted³⁰ | Restricted³⁰ | Restricted³⁰ | No |
+| Calendar | Request / view shared calendar | Restricted³⁰ | Restricted³⁰ | Restricted³⁰ | No | No | No | No |
+| Calendar | Find slots / create Draft | Restricted³⁰ | Restricted³⁰ | Restricted³⁰ | No | No | No | No |
 
-Meeting roles: Meeting permissions (Chair, Secretary, Participant) apply only within the assigned Meeting and do not carry across meetings. A Guest holds Participant rights except room moderation, personal library, and document sharing (BR-055).
+Role scope. System Admin and Approver also have the Member right to create Meetings by default. Capabilities can change. Chair, Secretary and Participant apply only to the assigned Meeting (BR-007–008, BR-039).
 
-Notes:
+Conditions
 
-¹ Custom roles only; built-in system roles cannot be edited/deleted, and a role can be deleted only when no user is assigned.
+¹ Admins cannot deactivate themselves or remove the last active administrator. Only the owner of an active password account uses its reset link. Only defined capabilities can be granted. Only custom roles can be renamed or deleted. Deletion requires no assignees. The audit log hides Secret Meeting AI inputs (UC-06c, UC-07–12, BR-012).
 
-² Own meetings only: edits and submit-for-approval apply in Draft or Rejected. Published meetings may only reschedule time, location, and Online Link before start (new start > now; UC-14, BR-015).
+² Guests verify their email for one Published or InProgress Meeting. Access ends at sign-out, revocation, Meeting end or after 12 hours, whichever comes first (UC-04, BR-052–055).
 
-³ Within authorized Meeting scope: Organizer (any status), assigned Approver (WaitingApproval+), active Secretary (before/after publication; BR-016, BR-017, BR-030), Chair (any status), Participant (Published+). Guests cannot use the internal list.
+³ Creation requires one Chair and internal invitees only. Only the creator edits or submits a Draft or Rejected Meeting or reschedules a Published one before it starts (time, location or online link, with a future start, UC-13–14, UC-17).
 
-⁴ Assigned approval requests while the meeting is Pending Approval only.
+⁴ Only the assigned Approver decides in WaitingApproval. Creators cannot approve their own Meetings. Only the creator publishes an Approved Meeting with one Chair and at least one active Secretary or cancels before start. Rejection and cancellation require reasons (UC-18–19, UC-22).
 
-⁵ Own Approved meetings only.
+⁵ Creators, Chairs and Secretaries read all statuses, assigned Approvers from submission, Participants from publication even after cancellation. Admin alone grants no access (BR-016, BR-030).
 
-⁶ Assigned Chair only: start Published meetings and end InProgress meetings.
+⁶ The Chair or Secretary starts a Published Meeting with one active Chair and at least one active Secretary. Only the Chair ends an InProgress Meeting (UC-20, UC-21, BR-024–025).
 
-⁸ Assigned Secretary only: manage agenda from Draft through InProgress (prohibited in Ended+); grants no Chair execution rights.
+⁷ The Chair and Secretary plan from Draft through InProgress, including WaitingApproval. Delete only Pending items. Only the Chair starts or completes items in InProgress (BR-059–063).
 
-⁹ Active Chair only: set/complete current Agenda Item while InProgress (at most one active item).
+⁸ Conclusions cover InProgress or Done items. Conclusions and notes can be written from InProgress until the first minutes draft is built (UC-27, UC-28, BR-067, BR-134).
 
-¹⁰ Own invitation while Published or InProgress; one-time response (cannot be changed). Chair does not respond (BR-046).
+⁹ Meeting readers see the current roster. Responses appear from publication. Guests see no other email addresses (UC-29, UC-32, BR-017).
 
-¹¹ Valid email-verified Guest session (UC-04) for the invited Meeting only.
+¹⁰ Only the Chair and Secretary change the roster in Draft, Rejected, Approved, Published or InProgress. WaitingApproval is read-only. Guests have no internal role (UC-30a–c, BR-036–040).
 
-¹² Own items only (own notifications, own personal documents).
+¹¹ The Secretary assigns the Chair before publication or replaces a deactivated Chair later. In Published or InProgress, hand over only to active internal non-Secretaries (UC-34, BR-041–042).
 
-¹³ Any authorized Meeting viewer can read all current documents (Guests require a verified invitation); Secret Meeting documents cannot be downloaded.
+¹² Invitees other than the Chair answer once in Published or InProgress. Only the Secretary records attendance in InProgress, independently of the response (UC-31, UC-33).
 
-¹⁴ Eligible voters fixed when Vote opens who still hold Meeting access, while InProgress and Vote is Open (role changes do not alter the list; Guests must be verified; BR-091–093).
+¹³ Users manage only their own files and folders. The administrator may inspect a deactivated account’s library read-only, excluding Secret Meeting files. Access is logged (UC-37a, BR-083–085).
 
-¹⁵ Assigned Meeting while minutes are in Draft or Revision Requested status only.
+¹⁴ Readers can comment until Meeting end, when changes stop. Only the Chair and Secretary see files linked solely to a draft Vote. Secret files cannot be downloaded. Guests download Normal files only (BR-070–082).
 
-¹⁸ Statistics and exports cover only Meetings within the user’s own scope, including System Admin (BR-149, BR-150).
+¹⁵ Current participants or verified Guests join InProgress Online or Hybrid Meetings below 50 connections. Guests must confirm the recording notice. Device setup can start in the lobby. Room actions require a connection. Only the Chair moderates and manages turns (UC-43–50).
 
-¹⁹ Joining requires a valid participant assignment in an Online/Hybrid Meeting open for entry (UC-43); creator/approver status alone does not grant entry. In-room actions require an active connection.
+¹⁶ Only current internal participants can play recordings and read transcripts. Only the Chair and Secretary can download audio or export transcripts, never for Secret Meetings (UC-51a–c, UC-54a–b).
 
-²⁰ Read-only access to a deactivated user’s personal library, audited and excluding Secret Meeting items (UC-37a, BR-009–011, BR-085).
+¹⁷ The Secretary confirms notice before recording. The room microphone requires an In-person or Hybrid Meeting in InProgress. Upload only for In-person Meetings in InProgress or Ended. Delete only available recordings or one of multiple takes (UC-52a, UC-52c–e).
+
+¹⁸ Participants and Guests may delete their own speech. Guests hear only their own sentences. Only the Chair and Secretary see excluded sentences. Exclusion requires a reason. Only the Secretary can rerun transcription when idle, see speaker suggestions or delete others’ sentences (UC-53, UC-54a, UC-55a–d, BR-120).
+
+¹⁹ Voice ID needs separate consent. Only owners play self-recorded samples. Each set holds five at most. Withdrawal or deactivation deletes samples, suggestions and automatic labels. Samples expire after six months (UC-56a–f, BR-116–118, BR-159).
+
+²⁰ Collection requires VoiceCollector (System Admin by default) and agreement at each take. First-time consent on behalf allows recognition immediately but requires confirmation before self-recording. Refusal or no confirmation within 30 days triggers withdrawal and deletion (UC-57a–d, BR-119, BR-158).
+
+²¹ After the Meeting ends with recorded speech, the Chair or Secretary may request a draft, edit it once ready and mark it reviewed. Other internal Meeting readers see only the reviewed version (UC-58–61).
+
+²² The Chair and Secretary prepare Draft Votes in Approved, Published or InProgress. Documents are fixed at opening. Unopened drafts are deleted at Meeting end (UC-63, UC-68a–b, BR-086–088).
+
+²³ Only the Chair opens a Vote in InProgress (one at a time), closes it in InProgress or Ended and records one final conclusion after closing in either status (UC-64, UC-66, UC-67).
+
+²⁴ Voters are fixed at opening and must retain access. While the Meeting is InProgress and the Vote is Open, confirm each document at its last page before casting one final ballot (UC-42, UC-65, BR-091–095).
+
+²⁵ Readers see Open and Closed Votes. Closed Public Votes show choices by voter and Secret Votes show only totals (UC-62a–b, BR-096–097).
+
+²⁶ After the Meeting ends, the Chair or Secretary can generate the first draft. Only Draft or Returned revisions can be rebuilt, edited or submitted. Only the Secretary submits (UC-69–72).
+
+²⁷ The Chair can issue Draft, Returned or submitted minutes. Only submitted minutes can be returned, with a reason. A correction creates one draft and preserves the issued version (UC-73–75).
+
+²⁸ Internal readers see issued and superseded minutes. Secret minutes cannot be downloaded (BR-132, BR-139).
+
+²⁹ Notifications are personal and opening a target rechecks access. Reports and exports include only records the viewer may read, even for administrators (BR-033–034, BR-149–153).
+
+³⁰ Owners and viewers manage their shares. Only users who can create Meetings request access, see availability or find slots. Shares exclude details and Secret Meetings (UC-80a–f, UC-81a–c).
 
 ### 5. System Functionalities
 
