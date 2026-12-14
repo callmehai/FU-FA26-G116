@@ -60,12 +60,15 @@ def fill_architecture(r: Report):
     h = r.find_heading("1.1 System Architecture")
     anchor = _keep_figures(r, h)
     els = [
-        r.text("TrustCabinet is a three-tier web application with one back-end process. A React single-page application "
+        r.text("TrustCabinet is a three-tier web application with one backend process. A React single-page application "
                "runs in the browser; one ASP.NET Core 10 application serves the REST API, the SignalR hubs and, in "
-               "production, the built front-end from the same origin (so there is no CORS); PostgreSQL holds the data. "
+               "production, the built frontend from the same origin (so there is no CORS); PostgreSQL holds the data. "
                "Voice and video go through a self-hosted LiveKit media server, speech recognition runs on an in-house "
-               "worker and AI drafting runs on the team's self-hosted language model, so meeting audio is never sent to an outside AI service. The diagram shows the test server, where "
-               "every part is a Docker Compose service behind the Caddy reverse proxy. In development the Vite dev "
+               "worker and AI drafting runs on the team's self-hosted language model, so meeting audio is never sent to an outside AI service. "
+               "The application server and its supporting containers run on the test VM using Docker Compose. "
+               "Caddy handles incoming web traffic. The language model runs on the team's machines and is reached "
+               "through Tailscale. Google Identity Services and Resend are external services. "
+               "In development the Vite dev "
                "server proxies /api and /hubs instead of Caddy, and SeaweedFS serves object storage on the Docker network in both environments."),
         r.table(
             ["Tier", "Component", "Responsibility and key design choice"],
@@ -74,9 +77,9 @@ def fill_architecture(r: Report):
                  "Screens of each business area, one feature folder per area. Capability checks only decide what to "
                  "render; the server authorises every request again."),
                 ("Client", "api/client.ts, @microsoft/signalr, livekit-client",
-                 "Only module that calls the back-end (relative /api paths, access token refreshed before expiry and "
+                 "Only module that calls the backend (relative /api paths, access token refreshed before expiry and "
                  "retried once on 401); WebSocket to /hubs/meetings and /hubs/notifications; WebRTC to LiveKit with a "
-                 "token issued by the back-end."),
+                 "token issued by the backend."),
                 ("Application", "Caddy 2 reverse proxy",
                  "Terminates HTTPS (Let's Encrypt), adds the security headers and the Content-Security-Policy, "
                  "forwards /rtc to LiveKit and everything else to the application."),
@@ -100,10 +103,10 @@ def fill_architecture(r: Report):
                 ("Data", "Object storage and server volume",
                  "Meeting documents and personal library on S3-compatible SeaweedFS inside the Docker network (250 GB "
                  "limit); audio recordings and MP3 playback copies on a server disk volume, erased after the retention period."),
-                ("External", "LiveKit SFU (self-hosted), speech worker, local language model",
+                ("Internal (self-hosted)", "LiveKit SFU (self-hosted), speech worker, local language model",
                  "Call rooms; Vietnamese transcription, speaker separation and voice vectors; AI draft of the minutes."),
                 ("External", "Google Identity Services, Resend",
-                 "Google sign-in (ID token verified by the back-end); invitation and password-reset email with a "
+                 "Google sign-in (ID token verified by the backend); invitation and password-reset email with a "
                  "delivery webhook."),
             ],
             [0.8, 1.9, 3.6]),
@@ -117,7 +120,7 @@ def fill_packages(r: Report):
     h = r.find_heading("1.2 Package Diagram")
     anchor = _keep_figures(r, h)
     els = [
-        r.text("The five views are drawn from the code (project references, using directives and front-end imports). "
+        r.text("The five views are drawn from the code (project references, using directives and frontend imports). "
                "Dashed arrows represent UML dependencies."),
         r.table(
             ["Package", "Content", "Depends on"],
@@ -128,9 +131,9 @@ def fill_packages(r: Report):
                 ("TrustCabinet.Infrastructure", "DbContext, entity configurations, migrations, seed; repositories, queries "
                  "and adapters (PostgreSQL, Redis, LiveKit, file storage, email, speech worker, language model).", "Application, Domain"),
                 ("TrustCabinet.Web", "Endpoints, SignalR hubs, change publishers, background workers, composition root "
-                 "(Program.cs); serves the built front-end.", "Application; Infrastructure only to register it"),
+                 "(Program.cs); serves the built frontend.", "Application; Infrastructure only to register it"),
                 ("frontend/src", "app (route table), features (one folder per business area), components (shell, shared UI), "
-                 "lib, api (HTTP and SignalR layer), types.", "Back-end over HTTP and SignalR"),
+                 "lib, api (HTTP and SignalR layer), types.", "Backend over HTTP and SignalR"),
                 ("tests", "TrustCabinet.Web.Tests (in-memory host on a real PostgreSQL) and TrustCabinet.Application.Tests "
                  "(hand-written fakes, no database).", "Web / Application"),
             ],
@@ -317,7 +320,7 @@ def fill_nfr(r: Report):
             ["Aspect", "Design decision"],
             [
                 ("Sign-in methods", "Email and password, or Google. Google: the browser obtains a Google ID token and sends it "
-                 "to the back-end, which verifies it against Google's signing keys and links it to the existing account with the "
+                 "to the backend, which verifies it against Google's signing keys and links it to the existing account with the "
                  "same email on first use. No separate identity provider."),
                 ("Password storage", "ASP.NET Core PasswordHasher: PBKDF2-HMAC-SHA512, 210,000 iterations, random salt per "
                  "password; parameters are embedded in the hash so old hashes stay verifiable."),
@@ -327,10 +330,10 @@ def fill_nfr(r: Report):
                  "\"signed in\" marker."),
                 ("Refresh token", "256-bit random opaque string, 7 days, sent only in the cookie tc_refresh_token with "
                  "HttpOnly, Secure, SameSite=Strict and Path=/api/auth, so JavaScript (and an XSS) cannot read it and other "
-                 "sites cannot spend it. The back-end keeps only its SHA-256 hash in Redis with a TTL."),
+                 "sites cannot spend it. The backend keeps only its SHA-256 hash in Redis with a TTL."),
                 ("Rotation and theft detection", "A refresh token is single use: refreshing consumes it atomically (Lua script in "
                  "Redis) and issues a new pair. A second use after a 60-second grace window is treated as theft and revokes every "
-                 "session of the account. The front-end refreshes before expiry and retries a 401 once."),
+                 "session of the account. The frontend refreshes before expiry and retries a 401 once."),
                 ("Brute-force limits", "Per minute: 60 requests per IP on the authentication endpoints and 5 sign-in attempts per "
                  "email; excess answers 429 with MSG414 and Retry-After. Accounts are not automatically locked."),
                 ("Password reset", "Single-use token held in Redis with a TTL, delivered by email."),
@@ -344,7 +347,7 @@ def fill_nfr(r: Report):
         r.table(
             ["Aspect", "Decision"],
             [
-                ("Model", "Role to capabilities (role_capabilities). The back-end checks capabilities, not role names, through "
+                ("Model", "Role to capabilities (role_capabilities). The backend checks capabilities, not role names, through "
                  "RequireCapability on every endpoint group. The administrator edits the matrix at run time; a change "
                  "does not sign users out and is pushed to connected browsers."),
                 ("Two layers", "System role (what screens and functions a person may use) is independent of the meeting role "
@@ -374,12 +377,12 @@ def fill_nfr(r: Report):
                 ("Tokens", "Refresh and reset tokens in Redis as SHA-256 hashes with TTL; guest codes as HMAC.", "Refresh token in an HttpOnly Secure cookie."),
                 ("Voice embeddings (biometric)", "AES-256-GCM, key from VoiceId:EncryptionKey (32 bytes); the associated data binds "
                  "the ciphertext to the person, the sample and the model, so a copied value cannot be moved to another row. "
-                 "Sample audio is encrypted the same way. Stored nowhere else.", "Between the back-end and the speech worker only; the worker stores nothing."),
+                 "Sample audio is encrypted the same way. Stored nowhere else.", "Between the backend and the speech worker only; the worker stores nothing."),
                 ("Consent and deletion", "Voice ID needs its own consent (version of the notice, purpose, time). Withdrawing "
                  "deletes every sample and suggestion in one transaction and cannot be undone; deactivating the account, or "
                  "leaving an on-behalf consent unconfirmed for 30 days, ends Voice ID the same way. Voice samples are "
                  "deleted after 6 months. Recordings and speech clips are erased after the retention period.", "-"),
-                ("Documents", "Immutable objects in SeaweedFS reached only by the back-end; type checked by content (PDF, DOCX, XLSX). "
+                ("Documents", "Immutable objects in SeaweedFS reached only by the backend; type checked by content (PDF, DOCX, XLSX). "
                  "Encrypted with AES-256-GCM before they are written to the store.", "Streamed through the API after the access check. "
                  "Secret documents are view-only and sent as a watermarked copy; Internal downloads are audited."),
                 ("Recordings", "Audio and lightweight MP3 playback copies on a server volume, encrypted with AES-256-CTR, which allows "
@@ -396,7 +399,7 @@ def fill_nfr(r: Report):
         r.table(
             ["Layer", "Validation"],
             [
-                ("Front-end forms", "Checks for fast feedback only; never trusted."),
+                ("Frontend forms", "Checks for fast feedback only; never trusted."),
                 ("Endpoint and service", "The endpoint binds the request; the Application service validates every rule and answers "
                  "with an MSGnn code from one catalogue (a test fails on a code that is not catalogued)."),
                 ("Persistence", "EF Core parameterised queries; check constraints, unique indexes and foreign keys back every business invariant."),
@@ -406,7 +409,7 @@ def fill_nfr(r: Report):
             ],
             [1.6, 4.7]),
         H("4.1.5 Security Headers", 4),
-        r.text("TrustCabinet is same-origin: the front-end is served by the same host as the API, so CORS is not enabled. "
+        r.text("TrustCabinet is same-origin: the frontend is served by the same host as the API, so CORS is not enabled. "
                "On the test server Caddy adds these headers to every response, /rtc included. Local "
                "development has none."),
         r.table(
@@ -426,7 +429,7 @@ def fill_nfr(r: Report):
         H("4.2.1 Caching Strategy", 4),
         r.text("The application has no response cache and no in-memory cache layer: the code does not use IMemoryCache, "
                "IDistributedCache or output caching. Redis is used for refresh and password-reset tokens only. Freshness comes from "
-               "SignalR events that tell the client what changed, after which it refetches. Static front-end files are "
+               "SignalR events that tell the client what changed, after which it refetches. Static frontend files are "
                "served with compression by Caddy (zstd, gzip)."),
         H("4.2.2 Database Query Optimisation", 4),
         r.table(
@@ -450,7 +453,7 @@ def fill_nfr(r: Report):
                 ("Real-time speech", "Up to about 80 sentences per minute for the whole server stays at p95 under 2 s; the limit is about 85 "
                  "per minute, after which the speech queue grows and the client retries after MSG312."),
                 ("Practical size", "A meeting of 25-30 people with fewer than 8 cameras runs comfortably; the speech worker, which shares the CPU, is the main limit."),
-                ("Next steps", "A separate machine for the speech worker; the back-end holds no session state (tokens in Redis, "
+                ("Next steps", "A separate machine for the speech worker; the backend holds no session state (tokens in Redis, "
                  "files in object storage), so more than one app instance is possible, but SignalR would then need a backplane, "
                  "which is not built."),
             ],
@@ -461,7 +464,7 @@ def fill_nfr(r: Report):
 
 def fill_other(r: Report):
     h = r.find_heading("5. Other Design Specifications")
-    nxt = r.find_heading("Chapter 5 – Delivery Package")
+    nxt = r.find_heading("Chapter 5 - Delivery Package")
     H = r.heading
     els = [
         H("5.1 System Integrations", 3),
@@ -471,7 +474,7 @@ def fill_other(r: Report):
             ["System", "Used for", "Design", "When it is down"],
             [
                 ("LiveKit (self-hosted SFU, WebRTC)", "Call rooms, audio and video",
-                 "Back-end creates rooms and issues 10-minute access tokens through LiveKit's server API; signalling "
+                 "Backend creates rooms and issues 10-minute access tokens through LiveKit's server API; signalling "
                  "passes Caddy at /rtc, media goes straight to ports 7881/7882; a worker reconciles rooms every 30 s.",
                  "Call endpoints answer 503; the rest of the system works."),
                 ("Speech worker (Python, sherpa-onnx & pyannote, CPU)", "Vietnamese transcription, word-level speaker separation, voice vectors",
@@ -491,7 +494,7 @@ def fill_other(r: Report):
                 ("SeaweedFS (S3 API)", "Meeting documents and personal library",
                  "Self-hosted S3-compatible object store running inside the Docker network on both dev and staging servers (250 GB quota).",
                  "Upload and download answer 503 / MSG166."),
-                ("Google Identity Services", "Sign-in with Google", "ID token verified by the back-end; allowed in the CSP.", "Password sign-in still works."),
+                ("Google Identity Services", "Sign-in with Google", "ID token verified by the backend; allowed in the CSP.", "Password sign-in still works."),
             ],
             [1.3, 1.3, 2.5, 1.2]),
         H("5.2 Background Processing and Data Retention", 3),
