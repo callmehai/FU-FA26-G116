@@ -3763,17 +3763,17 @@ Field Description
 
 Figure 53: Document Library – Empty State
 
-The Document Library – Empty State screen is what a signed-in internal user sees on opening Document Library from the sidebar before he/she has created any folder or uploaded any file. The folder panel holds only All documents with 0 files, and the file area shows an empty-state panel explaining how the library is used. The New folder and Upload buttons inside the panel do the same as those at the top of the page; a file uploaded while All documents is selected is stored at the root of the library. Once the library holds folders or files, the page is the Personal Document Library (7.2). External Guests have no personal library.
+The Document Library – Empty State screen is what a signed-in internal user sees on opening Document Library from the account menu before he/she has created any folder or uploaded any file. The table has no rows and shows one line saying that the library is empty. The New folder and Upload buttons are at the top of the page; a file uploaded here is stored at the root of the library. Once the library holds folders or files, the page is the Personal Document Library (7.2). External Guests have no personal library.
 
 This screen allows any signed-in internal user (Member, Approver, System Admin, Chair, Secretary, Participant) to:
 
-- Open Document Library: click Document Library in the sidebar to open his/her own library page.
+- Open Document Library: click Document Library in the account menu to open his/her own library page.
 
-- View Empty Library: see that his/her library has no folders or files yet and read how it is used.
+- View Empty Library: see that his/her library has no folders or files yet.
 
-- Upload Document: click “Upload” at the top of the page or in the empty-state panel to store a file at the root of the library.
+- Upload Document: click “Upload” at the top of the page to store a file at the root of the library.
 
-- Create Folder: click “New folder” at the top of the page or in the empty-state panel to create a folder at the root of the library.
+- Create Folder: click “New folder” at the top of the page to create a folder at the root of the library.
 
 Related UC: UC-37, UC-39, UC-41a
 
@@ -3781,35 +3781,32 @@ Field Description
 
 | Field Name | Description |
 | --- | --- |
-| Sidebar item | Navigation item of the Document Library in the Business group. |
+| Menu item | Item of the account menu, opened from the user’s name at the foot of the sidebar, that leads to the Document Library. |
 | Page title | Read-only title “Document Library”. |
-| Page subtitle | Read-only subtitle “Your private documents - only you can see and manage what is here.” |
-| New folder / Upload | New folder and Upload buttons in the page header and in the empty-state panel; both pairs do the same. |
-| Folder panel | Folder panel showing only All documents with count 0. |
-| Empty-state panel | Dashed panel holding the title, explanation, file hint and action buttons. |
-| Empty-state title | Read-only title “No documents yet”. |
-| Explanation text | Read-only explanation of uploading to the library and attaching to meetings. |
-| File hint | Read-only small text “Accepts PDF, DOCX and XLSX, up to 10 MB per file.” |
+| New folder / Upload | Buttons at the top of the page that create a folder or upload files at the root of the library. |
+| Toolbar | Search box, file type filter and the document storage used by the whole system, as in 7.2. |
+| Document table | Table with its column headings and no rows. |
+| Empty message | Read-only line “Your document library is empty.” under the column headings. |
 
 #### 7.2 Personal Document Library
 
 Figure 54: Personal Document Library
 
-The Personal Document Library is the Document Library page once the user’s library holds folders or files; an empty library shows the empty state (7.1). Each internal user has a private library: folders on the left and the file table on the right, with size, upload date and the number of meetings that use each file. Files have no versions; to change a document the user uploads a new file. Uploading a file to the library does not attach it to a meeting; files are attached through the Add Document to Meeting Dialog (7.4). A file uploaded straight into a meeting lands in a folder named after that meeting. External Guests have no personal library.
+The Personal Document Library is the Document Library page once the user’s library holds folders or files; an empty library shows the empty state (7.1). Each internal user has a private library: one table lists the sub-folders and files of the open folder, with size, the number of meetings that use each file and the creation date. There is no folder tree: a folder is opened in the table, and the path above the title leads back. Files have no versions; to change a document the user uploads a new file. Uploading a file to the library does not attach it to a meeting; files are attached through the Add Document to Meeting Dialog (7.4). A file uploaded straight into a meeting lands in a folder named after that meeting. External Guests have no personal library.
 
 This screen allows any signed-in internal user (Member, Approver, System Admin, Chair, Secretary, Participant) to:
 
-- View Personal Document Library: view his/her own documents with file name, size, upload date and meeting usage.
+- View Personal Document Library: view his/her own documents with file name, size, meeting usage and creation date.
 
-- Browse Folders: select All documents or a folder in the left panel to list the files and sub-folders it contains.
+- Browse Folders: click a folder in the table to open it, and a folder in the path above the title to go back.
 
-- Search and Filter Documents: search by file name and filter by file type.
+- Search and Filter Documents: search the open folder by name and filter its files by type.
 
-- Upload Document: click “Upload” and choose a file from the computer to store it in the selected folder.
+- Upload Document: click “Upload” and choose files from the computer to store them in the open folder.
 
 - Organize Documents: rename a file, move it to another folder or delete it from the library; meetings that already use the file keep it.
 
-- Manage Folders: click “New folder” to create a folder, and rename, move or delete an empty folder from its menu; folders nest at most five levels.
+- Manage Folders: click “New folder” to create a folder, and rename, move or delete a folder with the icon buttons of its row; only an empty folder can be deleted, and folders nest at most five levels.
 
 On the screen, s/he can also:
 
@@ -3821,17 +3818,17 @@ Field Description
 
 | Field Name | Description |
 | --- | --- |
-| Page header | Read-only title “Document Library” with its subtitle; only the owner’s own documents are listed. |
-| New folder | Secondary button that creates a folder inside the selected folder; nesting is limited to five levels. |
-| Upload | Primary button that uploads the chosen file into the selected folder; only PDF, DOCX and XLSX up to 10 MB. |
-| Folder panel | Tree of All documents and the user’s folders with file counts; each folder has Rename, Move and Delete. |
-| Search | Optional text input matching the file name within the selected folder. |
+| Page header | Path from Document Library to the open folder, and its name as the title; only the owner’s own documents are listed. |
+| New folder | Secondary button that creates a folder inside the open folder; nesting is limited to five levels. |
+| Upload | Primary button that uploads the chosen files into the open folder; only PDF, DOCX and XLSX up to 10 MB each. |
+| Search | Optional text input matching the names of files and sub-folders in the open folder. |
 | File type filter | Dropdown filtering by file type: All file types, PDF, DOCX, XLSX. |
-| File name | Column showing the file icon and file name. |
-| Size | Column showing the file size. |
-| Uploaded | Column showing the upload date. |
-| Used in | Column showing how many meetings the file is attached to, or “Not used”. |
-| Actions | Icon buttons per row: preview, download, rename, move and delete. |
+| Storage used | Read-only bar with the document storage used by the whole system and its limit. |
+| Name | Column showing a folder icon and name, or the file type badge and file name; clicking opens the folder or the file. |
+| Size | Column showing the page count, when known, and the file size, or “Folder”. |
+| Used in | Column showing how many meetings the file is attached to; empty when none. |
+| Created | Column showing the date the folder was created or the file was uploaded. |
+| Actions | Icon buttons per row: download (files only), rename, move and delete. |
 
 #### 7.3 Meeting Detail – Documents Tab
 
