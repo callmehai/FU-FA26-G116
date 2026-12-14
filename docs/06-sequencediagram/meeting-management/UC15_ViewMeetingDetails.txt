@@ -33,7 +33,7 @@ alt Meeting details cannot be loaded - EX-1
 else Meeting accessible
     MeetingService-->MeetingController: Meeting details
     MeetingController-->DetailsPage: Meeting details
-    DetailsPage-->User: Show meeting details (UC-22)
+    DetailsPage-->User: Show meeting details (UC-15)
 
     opt View status history - AF-1
         alt Status history cannot be loaded - EX-2
