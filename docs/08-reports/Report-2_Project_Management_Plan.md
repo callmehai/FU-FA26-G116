@@ -202,7 +202,7 @@ The buffer of 20% covers the time the team spends in meetings, reviews and retro
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| AI co-authored commits on app | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
+| AI co-authored commits on app | 393 of 1,388 (28%). By area: backend 38%, tests 34%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
 | Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
 | Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
 | Defects caught in document and pull-request review<br>before testing | 167 | Section I.5, objective 2 |
