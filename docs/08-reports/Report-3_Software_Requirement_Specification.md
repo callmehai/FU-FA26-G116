@@ -1088,65 +1088,65 @@ Role scope. System Admin and Approver also have the Member right to create Meeti
 
 Conditions
 
-¹ Admins cannot deactivate themselves or remove the last active admin. Reset links are for active password account owners. Grant only defined capabilities. Only custom roles allow renaming or deletion. Delete only unassigned roles. Logs hide Secret Meeting AI inputs (UC-06c, UC-07–12, BR-012).
+¹ Keep one active admin, prevent self-deactivation and delete only unassigned custom roles (UC-06c, UC-07–12, BR-012).
 
-² Verify email for one Published or InProgress Meeting. Access expires in 12 hours or earlier on sign-out, revocation or Meeting end (UC-04, BR-052–055).
+² Verified Guests access one Published or InProgress Meeting for up to 12 hours (UC-04, BR-052–055).
 
-³ Start with internal invitees and one Chair. Only creators edit or submit Draft or Rejected Meetings. Before a Published Meeting starts, they may change time, location or link. The new start must be in the future (UC-13–14, UC-17).
+³ Creators edit or submit Draft or Rejected Meetings and reschedule only before a Published Meeting starts (UC-13–14, UC-17).
 
-⁴ Only the assigned Approver decides in WaitingApproval. No self-approval. Creators publish Approved Meetings with one Chair and at least one active Secretary, or cancel before start. Rejection and cancellation need reasons (UC-18–19, UC-22).
+⁴ No self-approval. Creators publish after approval or cancel before start (UC-18–19, UC-22).
 
-⁵ Creators, Chairs and Secretaries read all statuses. Approvers read from submission, Participants from publication, including later cancellations. Admin alone grants no access (BR-016, BR-030).
+⁵ Approvers read from submission, Participants from publication and creators, Chairs and Secretaries at every stage (BR-016, BR-030).
 
-⁶ Start from Published with one active Chair and at least one active Secretary. End only from InProgress (UC-20, UC-21, BR-024–025).
+⁶ Start from Published with an active Chair and Secretary and end from InProgress (UC-20, UC-21, BR-024–025).
 
-⁷ Plan from Draft through InProgress, including WaitingApproval. Delete only Pending items. Start or complete items only in InProgress (BR-059–063).
+⁷ Plan through InProgress and delete only Pending items (BR-059–063).
 
-⁸ Write notes and conclusions from InProgress until the first minutes draft. Conclusions require InProgress or Done items (UC-27, UC-28, BR-067, BR-134).
+⁸ Write from InProgress until the first minutes draft (UC-27, UC-28, BR-067, BR-134).
 
-⁹ Meeting readers see the roster and, from publication, responses. Guests see only their own email (UC-29, UC-32, BR-017).
+⁹ Responses appear from publication. Guests see only their own email (UC-29, UC-32, BR-017).
 
-¹⁰ Edit the roster in Draft, Rejected, Approved, Published or InProgress. WaitingApproval is read-only. Guests hold no internal role (UC-30a–c, BR-036–040).
+¹⁰ No roster changes in WaitingApproval, Ended or Cancelled (UC-30a–c, BR-036–040).
 
-¹¹ Assign the Chair before publication. Later, replace only a deactivated Chair. Handover in Published or InProgress excludes Guests, inactive users and Secretaries (UC-34, BR-041–042).
+¹¹ After publication, hand over only to active internal participants who are not Secretaries (UC-34, BR-041–042).
 
-¹² Answer once in Published or InProgress. The Chair never responds. Record attendance independently in InProgress (UC-31, UC-33).
+¹² Respond once in Published or InProgress. Record attendance only in InProgress (UC-31, UC-33).
 
-¹³ Libraries are private. Admin access to deactivated accounts is read-only, logged and excludes Secret Meeting files (UC-37a, BR-083–085).
+¹³ Admins may only read deactivated users’ libraries, excluding Secret files (UC-37a, BR-083–085).
 
-¹⁴ Changes and comments stop at Meeting end. Only the Chair and Secretary see files exclusive to draft Votes. Secret files cannot be downloaded. Guests download Normal files only (BR-070–082).
+¹⁴ No changes after Meeting end. No Secret downloads. Guests download Normal files only (BR-070–082).
 
-¹⁵ Join InProgress Online or Hybrid Meetings below 50 connections. Guests confirm the recording notice. Set up devices in the lobby. Room actions require a connection (UC-43–50).
+¹⁵ Join only InProgress Online or Hybrid Meetings. Guests must acknowledge recording (UC-43–50).
 
-¹⁶ Current internal participants may listen and read. Only the Chair and Secretary may download or export, except in Secret Meetings (UC-51a–c, UC-54a–b).
+¹⁶ Only current internal participants have access. No Secret downloads or exports (UC-51a–c, UC-54a–b).
 
-¹⁷ Confirm notice before recording. Use the room microphone in In-person or Hybrid Meetings during InProgress. Upload only In-person audio in InProgress or Ended. Delete available recordings or one of multiple takes (UC-52a, UC-52c–e).
+¹⁷ Give notice before recording. Upload only for In-person Meetings (UC-52a, UC-52c–e).
 
-¹⁸ Users may delete their own speech. Guests hear only their own. Exclusion needs a reason. Only the Chair and Secretary see excluded sentences. Only the Secretary sees speaker suggestions or restarts transcription when idle (UC-53, UC-54a, UC-55a–d, BR-120).
+¹⁸ Guests access only their own speech. Exclusion requires a reason (UC-53, UC-54a, UC-55a–d, BR-120).
 
-¹⁹ Voice ID requires separate consent. Only owners play self-recorded samples. Limit each set to five samples, each kept up to six months. Withdrawal or deactivation deletes samples, suggestions and automatic labels (UC-56a–f, BR-116–118, BR-159).
+¹⁹ Voice ID requires separate consent. Withdrawal deletes samples, suggestions and automatic labels (UC-56a–f, BR-116–118, BR-159).
 
-²⁰ Require VoiceCollector (default System Admin) and agreement per take. First-time proxy consent enables recognition immediately. Self-recording requires confirmation. Refusal or 30 days without confirmation triggers withdrawal and deletion (UC-57a–d, BR-119, BR-158).
+²⁰ Each take requires VoiceCollector and agreement. Unconfirmed proxy consent expires after 30 days (UC-57a–d, BR-119, BR-158).
 
-²¹ Generate after Meeting end with recorded speech. Edit or approve a finished draft. Other internal readers see only reviewed summaries (UC-58–61).
+²¹ Drafts require an Ended Meeting with recorded speech. Other readers see only reviewed summaries (UC-58–61).
 
-²² Prepare drafts in Approved, Published or InProgress. Documents lock at opening. Unopened drafts are deleted at Meeting end (UC-63, UC-68a–b, BR-086–088).
+²² Prepare Draft Votes only in Approved, Published or InProgress (UC-63, UC-68a–b, BR-086–088).
 
-²³ Open one Vote at a time in InProgress. Close and record one final conclusion in InProgress or Ended, in that order (UC-64, UC-66, UC-67).
+²³ Open in InProgress and close or conclude in InProgress or Ended (UC-64, UC-66, UC-67).
 
-²⁴ Voters are fixed at opening and must retain access. With the Meeting InProgress and Vote Open, confirm each file at its last page before voting once (UC-42, UC-65, BR-091–095).
+²⁴ Eligible voters confirm all documents and vote once during an Open Vote in InProgress (UC-42, UC-65, BR-091–095).
 
-²⁵ Readers see Open and Closed Votes. After closing, Public Votes show individual choices, Secret Votes only totals (UC-62a–b, BR-096–097).
+²⁵ Closed Public Votes show individual choices and Secret Votes show only totals (UC-62a–b, BR-096–097).
 
-²⁶ Generate minutes after Meeting end. Rebuild, edit or submit only Draft or Returned revisions (UC-69–72).
+²⁶ After Meeting end, edit or submit only Draft or Returned minutes (UC-69–72).
 
-²⁷ Issue Draft, Returned or submitted minutes. Return only submitted minutes with a reason. Corrections create one draft and preserve the issued version (UC-73–75).
+²⁷ Approval issues minutes immediately. Return only submitted minutes with a reason (UC-73–75).
 
-²⁸ Internal readers see issued and superseded minutes. Secret minutes cannot be downloaded (BR-132, BR-139).
+²⁸ Internal readers see issued and superseded minutes. No Secret downloads (BR-132, BR-139).
 
-²⁹ Notifications are personal. Links recheck access. Reports and exports respect each reader’s access, including admins (BR-033–034, BR-149–153).
+²⁹ Notifications are personal. Reports respect each reader’s access, including admins (BR-033–034, BR-149–153).
 
-³⁰ Manage only your own shares. Viewing availability and finding slots require creation rights. Shares omit Meeting details and Secret Meetings (UC-80a–f, UC-81a–c).
+³⁰ Shared availability requires creation rights and excludes Secret Meetings (UC-80a–f, UC-81a–c).
 
 ### 5. System Functionalities
 
