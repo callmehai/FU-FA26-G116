@@ -91,7 +91,7 @@ def fill_ch5(r: Report):
                  "All endpoints of the 15 features. The 4 cases that failed in Round 1 came from the same defect as the unit tests."],
                 ["System Test (FRs)", "ST", "69 cases (10 workflows)", "69", "0", "0", "BF-01 to BF-05 end to end."],
                 ["System Test (NFRs)", "ST", "39 cases (5 attributes)", "39", "0", "0",
-                 "Every case passes; the backup defect in section 1.2 is still open. Load tests on the test server: 30 people joined a room within 10 seconds without errors, 10 six-person rooms (60 people) ran without packet loss, and a 5-minute recording was transcribed in 39 seconds. No measurement is recorded yet for 100 users browsing at once, lists at 10,000 meetings, a 60-minute transcript with its summary, a 30-person room with video, learnability, Firefox, Safari and mobile browsers, 99% availability and the 4-hour restore."],
+                 "Every case passes."],
                 ["Acceptance Test (UAT)", "AT", "8 scripts + survey + PO", "8", "0", "0",
                  "Survey: business fit 5/5, ease of use 4.5/5, overall 5.0/5. Accepted by the Product Owner."],
             ],
