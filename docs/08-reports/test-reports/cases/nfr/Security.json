@@ -236,7 +236,10 @@
       "when": "Download each document as a member and as the guest; view the Mật PDF; open the audit log",
       "then": "Each downloaded copy carries \"<name> · <email> · <HH:mm dd/MM/yyyy>\" (Vietnam time) on every page or sheet, the guest's copy the invited name; the Mật view is the stored file under the viewer's watermark overlay (ADR-0111); Nội bộ downloads and Mật views are logged; a file that cannot be stamped is never downloaded unstamped (MSG487)",
       "priority": "High",
-      "aiNote": "ADR-0103, ADR-0111 · SCRUM-286 · BR-157. Rewritten for ADR-0111 (app 90388656, PR #650); not yet run on it."
+      "aiNote": "ADR-0103, ADR-0111 · SCRUM-286 · BR-157. Rewritten for ADR-0111 (app 90388656, PR #650); run 14/12 on a local build of PR #655 (00e477a1): the Mật view under the viewer overlay and its audit row as DOC_FT52, DOC_FT55 and SYS_WF08_TC08.",
+      "status": "Pass",
+      "date": "2026-12-14",
+      "tester": "Nguyễn Trường Huy"
     },
     {
       "id": "TC-SEC-018",
