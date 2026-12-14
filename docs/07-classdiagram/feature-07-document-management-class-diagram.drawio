@@ -1,6 +1,6 @@
 <mxfile host="Electron" pages="4">
   <diagram id="fe07" name="FE-07 Meeting Document Management">
-    <mxGraphModel dx="2302" dy="2599" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2302" pageHeight="2599" math="0" shadow="0">
+    <mxGraphModel dx="1776" dy="1245" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2302" pageHeight="2599" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -22,8 +22,8 @@
         <mxCell id="docSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:5px 4px 4px 4px;height:31px;&quot;&gt;«service»&lt;br&gt;MeetingDocumentService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;text-align:left;padding:5px 8px 5px 8px;white-space:nowrap;&quot;&gt;+ list(meetingId)&lt;br&gt;+ view(documentId)&lt;br&gt;+ upload(meetingId, files)&lt;br&gt;+ addFromLibrary(meetingId, ids)&lt;br&gt;+ attach(itemId, ids)&lt;br&gt;+ detach(itemId, documentId)&lt;br&gt;+ remove(documentId)&lt;br&gt;- stampCopy(document, reader)&lt;br&gt;- recordAccessAudit(documentId, action)&lt;/div&gt;" vertex="1">
           <mxGeometry height="195" width="260" x="779" y="1273" as="geometry" />
         </mxCell>
-        <mxCell id="cmtSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;DocumentCommentService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- resolveThreadRoot(parentCommentId):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;DocumentComment&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getComments(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor): DocumentComment[*]&lt;br&gt;+ addComment(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor, input): DocumentComment&lt;/div&gt;" vertex="1">
-          <mxGeometry height="158" width="311" x="220" y="1578" as="geometry" />
+        <mxCell id="cmtSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;DocumentCommentService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getComments(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor): DocumentComment[*]&lt;br&gt;+ addComment(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor, input): DocumentComment&lt;br&gt;- resolveThreadRoot(parentCommentId):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;DocumentComment&lt;/div&gt;" vertex="1">
+          <mxGeometry height="148" width="311" x="220" y="1578" as="geometry" />
         </mxCell>
         <mxCell id="policy" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«policy»&lt;br&gt;MeetingAccessPolicy&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ canRead(meeting, actor): bool&lt;/div&gt;" vertex="1">
           <mxGeometry height="68" width="216" x="1090" y="1077" as="geometry" />
@@ -106,8 +106,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="d12" edge="1" parent="1" source="cmtSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="cmtRepo" value="">
-          <mxGeometry relative="1" as="geometry">
-            </mxGeometry>
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="d14" edge="1" parent="1" source="docRepo" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="md" value="">
           <mxGeometry relative="1" as="geometry">
@@ -140,13 +139,17 @@
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a5" edge="1" parent="1" source="md" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;startArrow=diamond;startFill=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0;exitY=0.836735;entryX=1;entryY=0.823529;" target="comment">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1168" y="2362.7" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="a5s" connectable="0" parent="a5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a5t" connectable="0" parent="a5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="0.7429" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a2" edge="1" parent="1" source="md" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="mdai" value="">
           <mxGeometry relative="1" as="geometry">
@@ -188,23 +191,27 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1372" y="2225" />
-              <mxPoint x="1372" y="2163" />
+              <mxPoint x="1372" y="2113" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="a4s" connectable="0" parent="a4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="-0.74" y="10" as="geometry" />
+          <mxGeometry relative="1" x="-0.7368" y="10" as="geometry">
+            <mxPoint x="-19" y="-10" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="a4t" connectable="0" parent="a4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="1" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint x="4" y="20" as="offset" />
+            <mxPoint x="-3" y="9" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a6" edge="1" parent="1" source="comment" style="orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;endSize=10;fontSize=11;fontFamily=Helvetica;edgeStyle=none;orthogonal=1;jumpStyle=arc;jumpSize=7;rounded=0;exitX=1;exitY=0.3;entryX=1;entryY=0.59664;" target="comment">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="a6" edge="1" parent="1" source="comment" style="orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;endSize=10;fontSize=11;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;orthogonal=1;jumpStyle=arc;jumpSize=7;rounded=0;exitX=1;exitY=0.3;entryX=1;entryY=0.59664;innerLoopWaypoints=1;" target="comment">
+          <mxGeometry relative="1" x="-0.0389" as="geometry">
             <Array as="points">
+              <mxPoint x="919" y="2264" />
               <mxPoint x="959" y="2264" />
               <mxPoint x="959" y="2335" />
+              <mxPoint x="919" y="2335" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -215,7 +222,7 @@
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a6l" connectable="0" parent="a6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;replies to&lt;/font&gt;" vertex="1">
-          <mxGeometry relative="1" as="geometry" x="0" y="0">
+          <mxGeometry relative="1" x="-0.0389" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
@@ -234,7 +241,7 @@
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="a7l" connectable="0" parent="a7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;author&lt;/font&gt;" vertex="1">
-          <mxGeometry relative="1" as="geometry" x="0" y="0">
+          <mxGeometry relative="1" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
@@ -261,8 +268,8 @@
           <mxGeometry relative="1" x="0.74" y="10" as="geometry" />
         </mxCell>
         <mxCell id="u3l" connectable="0" parent="u3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;contains&lt;/font&gt;" vertex="1">
-          <mxGeometry relative="1" as="geometry" x="0" y="0">
-            <mxPoint x="6" as="offset" y="0" />
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="6" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="u4" edge="1" parent="1" source="folder" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="meeting">
@@ -288,7 +295,7 @@
         </mxCell>
         <mxCell id="u5s" connectable="0" parent="u5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="-7" as="offset" y="0" />
+            <mxPoint x="-7" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="u5t" connectable="0" parent="u5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
@@ -322,14 +329,14 @@
         </mxCell>
         <mxCell id="u7s" connectable="0" parent="u7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..1" vertex="1">
           <mxGeometry relative="1" x="-0.74" y="10" as="geometry">
-            <mxPoint x="-4" as="offset" y="0" />
+            <mxPoint x="-4" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="u7t" connectable="0" parent="u7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="-10" as="geometry" />
         </mxCell>
-        <mxCell id="rules" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«utility»&lt;br&gt;DocumentFileRules&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- detectContentType(file): ContentType?&lt;br&gt;- uploadFolderName(meeting): string&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ validateFiles(files): ValidationResult&lt;/div&gt;" vertex="1">
-          <mxGeometry height="110" width="283" x="461" y="948" as="geometry" />
+        <mxCell id="rules" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«utility»&lt;br&gt;DocumentFileRules&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ validateFiles(files): ValidationResult&lt;br&gt;- detectContentType(file): ContentType?&lt;br&gt;- uploadFolderName(meeting): string&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="283" x="461" y="948" as="geometry" />
         </mxCell>
         <mxCell id="d16" edge="1" parent="1" source="docSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="rules" value="">
           <mxGeometry relative="1" as="geometry">
@@ -406,13 +413,13 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="uc74_e2" edge="1" parent="1" source="ldCtl" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="readSvcUsed" value="">
-          <mxGeometry relative="1" as="geometry">
-            </mxGeometry>
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n8" edge="1" parent="1" source="folderRepository" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="folder" value="">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry relative="1" x="0.0503" as="geometry">
             <Array as="points">
               <mxPoint x="1976" y="1338" />
+              <mxPoint x="1976" y="2200.4" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -494,7 +501,7 @@
         </mxCell>
         <mxCell id="voteDoc-m1" connectable="0" parent="voteDoc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=11;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.74" y="10" as="geometry">
-            <mxPoint y="-5" as="offset" x="0" />
+            <mxPoint y="-5" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="documentReadPolicy" edge="1" parent="1" source="docSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="policy" value="">
@@ -544,8 +551,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="readAcceptancePolicy" edge="1" parent="1" source="readSvcUsed" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;entryX=1;entryY=0.411765;entryDx=0;entryDy=0;" target="policy" value="">
-          <mxGeometry relative="1" as="geometry">
-            </mxGeometry>
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="readAcceptanceDocument" edge="1" parent="1" source="readSvcUsed" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="docRepo" value="">
           <mxGeometry relative="1" as="geometry">
@@ -673,8 +679,8 @@
         <mxCell id="docWatermarker" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IDocumentWatermarker&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ stampAsync(original, contentType, text)&lt;/div&gt;" vertex="1">
           <mxGeometry height="68" width="270" x="28.5" y="1105" as="geometry" />
         </mxCell>
-        <mxCell id="rules" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«utility»&lt;br&gt;DocumentFileRules&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- detectContentType(file): ContentType?&lt;br&gt;- uploadFolderName(meeting): string&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ validateFiles(files): ValidationResult&lt;/div&gt;" vertex="1">
-          <mxGeometry height="110" width="283" x="378.5" y="689" as="geometry" />
+        <mxCell id="rules" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«utility»&lt;br&gt;DocumentFileRules&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ validateFiles(files): ValidationResult&lt;br&gt;- detectContentType(file): ContentType?&lt;br&gt;- uploadFolderName(meeting): string&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="283" x="378.5" y="689" as="geometry" />
         </mxCell>
         <mxCell id="d16" edge="1" parent="1" source="docSvc" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.345455;exitY=0;exitDx=0;exitDy=0;entryX=0.323322;entryY=1;entryDx=0;entryDy=0;" target="rules" value="">
           <mxGeometry relative="1" as="geometry">
@@ -955,8 +961,8 @@
         <mxCell id="cmtCtl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«control»&lt;br&gt;DocumentCommentController&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getComments(meetingId, meetingDocumentId):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;DocumentComment[*]&lt;br&gt;+ addComment(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;input): DocumentComment&lt;/div&gt;" vertex="1">
           <mxGeometry height="116" width="315" x="572" y="269" as="geometry" />
         </mxCell>
-        <mxCell id="cmtSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;DocumentCommentService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;- resolveThreadRoot(parentCommentId):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;DocumentComment&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getComments(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor): DocumentComment[*]&lt;br&gt;+ addComment(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor, input): DocumentComment&lt;/div&gt;" vertex="1">
-          <mxGeometry height="158" width="311" x="594" y="440" as="geometry" />
+        <mxCell id="cmtSvc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«service»&lt;br&gt;DocumentCommentService&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ getComments(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor): DocumentComment[*]&lt;br&gt;+ addComment(meetingId, meetingDocumentId,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;actor, input): DocumentComment&lt;br&gt;- resolveThreadRoot(parentCommentId):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;DocumentComment&lt;/div&gt;" vertex="1">
+          <mxGeometry height="148" width="311" x="594" y="440" as="geometry" />
         </mxCell>
         <mxCell id="cmtRepo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;overflow=fill;fillColor=#ffffff;strokeColor=#282828;fontSize=13;fontFamily=Helvetica;fontColor=#000000;" value="&lt;div style=&quot;text-align:center;font-weight:bold;padding:4px 8px;line-height:16px&quot;&gt;«interface»&lt;br&gt;IDocumentCommentRepository&lt;/div&gt;&lt;hr style=&quot;margin:0;border:none;border-top:1px solid #000000;height:0;&quot;&gt;&lt;div style=&quot;padding:4px 8px;text-align:left;line-height:16px;white-space:nowrap&quot;&gt;+ isAttached(meetingId, documentId, seeDrafts)&lt;br&gt;+ list(documentId)&lt;br&gt;+ find(commentId)&lt;br&gt;+ add(comment)&lt;/div&gt;" vertex="1">
           <mxGeometry height="116" width="304" x="448" y="653" as="geometry" />
@@ -1170,7 +1176,7 @@
         </mxCell>
         <mxCell id="commentMeetingsDependency" edge="1" parent="1" source="cmtSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;" target="commentMeetings" value="">
           <mxGeometry relative="1" as="geometry">
-            </mxGeometry>
+          </mxGeometry>
         </mxCell>
         <mxCell id="commentAgendaGuestDependency" edge="1" parent="1" source="cmtSvc" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;dashed=1;endArrow=open;endFill=0;jumpStyle=arc;jumpSize=6;labelBackgroundColor=#ffffff;rounded=0;endSize=10;fontSize=11;fontFamily=Helvetica;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="commentAgendaGuest" value="">
           <mxGeometry relative="1" as="geometry">

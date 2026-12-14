@@ -72,7 +72,7 @@ The product scope comprises fifteen active core features grouped into five funct
 
 - Meeting intelligence - FE-09 Meeting Recording, FE-10 Transcription, Speaker Identification & Meeting Summary.
 
-- Meeting governance - FE-11 Voting Management and FE-12 Meeting Minutes & Approval.
+- Meeting governance - FE-11 Voting Management and FE-12 Meeting Minutes & Approval
 
 - Communication and visibility - FE-13 Email & In-App Notification, FE-14 Reporting & Statistics, FE-15 Working Calendar & Meeting Time Search.
 
@@ -200,13 +200,11 @@ The buffer of 20% covers the time the team spends in meetings, reviews and retro
 | User guides, final document and presentation | Write the guides and the presentation; check every section against the running system | Proofreading and consistency checks | 19 | 8 |
 | Project management plan | Plan and track the iterations, approve every plan change and check every figure | Drafts of some plan updates | 19 | 6 |
 | Total effective capacity | All work and all accountable effort; the 75 pds buffer is not allocated | Drafting help only, no accountable effort | 300 | 155 |
-
-| Measure | Value | Source |
-| --- | --- | --- |
-| AI co-authored commits on app | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
-| Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
-| Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
-| Defects caught in document and pull-request review before testing | 167 | Section I.5, objective 2 |
+| Measure | Value | Source |  |  |
+| AI co-authored commits on app | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |  |  |
+| Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |  |  |
+| Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |  |  |
+| Defects caught in document and pull-request review<br>before testing | 167 | Section I.5, objective 2 |  |  |
 
 ### 5. Project Objectives
 
@@ -218,7 +216,7 @@ The buffer of 20% covers the time the team spends in meetings, reviews and retro
 | 4 | Integration Test Defects | No of defects | 30 | 11 | Defects found when integrating frontend, backend APIs and supporting services. |
 | 5 | System Test Defects | No of defects | 15 | 49 | Defects found during system testing and the team’s trial use of the running system; 48 of them came from trial use. |
 | 6 | Acceptance Test Defects | No of defects | 5 | 1 | Defects found during acceptance testing with the Product Owner; no critical defect may remain open at closure. |
-| 7 | Timeliness | % | 90 | 70 | Ratio of deliverables completed on or before their scheduled due date to total planned deliverables. |
+| 7 | Timeliness | % | 90 | 90 | Ratio of deliverables completed on or before their scheduled due date to total planned deliverables. |
 | 8 | Requirement Completeness | % | 90 | 93 | Ratio of implemented and accepted requirements to total baselined requirements (threshold: > 75%). |
 | 9 | Unit Test Code Coverage | % | 70 | 72 | Line coverage measured on core backend business logic, excluding generated code and configuration. |
 
