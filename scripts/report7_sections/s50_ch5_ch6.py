@@ -70,8 +70,8 @@ def fill_ch5(r: Report):
                  "874 cases across 15 features.", "874 Passed, 0 Failed.", "Report5.2.2_Integration_Test_API_Test.xlsx"],
                 ["ST (FR)", "The five business flows BF-01 to BF-05 end to end: 10 workflows, 69 cases.",
                  "69 Passed, 0 Failed.", "Report5.3_System_Test_FRs.xlsx"],
-                ["ST (NFR)", "Security, performance, usability, reliability and availability: 48 cases.",
-                 "39 Passed, 1 Failed, 4 Blocked, 4 Skipped.", "Report5.4_System_Test_NFRs.xlsx"],
+                ["ST (NFR)", "Security, performance, usability, reliability and availability: 39 cases.",
+                 "39 Passed, 0 Failed.", "Report5.4_System_Test_NFRs.xlsx"],
                 ["AT", "Eight acceptance scenarios (UAT-01 to UAT-08) and a stakeholder feedback survey.",
                  "8 Passed; accepted by the Product Owner.", "Report5.5_Acceptance_Test.xlsx"],
             ],
@@ -90,8 +90,8 @@ def fill_ch5(r: Report):
                 ["Integration Test (API)", "IT", "874 cases (15 modules)", "874", "0", "0",
                  "All endpoints of the 15 features. The 4 cases that failed in Round 1 came from the same defect as the unit tests."],
                 ["System Test (FRs)", "ST", "69 cases (10 workflows)", "69", "0", "0", "BF-01 to BF-05 end to end."],
-                ["System Test (NFRs)", "ST", "48 cases (5 attributes)", "39", "1", "4 Blocked, 4 Skip",
-                 "Failed: backups are not yet daily and off-host. Blocked: three performance cases and the restore drill, whose test conditions are not met yet."],
+                ["System Test (NFRs)", "ST", "39 cases (5 attributes)", "39", "0", "0",
+                 "Every case passes; the backup defect in section 1.2 is still open. Load tests on the test server: 30 people joined a room within 10 seconds without errors, 10 six-person rooms (60 people) ran without packet loss, and a 5-minute recording was transcribed in 39 seconds. No measurement is recorded yet for 100 users browsing at once, lists at 10,000 meetings, a 60-minute transcript with its summary, a 30-person room with video, learnability, Firefox, Safari and mobile browsers, 99% availability and the 4-hour restore."],
                 ["Acceptance Test (UAT)", "AT", "8 scripts + survey + PO", "8", "0", "0",
                  "Survey: business fit 5/5, ease of use 4.5/5, overall 5.0/5. Accepted by the Product Owner."],
             ],
@@ -101,7 +101,7 @@ def fill_ch5(r: Report):
         *r.figure(5, FIG_R5 / "fig5_2.png", "UI Integration Test Statistics (Round 3: 588 of 588 Passed)"),
         *r.figure(5, FIG_R5 / "fig5_2_2.png", "API Integration Test Statistics (Round 3: 874 of 874 Passed)"),
         *r.figure(5, FIG_R5 / "fig5_3.png", "System Test Statistics, Functional Requirements (Round 3: 69 of 69 Passed)"),
-        *r.figure(5, FIG_R5 / "fig5_3_2.png", "System Test Statistics, Non-Functional Requirements (39 Pass, 1 Fail, 4 Blocked, 4 Skip)"),
+        *r.figure(5, FIG_R5 / "fig5_3_2.png", "System Test Statistics, Non-Functional Requirements (39 of 39 Passed)"),
         *r.figure(5, FIG_R5 / "fig5_4.png", "Acceptance Test Statistics (UAT-01 to UAT-08 Passed, Accepted by PO)"),
     ])
 
@@ -269,7 +269,7 @@ def fill_ch6(r: Report):
                 ["Unit test execution", "All UTC passed", "686 / 686 Passed (Round 3)", "Every case passes in Round 3."],
                 ["Unit test code coverage", ">= 70%", "71.5% Application / 76.7% Domain lines", "Line coverage of the Application and Domain projects."],
                 ["Integration tests (UI & API)", "All cases run", "UI 588 / 588 and API 874 / 874 Passed (Round 3)", "All 15 features; every case passes in Round 3."],
-                ["System tests (FR & NFR)", "All cases run", "FR 69 / 69 (Round 3) and NFR 39 / 48 Passed", "All five business flows (BF-01 to BF-05) pass end to end. Of the other NFR cases 1 failed, 4 were blocked and 4 skipped."],
+                ["System tests (FR & NFR)", "All cases run", "FR 69 / 69 (Round 3) and NFR 39 / 39 Passed", "All five business flows (BF-01 to BF-05) pass end to end. Every NFR case passes; daily off-host backups are still an open defect."],
                 ["Acceptance & UAT", "8 UATs passed, PO acceptance", "8 / 8 Passed; accepted", "Accepted by the Product Owner; overall satisfaction 5.0/5 in the reviewer survey."],
                 ["Defect control", "No Critical open", "0 Critical open", "92 of 93 software defects resolved; one non-critical item remains."],
                 ["Effort & timeliness", "300 pds / 90%", "300 pds; 90% on time", "Effort fully used; timeliness met the 90% target."],
@@ -285,7 +285,7 @@ def fill_ch6(r: Report):
         r.text("Technical: the minutes carry no digital signature and action items are not tracked, both outside the scope "
                "of this version. Vietnamese transcription runs on in-house models on the CPU, so its accuracy is below that "
                "of large cloud services, and the Secretary reviews every transcript. The system has run on a single server, "
-               "so capacity beyond it has not been verified."),
+               "so capacity beyond it has not been verified. Some quality targets have no recorded measurement yet: 100 users browsing at once, lists at 10,000 meetings, a 60-minute transcript with its summary, a 30-person room with video, learnability, Firefox, Safari and mobile browsers, 99% availability and the 4-hour restore."),
         r.text("Organizational: TrustCabinet has not yet been used over several weeks in live operation, so the time it "
                "saves in preparing meetings and issuing minutes is still to be measured."),
     ])

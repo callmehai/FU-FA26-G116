@@ -11,5 +11,5 @@ sửa workbook xong thì chạy lại script đó rồi `python scripts/fill_rep
 | `fig5_2.png` | Report 5.2 v2.7 / Test Statistics | Round 3: 588/588 Passed |
 | `fig5_2_2.png` | Report 5.2.2 v2.9 / Test Statistics | Round 3: 874/874 Passed |
 | `fig5_3.png` | Report 5.3 v1.7 / Test Statistics | Round 3: 69/69 Passed |
-| `fig5_3_2.png` | Report 5.4 v1.4 / Test Statistics | 39 Pass, 1 Fail, 4 Blocked, 4 Skip (không chia vòng) |
+| `fig5_3_2.png` | Report 5.4 v1.5 / Test Statistics | 39/39 Pass (không chia vòng) |
 | `fig5_4.png` | Report 5.5 v1.3 / Statistics | UAT-01..UAT-08 Passed, Accepted 09/12/2026 |

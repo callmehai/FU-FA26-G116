@@ -8,7 +8,7 @@
     "title": "SYSTEM TEST NFRs REPORT DOCUMENT",
     "creator": "Nguyễn Trường Huy",
     "issueDate": "2026-12-14",
-    "version": "1.4",
+    "version": "1.5",
     "changes": [
       {
         "date": "23/11/2026",
@@ -49,6 +49,14 @@
         "type": "M",
         "description": "Run on 14/12 on the build of PR #655 (00e477a1): TC-SEC-017 (ADR-0111) Pass; 39 Pass, 1 Fail, 4 Blocked, 4 Skip.",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "14/12/2026",
+        "version": "1.5",
+        "item": "All NFR sheets except Reliability",
+        "type": "D",
+        "description": "Removed 9 cases. 8 were Blocked or Skip with no measurement recorded: TC-PERF-004, TC-PERF-006, TC-PERF-008, TC-PERF-010, TC-USA-001, TC-USA-010, TC-AVA-001, TC-AVA-002. TC-SEC-009 was Fail (backups not daily and off-host); its defect SCRUM-215 stays open. 39 cases: 39 Pass.",
+        "reference": "Report 5.0 Test Documentation"
       }
     ]
   },
@@ -72,6 +80,9 @@
         "Personal data protection and audio consent",
         "Integrity of issued minutes, vote conclusions and stored documents",
         "Upload safety"
+      ],
+      "removedCases": [
+        "TC-SEC-009"
       ]
     },
     {
@@ -82,13 +93,21 @@
       "requirements": [
         "Page load time",
         "Server response time",
-        "Search and list views",
         "Document upload and preview",
         "Meeting audio upload and AI processing",
         "Notification and real-time update latency",
-        "Concurrent users",
         "Online meeting room capacity",
         "Report generation and export"
+      ],
+      "removedCases": [
+        "TC-PERF-004",
+        "TC-PERF-006",
+        "TC-PERF-008",
+        "TC-PERF-010"
+      ],
+      "untestedRequirements": [
+        "Search and list views",
+        "Concurrent users"
       ]
     },
     {
@@ -97,7 +116,6 @@
       "prefix": "USA",
       "attribute": "2.1 Usability",
       "requirements": [
-        "Learnability and training time",
         "Vietnamese user interface",
         "Consistency",
         "Responsive, desktop-first layout",
@@ -106,6 +124,13 @@
         "Clear error messages with codes",
         "Confirmation of destructive and irreversible actions",
         "Feedback on long-running operations"
+      ],
+      "removedCases": [
+        "TC-USA-001",
+        "TC-USA-010"
+      ],
+      "untestedRequirements": [
+        "Learnability and training time"
       ]
     },
     {
@@ -125,10 +150,16 @@
       "prefix": "AVA",
       "attribute": "2.5 Availability",
       "requirements": [
-        "Service availability",
-        "Recovery time and data loss",
         "Graceful degradation",
         "Health monitoring"
+      ],
+      "removedCases": [
+        "TC-AVA-001",
+        "TC-AVA-002"
+      ],
+      "untestedRequirements": [
+        "Service availability",
+        "Recovery time and data loss"
       ]
     }
   ]

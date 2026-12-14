@@ -117,9 +117,11 @@ def run_checks():
         doc = load(f)
         layout, wanted = s['layout'], s['requirements']
         covered = set()
-        for n, c in enumerate(doc.get('cases', []), 1):
+        # The ID of a removed case is never given to another case, so numbering skips those listed in plan.json.
+        removed = s.get('removedCases', [])
+        ids = (i for i in (f"TC-{s['prefix']}-{n:03d}" for n in range(1, 1000)) if i not in removed)
+        for c, expect in zip(doc.get('cases', []), ids):
             cid = c.get('id', '?')
-            expect = f"TC-{s['prefix']}-{n:03d}"
             if cid != expect:
                 errors.append(f'{where}: {cid} should be {expect}')
             for key in REQUIRED[layout]:
