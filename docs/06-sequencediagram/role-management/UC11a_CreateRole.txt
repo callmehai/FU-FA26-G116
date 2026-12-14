@@ -36,17 +36,16 @@ else Valid role information
         Database-->RoleRepository: Insert result
         RoleRepository-->RoleService: Save result
         RoleService->AuditService: Record role creation
-            activate AuditService
-            AuditService->AuditLogRepository: add(audit entry)
-            AuditLogRepository->Database: Save audit log
-            Database-->AuditLogRepository: Audit log saved
-            AuditLogRepository-->AuditService: Audit log saved
-            AuditService-->RoleService: Audit recorded
-            RoleService-->RoleController: Role created successfully
-            RoleController-->RolePage: MSG19 - Role created successfully
-            RolePage-->Admin: Show success message and updated role list
-            deactivate AuditService
-        end
+        activate AuditService
+        AuditService->AuditLogRepository: add(audit entry)
+        AuditLogRepository->Database: Save audit log
+        Database-->AuditLogRepository: Audit log saved
+        AuditLogRepository-->AuditService: Audit log saved
+        AuditService-->RoleService: Audit recorded
+        deactivate AuditService
+        RoleService-->RoleController: Role created successfully
+        RoleController-->RolePage: MSG19 - Role created successfully
+        RolePage-->Admin: Show success message and updated role list
     end
     deactivate Database
     deactivate RoleRepository

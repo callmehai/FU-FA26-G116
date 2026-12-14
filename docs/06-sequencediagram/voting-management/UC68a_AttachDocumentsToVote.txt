@@ -38,6 +38,14 @@ else Change is allowed
             VoteService-->VoteController: MSG266 - One or more selected documents are already attached to the vote.
             VoteController-->MeetingPage: MSG266 - One or more selected documents are already attached to the vote.
             MeetingPage-->Actor: MSG266 - One or more selected documents are already attached to the vote.
+        else Uploaded file is invalid - AF-1
+            VoteService-->VoteController: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+            VoteController-->MeetingPage: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+            MeetingPage-->Actor: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
+        else Library document is unavailable - AF-2
+            VoteService-->VoteController: MSG249 - Select one or more available documents from your personal library.
+            VoteController-->MeetingPage: MSG249 - Select one or more available documents from your personal library.
+            MeetingPage-->Actor: MSG249 - Select one or more available documents from your personal library.
         else Document is not attached yet
             VoteService->VoteRepository: Attach documents to the Vote
             activate VoteRepository

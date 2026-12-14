@@ -27,19 +27,24 @@ MeetingRepository-->MeetingService: Meeting and approvers
 deactivate MeetingRepository
 
 alt Incomplete meeting information - EX-1
-    MeetingService-->MeetingController: Missing/invalid meeting information
-    MeetingController-->MeetingPage: Return validation errors
-    MeetingPage-->Organizer: Meeting remains Draft/Rejected
+    MeetingService-->MeetingController: MSG81 - The meeting does not have enough information to be submitted for approval.
+    MeetingController-->MeetingPage: MSG81 - The meeting does not have enough information to be submitted for approval.
+    MeetingPage-->Organizer: MSG81 - The meeting does not have enough information to be submitted for approval.
 
 else No eligible approver available - EX-3
     MeetingService-->MeetingController: MSG140 - No eligible meeting approver is available. Please contact the administrator.
-    MeetingController-->MeetingPage: Return no approver
+    MeetingController-->MeetingPage: MSG140 - No eligible meeting approver is available. Please contact the administrator.
     MeetingPage-->Organizer: MSG140 - No eligible meeting approver is available. Please contact the administrator.
 
 else Meeting status not eligible - EX-2
     MeetingService-->MeetingController: MSG41 - This meeting can no longer be submitted for approval.
-    MeetingController-->MeetingPage: Return status error
+    MeetingController-->MeetingPage: MSG41 - This meeting can no longer be submitted for approval.
     MeetingPage-->Organizer: MSG41 - This meeting can no longer be submitted for approval.
+
+else Chosen Approver is no longer eligible - EX-4
+    MeetingService-->MeetingController: MSG82 - The approver is not valid or can no longer approve meetings.
+    MeetingController-->MeetingPage: MSG82 - The approver is not valid or can no longer approve meetings.
+    MeetingPage-->Organizer: MSG82 - The approver is not valid or can no longer approve meetings.
 
 else Submission valid
     MeetingService->MeetingRepository: Assign approver, change status to WaitingApproval, record history (BR-022, BR-023)
@@ -56,9 +61,9 @@ else Submission valid
     NotificationService-->MeetingService: Notified
     deactivate NotificationService
 
-    MeetingService-->MeetingController: Submission successful
-    MeetingController-->MeetingPage: Meeting submitted successfully
-    MeetingPage-->Organizer: Meeting submitted successfully
+    MeetingService-->MeetingController: MSG78 - Meeting submitted for approval.
+    MeetingController-->MeetingPage: MSG78 - Meeting submitted for approval.
+    MeetingPage-->Organizer: MSG78 - Meeting submitted for approval.
 end
 
 deactivate MeetingService

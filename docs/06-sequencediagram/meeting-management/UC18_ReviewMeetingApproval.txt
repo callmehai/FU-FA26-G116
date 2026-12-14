@@ -36,9 +36,9 @@ else Rejection reason is too long - EX-3
     ApprovalPage-->Approver: MSG84 - Rejection reason must not exceed 1000 characters.
 
 else Meeting is no longer awaiting approval - EX-2
-    MeetingService-->MeetingController: This meeting is no longer awaiting approval.
-    MeetingController-->ApprovalPage: Return status error
-    ApprovalPage-->Approver: This meeting is no longer awaiting approval.
+    MeetingService-->MeetingController: MSG132 - The meeting status has changed or no longer allows this action.
+    MeetingController-->ApprovalPage: MSG132 - The meeting status has changed or no longer allows this action.
+    ApprovalPage-->Approver: MSG132 - The meeting status has changed or no longer allows this action.
 
 else Decision valid
     MeetingService->MeetingRepository: Apply decision, update status, record history (BR-022, BR-023)

@@ -141,8 +141,6 @@ else Selected role is available
             end
         end
 
-        note right of UserService: Regaining the meeting-creation right does not restart stopped shares (BR-142, BR-143). Losing the right keeps the "I share to" list but empties "Shared with me" (UC-80f, BR-140, BR-141, PO 10/11/2026).
-
         UserService-->UserController: User role updated successfully
         UserController-->UserPage: MSG10 - User account updated successfully
         UserPage-->Admin: MSG10 - User account updated successfully

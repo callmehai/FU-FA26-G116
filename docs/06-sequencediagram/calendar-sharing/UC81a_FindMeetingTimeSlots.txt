@@ -47,7 +47,11 @@ else Parameters are valid
 
         TimeService-->TimeController: Common slots by day
         TimeController-->FindPage: Common slots by day
-        FindPage-->Actor: Show common slots by day
+        alt No slot fits everyone - AF-1
+            FindPage-->Actor: MSG445 - No time slot fits everyone. Showing the slots with the most people free.
+        else Common slots found
+            FindPage-->Actor: Show common slots by day
+        end
     end
 end
 

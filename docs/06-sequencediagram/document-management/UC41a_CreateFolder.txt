@@ -28,13 +28,13 @@ opt A parent folder is selected
 end
 
 alt Parent folder is missing or not owned by the user - EX-2
-    FolderService-->FolderController: MSG179 - The destination folder is not available.
-    FolderController-->LibraryScreen: MSG179 - The destination folder is not available.
-    LibraryScreen-->Actor: MSG179 - The destination folder is not available.
-else Folder name is blank or too long - EX-1
-    FolderService-->FolderController: MSG188 - Enter a folder name.
-    FolderController-->LibraryScreen: MSG188 - Enter a folder name.
-    LibraryScreen-->Actor: MSG188 - Enter a folder name.
+    FolderService-->FolderController: MSG179 - The selected destination folder is not available in your personal library.
+    FolderController-->LibraryScreen: MSG179 - The selected destination folder is not available in your personal library.
+    LibraryScreen-->Actor: MSG179 - The selected destination folder is not available in your personal library.
+else Folder name is blank - EX-1
+    FolderService-->FolderController: Folder name is required
+    FolderController-->LibraryScreen: Folder name is required
+    LibraryScreen-->Actor: Keep Create Folder disabled and dialog open
 else New folder would be deeper than level five - EX-3
     FolderService-->FolderController: MSG189 - Folders cannot be nested more than five levels deep.
     FolderController-->LibraryScreen: MSG189 - Folders cannot be nested more than five levels deep.
@@ -51,7 +51,7 @@ else Folder is valid
 
     FolderService-->FolderController: Created folder
     FolderController-->LibraryScreen: Created folder
-    LibraryScreen-->Actor: MSG187 - Folder created.
+    LibraryScreen-->Actor: MSG187 - Folder created successfully.
 end
 
 deactivate FolderService

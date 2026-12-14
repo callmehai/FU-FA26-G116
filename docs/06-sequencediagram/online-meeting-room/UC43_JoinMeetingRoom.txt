@@ -27,7 +27,12 @@ deactivate Database
 MeetingRepository-->RoomService: Meeting and roster
 deactivate MeetingRepository
 
-alt Meeting has ended - EX-1
+alt Meeting has not started yet - AF-3
+    RoomService-->RoomController: MSG117 - The meeting room opens only while the meeting is in progress.
+    RoomController-->Page: MSG117 - The meeting room opens only while the meeting is in progress.
+    Page-->Actor: MSG117 - The meeting room opens only while the meeting is in progress.
+
+else Meeting has ended - EX-1
     RoomService-->RoomController: MSG331 - The meeting has ended, the meeting room is closed.
     RoomController-->Page: MSG331 - The meeting has ended, the meeting room is closed.
     Page-->Actor: MSG331 - The meeting has ended, the meeting room is closed.
@@ -46,6 +51,11 @@ else Guest session has ended - EX-3
     RoomService-->RoomController: MSG378 - The guest session has ended.
     RoomController-->Page: MSG378 - The guest session has ended.
     Page-->Actor: MSG378 - The guest session has ended.
+
+else Guest has not confirmed recording notice - EX-4
+    RoomService-->RoomController: MSG380 - Please confirm that you have read the recording notice before joining.
+    RoomController-->Page: MSG380 - Please confirm that you have read the recording notice before joining.
+    Page-->Actor: MSG380 - Please confirm that you have read the recording notice before joining.
 
 else Meeting is in progress and actor is eligible
     RoomService->Gateway: createJoinTicket(room, identity, name, meeting role, TTL) (BR-100, UC-46)
@@ -77,6 +87,9 @@ else Meeting is in progress and actor is eligible
     MeetingRepository-->RoomService: Saved
     deactivate MeetingRepository
     Page-->Actor: Online Meeting Room - Video Grid
+    opt Browser blocks audio playback - AF-4
+        Page-->Actor: MSG338 - The browser is blocking audio playback.
+    end
 end
 
 deactivate RoomService

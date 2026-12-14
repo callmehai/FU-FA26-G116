@@ -60,8 +60,13 @@ else Actor is one of the two people
             deactivate NotificationService
 
             SharingService-->SharingController: Updated share
-            SharingController-->SharingPage: MSG442 - Calendar share updated.
-            SharingPage-->Viewer: MSG442 - Calendar share updated.
+            alt Viewer requested a change
+                SharingController-->SharingPage: MSG454 - Calendar share change request sent.
+                SharingPage-->Viewer: MSG454 - Calendar share change request sent.
+            else Owner updated level or dates directly - AF-1
+                SharingController-->SharingPage: MSG442 - Calendar share updated.
+                SharingPage-->Owner: MSG442 - Calendar share updated.
+            end
         end
     end
 end

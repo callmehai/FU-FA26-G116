@@ -39,10 +39,9 @@ else Consent stands
     deactivate AuditService
 end
 
-    VoiceService-->VoiceController: MSG306 - Voice identification disabled and all voice samples deleted.
-    VoiceController-->VoicePage: MSG306 - Voice identification disabled and all voice samples deleted.
-    VoicePage-->Actor: MSG306 - Voice identification disabled and all voice samples deleted.
-end
+VoiceService-->VoiceController: MSG306 - Voice identification disabled and all voice samples deleted.
+VoiceController-->VoicePage: MSG306 - Voice identification disabled and all voice samples deleted.
+VoicePage-->Actor: MSG306 - Voice identification disabled and all voice samples deleted.
 
 deactivate VoiceService
 deactivate VoiceController

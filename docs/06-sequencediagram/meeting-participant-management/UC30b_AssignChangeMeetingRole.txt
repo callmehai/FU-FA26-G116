@@ -40,6 +40,11 @@ else Actor, target or meeting is no longer eligible - EX-3
     ParticipantController-->ParticipantPage: Return status error
     ParticipantPage-->Actor: MSG98 - The meeting participant list cannot be modified in its current status.
 
+else No changes to save
+    ParticipantService-->ParticipantController: MSG154 - No changes to save.
+    ParticipantController-->ParticipantPage: MSG154 - No changes to save.
+    ParticipantPage-->Actor: MSG154 - No changes to save.
+
 else Valid change
     ParticipantService->ParticipantRepository: Save role changes (BR-043, BR-041, BR-042)
     activate ParticipantRepository

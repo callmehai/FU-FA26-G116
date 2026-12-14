@@ -49,9 +49,19 @@ else Meeting and Vote are accessible
             VoteRepository-->VoteService: Updated Vote
             deactivate VoteRepository
 
-            VoteService-->VoteController: Success message
-            VoteController-->MeetingPage: Success message
-            MeetingPage-->Actor: Show saved Draft Vote
+            alt Create Draft Vote
+                VoteService-->VoteController: MSG210 - Vote draft created successfully.
+                VoteController-->MeetingPage: MSG210 - Vote draft created successfully.
+                MeetingPage-->Actor: MSG210 - Vote draft created successfully.
+            else Update Draft Vote - AF-1
+                VoteService-->VoteController: MSG211 - Vote draft updated successfully.
+                VoteController-->MeetingPage: MSG211 - Vote draft updated successfully.
+                MeetingPage-->Actor: MSG211 - Vote draft updated successfully.
+            else Delete Draft Vote - AF-2
+                VoteService-->VoteController: MSG212 - Vote draft deleted successfully.
+                VoteController-->MeetingPage: MSG212 - Vote draft deleted successfully.
+                MeetingPage-->Actor: MSG212 - Vote draft deleted successfully.
+            end
         end
     end
 end

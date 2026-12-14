@@ -34,9 +34,9 @@ deactivate Database
 deactivate UserRepository
 
 alt Status change is not allowed - EX-1
-    UserService-->UserController: Status change not allowed
-    UserController-->UserPage: Display reason for rejected status change
-    UserPage-->Admin: Show status change error
+    UserService-->UserController: MSG12 - Unable to change the status of this user account.
+    UserController-->UserPage: MSG12 - Unable to change the status of this user account.
+    UserPage-->Admin: MSG12 - Unable to change the status of this user account.
 else Status change is allowed
     alt Deactivate Account
         UserService->UserRepository: Set account status to Inactive
@@ -120,11 +120,9 @@ else Status change is allowed
             deactivate NotificationService
         end
 
-        note right of UserService: Pending invitations are kept. The recipient sees "Tài khoản người gửi đã bị vô hiệu hoá"\nand can only decline; the server blocks Accept (UC-80c, MSG468). (BR-142, BR-143)
-
         UserService-->UserController: Account deactivated successfully
-        UserController-->UserPage: MSG11 - User account status changed successfully
-        UserPage-->Admin: Display Inactive status
+        UserController-->UserPage: MSG11 - User account status changed successfully.
+        UserPage-->Admin: MSG11 - User account status changed successfully.
     else Reactivate Account
         UserService->UserRepository: Set account status to Active
         activate UserRepository
@@ -146,11 +144,9 @@ else Status change is allowed
         AuditService-->UserService: Reactivation recorded
         deactivate AuditService
 
-        note right of UserService: Reactivating the account does not restart stopped shares (BR-142, BR-143)
-
         UserService-->UserController: Account reactivated successfully
-        UserController-->UserPage: MSG11 - User account status changed successfully
-        UserPage-->Admin: Display Active status
+        UserController-->UserPage: MSG11 - User account status changed successfully.
+        UserPage-->Admin: MSG11 - User account status changed successfully.
     end
 end
 
