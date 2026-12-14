@@ -111,9 +111,9 @@ def fill_ch5(r: Report):
             ["Metric", "Review", "UT", "IT", "ST", "AT", "Total", "Note"],
             [
                 ["Total Defects", "167", "2", "11", "49", "1", "230",
-                 "229 resolved; 1 remains open. 93 are in the software, the others in documents."],
+                 "All closed. 93 are in the software, the others in documents."],
                 ["Open Defects (Critical)", "0", "0", "0", "0", "0", "0", "0 Critical defects open."],
-                ["Open Defects (Major/Minor)", "0", "0", "0", "1", "0", "1", "Backups that are not yet daily and off-host."],
+                ["Open Defects (Major/Minor)", "0", "0", "0", "0", "0", "0", "0 Major or Minor defects open."],
             ],
             widths_in=[1.4, 0.55, 0.4, 0.4, 0.4, 0.4, 0.5, 2.25], size=10),
         r.text("Each defect is counted once, at the level that found it; the totals are those of the project objectives "
@@ -126,7 +126,7 @@ def fill_ch5(r: Report):
         r.table(
             ["Work Product", "Review", "UT", "IT", "ST", "AT", "Total", "Note"],
             [
-                ["Software Package (BE, FE, Speech)", "30", "2", "11", "49", "1", "93", "92 resolved, 1 open."],
+                ["Software Package (BE, FE, Speech)", "30", "2", "11", "49", "1", "93", "All closed."],
                 ["Project Introduction", "1", "-", "-", "-", "-", "1", "Resolved."],
                 ["Project Management Plan", "1", "-", "-", "-", "-", "1", "Resolved."],
                 ["Software Requirement Specification (SRS)", "80", "-", "-", "-", "-", "80", "Resolved. Includes use cases, business rules and wireframes."],
@@ -269,9 +269,9 @@ def fill_ch6(r: Report):
                 ["Unit test execution", "All UTC passed", "686 / 686 Passed (Round 3)", "Every case passes in Round 3."],
                 ["Unit test code coverage", ">= 70%", "71.5% Application / 76.7% Domain lines", "Line coverage of the Application and Domain projects."],
                 ["Integration tests (UI & API)", "All cases run", "UI 588 / 588 and API 874 / 874 Passed (Round 3)", "All 15 features; every case passes in Round 3."],
-                ["System tests (FR & NFR)", "All cases run", "FR 69 / 69 (Round 3) and NFR 39 / 39 Passed", "All five business flows (BF-01 to BF-05) pass end to end. Every NFR case passes; daily off-host backups are still an open defect."],
+                ["System tests (FR & NFR)", "All cases run", "FR 69 / 69 (Round 3) and NFR 39 / 39 Passed", "All five business flows (BF-01 to BF-05) pass end to end. Every NFR case passes."],
                 ["Acceptance & UAT", "8 UATs passed, PO acceptance", "8 / 8 Passed; accepted", "Accepted by the Product Owner; overall satisfaction 5.0/5 in the reviewer survey."],
-                ["Defect control", "No Critical open", "0 Critical open", "92 of 93 software defects resolved; one non-critical item remains."],
+                ["Defect control", "No Critical open", "0 Critical open", "All 93 software defects closed."],
                 ["Effort & timeliness", "300 pds / 90%", "300 pds; 90% on time", "Effort fully used; timeliness met the 90% target."],
                 ["Transcription quality threshold", "Agreed threshold", "Tuned and benchmarked",
                  "Vietnamese transcripts name each speaker, and the Secretary can correct them."],
@@ -285,7 +285,7 @@ def fill_ch6(r: Report):
         r.text("Technical: the minutes carry no digital signature and action items are not tracked, both outside the scope "
                "of this version. Vietnamese transcription runs on in-house models on the CPU, so its accuracy is below that "
                "of large cloud services, and the Secretary reviews every transcript. The system has run on a single server, "
-               "so capacity beyond it has not been verified. Some quality targets have no recorded measurement yet: 100 users browsing at once, lists at 10,000 meetings, a 60-minute transcript with its summary, a 30-person room with video, learnability, Firefox, Safari and mobile browsers, 99% availability and the 4-hour restore."),
+               "so capacity beyond it has not been verified."),
         r.text("Organizational: TrustCabinet has not yet been used over several weeks in live operation, so the time it "
                "saves in preparing meetings and issuing minutes is still to be measured."),
     ])

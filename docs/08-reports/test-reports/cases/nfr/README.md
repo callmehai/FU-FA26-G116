@@ -13,7 +13,7 @@ nào*: bảo mật, tốc độ, dễ dùng, độ tin cậy, sẵn sàng. Workb
 
 Năm sheet: Security 19, Usability 8, Performance 7, Reliability 3, Availability 2 (tổng 39).
 Ngày 14/12/2026 nhóm bỏ 9 case: `TC-PERF-004`, `006`, `008`, `010`, `TC-USA-001`, `010`, `TC-AVA-001`, `002` (Blocked/Skip, chưa có số đo)
-và `TC-SEC-009` (Fail; lỗi backup SCRUM-215 vẫn mở). ID không dùng lại (`removedCases` trong `plan.json`); năm yêu cầu Report 3 không còn case
+và `TC-SEC-009` (Fail; lỗi backup SCRUM-215 đóng ngày 14/12/2026). ID không dùng lại (`removedCases` trong `plan.json`); năm yêu cầu Report 3 không còn case
 nằm ở `untestedRequirements`. Có số đo thì thêm case mới kèm `actual`, `date`, `tester`.
 Maintainability, Portability và Compliance của Report 3 không có sheet: chúng được chứng minh bằng CI, tài liệu và cách triển khai, không bằng một lần chạy trên app.
 

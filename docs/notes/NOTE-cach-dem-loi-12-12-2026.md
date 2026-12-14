@@ -23,7 +23,7 @@ bảng này trước, rồi sửa các chỗ đó cùng lúc.
 | Integration test | 11 | SCRUM-65, 66, 67, 105, 147, 148, 149, 150, 151, 281; case `REC_FT02` |
 | System test | 49 | SCRUM-215 (`TC-SEC-009`), 283, và 225 đến 271 (47 lỗi báo ở kênh note-báo-lỗi) |
 | Acceptance test | 1 | Toast mic phòng hiện lúc mới vào trang, sửa trong ngày 09/12 |
-| **Tổng** | **230** | Còn mở 1: SCRUM-215. `REC_FT02` đạt lại ở Round 3 ngày 11/12 |
+| **Tổng** | **230** | Không còn lỗi mở (SCRUM-215 đóng ngày 14/12). `REC_FT02` đạt lại ở Round 3 ngày 11/12 |
 
 | Sản phẩm | Review | UT | IT | ST | AT | Tổng |
 |---|---|---|---|---|---|---|

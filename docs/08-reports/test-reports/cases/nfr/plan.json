@@ -55,7 +55,7 @@
         "version": "1.5",
         "item": "All NFR sheets except Reliability",
         "type": "D",
-        "description": "Removed 9 cases. 8 were Blocked or Skip with no measurement recorded: TC-PERF-004, TC-PERF-006, TC-PERF-008, TC-PERF-010, TC-USA-001, TC-USA-010, TC-AVA-001, TC-AVA-002. TC-SEC-009 was Fail (backups not daily and off-host); its defect SCRUM-215 stays open. 39 cases: 39 Pass.",
+        "description": "Removed 9 cases. 8 were Blocked or Skip with no measurement recorded: TC-PERF-004, TC-PERF-006, TC-PERF-008, TC-PERF-010, TC-USA-001, TC-USA-010, TC-AVA-001, TC-AVA-002. TC-SEC-009 was Fail (backups not daily and off-host); its defect SCRUM-215 was closed on 14/12/2026. 39 cases: 39 Pass.",
         "reference": "Report 5.0 Test Documentation"
       }
     ]
