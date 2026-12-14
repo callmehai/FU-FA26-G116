@@ -1,0 +1,80 @@
+{
+  "feature": "FE-10",
+  "module": "TRANS",
+  "sheet": "VoiceId.GetConfirmation",
+  "description": "Voice ID: what an on-behalf consent waiting for the person shows them.",
+  "precondition": "User with and without an on-behalf consent waiting.",
+  "methods": [
+    {
+      "method": "VoiceIdService.GetConfirmationAsync",
+      "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
+      "line": 108,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "The person has an on-behalf consent recorded by collector Nguyễn Thu (GrantedById set, not confirmed, not withdrawn) 10 days ago, with 2 proxy samples."
+          ],
+          "inputs": "actorId: the person.",
+          "return": "Pending = true; grantedAt = 10 days ago; confirmBy = grantedAt + 30 days; sampleCount 2; collectedBy [\"Nguyễn Thu\"]; the current notice 1.7, its purpose, controller, retention 6 months and period 30 days.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "The person granted Voice ID themself (no GrantedById)."
+          ],
+          "inputs": "actorId: the person.",
+          "return": "Pending = false with no date and no collector; the notice fields are still filled.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "An on-behalf consent recorded 31 days ago, not yet ended by the retention job."
+          ],
+          "inputs": "actorId: the person.",
+          "return": "Pending = false: once the period is over the consent only waits to lapse.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Application"
+    }
+  ]
+}

@@ -18,10 +18,16 @@
           "preconditions": [
             "Member C has no Voice ID consent."
           ],
-          "aiNote": "BF-04 · UC-56b · ADR-0027 · MSG305 · 5.2: TRANS_FT42, TRANS_FT43 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-04 · UC-56b · ADR-0027 · MSG305 · 5.2: TRANS_FT43, TRANS_FT44 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -44,10 +50,17 @@
           "preconditions": [
             "TC01 passed; a person reading aloud; the speech worker computes the voice embedding."
           ],
-          "aiNote": "BF-04 · UC-56c · ADR-0071, ADR-0073, ADR-0075 · MSG473, MSG483 · Expected corrected per review PR 507: on the UI \"Bắt đầu ghi\" and \"Lưu giọng mẫu\" are disabled until the agreement is ticked, so MSG483 is reached only by calling the API without personAgreed; the QA runner did that on the local build and got 400 MSG483. · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:14 ICT (10:14Z, clock on the screenshots), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app); proxy collection for Bùi Thị Mai (Phê duyệt viên). Evidence: agreement box not ticked, \"Bắt đầu ghi\" disabled https://drive.google.com/file/d/13clVV0oCgaW8DZrGkcKq8w7HpTTmBl2P/view; box ticked, \"Bắt đầu ghi\" enabled https://drive.google.com/file/d/158L14dYf4HqWRfGMd6zSCAEKf1vlLvhb/view; after saving, \"1/5 mẫu thu hộ\" with the sample \"Trường Huy · 25/11/2026\" https://drive.google.com/file/d/1hjFZIs224gT-wo9PVVSQCn_lBE0SMQ0c/view.",
+          "aiNote": "BF-04 · UC-56c · ADR-0071, ADR-0073, ADR-0075 · MSG473, MSG483 · Expected corrected per review PR 507: on the UI \"Bắt đầu ghi\" and \"Lưu giọng mẫu\" are disabled until the agreement is ticked, so MSG483 is reached only by calling the API without personAgreed; the QA runner did that on the local build and got 400 MSG483. · Run by hand by Nguyễn Trường Huy (operator) on the app server (app.trustcabinet.workspace-hub.space), 2026-11-25 17:14 ICT (10:14Z, clock on the screenshots), server build 0561c9f8 (deployed 09:42Z, GitHub Deployments server-app); proxy collection for Bùi Thị Mai (Phê duyệt viên). Evidence: agreement box not ticked, \"Bắt đầu ghi\" disabled https://drive.google.com/file/d/13clVV0oCgaW8DZrGkcKq8w7HpTTmBl2P/view; box ticked, \"Bắt đầu ghi\" enabled https://drive.google.com/file/d/158L14dYf4HqWRfGMd6zSCAEKf1vlLvhb/view; after saving, \"1/5 mẫu thu hộ\" with the sample \"Trường Huy · 25/11/2026\" https://drive.google.com/file/d/1hjFZIs224gT-wo9PVVSQCn_lBE0SMQ0c/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-25",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -66,10 +79,17 @@
           "preconditions": [
             "TC02 passed; the speech worker is running."
           ],
-          "aiNote": "BF-04 · UC-54, UC-55b · ADR-0074 · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-24 20:23–20:24 ICT (13:23Z, sentence times), server build 85ab2a2a (deployed 10:15Z, replaced 13:30Z) (GitHub Deployments, server-app). Evidence: sentences of voices with samples named automatically, the others left \"Người nói n\" https://drive.google.com/file/d/1M0-uekm0Pbiu4uCejAs0oMOR1B8nGjCz/view.",
+          "aiNote": "BF-04 · UC-54, UC-55b · ADR-0074 · Run by hand by Nguyễn Trường Huy on the app server (app.trustcabinet.workspace-hub.space), 2026-11-24 20:23–20:24 ICT (13:23Z, sentence times), server build 85ab2a2a (deployed 10:15Z, replaced 13:30Z) (GitHub Deployments, server-app). Evidence: sentences of voices with samples named automatically, the others left \"Người nói n\" https://drive.google.com/file/d/1M0-uekm0Pbiu4uCejAs0oMOR1B8nGjCz/view. · Round 3 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận. · Round 2 (2026-12-11): Passed — tester kiểm thử thủ công phần giọng nói/AI (speech worker, model ngôn ngữ, mic thật); lượt QA runner trên máy local không đủ điều kiện kết luận.",
           "round1": "Passed",
           "date1": "2026-11-24",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "shortNote": "Voice/AI: tested by hand.",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -90,10 +110,116 @@
           "preconditions": [
             "TC01 passed."
           ],
-          "aiNote": "BF-04 · UC-56f · Law 91/2025/QH15 · MSG306 · 5.2: TRANS_FT49 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f.",
+          "aiNote": "BF-04 · UC-56f · Law 91/2025/QH15 · MSG306 · 5.2: TRANS_FT50 · Evidence: QA run SYS-WF06 20261123-065345-0c98bde8 · Run by the QA runner on a local build of app 6baba24f. · Round 3 (2026-12-11): QA run SYS-WF06 20261211-133906-ad0daf0d on a local build of app, Passed. · Round 2 (2026-12-11): QA run SYS-WF06 20261211-173533-ad0daf0d on a local build of app, Passed.",
           "round1": "Passed",
           "date1": "2026-11-23",
-          "tester1": "Nguyễn Trường Huy"
+          "tester1": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-11",
+          "tester2": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Agree on Behalf of a New Person",
+      "cases": [
+        {
+          "id": "SYS_WF06_TC05",
+          "description": "The Administrator reads the Voice ID notice to a person who never used Voice ID, agrees for them, provisionally, with the take and records a sample; the person is told and asked to confirm.",
+          "procedure": [
+            "As the Administrator open \"Quản lý giọng nói thu hộ của <name>\" for a person who never signed in.",
+            "Click \"Thu\", read the notice to them, record them reading the passage, tick \"Đã đọc điều khoản, <name> đồng ý dùng Voice ID và cho thu giọng mẫu lần này\" and click \"Lưu giọng mẫu\".",
+            "As the person, open the notification and \"/mgmt/my-voice\"."
+          ],
+          "expected": [
+            "\"Người này chưa dùng Voice ID. Khi thu, đọc điều khoản cho họ và xác nhận họ đồng ý.\" with the button \"Thu\".",
+            "\"Lưu giọng mẫu\" stays off until the box is ticked; then \"Đã lưu giọng mẫu thu hộ.\"; the log shows \"Đồng ý Voice ID\" made on their behalf by the Administrator; the page reads \"Chờ người này tự xác nhận đồng ý; giọng mẫu đã được dùng, quá hạn chưa xác nhận thì bị xoá.\"",
+            "The notification says the collector agreed for them, asks them to confirm or refuse on \"Giọng nói của tôi\" before a date 30 days on and that the sample is used straight away; Voice ID is on, waiting for their confirmation, with the sample under \"Người khác thu hộ\"."
+          ],
+          "preconditions": [
+            "TC04 passed; an active person who never signed in; the speech worker is running."
+          ],
+          "aiNote": "BF-04 · UC-57, UC-56b · MSG473 · ADR-0104, ADR-0107, ADR-0110 · 5.2: TRANS_FT65 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Confirm or Refuse an On-behalf Consent",
+      "cases": [
+        {
+          "id": "SYS_WF06_TC06",
+          "description": "The person recorded on their behalf in TC05 signs in, is asked to confirm, and confirms; a second person recorded the same way refuses and every sample of theirs is deleted.",
+          "procedure": [
+            "As the person of TC05 sign in.",
+            "Click \"Xác nhận đồng ý\"; open \"/mgmt/my-voice\".",
+            "As the Administrator record a second person who never used Voice ID as in TC05; sign in as that person and click \"Từ chối và xoá\".",
+            "As the Administrator open \"Nhật ký hệ thống\" and \"Quản lý giọng nói thu hộ\" of the second person."
+          ],
+          "expected": [
+            "On the first page after signing in, the dialog \"Xác nhận Voice ID\" names the Administrator, the number of samples, the deadline 30 days on and the notice.",
+            "Toast \"Đã xác nhận đồng ý Voice ID. Giọng mẫu của bạn được dùng để nhận ra bạn.\"; Voice ID is on with no waiting banner and the sample kept.",
+            "Toast \"Đã từ chối Voice ID và xoá toàn bộ giọng mẫu người khác thu hộ bạn.\"; Voice ID is off with no sample.",
+            "The log shows the confirmation (naming the collector) and the refusal; the collector can no longer record the second person (\"Người này cần tự đồng ý điều khoản Voice ID mới ở trang Giọng nói của tôi.\")."
+          ],
+          "preconditions": [
+            "TC05 passed; a second active person who never signed in."
+          ],
+          "aiNote": "BF-04 · UC-56b, UC-57 · MSG489, MSG490 · ADR-0107 · 5.2: TRANS_FT53, TRANS_FT54, TRANS_FT55 · Evidence: QA run R1-SYS-de906329 20261213-084459-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ]
+    },
+    {
+      "title": "Unconfirmed Consent Lapses and Samples Expire",
+      "cases": [
+        {
+          "id": "SYS_WF06_TC07",
+          "description": "An on-behalf consent left unanswered is used to name the person straight away, then lapses with its samples; a sample past its retention period is deleted after a warning.",
+          "procedure": [
+            "On a test build with VoiceId:ProxyConfirmationDays = 1, VoiceId:SampleRetentionMonths and VoiceId:ExpiryWarningDays set so a sample recorded today expires within the run, and VoiceId:RetentionIntervalMinutes = 1, record a person on their behalf as in TC05 and do not answer.",
+            "Transcribe a recording in which that person speaks.",
+            "Wait past the confirmation period for the retention job, then read the transcript and the person's notifications.",
+            "For a person who confirmed, wait for the warning and then the expiry; read their notifications and \"/mgmt/my-voice\"."
+          ],
+          "expected": [
+            "The sample is saved and the consent waits.",
+            "The person's lines carry their name at once (ADR-0110).",
+            "The samples are deleted and the machine-filled name goes with them; the notification \"Giọng mẫu thu hộ đã bị xoá\" opens \"/mgmt/my-voice\"; the log shows the end with reason \"unconfirmed\".",
+            "One notification \"Giọng mẫu Voice ID sắp hết hạn\", then \"Giọng mẫu Voice ID đã hết hạn\"; the sample is gone, Voice ID stays on and the page asks for a new sample."
+          ],
+          "preconditions": [
+            "TC05 passed; the speech worker is running; a build whose VoiceId options can be set for the run."
+          ],
+          "aiNote": "BF-04 · UC-56b · BR-124 · ADR-0107, ADR-0110 · 5.2: TRANS_FT58; 5.2.2: TRANS_API_IT64, TRANS_API_IT65 · Evidence: QA run R1-SYS-de906329 20261213-085118-027a0db2 · Run by the QA runner on a local build of app 027a0db2.",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

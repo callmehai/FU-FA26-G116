@@ -6,7 +6,7 @@ Precondition: Summary draft exists.
 
 ## SummaryService.EditAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Summaries/SummaryService.cs:123`
+Layer: Application · `backend/TrustCabinet.Application/Summaries/SummaryService.cs:169`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

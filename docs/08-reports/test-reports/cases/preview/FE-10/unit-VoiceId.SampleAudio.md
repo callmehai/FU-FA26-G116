@@ -6,7 +6,7 @@ Precondition: User with consent; speech worker replaced.
 
 ## VoiceIdService.SampleAudioAsync
 
-Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:202`
+Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:303`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

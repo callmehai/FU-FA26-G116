@@ -6,7 +6,7 @@ Precondition: Published meetings starting within 15 minutes with active particip
 
 ## NotificationService.QueueStartingSoonAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Notifications/NotificationService.cs:119`
+Layer: Application · `backend/TrustCabinet.Application/Notifications/NotificationService.cs:125`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

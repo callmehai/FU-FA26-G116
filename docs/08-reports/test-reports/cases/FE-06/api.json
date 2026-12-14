@@ -34,7 +34,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/participant-options returns an empty page past the last page.",
@@ -57,7 +60,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/participant-options rejects pageSize 101, page 0 and a 201-character q.",
@@ -82,7 +88,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET /api/meetings/participant-options rejects an unknown or repeated query key.",
@@ -106,7 +115,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -138,7 +150,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify participant-context gives an Organizer who is not on the roster a role of null and no rights.",
@@ -161,7 +176,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify participant-context answers 404 for a Member of a Draft meeting.",
@@ -184,7 +202,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify participant-context rejects any query string.",
@@ -207,7 +228,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -240,7 +264,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET participants shows each participant's invitation response to anyone who can read the roster.",
@@ -265,7 +292,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET participants shows a Guest row with no role and the invitation evidence.",
@@ -289,7 +319,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET participants searches name, email and invited name.",
@@ -314,7 +347,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET participants accepts pageSize 100 and rejects 101.",
@@ -338,7 +374,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET participants rejects page 0, a 201-character q and an unknown query key.",
@@ -363,7 +402,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET participants answers 404 for a Member while the meeting is still Draft.",
@@ -385,7 +427,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -418,7 +463,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify editor-options searches name and email and pages the result.",
@@ -441,7 +489,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify editor-options rejects pageSize 101 and an unknown query key.",
@@ -464,7 +515,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify editor-options answers 403/MSG85 for a Member who can read the roster.",
@@ -487,7 +541,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -523,7 +580,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants lets the Chair add a Secretary on a Published meeting.",
@@ -551,7 +611,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants rejects 101 accounts in one batch.",
@@ -578,7 +641,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants rejects an empty or duplicated userIds list.",
@@ -604,7 +670,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants rejects an account that is already on the roster.",
@@ -630,7 +699,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants rejects an account whose email is already a current Guest.",
@@ -656,7 +728,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants refuses a second Chair.",
@@ -684,7 +759,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants rejects unknown, duplicate or null JSON properties, including additionalPermissions.",
@@ -711,7 +789,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants rejects a query string.",
@@ -734,7 +815,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants answers 403/MSG85 for a Member.",
@@ -761,7 +845,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants answers 403/MSG85 for an Organizer who is not Chair or Secretary.",
@@ -786,7 +873,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST participants records one audit row and one roster-changed event for a successful add.",
@@ -816,7 +906,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -851,7 +944,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments lets the Secretary replace the Chair with a confirmed swap before publication.",
@@ -878,7 +974,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments rejects a Chair change without the confirmation block.",
@@ -905,7 +1004,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments refuses to demote the Chair without a replacement.",
@@ -931,7 +1033,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments refuses to demote the last Secretary of a Published meeting.",
@@ -958,7 +1063,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments answers 409/MSG256 when a Secretary replaces an active Chair after publication.",
@@ -985,7 +1093,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments lets the Chair hand the role over in a published meeting and answers MSG257.",
@@ -1011,7 +1122,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments rejects a Chair recipient who is a Secretary after publication.",
@@ -1037,7 +1151,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments rejects unknown properties such as additionalPermissions.",
@@ -1062,7 +1179,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments answers 403/MSG85 for a Member.",
@@ -1087,7 +1207,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT assignments writes one audit row and notifies the new role holder only on a published meeting.",
@@ -1116,7 +1239,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1150,7 +1276,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify re-inviting a removed person creates a fresh invitation that does not inherit the old answer.",
@@ -1177,7 +1306,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE participant refuses to remove the Chair, even by the Chair themself.",
@@ -1203,7 +1335,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE participant refuses to remove the last Secretary of a Published meeting.",
@@ -1229,7 +1364,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE participant rejects a request body.",
@@ -1254,7 +1392,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE participant answers 403/MSG85 for a Member.",
@@ -1278,7 +1419,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1314,7 +1458,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST guest-invitations rejects an email already invited as a current Guest, in any letter case.",
@@ -1340,7 +1487,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST guest-invitations rejects the email of a current internal participant.",
@@ -1365,7 +1515,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST guest-invitations rejects unknown, duplicate or null properties.",
@@ -1390,7 +1543,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST guest-invitations answers 403/MSG85 for a Member.",
@@ -1415,7 +1571,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1450,7 +1609,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify DELETE guest-invitations rejects a request body, a missing If-Match and a stale one.",
@@ -1477,7 +1639,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1509,7 +1674,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET invitation-response returns the answer and its time, with canRespond false.",
@@ -1533,7 +1701,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET invitation-response returns a Guest's own invitation.",
@@ -1557,7 +1728,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET invitation-response rejects any query string.",
@@ -1579,7 +1753,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1614,7 +1791,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT invitation-response records a Declined answer without changing access.",
@@ -1640,7 +1820,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT invitation-response refuses to change an answer already given.",
@@ -1667,7 +1850,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT invitation-response refuses an answer from the Chair.",
@@ -1693,7 +1879,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify PUT invitation-response rejects a value other than Accepted or Declined.",
@@ -1721,7 +1910,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1754,7 +1946,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET attendance shows earlier Excused or Delegated values separately from Present and Absent.",
@@ -1778,7 +1973,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET attendance pages the list and returns an empty page past the end.",
@@ -1803,7 +2001,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify GET attendance accepts pageSize 100 and rejects 101, page 0 and unknown keys with MSG278.",
@@ -1827,7 +2028,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -1863,7 +2067,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST attendance saves only the submitted people and keeps the others as they were.",
@@ -1890,7 +2097,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST attendance answers 409/MSG149 unless the meeting is InProgress.",
@@ -1916,7 +2126,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST attendance after the meeting has Ended answers 409/MSG149 even with an invalid body.",
@@ -1941,7 +2154,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST attendance answers 403 for the Chair and for a Member.",
@@ -1967,7 +2183,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST attendance rejects an invalid body with 400/MSG148.",
@@ -1995,7 +2214,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify POST attendance rejects an empty entries list, unknown properties and a query string.",
@@ -2021,7 +2243,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2054,7 +2279,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify chair-handover-candidates filters by name or email before paging, and eligibleTotal ignores the search.",
@@ -2079,7 +2307,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify chair-handover-candidates returns the MSG258 empty state when nobody is eligible.",
@@ -2103,7 +2334,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify chair-handover-candidates rejects pageSize 101, page 0, a 201-character q and unknown keys.",
@@ -2126,7 +2360,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify chair-handover-candidates answers 409/MSG260 for the Chair while the meeting is not Published or InProgress.",
@@ -2148,7 +2385,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     },
@@ -2183,7 +2423,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify a handover notifies the new Chair, writes one audit row and publishes one roster event.",
@@ -2213,7 +2456,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify chair-handover answers MSG259 for an invalid recipient even when If-Match is stale.",
@@ -2236,7 +2482,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         },
         {
           "description": "Verify chair-handover answers 409/MSG260 for a Secretary, a Member and a former Chair.",
@@ -2263,7 +2512,10 @@
           "tester1": "Phạm Gia Khánh",
           "round2": "Passed",
           "date2": "2026-12-07",
-          "tester2": "Nguyễn Trường Huy"
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-11",
+          "tester3": "Nguyễn Trường Huy"
         }
       ]
     }

@@ -739,11 +739,14 @@ export default {
         const shown = await rows(qa).count()
         const firstText = await rows(qa).first().innerText()
         await reschedule(qa, m)
-        await qa.expect(rows(qa)).toHaveCount(shown + 1, { timeout: 20_000 })
+        // The new row lands on top, pushing the previous top row (the same meeting's first move) to second place: wait
+        // for that, since the old top row already names this meeting. With a full first page (20 rows, an account that
+        // has run this plan before) the panel may re-read that page, so the count is shown or shown + 1.
+        await qa.expect.poll(() => rows(qa).nth(1).innerText(), { timeout: 20_000, message: 'the new row is not on top' }).toBe(firstText)
         await qa.expect(rows(qa).first()).toContainText(m.title)
+        qa.expect([shown, shown + 1], 'rows in the open panel').toContain(await rows(qa).count())
         await qa.expect(rows(qa).first()).toHaveClass(/notif-item-unread/)
-        qa.expect(await rows(qa).nth(1).innerText(), 'the new row is not on top').toBe(firstText)
-        await qa.expect(bell(qa)).toHaveAttribute('aria-label', bellLabel(before + 2))
+        await qa.expect(bell(qa)).toHaveAttribute('aria-label', bellLabel(before + 2), { timeout: 20_000 })
         qa.expect(await qa.page.evaluate(() => window.__qaNoReload), 'the page reloaded').toBe(true)
         await qa.shot('panel-mo-dong-moi-o-dau')
       },

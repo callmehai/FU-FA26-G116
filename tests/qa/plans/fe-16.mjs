@@ -1237,7 +1237,7 @@ export default {
           let temp = list.find((u) => u.email === TEMP_VIEWER)
           if (!temp) {
             const roles = (await admin.get('/api/roles')).body
-            const roleId = roles.find((r) => r.name === 'Thư ký')?.id
+            const roleId = roles.find((r) => r.name === 'Thành viên')?.id
             const created = await admin.post('/api/users', { fullName: qa.name('FE-16 người xem tạm'), email: TEMP_VIEWER, password: PASSWORD, roleId })
             qa.expectStatus(created, 201)
             temp = created.body.user
@@ -1519,11 +1519,13 @@ export default {
         await kindBtn().click()
         await qa.page.getByRole('option', { name: 'Tháng' }).click()
         await qa.expect(qa.page).toHaveURL(/span=month/)
-        await qa.expect(qa.page).toHaveURL(/2026-12/)
-        await qa.expect(qa.page.getByRole('button', { name: /Tháng 12\/2026/ })).toBeVisible()
+        // The month holding the shown week's Thursday (the calendar's rule), not a fixed one: MON moves with the run date.
+        const monthIso = addDays(MON, 3).slice(0, 7)
+        await qa.expect(qa.page).toHaveURL(new RegExp(`month=${monthIso}`))
+        await qa.expect(qa.page.getByRole('button', { name: new RegExp(`Tháng ${Number(monthIso.slice(5))}/${monthIso.slice(0, 4)}`) })).toBeVisible()
         // The overlapped day folds its meetings behind "+N cuộc họp" (or lists them all).
         // Cell height (hence fit) varies with the window: assert shown + hidden add up to the five.
-        const wedCell = qa.page.getByRole('group', { name: /Thứ Tư, 16\/12/ })
+        const wedCell = qa.page.getByRole('group', { name: new RegExp(`Thứ Tư, ${WED.slice(8)}/${WED.slice(5, 7)}/`) })
         await qa.expect(wedCell.getByText(/FE-16 chong 1/).first()).toBeVisible()
         const cellShown = (await wedCell.getByText(/FE-16 chong [1-5]/).allInnerTexts()).map((t) => t.trim())
         const monthMore = wedCell.getByRole('button', { name: /cuộc họp.*xem danh sách/ })

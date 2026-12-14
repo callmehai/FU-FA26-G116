@@ -380,12 +380,8 @@ export default {
           await openBell(qa, c)
           await qa.expect(notifRows(c).filter({ hasText: TITLE }).first()).toBeVisible()
           await shotOf(qa, c, 'thanh-vien-c-co-loi-moi', 'memberC')
-          await c.goto('/calendar')
-          const event = c.locator('main').getByText(TITLE).first()
-          if (!(await event.isVisible().catch(() => false))) {
-            // On a Sunday the working week shown is the one just ended: step to the next week.
-            await c.getByRole('button', { name: /^Tuần sau$/ }).click()
-          }
+          // The meeting is tomorrow: open the whole week that holds it (Saturday or Sunday is not in the working week).
+          await c.goto(`/calendar?span=full&week=${tomorrow()}`)
           await qa.expect(c.locator('main').getByText(TITLE).first()).toBeVisible({ timeout: 10_000 })
           await settled(c)
           await shotOf(qa, c, 'lich-co-cuoc-hop', 'memberC')
