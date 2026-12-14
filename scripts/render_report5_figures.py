@@ -26,7 +26,7 @@ OUT = ROOT / "docs" / "08-reports" / "source" / "figures" / "report5"
 # workbook, the Report 7 caption names the figure. "functions" hides the per-function rows of 5.1; "D" hides the
 # Response column of 5.5, which narrates each run, so the figure shows the result only.
 JOBS = [
-    ("Report5.1_Unit_Test.xlsx", "Statistics", "A11:L186", "functions", "fig5_1"),
+    ("Report5.1_Unit_Test.xlsx", "Statistics", "A11:L196", "functions", "fig5_1"),
     ("Report5.2_Integration_Test.xlsx", "Test Statistics", "B10:H29", "", "fig5_2"),
     ("Report5.2.2_Integration_Test_API_Test.xlsx", "Test Statistics", "B10:H29", "", "fig5_2_2"),
     ("Report5.3_System_Test_FRs.xlsx", "Test Statistics", "B10:H24", "", "fig5_3"),
@@ -42,13 +42,7 @@ $x.Visible=$false;$x.DisplayAlerts=$false;$x.AutomationSecurity=3
 try {
   $b=$x.Workbooks.Open($Book,0,$true)
   try {
-    # Report 7 shows Round 1: blank the Round 2 and Round 3 columns in the open copy (read-only, never saved), because
-    # the statistics sheets take the latest round that has a result
-    foreach($t in $b.Worksheets){
-      foreach($hr in 10,11){
-        if($t.Cells.Item($hr,9).Text -eq 'Round 2'){ $t.Range('I'+($hr+1)+':I1003').Value2=''; $t.Range('L'+($hr+1)+':L1003').Value2='' }
-      }
-    }
+    # the statistics sheets take the latest round that has a result, which is what Report 7 shows
     $x.CalculateFull()
     $s=$b.Worksheets.Item($Sheet)
     # 5.1: one row per function sheet (all sheets but Cover, MethodList, Statistics) from row 12
