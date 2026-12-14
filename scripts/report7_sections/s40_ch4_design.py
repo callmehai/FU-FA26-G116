@@ -64,8 +64,11 @@ def fill_architecture(r: Report):
                "runs in the browser; one ASP.NET Core 10 application serves the REST API, the SignalR hubs and, in "
                "production, the built front-end from the same origin (so there is no CORS); PostgreSQL holds the data. "
                "Voice and video go through a self-hosted LiveKit media server, speech recognition runs on an in-house "
-               "worker and AI drafting runs on the team's self-hosted language model, so meeting audio is never sent to an outside AI service. The diagram shows the test server, where "
-               "every part is a Docker Compose service behind the Caddy reverse proxy. In development the Vite dev "
+               "worker and AI drafting runs on the team's self-hosted language model, so meeting audio is never sent to an outside AI service. "
+               "The application server and its supporting containers run on the test VM using Docker Compose. "
+               "Caddy handles incoming web traffic. The language model runs on the team's machines and is reached "
+               "through Tailscale. Google Identity Services and Resend are external services. "
+               "In development the Vite dev "
                "server proxies /api and /hubs instead of Caddy, and SeaweedFS serves object storage on the Docker network in both environments."),
         r.table(
             ["Tier", "Component", "Responsibility and key design choice"],
@@ -100,7 +103,7 @@ def fill_architecture(r: Report):
                 ("Data", "Object storage and server volume",
                  "Meeting documents and personal library on S3-compatible SeaweedFS inside the Docker network (250 GB "
                  "limit); audio recordings and MP3 playback copies on a server disk volume, erased after the retention period."),
-                ("External", "LiveKit SFU (self-hosted), speech worker, local language model",
+                ("Internal (self-hosted)", "LiveKit SFU (self-hosted), speech worker, local language model",
                  "Call rooms; Vietnamese transcription, speaker separation and voice vectors; AI draft of the minutes."),
                 ("External", "Google Identity Services, Resend",
                  "Google sign-in (ID token verified by the back-end); invitation and password-reset email with a "
