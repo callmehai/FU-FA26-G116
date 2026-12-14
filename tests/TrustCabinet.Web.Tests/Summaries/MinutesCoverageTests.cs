@@ -129,7 +129,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Rebuilding_a_returned_revision_keeps_it_returned()
     {
-        // UC-59, BR-407. A returned revision is edited again, so rebuilding it from the template
+        // UC-70, BR-136. A returned revision is edited again, so rebuilding it from the template
         // replaces the text in place without sending it anywhere.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
@@ -159,7 +159,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Deactivated_and_guest_callers_are_refused_the_minutes()
     {
-        // UC-58, BR-412. A deactivated account and a Guest (UC-04) are refused with an empty 403:
+        // UC-69, BR-139. A deactivated account and a Guest (UC-04) are refused with an empty 403:
         // the gate runs before the minutes are read.
         var (s, _) = await IssuedMinutes();
         await using (var db = f.Db())
@@ -179,7 +179,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Chair_and_secretary_open_any_revision()
     {
-        // UC-58, BR-386. Both officers read the correction in progress and the issued revision.
+        // UC-69, BR-131. Both officers read the correction in progress and the issued revision.
         var (s, issued) = await IssuedMinutes();
         using var secretary = f.Client(s.Secretary);
         using var chair = f.Client(s.Chair);
@@ -202,7 +202,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Strangers_and_unknown_ids_learn_nothing_about_a_revision()
     {
-        // UC-58 EX-3. An outsider asking for the issued revision, and an officer asking for a revision
+        // UC-69 EX-1, EX-2. An outsider asking for the issued revision, and an officer asking for a revision
         // that does not exist, both get an empty 404.
         var (s, issued) = await IssuedMinutes();
         using var outsider = f.Client(s.Outsider);
@@ -219,7 +219,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Reading_a_revision_without_signing_in_is_refused()
     {
-        // UC-58.
+        // UC-69.
         var (s, issued) = await IssuedMinutes();
         using var anonymous = f.Client();
         Assert.Equal(HttpStatusCode.Unauthorized,
@@ -229,7 +229,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Submitting_without_signing_in_is_refused()
     {
-        // UC-61.
+        // UC-72.
         using var anonymous = f.Client();
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await anonymous.PostAsync($"/api/minutes/{Guid.NewGuid()}/submit", null)).StatusCode);
@@ -238,7 +238,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Approving_without_signing_in_is_refused()
     {
-        // UC-64.
+        // UC-73.
         using var anonymous = f.Client();
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await anonymous.PostAsync($"/api/minutes/{Guid.NewGuid()}/approve", null)).StatusCode);
@@ -247,7 +247,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Only_the_latest_return_reason_is_kept()
     {
-        // UC-65, BR-407. Returning twice overwrites the first reason; the Secretary is told with the
+        // UC-74, BR-136. Returning twice overwrites the first reason; the Secretary is told with the
         // exact title and body of the second return.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
@@ -284,7 +284,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Returning_without_signing_in_is_refused()
     {
-        // UC-65.
+        // UC-74.
         using var anonymous = f.Client();
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await anonymous.PostAsync($"/api/minutes/{Guid.NewGuid()}/reject", null)).StatusCode);
@@ -293,7 +293,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Correcting_without_signing_in_is_refused()
     {
-        // UC-83.
+        // UC-75.
         using var anonymous = f.Client();
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await anonymous.PostAsync($"/api/minutes/{Guid.NewGuid()}/corrections", null)).StatusCode);
@@ -302,7 +302,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task A_two_thousand_character_return_reason_is_accepted()
     {
-        // UC-65 EX-3. 2,001 characters are refused; exactly 2,000 are kept.
+        // UC-74 EX-3. 2,001 characters are refused; exactly 2,000 are kept.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
         using var chair = f.Client(s.Chair);
@@ -413,7 +413,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task A_revision_that_cannot_be_read_answers_MSG403()
     {
-        // UC-58 EX-1,[chèn lỗi]. When the minutes cannot be read, the revision answers 500 MSG403.
+        // UC-69 [chèn lỗi]. When the minutes cannot be read, the revision answers 500 MSG403.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
         var id = Id(await Build(secretary, s));
@@ -432,7 +432,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Approving_when_the_save_fails_issues_nothing()
     {
-        // UC-64 EX-4 [chèn lỗi]. A failed save issues nothing: no audit row, no bell, no email.
+        // UC-73 [chèn lỗi]. A failed save issues nothing: no audit row, no bell, no email.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
         using var chair = f.Client(s.Chair);
@@ -463,7 +463,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Returning_when_the_save_fails_changes_nothing()
     {
-        // UC-65 EX-4 [chèn lỗi]. A failed save returns nothing and tells nobody.
+        // UC-74 [chèn lỗi]. A failed save returns nothing and tells nobody.
         var s = await f.Seed(MeetingStatus.Ended);
         using var secretary = f.Client(s.Secretary);
         using var chair = f.Client(s.Chair);
@@ -491,7 +491,7 @@ public sealed class MinutesCoverageTests(SummaryFixture f) : IClassFixture<Summa
     [Fact]
     public async Task Correcting_when_the_save_fails_creates_nothing()
     {
-        // UC-83 EX-4 [chèn lỗi]. A failed save creates no revision: the history still has only the issue.
+        // UC-75 [chèn lỗi]. A failed save creates no revision: the history still has only the issue.
         var (s, issued) = await IssuedMinutes();
         using var chair = f.Client(s.Chair);
 

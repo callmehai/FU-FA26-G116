@@ -272,7 +272,7 @@ def fill_chapter3(r: Report):
             anchor = el
 
     h = r.find_heading("1.3. Entity Relationship Diagram")
-    _replace_first_image_landscape(r, h, ERD, 3, "Entity Relationship Diagram of TrustCabinet (target model)")
+    _replace_first_image_landscape(r, h, ERD, 3, "Entity Relationship Diagram of TrustCabinet")
 
     h = r.find_heading("1.4.2 Use Case Diagrams")
     nxt = r.find_heading("1.4.3 Use Case Inventory")
@@ -304,7 +304,7 @@ def fill_chapter4(r: Report):
     h = r.find_heading("2. Database Design")
     sec = r.section(h)
     if any(list(e.iter(qn("w:drawing"))) for e in sec):
-        _replace_first_image_landscape(r, h, ERD, 4, "Database Entity Relationship Diagram (target model)")
+        _replace_first_image_landscape(r, h, ERD, 4, "Database Entity Relationship Diagram")
 
     # Class and sequence diagrams stay in Report 4; Report 7 only points to them.
     h31 = r.find_heading("3.1 Class Diagram")

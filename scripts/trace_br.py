@@ -28,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "docs/08-reports/Report-3_Software_Requirement_Specification.md"
+CATALOGUE = ROOT / "docs/03-api/00-danh-muc-ma-thong-bao.md"
 DEFAULT_HTML = ROOT / "docs/uc-map.html"
 CODE_DIRS = {
     "code": [ROOT / "backend", ROOT / "frontend/src"],
@@ -199,12 +200,19 @@ def build(model: dict, br_hits: dict, msg_hits: dict) -> dict:
     return model
 
 
+def retired_msgs() -> set[str]:
+    """Codes the catalogue marks "Ngừng dùng". Report 3 leaves them out, but MessageCodeCatalogueTests still names them
+    to keep their numbers from being given away again."""
+    return set(re.findall(r"^\| `(MSG\d+)` \|.*\*\*Ngừng dùng\*\*", CATALOGUE.read_text(encoding="utf-8"), re.M))
+
+
 def drift(model: dict, br_hits: dict, msg_hits: dict) -> dict:
+    retired = {m for m in retired_msgs() if not msg_hits[m]["code"]}  # product code must never use one
     return {
         "untraced": sorted((b for b, r in model["rules"].items() if not r["code"] and not r["test"]),
                            key=lambda x: int(x[3:])),
         "unknown_br": sorted((b for b in br_hits if b not in model["rules"]), key=lambda x: int(x[3:])),
-        "unknown_msg": sorted((m for m in msg_hits if m not in model["msgs"]), key=lambda x: int(x[3:])),
+        "unknown_msg": sorted((m for m, h in msg_hits.items() if (h["code"] or h["test"]) and m not in model["msgs"] and m not in retired), key=lambda x: int(x[3:])),
     }
 
 

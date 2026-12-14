@@ -79,18 +79,19 @@ EXTERNAL = [
      "only after checking the permission of the caller."),
 ]
 
-JOBS = [
-    ("Process notifications", "Scheduled", "Every 5 seconds: creates the meeting reminders that are due and pushes new in-app notifications to connected users."),
-    ("Deliver invitation emails", "Queue", "Every 5 seconds, when email is enabled: sends the queued meeting invitation and notification emails and retries failed ones under the retry policy."),
-    ("Reconcile meeting rooms", "Scheduled", "Every 30 seconds: closes rooms of ended meetings and removes people who lost access (deactivated, removed from the meeting), because room events are not guaranteed to arrive."),
-    ("Build combined recording", "Queue", "Every 30 seconds: once the sources of an ended online or hybrid meeting settle, builds the combined recording, one meeting at a time."),
-    ("Transcribe recordings", "Queue", "Every 3 seconds: runs waiting transcriptions one at a time, in order."),
-    ("Write AI summary drafts", "Queue", "Every 3 seconds: writes queued meeting-content drafts one at a time, in order."),
-    ("Close overdue meetings", "Scheduled", "Every 15 minutes: cancels meetings nobody started a day after their planned start and ends meetings nobody ended 24 hours after their planned end (BR-029, BR-027)."),
-    ("Erase expired recordings", "Scheduled", "Every 15 minutes: erases recordings and per-microphone sentences whose retention period has run out, and saves a room-microphone take that was left open for hours."),
-    ("Apply data retention rules", "Scheduled", "At start-up and then hourly: removes orphaned audio files, vote drafts of cancelled meetings, old notifications, expired guest codes and old email bodies."),
-    ("Apply Voice ID retention", "Scheduled", "At start-up and then hourly: deletes voice samples older than 6 months after a 14-day warning, and ends on-behalf Voice ID consents not confirmed within 30 days (BR-158, BR-159)."),
-    ("Purge orphaned files", "Scheduled", "At start-up and then hourly, while file storage is configured: deletes stored files no document points at once their 24-hour grace period is over, and writes one audit entry with the count."),
+JOBS = [  # names, order and JOB ids of Report 3's background job table
+    ("Process notifications (JOB-01)", "Scheduled", "Every 5 seconds: creates the meeting reminders that are due and pushes new in-app notifications to connected users."),
+    ("Deliver queued emails (JOB-02)", "Queue", "Every 5 seconds, when email is enabled: sends the queued meeting invitation and notification emails and retries failed ones under the retry policy."),
+    ("Erase expired recordings (JOB-03)", "Scheduled", "Every 15 minutes: erases recordings and per-microphone sentences whose retention period has run out, and saves a room-microphone take that was left open for hours."),
+    ("Cancel or end overdue meetings (JOB-04)", "Scheduled", "Every 15 minutes: cancels meetings nobody started a day after their planned start and ends meetings nobody ended 24 hours after their planned end (BR-029, BR-027)."),
+    ("Remove expired personal data (JOB-05)", "Scheduled", "At start-up and then hourly: removes orphaned audio files, vote drafts of cancelled meetings, old notifications, expired guest codes and old email bodies."),
+    ("Transcribe recordings (JOB-06)", "Queue", "Every 3 seconds: runs waiting transcriptions one at a time, in order."),
+    ("Write AI drafts of the minutes (JOB-07)", "Queue", "Every 3 seconds: writes queued meeting-content drafts one at a time, in order."),
+    ("Build combined recordings (JOB-08)", "Scheduled", "Every 30 seconds: once the sources of an ended online or hybrid meeting settle, builds the combined recording, one meeting at a time."),
+    ("Purge unused document files (JOB-09)", "Scheduled", "At start-up and then hourly, while file storage is configured: deletes stored files no document points at once their 24-hour grace period is over, and writes one audit entry with the count."),
+    ("Tidy online rooms (JOB-10)", "Scheduled", "Every 30 seconds: closes rooms of ended meetings and removes people who lost access (deactivated, removed from the meeting), because room events are not guaranteed to arrive."),
+    ("Make playback copies (JOB-11)", "Queue", "Every 5 seconds: makes the oldest requested light MP3 copy of a WAV recording, so playback does not stream the large original."),
+    ("Retain Voice ID samples (JOB-12)", "Scheduled", "At start-up and then hourly: deletes voice samples older than 6 months after a 14-day warning, and ends on-behalf Voice ID consents not confirmed within 30 days (BR-158, BR-159)."),
 ]
 
 SCRUB = [  # (regex, replacement) applied to text read from Report 3
