@@ -196,7 +196,7 @@ def schedule(r: Report):
          "Round 1 UT, IT, ST and NFR test suites executed 21-27/11; reviewer feedback collected 27/11.", "Team; HuyNT"],
         ["Deployment: acceptance, stabilization, documentation & handover (14-27/12)",
          "W15-W16", "In progress",
-         "Release build v1.0.0 tagged 03/12/2026; Round 2 tests executed 07/12; UAT-01 to UAT-08 Passed 09/12/2026 and PO signed off Accepted; Round 3 tests executed 11-13/12.",
+         "Release build v1.0.0 tagged 03/12/2026; Round 2 tests executed 07/12; UAT-01 to UAT-08 Passed 09/12/2026 and PO signed off Accepted; Round 3 tests executed 11-14/12.",
          "HuyNT; KhanhPG; Team"],
     ]
     els = [

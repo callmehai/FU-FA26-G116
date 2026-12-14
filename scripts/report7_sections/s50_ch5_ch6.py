@@ -56,22 +56,22 @@ def fill_ch5(r: Report):
     h1 = r.find_heading("1. Test & Quality Summary")
     r.insert_after(h1, [
         r.text("Testing covers Unit, Integration (UI and API), System (Functional and Non-Functional) and User Acceptance "
-               "levels, each tracked in its own workbook. The results in this chapter are those of Round 3 (11-13/12/2026), "
+               "levels, each tracked in its own workbook. The results in this chapter are those of Round 3 (11-14/12/2026), "
                "the latest run of each case. Non-functional cases are not repeated by round. Eight cases rewritten after the "
-               "last change to confidential document viewing have not been run yet."),
+               "last change to confidential document viewing were run on 14/12/2026 and all passed."),
         r.table(
             ["Level", "Scope", "Result", "Workbook"],
             [
                 ["UT", "Each production function: normal, abnormal and boundary cases. 686 cases across 159 functions.",
-                 "684 Passed, 0 Failed, 2 not run yet. Line coverage 71.5% (Application), 76.7% (Domain).", "Report5.1_Unit_Test.xlsx"],
+                 "686 Passed, 0 Failed. Line coverage 71.5% (Application), 76.7% (Domain).", "Report5.1_Unit_Test.xlsx"],
                 ["IT (UI)", "Front end, back end and database together through the browser. 588 cases across 15 features.",
-                 "586 Passed, 0 Failed, 2 not run yet.", "Report5.2_Integration_Test.xlsx"],
+                 "588 Passed, 0 Failed.", "Report5.2_Integration_Test.xlsx"],
                 ["IT (API)", "Every endpoint: normal use, validation messages, access rules, state rules and side effects. "
-                 "874 cases across 15 features.", "872 Passed, 0 Failed, 2 not run yet.", "Report5.2.2_Integration_Test_API_Test.xlsx"],
+                 "874 cases across 15 features.", "874 Passed, 0 Failed.", "Report5.2.2_Integration_Test_API_Test.xlsx"],
                 ["ST (FR)", "The five business flows BF-01 to BF-05 end to end: 10 workflows, 69 cases.",
-                 "68 Passed, 0 Failed, 1 not run yet.", "Report5.3_System_Test_FRs.xlsx"],
+                 "69 Passed, 0 Failed.", "Report5.3_System_Test_FRs.xlsx"],
                 ["ST (NFR)", "Security, performance, usability, reliability and availability: 48 cases.",
-                 "38 Passed, 1 Failed, 4 Blocked, 4 Skipped, 1 not run yet.", "Report5.4_System_Test_NFRs.xlsx"],
+                 "39 Passed, 1 Failed, 4 Blocked, 4 Skipped.", "Report5.4_System_Test_NFRs.xlsx"],
                 ["AT", "Eight acceptance scenarios (UAT-01 to UAT-08) and a stakeholder feedback survey.",
                  "8 Passed; accepted by the Product Owner.", "Report5.5_Acceptance_Test.xlsx"],
             ],
@@ -84,24 +84,24 @@ def fill_ch5(r: Report):
         r.table(
             ["Test Suite", "Level", "Defined", "Passed", "Failed", "Other / Pending", "Notes"],
             [
-                ["Unit Test", "UT", "686 UTC (159 functions)", "684", "0", "2",
+                ["Unit Test", "UT", "686 UTC (159 functions)", "686", "0", "0",
                  "The 9 cases that failed in Round 1 came from one defect; it was fixed and they pass since Round 2. Line coverage 71.5% (Application) and 76.7% (Domain)."],
-                ["Integration Test (UI)", "IT", "588 cases (15 modules)", "586", "0", "2", "The one case that failed in Round 1, a recording tooltip on phones, passes in Round 3."],
-                ["Integration Test (API)", "IT", "874 cases (15 modules)", "872", "0", "2",
+                ["Integration Test (UI)", "IT", "588 cases (15 modules)", "588", "0", "0", "The one case that failed in Round 1, a recording tooltip on phones, passes in Round 3."],
+                ["Integration Test (API)", "IT", "874 cases (15 modules)", "874", "0", "0",
                  "All endpoints of the 15 features. The 4 cases that failed in Round 1 came from the same defect as the unit tests."],
-                ["System Test (FRs)", "ST", "69 cases (10 workflows)", "68", "0", "1", "BF-01 to BF-05 end to end."],
-                ["System Test (NFRs)", "ST", "48 cases (5 attributes)", "38", "1", "4 Blocked, 4 Skip, 1 Not run",
+                ["System Test (FRs)", "ST", "69 cases (10 workflows)", "69", "0", "0", "BF-01 to BF-05 end to end."],
+                ["System Test (NFRs)", "ST", "48 cases (5 attributes)", "39", "1", "4 Blocked, 4 Skip",
                  "Failed: backups are not yet daily and off-host. Blocked: three performance cases and the restore drill, whose test conditions are not met yet."],
                 ["Acceptance Test (UAT)", "AT", "8 scripts + survey + PO", "8", "0", "0",
                  "Survey: business fit 5/5, ease of use 4.5/5, overall 5.0/5. Accepted by the Product Owner."],
             ],
             widths_in=[0.95, 0.45, 0.9, 0.55, 0.5, 0.65, 2.3], size=10),
         r.text("Summary statistics from each test suite (Round 3):"),
-        *r.figure(5, FIG_R5 / "fig5_1.png", "Unit Test Statistics (Round 3: 684 of 686 Passed)"),
-        *r.figure(5, FIG_R5 / "fig5_2.png", "UI Integration Test Statistics (Round 3: 586 of 588 Passed)"),
-        *r.figure(5, FIG_R5 / "fig5_2_2.png", "API Integration Test Statistics (Round 3: 872 of 874 Passed)"),
-        *r.figure(5, FIG_R5 / "fig5_3.png", "System Test Statistics, Functional Requirements (Round 3: 68 of 69 Passed)"),
-        *r.figure(5, FIG_R5 / "fig5_3_2.png", "System Test Statistics, Non-Functional Requirements (38 Pass, 1 Fail, 4 Blocked, 4 Skip, 1 Not run)"),
+        *r.figure(5, FIG_R5 / "fig5_1.png", "Unit Test Statistics (Round 3: 686 of 686 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_2.png", "UI Integration Test Statistics (Round 3: 588 of 588 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_2_2.png", "API Integration Test Statistics (Round 3: 874 of 874 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_3.png", "System Test Statistics, Functional Requirements (Round 3: 69 of 69 Passed)"),
+        *r.figure(5, FIG_R5 / "fig5_3_2.png", "System Test Statistics, Non-Functional Requirements (39 Pass, 1 Fail, 4 Blocked, 4 Skip)"),
         *r.figure(5, FIG_R5 / "fig5_4.png", "Acceptance Test Statistics (UAT-01 to UAT-08 Passed, Accepted by PO)"),
     ])
 
@@ -266,10 +266,10 @@ def fill_ch6(r: Report):
                  "Full meeting lifecycle runs end to end up to issued minutes; 83 use cases implemented across FE-01..FE-15, including XLSX preview and document watermarking."],
                 ["Requirement completeness", ">= 90%", "93% delivered",
                  "All 15 active features delivered and accepted by the Product Owner."],
-                ["Unit test execution", "All UTC passed", "684 / 686 Passed (Round 3)", "No case failed; the 2 others were rewritten after the last change to confidential document viewing and are not run yet."],
+                ["Unit test execution", "All UTC passed", "686 / 686 Passed (Round 3)", "Every case passes in Round 3."],
                 ["Unit test code coverage", ">= 70%", "71.5% Application / 76.7% Domain lines", "Line coverage of the Application and Domain projects."],
-                ["Integration tests (UI & API)", "All cases run", "UI 586 / 588 and API 872 / 874 Passed (Round 3)", "All 15 features; no case failed, and the 2 UI and 2 API cases left are not run yet."],
-                ["System tests (FR & NFR)", "All cases run", "FR 68 / 69 (Round 3) and NFR 38 / 48 Passed", "All five business flows (BF-01 to BF-05) pass end to end; 1 FR case is not run yet. Of the other NFR cases 1 failed, 4 were blocked, 4 skipped and 1 is not run yet."],
+                ["Integration tests (UI & API)", "All cases run", "UI 588 / 588 and API 874 / 874 Passed (Round 3)", "All 15 features; every case passes in Round 3."],
+                ["System tests (FR & NFR)", "All cases run", "FR 69 / 69 (Round 3) and NFR 39 / 48 Passed", "All five business flows (BF-01 to BF-05) pass end to end. Of the other NFR cases 1 failed, 4 were blocked and 4 skipped."],
                 ["Acceptance & UAT", "8 UATs passed, PO acceptance", "8 / 8 Passed; accepted", "Accepted by the Product Owner; overall satisfaction 5.0/5 in the reviewer survey."],
                 ["Defect control", "No Critical open", "0 Critical open", "92 of 93 software defects resolved; one non-critical item remains."],
                 ["Effort & timeliness", "300 pds / 90%", "300 pds; 90% on time", "Effort fully used; timeliness met the 90% target."],

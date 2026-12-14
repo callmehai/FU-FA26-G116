@@ -54,12 +54,20 @@
         "type": "A",
         "description": "Code of app de906329: +37 UTCs in 9 new sheets (Summary.GetInputForAudit, SummaryWriter.Input, VoiceId.GetConfirmation, VoiceId.Confirm, VoiceId.Refuse, VoiceIdRules.Consent, VoiceIdRetention.EndUnconfirmed, VoiceIdRetention.WarnExpiring, VoiceIdRetention.DeleteExpired; ADR-0107, ADR-0109, ADR-0110). Round 1 run for the 60 UTCs written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. MeetingDocument.OpenContent UTC010 and UTC012 rewritten for ADR-0111 (app 90388656, PR #650: a Secret meeting's view is never stamped, MSG488 retired) and back to Pending; 684 Passed, 2 Pending.",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "14/12/2026",
+        "version": "2.6",
+        "item": "FE-07",
+        "type": "M",
+        "description": "One run on 14/12 on the build of PR #655 (00e477a1), recorded for Rounds 1 to 3: MeetingDocument.OpenContent UTC010 and UTC012 (ADR-0111) Passed; 686/686 Passed.",
+        "reference": "Report 5.0 Test Documentation"
       }
     ],
     "creator": "Phạm Gia Khánh",
     "reviewer": "Nguyễn Trường Huy",
-    "issueDate": "2026-12-13",
-    "version": "2.5"
+    "issueDate": "2026-12-14",
+    "version": "2.6"
   },
   "inventory": {
     "infrastructure": [

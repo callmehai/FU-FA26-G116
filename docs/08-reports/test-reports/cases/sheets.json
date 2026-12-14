@@ -4,8 +4,8 @@
   "books": {
     "ui": {
       "file": "Report5.2_Integration_Test.xlsx",
-      "version": "2.6",
-      "issueDate": "2026-12-13",
+      "version": "2.7",
+      "issueDate": "2026-12-14",
       "title": "INTEGRATION TEST DOCUMENT",
       "environment": "1. TrustCabinet test build (frontend + backend + PostgreSQL + Redis + SeaweedFS)\n2. LiveKit and the speech worker for the online room and transcription\n3. Google Chrome (latest)\n4. Microsoft Edge (latest)\n5. A controlled mailbox for invitation and verification emails",
       "note": "Statuses: Passed, Failed, Pending, N/A. Round 1 starts as Pending; only a real execution sets Passed or Failed. Visible Column O summarizes actual result, evidence, deviations and defects.",
@@ -13,8 +13,8 @@
     },
     "api": {
       "file": "Report5.2.2_Integration_Test_API_Test.xlsx",
-      "version": "2.8",
-      "issueDate": "2026-12-13",
+      "version": "2.9",
+      "issueDate": "2026-12-14",
       "title": "API TEST",
       "environment": "1. TrustCabinet test build (backend + PostgreSQL + Redis + SeaweedFS)\n2. Postman or curl (docs/03-api/postman)\n3. A controlled mailbox for invitation and verification emails",
       "note": "Statuses: Passed, Failed, Pending, N/A. Round 1 starts as Pending; only a real execution sets Passed or Failed. One group per endpoint. Visible Column O summarizes actual result, evidence and automated test references.",
@@ -191,6 +191,28 @@
         "item": "FE-03, FE-10",
         "type": "A",
         "description": "Code of app de906329: +17 cases for GET /api/audit-log/{id}/ai-input (RBAC_API_IT34–38, ADR-0109) and the on-behalf Voice ID consent: GET/POST/DELETE /api/me/voice/confirmation, lapse, expiry warning and expiry (TRANS_API_IT07, 64, 65, 88, 95–101, 104; ADR-0107, ADR-0110). Round 1 run for the 43 cases written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. DOC_API_IT66 and DOC_API_IT83 rewritten for ADR-0111 (app 90388656, PR #650) and back to Pending; 872 Passed, 2 Pending.",
+        "reference": "Report 5.0 Test Documentation",
+        "books": [
+          "api"
+        ]
+      },
+      {
+        "date": "14/12/2026",
+        "version": "2.7",
+        "item": "FE-07",
+        "type": "M",
+        "description": "One run on 14/12 on the build of PR #655 (00e477a1), recorded for Rounds 1 to 3: DOC_FT52 and DOC_FT55 (ADR-0111) Passed; 588/588 Passed.",
+        "reference": "Report 5.0 Test Documentation",
+        "books": [
+          "ui"
+        ]
+      },
+      {
+        "date": "14/12/2026",
+        "version": "2.9",
+        "item": "FE-07",
+        "type": "M",
+        "description": "One run on 14/12 on the build of PR #655 (00e477a1), recorded for Rounds 1 to 3: DOC_API_IT66 and DOC_API_IT83 (ADR-0111) Passed; 874/874 Passed.",
         "reference": "Report 5.0 Test Documentation",
         "books": [
           "api"

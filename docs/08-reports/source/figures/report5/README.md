@@ -7,9 +7,9 @@ sửa workbook xong thì chạy lại script đó rồi `python scripts/fill_rep
 
 | File | Workbook / sheet | Số trên ảnh |
 |---|---|---|
-| `fig5_1.png` | Report 5.1 v2.5 / Statistics | Round 3: 684/686 Passed, 2 chưa chạy |
-| `fig5_2.png` | Report 5.2 v2.6 / Test Statistics | Round 3: 586/588 Passed, 2 Pending |
-| `fig5_2_2.png` | Report 5.2.2 v2.8 / Test Statistics | Round 3: 872/874 Passed, 2 Pending |
-| `fig5_3.png` | Report 5.3 v1.6 / Test Statistics | Round 3: 68/69 Passed, 1 Pending |
-| `fig5_3_2.png` | Report 5.4 v1.3 / Test Statistics | 38 Pass, 1 Fail, 4 Blocked, 4 Skip, 1 Not Run (không chia vòng) |
+| `fig5_1.png` | Report 5.1 v2.6 / Statistics | Round 3: 686/686 Passed |
+| `fig5_2.png` | Report 5.2 v2.7 / Test Statistics | Round 3: 588/588 Passed |
+| `fig5_2_2.png` | Report 5.2.2 v2.9 / Test Statistics | Round 3: 874/874 Passed |
+| `fig5_3.png` | Report 5.3 v1.7 / Test Statistics | Round 3: 69/69 Passed |
+| `fig5_3_2.png` | Report 5.4 v1.4 / Test Statistics | 39 Pass, 1 Fail, 4 Blocked, 4 Skip (không chia vòng) |
 | `fig5_4.png` | Report 5.5 v1.3 / Statistics | UAT-01..UAT-08 Passed, Accepted 09/12/2026 |
