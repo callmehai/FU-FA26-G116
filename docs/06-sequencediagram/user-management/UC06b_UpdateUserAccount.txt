@@ -28,13 +28,17 @@ Admin->UserPage: Submit updated user information
 UserPage->UserController: Update user account
 UserController->UserService: Update user account
 alt Invalid user information - EX-1
-    UserService-->UserController: Invalid user information
-    UserController-->UserPage: Validation errors
-    UserPage-->Admin: Display invalid fields
+    UserService-->UserController: MSG09 - Invalid account information.
+    UserController-->UserPage: MSG09 - Invalid account information.
+    UserPage-->Admin: MSG09 - Invalid account information.
 else Email is already in use - EX-2
     UserService-->UserController: MSG08 - Email is already in use.
     UserController-->UserPage: MSG08 - Email is already in use.
     UserPage-->Admin: MSG08 - Email is already in use.
+else Change would remove the last active administrator - EX-3
+    UserService-->UserController: MSG12 - Unable to change the status of this user account.
+    UserController-->UserPage: MSG12 - Unable to change the status of this user account.
+    UserPage-->Admin: MSG12 - Unable to change the status of this user account.
 else User information is valid
     UserService->UserRepository: Update user account information
     UserRepository->Database: Store updated user information

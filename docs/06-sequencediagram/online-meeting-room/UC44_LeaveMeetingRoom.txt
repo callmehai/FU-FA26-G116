@@ -38,8 +38,8 @@ else Eligible
     deactivate RoomProvider
 
     RoomService-->RoomController: Left room
-    RoomController-->RoomPage: MSG328 - You have left the meeting room.
-    RoomPage-->Actor: MSG328 - You have left the meeting room.
+    RoomController-->RoomPage: Disconnected
+    RoomPage-->Actor: Show Meeting detail (BR-101)
 end
 
 deactivate RoomService

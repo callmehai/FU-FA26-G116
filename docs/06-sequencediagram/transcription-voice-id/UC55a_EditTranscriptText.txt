@@ -53,7 +53,7 @@ alt Segment of a room recording transcript
             AuditService-->TranscriptionService: Entry saved
             deactivate AuditService
         end
-        TranscriptionService->TranscriptRepository: Save the text with the editor and edit time,\nso a later run carries it onto the matching new sentence (BR-114, BR-115, BR-125, BR-154)
+        TranscriptionService->TranscriptRepository: Save the text with the editor and edit time,\nso a later run carries it onto the matching new sentence (BR-114, BR-115, BR-125)
         activate TranscriptRepository
         TranscriptRepository->Database: Update segment
         activate Database

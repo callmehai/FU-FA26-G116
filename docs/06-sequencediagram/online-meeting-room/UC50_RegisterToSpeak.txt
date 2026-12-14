@@ -32,9 +32,24 @@ else Actor already has an open request - EX-2
     Page-->Actor: Request already open
 
 else Actor is no longer the chair - EX-3
-    RoomService-->RoomController: Chair controls unavailable
-    RoomController-->Page: Chair controls unavailable
-    Page-->Actor: Chair role changed
+    RoomService-->RoomController: MSG457 - Only the current Chair may run the speaking turns.
+    RoomController-->Page: MSG457 - Only the current Chair may run the speaking turns.
+    Page-->Actor: MSG457 - Only the current Chair may run the speaking turns.
+
+else Actor is not in the room - EX-4
+    RoomService-->RoomController: MSG458 - You must be in the meeting room to register to speak.
+    RoomController-->Page: MSG458 - You must be in the meeting room to register to speak.
+    Page-->Actor: MSG458 - You must be in the meeting room to register to speak.
+
+else Someone already holds the floor - EX-5
+    RoomService-->RoomController: MSG459 - Someone is already invited or speaking. Close that turn first.
+    RoomController-->Page: MSG459 - Someone is already invited or speaking. Close that turn first.
+    Page-->Actor: MSG459 - Someone is already invited or speaking. Close that turn first.
+
+else Speaking request has changed - EX-6
+    RoomService-->RoomController: MSG460 - This speaking request has changed. Reload the list.
+    RoomController-->Page: MSG460 - This speaking request has changed. Reload the list.
+    Page-->Actor: MSG460 - This speaking request has changed. Reload the list.
 
 else Eligible
     RoomService->RoomProvider: Add request to queue

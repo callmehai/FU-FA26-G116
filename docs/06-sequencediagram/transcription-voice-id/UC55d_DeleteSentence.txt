@@ -57,18 +57,17 @@ else Secretary deletes the sentence
     ClipRepository-->ClipService: Sentence deleted
     deactivate ClipRepository
 
-            ClipService->RecordingStorage: Delete the sentence audio (BR-113)
-        activate RecordingStorage
-        RecordingStorage-->ClipService: Audio deleted
-        deactivate RecordingStorage
-        ClipService->Publisher: Tell everyone in the Meeting that the speech timeline changed
-        activate Publisher
-        Publisher-->ClipService: Change published
-        deactivate Publisher
-        ClipService-->ClipController: MSG322 - Spoken sentence deleted.
-        ClipController-->RecordingsTab: MSG322 - Spoken sentence deleted.
-        RecordingsTab-->Actor: MSG322 - Spoken sentence deleted.
-    end
+    ClipService->RecordingStorage: Delete the sentence audio (BR-113)
+    activate RecordingStorage
+    RecordingStorage-->ClipService: Audio deleted
+    deactivate RecordingStorage
+    ClipService->Publisher: Tell everyone in the Meeting that the speech timeline changed
+    activate Publisher
+    Publisher-->ClipService: Change published
+    deactivate Publisher
+    ClipService-->ClipController: MSG322 - Spoken sentence deleted.
+    ClipController-->RecordingsTab: MSG322 - Spoken sentence deleted.
+    RecordingsTab-->Actor: MSG322 - Spoken sentence deleted.
 end
 
 deactivate ClipService

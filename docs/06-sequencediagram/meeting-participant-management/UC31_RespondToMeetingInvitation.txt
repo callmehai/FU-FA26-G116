@@ -40,6 +40,11 @@ else Different response after answering - EX-3
     InvitationController-->DetailPage: Return conflict
     DetailPage-->Invitee: MSG285 - You have already answered this invitation. Your answer cannot be changed.
 
+else Same response submitted again - AF-1
+    InvitationService-->InvitationController: MSG154 - No changes to save.
+    InvitationController-->DetailPage: MSG154 - No changes to save.
+    DetailPage-->Invitee: MSG154 - No changes to save.
+
 else Valid response
     InvitationService->InvitationRepository: Save response and response time (BR-046)
     activate InvitationRepository

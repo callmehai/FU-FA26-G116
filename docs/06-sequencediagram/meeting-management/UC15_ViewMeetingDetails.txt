@@ -25,15 +25,27 @@ deactivate Database
 MeetingRepository-->MeetingService: Meeting / not found
 deactivate MeetingRepository
 
-alt Meeting does not exist or is not accessible - EX-1
-    MeetingService-->MeetingController: MSG37 - Meeting details are not accessible
-    MeetingController-->DetailsPage: Return not found
-    DetailsPage-->User: MSG37 - Meeting details are not accessible
+alt Meeting details cannot be loaded - EX-1
+    MeetingService-->MeetingController: MSG37 - Unable to load meeting details. Please try again.
+    MeetingController-->DetailsPage: MSG37 - Unable to load meeting details. Please try again.
+    DetailsPage-->User: MSG37 - Unable to load meeting details. Please try again.
 
 else Meeting accessible
     MeetingService-->MeetingController: Meeting details
     MeetingController-->DetailsPage: Meeting details
     DetailsPage-->User: Show meeting details (UC-22)
+
+    opt View status history - AF-1
+        alt Status history cannot be loaded - EX-2
+            MeetingService-->MeetingController: MSG136 - Unable to load the meeting workflow data. Please try again.
+            MeetingController-->DetailsPage: MSG136 - Unable to load the meeting workflow data. Please try again.
+            DetailsPage-->User: MSG136 - Unable to load the meeting workflow data. Please try again.
+        else Status history loaded
+            MeetingService-->MeetingController: Status history (BR-022, BR-023)
+            MeetingController-->DetailsPage: Status history
+            DetailsPage-->User: Show status history beside meeting details
+        end
+    end
 end
 
 deactivate MeetingService

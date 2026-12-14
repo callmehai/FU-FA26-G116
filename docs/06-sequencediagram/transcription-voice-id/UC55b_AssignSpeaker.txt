@@ -64,10 +64,9 @@ loop For the chosen voice, and each voice suggested as the same person - AF-1 (N
         deactivate Database
         TranscriptRepository-->TranscriptionService: Speaker saved
         deactivate TranscriptRepository
-                    TranscriptionService-->TranscriptController: MSG316 - Speaker assigned.
-            TranscriptController-->TranscriptView: MSG316 - Speaker assigned.
-            TranscriptView-->Actor: MSG316 - Speaker assigned.
-        end
+        TranscriptionService-->TranscriptController: MSG316 - Speaker assigned.
+        TranscriptController-->TranscriptView: MSG316 - Speaker assigned.
+        TranscriptView-->Actor: MSG316 - Speaker assigned.
     end
     deactivate TranscriptionService
     deactivate TranscriptController
@@ -122,7 +121,7 @@ opt Change the speaker of one sentence - AF-2
             TranscriptRepository-->TranscriptionService: Speaker created
             deactivate TranscriptRepository
         end
-        TranscriptionService->TranscriptRepository: Move only this sentence to that voice,\nupdate the durations and mark who moved it and when, so a later run carries it again (BR-125, BR-154)
+        TranscriptionService->TranscriptRepository: Move only this sentence to that voice,\nupdate the durations and mark who moved it and when, so a later run carries it again (BR-125)
         activate TranscriptRepository
         TranscriptRepository->Database: Update the sentence and the durations
         activate Database
@@ -135,10 +134,9 @@ opt Change the speaker of one sentence - AF-2
         AuditService-->TranscriptionService: Entry saved
         deactivate AuditService
 
-                    TranscriptionService-->TranscriptController: MSG407 - The speaker of this sentence has been changed.
-            TranscriptController-->TranscriptView: MSG407 - The speaker of this sentence has been changed.
-            TranscriptView-->Actor: MSG407 - The speaker of this sentence has been changed.
-        end
+        TranscriptionService-->TranscriptController: MSG407 - The speaker of this sentence has been changed.
+        TranscriptController-->TranscriptView: MSG407 - The speaker of this sentence has been changed.
+        TranscriptView-->Actor: MSG407 - The speaker of this sentence has been changed.
     end
     deactivate TranscriptionService
     deactivate TranscriptController

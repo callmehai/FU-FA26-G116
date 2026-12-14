@@ -29,10 +29,14 @@ opt A destination folder is selected
     deactivate FolderRepository
 end
 
-alt Destination folder is no longer available - EX-2
-    DocumentService-->DocumentController: MSG179 - The destination folder is not available.
-    DocumentController-->LibraryScreen: MSG179 - The destination folder is not available.
-    LibraryScreen-->Actor: MSG179 - The destination folder is not available.
+alt Too many files or too large a selection - EX-2
+    DocumentService-->DocumentController: MSG288 - Upload up to 10 files at a time, no larger than 100 MB in total.
+    DocumentController-->LibraryScreen: MSG288 - Upload up to 10 files at a time, no larger than 100 MB in total.
+    LibraryScreen-->Actor: MSG288 - Upload up to 10 files at a time, no larger than 100 MB in total.
+else Destination folder is no longer available - EX-3
+    DocumentService-->DocumentController: MSG179 - The selected destination folder is not available in your personal library.
+    DocumentController-->LibraryScreen: MSG179 - The selected destination folder is not available in your personal library.
+    LibraryScreen-->Actor: MSG179 - The selected destination folder is not available in your personal library.
 else Any file is invalid or over the size limit - EX-1
     DocumentService-->DocumentController: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
     DocumentController-->LibraryScreen: MSG164 - Select valid PDF, DOCX or XLSX files, each no larger than 10 MB.
@@ -47,10 +51,10 @@ else Every file is valid
     DocumentRepository-->DocumentService: Total size
     deactivate DocumentRepository
 
-    alt System storage is full - EX-3
-        DocumentService-->DocumentController: MSG346 - The system's document storage is full.
-        DocumentController-->LibraryScreen: MSG346 - The system's document storage is full.
-        LibraryScreen-->Actor: MSG346 - The system's document storage is full.
+    alt System storage is full - EX-4
+        DocumentService-->DocumentController: MSG346 - The system's document storage is full. No documents were uploaded. Please contact an administrator.
+        DocumentController-->LibraryScreen: MSG346 - The system's document storage is full. No documents were uploaded. Please contact an administrator.
+        LibraryScreen-->Actor: MSG346 - The system's document storage is full. No documents were uploaded. Please contact an administrator.
     else Storage is available
         DocumentService->FileStorage: Store each file
         activate FileStorage
@@ -68,7 +72,7 @@ else Every file is valid
 
         DocumentService-->DocumentController: Number of documents added
         DocumentController-->LibraryScreen: Number of documents added
-        LibraryScreen-->Actor: MSG177 - Documents uploaded to your personal library.
+        LibraryScreen-->Actor: Show uploaded files count and mark each successful file as uploaded
     end
 end
 

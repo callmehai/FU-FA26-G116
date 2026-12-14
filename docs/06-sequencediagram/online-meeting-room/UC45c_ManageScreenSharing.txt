@@ -8,18 +8,21 @@ Actor->Page: Choose Share screen and pick a screen, window or tab
 activate Page
 Page->RoomProvider: Publish the shared screen; stop any earlier presentation
 activate RoomProvider
-RoomProvider-->Page: Presentation shown on the main stage for everyone
-deactivate RoomProvider
-Page-->Actor: You are presenting to everyone
+alt Sharing cannot start - EX-1
+    RoomProvider-->Page: Screen share failed
+    Page-->Actor: MSG341 - Unable to share your screen. Please try again.
+else Sharing started
+    RoomProvider-->Page: Presentation shown on the main stage for everyone
+    Page-->Actor: You are presenting to everyone
 
-opt Someone else starts presenting - AF-1
-    RoomProvider-->Page: Another person is presenting
-    Page-->Actor: MSG340 - {name} started presenting, so your screen share was stopped.
+    opt Someone else starts presenting - AF-1
+        RoomProvider-->Page: Another person is presenting
+        Page-->Actor: MSG340 - {name} started presenting, so your screen share was stopped.
+    end
+
+    Actor->Page: Choose Stop sharing
+    Page->RoomProvider: Stop the presentation
+    RoomProvider-->Page: Everyone returns to the Video Grid
 end
-
-Actor->Page: Choose Stop sharing
-Page->RoomProvider: Stop the presentation
-activate RoomProvider
-RoomProvider-->Page: Everyone returns to the Video Grid
 deactivate RoomProvider
 deactivate Page

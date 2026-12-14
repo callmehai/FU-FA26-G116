@@ -61,16 +61,21 @@ else Actor is the asked side
                 deactivate NotificationService
 
                 SharingService-->SharingController: Effective share
-                SharingController-->SharingPage: MSG436 - Calendar share accepted.
-                SharingPage-->Asked: MSG436 - Calendar share accepted.
+                alt Pending change approved - AF-1
+                    SharingController-->SharingPage: MSG442 - Calendar share updated.
+                    SharingPage-->Asked: MSG442 - Calendar share updated.
+                else New share accepted
+                    SharingController-->SharingPage: MSG436 - Calendar share accepted.
+                    SharingPage-->Asked: MSG436 - Calendar share accepted.
+                end
             else Decision is decline
-                SharingService->ShareRepository: Close the share
+                SharingService->ShareRepository: Close the share or decline the pending change
                 activate ShareRepository
                 ShareRepository->Database: Update share
                 activate Database
                 Database-->ShareRepository: Updated
                 deactivate Database
-                ShareRepository-->SharingService: Closed share
+                ShareRepository-->SharingService: Updated share
                 deactivate ShareRepository
 
                 SharingService->NotificationService: Notify the sender
@@ -82,9 +87,14 @@ else Actor is the asked side
                 NotificationService-->SharingService: Sender notified
                 deactivate NotificationService
 
-                SharingService-->SharingController: Closed share
-                SharingController-->SharingPage: MSG437 - Calendar share request declined.
-                SharingPage-->Asked: MSG437 - Calendar share request declined.
+                SharingService-->SharingController: Declined
+                alt Pending change declined - AF-1
+                    SharingController-->SharingPage: MSG452 - Calendar share change declined.
+                    SharingPage-->Asked: MSG452 - Calendar share change declined.
+                else New share declined
+                    SharingController-->SharingPage: MSG437 - Calendar share request declined.
+                    SharingPage-->Asked: MSG437 - Calendar share request declined.
+                end
             end
         end
     end
