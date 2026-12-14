@@ -33,6 +33,7 @@ Markdown snapshot của Report 1–7.
 - Chỉ thay file đúng theo bảng link chuẩn bên dưới. Trước khi ghi, xác nhận tên file và ID từ Drive
   khớp với bảng. Sau khi ghi, kiểm tra cùng ID/link vẫn mở được và kích thước/thời gian cập nhật
   phản ánh bản mới.
+- Bản PDF để nộp nằm ở [`pdf/`](pdf/README.md), xuất từ DOCX; sửa DOCX thì xuất lại PDF.
 - Việc thay DOCX trên Drive không cập nhật Markdown. Việc tạo Markdown không đọc hay ghi Drive.
 - Chiều dữ liệu là **một chiều: repo → Drive**. `docs/08-reports/source/*.docx` là nguồn duy nhất;
   Markdown là snapshot sinh từ đó; Drive là bản phát hành, chỉ được ghi từ đó. Không có bước nào đọc
@@ -206,12 +207,12 @@ Có thể dùng `--output-dir <thư-mục>` để xem thử Markdown ở nơi kh
 đề, danh sách và bảng; ảnh, định dạng ký tự và bố cục trang không được thể hiện đầy đủ trong
 Markdown. Mỗi report được giữ trong một snapshot Markdown. `--report` hiện nhận 1, 2, 3 hoặc 6. Report 6
 không có link Drive trong script nên `--download` và việc tự tải report còn thiếu luôn bỏ qua nó:
-nguồn duy nhất là `source/Report-6_Software User Guides.docx`.
+nguồn duy nhất là `source/Report_6_Software_User_Guides.docx`.
 
-Sync Report 6 (snapshot `Report-6_Software User Guides.md`, ảnh chỉ còn caption "Figure n: …"):
+Sync Report 6 (snapshot `Report-6_Software_User_Guides.md`, ảnh chỉ còn caption "Figure n: …"):
 
 ```powershell
-python scripts/sync_reports.py --source "docs/08-reports/source/Report-6_Software User Guides.docx" --report 6
+python scripts/sync_reports.py --source "docs/08-reports/source/Report_6_Software_User_Guides.docx" --report 6
 ```
 
 Cập nhật snapshot chỉ bằng script với đúng DOCX và số report. Không vá snapshot bằng tay, kể cả khi
@@ -292,7 +293,7 @@ và OrphanFilePurgeWorker. Số trang mục lục lấy từ Word sau khi dàn t
 Log (LocHD). Trước khi đẩy, md5 của file Drive trùng bản đẩy lần trước (không ai sửa trên Drive); đã đẩy bằng
 `push_reports.py 4 --confirm`, `--check` trả `UP TO DATE`, file ID và link không đổi.
 
-**Report 6 (21/11/2026):** tạo nguồn `source/Report-6_Software User Guides.docx` lần đầu. Template lấy từ bản sao
+**Report 6 (21/11/2026):** tạo nguồn `source/Report_6_Software_User_Guides.docx` lần đầu. Template lấy từ bản sao
 template trống trên Drive mà người dùng đưa (cùng nội dung với file chuẩn ở bảng trên, file chuẩn khi đó vẫn trống) —
 ngoại lệ Drive → repo có đồng ý, chỉ để lấy template; từ đây theo chiều repo → Drive. Giữ bìa, mục lục, Change Log,
 style và footer của template; footer dùng field `NUMPAGES` thay số "6" gõ cứng. Nội dung: mục I (Deliverable Package,
@@ -317,7 +318,7 @@ mẫu thứ ba "Họp rà soát tiến độ dự án số hoá hồ sơ" (14:00
 Giọng mẫu cho mic phòng và trang Voice ID điều khoản 1.4; micro và camera của Chrome luôn tắt. Ảnh Báo cáo vẫn là dữ
 liệu thử của server (caption ghi rõ). Mục
 lục và số trang cập nhật bằng Word (55 trang). Snapshot Markdown
-`Report-6_Software User Guides.md` sinh bằng `sync_reports.py --report 6` (script mở rộng cho Report 6 cùng đợt); chưa
+`Report-6_Software_User_Guides.md` sinh bằng `sync_reports.py --report 6` (script mở rộng cho Report 6 cùng đợt); chưa
 có đích trong `push_reports.py`.
 
 **Report 4 — fill script (`scripts/fill_report4.py`):** md5-sync ảnh mục I (kiến trúc, 4 trang

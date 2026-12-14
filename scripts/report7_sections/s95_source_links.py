@@ -23,7 +23,7 @@ from report7_lib import DOCS, Report, _text
 
 LINK_TEXT = "View the full-size image on Google Drive"
 SOURCES = ["Report_2_Project_Management_Plan.docx", "Report_3_Software_Requirement_Specification.docx",
-           "Report-4_Software Design Specification.docx"]
+           "Report_4_Software_Design_Specification.docx"]
 # State machines appear in no other report; their Drive copies sit in Diagrams / State machine (same bytes as the repo).
 DRIVE_ONLY = {
     "SM-01_Meeting.png": "1GaGWtRO0iTQzbl06qzEYDTCFYMFX343l",

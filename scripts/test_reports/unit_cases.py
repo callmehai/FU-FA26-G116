@@ -4,7 +4,7 @@ Content lives in docs/08-reports/test-reports/cases/, next to the 5.2 / 5.2.2 so
   functions.json             the plan: which sheets exist (per feature), which methods each one covers, each method's
                              layer (Domain / Application / Infrastructure) and file:line, the code source (a git ref),
                              and the skip list (public methods deliberately without a sheet, each with a reason)
-  FE-xx/unit/<sheet>.json    UTC rows of one sheet -> Report5.1_Unit_Test.xlsx, one sheet per production function
+  FE-xx/unit/<sheet>.json    UTC rows of one sheet -> Report5_1_Unit_Test.xlsx, one sheet per production function
   preview/FE-xx/unit-<sheet>.md  generated Markdown preview of each sheet, for reviewing in a PR
 
 The code under test is read from the git ref in functions.json "source.ref" (default origin/app: the four-project backend,

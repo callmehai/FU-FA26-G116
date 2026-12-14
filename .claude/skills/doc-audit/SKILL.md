@@ -36,7 +36,7 @@ One slice per run, small enough to judge by eye. Never "audit everything" in one
 | `R2` Report 2 | `source/Report_2_*.docx`, weekly report | git history, Jira sprints, meeting minutes |
 | `R3:FE-xx` one Feature of Report 3 | `source/Report_3_*.docx` (read the snapshot `Report-3_*.md` and `uc-map.html`) | code, `docs/03-api/`, MSG catalogue, running app |
 | `R3:NFR` non-functional | Report 3 chapter IV | measurable facts in code, deploy, config |
-| `R4:<area>` Design spec | `source/Report-4_*.docx`, `docs/06`–`16` | the four projects, `ArchitectureTests`, ERD, migrations |
+| `R4:<area>` Design spec | `source/Report_4_*.docx`, `docs/06`–`16` | the four projects, `ArchitectureTests`, ERD, migrations |
 | `R5:<n>` Test documentation | `test-reports/*.xlsx`, `cases/FE-xx/*.json` | real tests, `.trx`, `tests/qa/`, the code under test |
 | `DG:<family>` Diagram family | `docs/06-sequencediagram` … `16-architecture-diagram`, `wireframe/` | code and the screens |
 | `SL` Slides | `source/TrustCabinet_Report.pptx` | every other slice, and the demo |

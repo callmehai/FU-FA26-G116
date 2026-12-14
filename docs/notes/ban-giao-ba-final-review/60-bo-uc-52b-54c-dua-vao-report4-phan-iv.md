@@ -74,7 +74,7 @@ Chỗ khác chỉ thêm một hai câu trỏ về phần IV:
 - I.2.2, I.2.3: dòng Workers, Recordings, Transcription.
 - I.3: 3.24 Recording (các lượt ghi), 3.25 Transcript (vòng đời Pending, Processing, Completed, Failed); kiểm tra trường đã có trong bảng chưa.
 - III.1.3 Data Protection, III.2 Performance: hai phần này còn chữ mẫu của dự án khác ("TalentHub v2", "Spring Security", "shopeasy"), viết lại thật. Đưa "Known risk" của UC-35b (930) vào III.1.3.
-- Report 4 không có Markdown snapshot: sửa thẳng DOCX `Report-4_Software Design Specification.docx`, chạy `check_docx.py`.
+- Report 4 không có Markdown snapshot: sửa thẳng DOCX `Report_4_Software_Design_Specification.docx`, chạy `check_docx.py`.
 
 ### 3.5 Sequence diagram (`TrustCabinet_Sequence_Diagrams.drawio`, 139 trang)
 

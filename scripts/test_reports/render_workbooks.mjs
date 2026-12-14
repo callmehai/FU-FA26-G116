@@ -7,11 +7,11 @@ const [out,preview,modulePath,jobIndex]=process.argv.slice(2);
 const {SpreadsheetFile,FileBlob}=await import(pathToFileURL(modulePath).href);
 await fs.mkdir(preview,{recursive:true});
 const jobs=[
- ['Report5.1_Unit_Test.xlsx',[['Cover','A1:F16','unit-cover'],['MethodList','A1:F12','unit-list'],['Statistics','A1:I19','unit-statistics']]],
- ['Report5.2_Integration_Test.xlsx',[['Cover','A1:F16','integration-cover'],['Test Statistics','B1:H22','integration-statistics']]],
- ['Report5.2.2_Integration_Test_API_Test.xlsx',[['Cover','A1:F16','api-cover'],['Test Statistics','B1:H22','api-statistics']]],
- ['Report5.3_System_Test_FRs.xlsx',[['Cover','A1:F16','system-cover'],['Test Statistics','B1:H23','system-statistics'],['WorkFlow1','A1:F13','system-case']]],
- ['Report5.5_Acceptance_Test.xlsx',[['Cover','A1:F16','uat-cover'],['Statistics','A1:E22','uat-statistics'],['Customers Feedbacks','A1:F4','uat-feedback']]],
+ ['Report5_1_Unit_Test.xlsx',[['Cover','A1:F16','unit-cover'],['MethodList','A1:F12','unit-list'],['Statistics','A1:I19','unit-statistics']]],
+ ['Report5_2_Integration_Test.xlsx',[['Cover','A1:F16','integration-cover'],['Test Statistics','B1:H22','integration-statistics']]],
+ ['Report5_2_2_Integration_Test_API_Test.xlsx',[['Cover','A1:F16','api-cover'],['Test Statistics','B1:H22','api-statistics']]],
+ ['Report5_3_System_Test_FRs.xlsx',[['Cover','A1:F16','system-cover'],['Test Statistics','B1:H23','system-statistics'],['WorkFlow1','A1:F13','system-case']]],
+ ['Report5_5_Acceptance_Test.xlsx',[['Cover','A1:F16','uat-cover'],['Statistics','A1:E22','uat-statistics'],['Customers Feedbacks','A1:F4','uat-feedback']]],
 ];
 if(jobIndex===undefined){
  for(let i=0;i<jobs.length;i++){
@@ -34,7 +34,7 @@ for(const [file,areas] of [jobs[Number(jobIndex)]]){
    const img=await wb.render({sheetName:s.name,range:'A1:T23',scale:1,format:'png'});
    await fs.writeFile(path.join(preview,'unit-case.png'),new Uint8Array(await img.arrayBuffer()));
  }
- if(file==='Report5.2_Integration_Test.xlsx'){
+ if(file==='Report5_2_Integration_Test.xlsx'){
    const specs=JSON.parse(await fs.readFile(path.join(path.dirname(preview),'authoring.json'),'utf8'));
    const s=specs[1].sheets[3];
    const img=await wb.render({sheetName:s.name,range:'A1:F14',scale:1,format:'png'});

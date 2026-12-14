@@ -52,7 +52,6 @@ Table of Contents
 | SDS | Software Design Specification |
 | SFU | Selective Forwarding Unit (media server) |
 | SRS | Software Requirement Specification |
-| TBD | To Be Determined |
 | UC | Use Case |
 | UI | User Interface |
 | UML | Unified Modeling Language |
@@ -72,7 +71,7 @@ The product scope comprises fifteen active core features grouped into five funct
 
 - Meeting intelligence - FE-09 Meeting Recording, FE-10 Transcription, Speaker Identification & Meeting Summary.
 
-- Meeting governance - FE-11 Voting Management and FE-12 Meeting Minutes & Approval
+- Meeting governance - FE-11 Voting Management, FE-12 Meeting Minutes & Approval.
 
 - Communication and visibility - FE-13 Email & In-App Notification, FE-14 Reporting & Statistics, FE-15 Working Calendar & Meeting Time Search.
 
@@ -106,7 +105,7 @@ TrustCabinet is a standalone capstone project with no delivery dependency on any
 
 ### 3. Cost & Time Estimations
 
-Effort is expressed in eight-hour person-days (pds). The 300 pds committed below are the effective working capacity; the 75 pds buffer remains unallocated. The total allocates 20 pds for initial planning and 40 pds for each of six iterations and the deployment phase. The fifteen active features are FE-01 to FE-14. Consolidating the Meeting lifecycle and narrowing voting changes work-package content; the iteration dates and closing milestone remain unchanged.
+Effort is expressed in eight-hour person-days (pds). The 300 pds committed below are the effective working capacity; the 75 pds buffer remains unallocated. The total allocates 20 pds for initial planning and 40 pds for each of six iterations and the deployment phase. The fifteen active features are FE-01 to FE-15. Consolidating the Meeting lifecycle and narrowing voting changes work-package content; the iteration dates and closing milestone remain unchanged.
 
 | # | Work Package | Effort<br>(pds) | Due Date |
 | --- | --- | --- | --- |

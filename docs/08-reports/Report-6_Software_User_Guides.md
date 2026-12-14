@@ -1,6 +1,6 @@
 # Report 6 – Software User Guides
 
-> **GENERATED — DO NOT EDIT.** Snapshot từ DOCX local. Sửa [`source/Report-6_Software%20User%20Guides.docx`](source/Report-6_Software%20User%20Guides.docx) rồi chạy `python scripts/sync_reports.py --source docs/08-reports/source/<tên>.docx --report 6`. Sửa tay file này sẽ mất ở lần sync sau. Chi tiết: [08-reports/README.md](README.md).
+> **GENERATED — DO NOT EDIT.** Snapshot từ DOCX local. Sửa [`source/Report_6_Software_User_Guides.docx`](source/Report_6_Software_User_Guides.docx) rồi chạy `python scripts/sync_reports.py --source docs/08-reports/source/<tên>.docx --report 6`. Sửa tay file này sẽ mất ở lần sync sau. Chi tiết: [08-reports/README.md](README.md).
 
 Capstone Project Report
 
@@ -43,14 +43,14 @@ This part lists what is handed over with TrustCabinet and how to install it, fir
 | 6 | Project Introduction | Report_1_Project_Introduction.docx | docx | 1.0 |
 | 7 | Project Management Plan | Report_2_Project_Management_Plan.docx | docx | 1.0 |
 | 8 | Software Requirement Specification | Report_3_Software_Requirement_Specification.docx | docx | 1.0 |
-| 9 | Software Design Specification | Report-4_Software Design Specification.docx | docx | 1.0 |
-| 10 | Test Documentation | Report-5.0_Test Documentation.docx | docx | 1.0 |
-| 11 | Unit Test | Report-5.1_Unit Test.xlsx | xlsx | 1.0 |
-| 12 | Integration Test | Report-5.2_Integration Test.xlsx, Report-5.2.2_Integration Test_API Test.xlsx | xlsx | 1.0 |
-| 13 | System Test | Report-5.3_System Test_FRs.xlsx, Report-5.4_System Test_NFRs.xlsx | xlsx | 1.0 |
-| 14 | Acceptance Test | Report-5.5_Acceptance Test Scripts.xlsx | xlsx | 1.0 |
-| 15 | Software User Guides | Report-6_Software User Guides.docx (this document) | docx | 1.0 |
-| 16 | Final Project Document | Report-7_Final Project Document.docx | docx | 1.0 |
+| 9 | Software Design Specification | Report_4_Software_Design_Specification.docx | docx | 1.0 |
+| 10 | Test Documentation | Report5_0_Test_Documentation.docx | docx | 1.0 |
+| 11 | Unit Test | Report5_1_Unit_Test.xlsx | xlsx | 1.0 |
+| 12 | Integration Test | Report5_2_Integration_Test.xlsx, Report5_2_2_Integration_Test_API_Test.xlsx | xlsx | 1.0 |
+| 13 | System Test | Report5_3_System_Test_FRs.xlsx, Report5_4_System_Test_NFRs.xlsx | xlsx | 1.0 |
+| 14 | Acceptance Test | Report5_5_Acceptance_Test.xlsx | xlsx | 1.0 |
+| 15 | Software User Guides | Report_6_Software_User_Guides.docx (this document) | docx | 1.0 |
+| 16 | Final Project Document | Report_7_Final_Project_Document.docx | docx | 1.0 |
 | 17 | Presentation slides | TrustCabinet_Report.pptx | pptx | 1.0 |
 
 ### 2. System Requirements

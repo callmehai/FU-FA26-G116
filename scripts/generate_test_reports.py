@@ -23,7 +23,7 @@ from excel_recalc import recalc
 # Report 5.3 (System) is no longer generated here: it is built from
 # docs/08-reports/test-reports/cases/system/*.json by scripts/test_reports/system_cases.py build.
 # This script leaves the workbook untouched; Report 5.0 reads its case counts from that folder.
-FILES={'UAT':'Report5.5_Acceptance_Test.xlsx'}
+FILES={'UAT':'Report5_5_Acceptance_Test.xlsx'}
 # The course template keeps its own name (5.4); the generated file is Report 5.5, as on Drive.
 TEMPLATES={'UAT':'Report5.4_Acceptance_Test.xlsx','DOCX':'FA25_SEP490-G158_Report5.0_Test Documentation.docx'}
 
@@ -96,7 +96,7 @@ def main():
     p.add_argument('--run-tests',action='store_true');p.add_argument('--node',default=shutil.which('node'));p.add_argument('--artifact-module',type=Path,default=Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/@oai/artifact-tool/dist/artifact_tool.mjs')
     p.add_argument('--preview',action='store_true',help='Render selected workbook areas for layout review')
     a=p.parse_args();out=a.output_dir.resolve();build=ROOT/'artifacts/test-report-build/template-edition';build.mkdir(parents=True,exist_ok=True)
-    if any((out/f).exists() for f in [*FILES.values(),'Report5.0_Test_Documentation.docx']) and not a.overwrite:p.error('Reports exist; use --overwrite or another --output-dir.')
+    if any((out/f).exists() for f in [*FILES.values(),'Report5_0_Test_Documentation.docx']) and not a.overwrite:p.error('Reports exist; use --overwrite or another --output-dir.')
     if a.trx and a.run_tests:p.error('Choose --trx or --run-tests.')
     for name in TEMPLATES.values():
         if not (a.template_dir/name).is_file():p.error('Missing original template: '+str(a.template_dir/name))
@@ -134,12 +134,12 @@ def main():
     for k,book in books.items():book.save(out/FILES[k],authored/FILES[k])
     recalc(*(out/FILES[k] for k in books))
     subprocess.run([a.node,str(ROOT/'scripts/test_reports/render_workbooks.mjs'),str(out),str(build/'previews'),str(a.artifact_module)],cwd=ROOT,check=True)
-    make_document(a.template_dir/TEMPLATES['DOCX'],out/'Report5.0_Test_Documentation.docx',tests,manual,meta,build)
+    make_document(a.template_dir/TEMPLATES['DOCX'],out/'Report5_0_Test_Documentation.docx',tests,manual,meta,build)
     pdf=build/'final-word.pdf'
-    subprocess.run(['C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'scripts/test_reports/render_word.ps1'),'-InputPath',str(out/'Report5.0_Test_Documentation.docx'),'-PdfPath',str(pdf)],cwd=ROOT,check=True)
-    meta['tocEntriesRefreshed']=refresh_cached_toc(out/'Report5.0_Test_Documentation.docx',str(pdf)+'.toc.json')
+    subprocess.run(['C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(ROOT/'scripts/test_reports/render_word.ps1'),'-InputPath',str(out/'Report5_0_Test_Documentation.docx'),'-PdfPath',str(pdf)],cwd=ROOT,check=True)
+    meta['tocEntriesRefreshed']=refresh_cached_toc(out/'Report5_0_Test_Documentation.docx',str(pdf)+'.toc.json')
     write_json(out/'inventory.json',tests+manual);write_json(out/'execution-evidence.json',dict(verified=verified,results=results))
-    meta['files']={f.name:digest(f) for f in out.iterdir() if f.name in {*FILES.values(),'Report5.0_Test_Documentation.docx'}};write_json(out/'manifest.json',meta)
+    meta['files']={f.name:digest(f) for f in out.iterdir() if f.name in {*FILES.values(),'Report5_0_Test_Documentation.docx'}};write_json(out/'manifest.json',meta)
     print(json.dumps(meta,ensure_ascii=False,indent=2));return exitcode
 
 if __name__=='__main__':raise SystemExit(main())

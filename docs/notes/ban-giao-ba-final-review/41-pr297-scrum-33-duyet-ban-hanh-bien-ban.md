@@ -194,13 +194,13 @@ python scripts/sync_sequence_drawio_png.py        # nếu cần xuất lại to�
 
 ### Pha 5 — Report 4: mục FE-12 (một buổi)
 
-DOCX: `docs/08-reports/source/Report-4_Software Design Specification.docx`. Report 4 chưa có script sync trong repo; đọc `docs/08-reports/README.md` để biết nó có sinh Markdown không trước khi sửa.
+DOCX: `docs/08-reports/source/Report_4_Software_Design_Specification.docx`. Report 4 chưa có script sync trong repo; đọc `docs/08-reports/README.md` để biết nó có sinh Markdown không trước khi sửa.
 
 1. Thêm mục II **FE-12 – Meeting Minutes** giữa FE-11 và FE-13, cùng khuôn với FE-11 (đọc FE-11 làm mẫu).
 2. Nhúng PNG sequence UC-58, 59, 60, 61, 64, 65, 83 từ Pha 4.
 3. Class diagram: **quyết định ở Câu hỏi §5.** Tạm thời ghi "Chưa có class diagram cho FE-12" đúng câu FE-11 đang dùng.
 4. Mục lục Report 4 cập nhật (Word: cập nhật field).
-5. `python scripts/check_docx.py "docs/08-reports/source/Report-4_Software Design Specification.docx"`.
+5. `python scripts/check_docx.py "docs/08-reports/source/Report_4_Software_Design_Specification.docx"`.
 
 **Cổng 5:** `check_docx.py` sạch cho Report 4; mục FE-12 có đủ 7 sequence.
 

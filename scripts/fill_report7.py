@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 
+from docx_pagination import tidy  # noqa: E402
 from report7_lib import SOURCE, Report, _text, unify_fonts  # noqa: E402
 
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}docPr"
@@ -176,6 +177,7 @@ def main():
     print(f"review comments kept: {len(comments)}")
     print(f"unused images dropped: {drop_unused_images(r)}")
     print(f"figures in document: {len(list(r.body.iter(qn('w:drawing'))))}")
+    tidy(r.body, r.doc.styles.element)
     target = args.source if args.write else args.output
     if target is None:
         print("dry run: nothing written (use --output or --write)")

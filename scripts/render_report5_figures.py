@@ -26,12 +26,12 @@ OUT = ROOT / "docs" / "08-reports" / "source" / "figures" / "report5"
 # workbook, the Report 7 caption names the figure. "functions" hides the per-function rows of 5.1; "D" hides the
 # Response column of 5.5, which narrates each run, so the figure shows the result only.
 JOBS = [
-    ("Report5.1_Unit_Test.xlsx", "Statistics", "A11:L196", "functions", "fig5_1"),
-    ("Report5.2_Integration_Test.xlsx", "Test Statistics", "B10:H29", "", "fig5_2"),
-    ("Report5.2.2_Integration_Test_API_Test.xlsx", "Test Statistics", "B10:H29", "", "fig5_2_2"),
-    ("Report5.3_System_Test_FRs.xlsx", "Test Statistics", "B10:H24", "", "fig5_3"),
-    ("Report5.4_System_Test_NFRs.xlsx", "Test Statistics", "B10:I19", "", "fig5_3_2"),
-    ("Report5.5_Acceptance_Test.xlsx", "Statistics", "A8:E24", "D", "fig5_4"),
+    ("Report5_1_Unit_Test.xlsx", "Statistics", "A11:L196", "functions", "fig5_1"),
+    ("Report5_2_Integration_Test.xlsx", "Test Statistics", "B10:H29", "", "fig5_2"),
+    ("Report5_2_2_Integration_Test_API_Test.xlsx", "Test Statistics", "B10:H29", "", "fig5_2_2"),
+    ("Report5_3_System_Test_FRs.xlsx", "Test Statistics", "B10:H24", "", "fig5_3"),
+    ("Report5_4_System_Test_NFRs.xlsx", "Test Statistics", "B10:I19", "", "fig5_3_2"),
+    ("Report5_5_Acceptance_Test.xlsx", "Statistics", "A8:E24", "D", "fig5_4"),
 ]
 
 PS = r"""

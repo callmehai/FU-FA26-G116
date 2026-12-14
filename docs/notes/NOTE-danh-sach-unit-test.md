@@ -2,7 +2,7 @@
 
 Ngày: 03/11/2026. Phạm vi: toàn bộ module backend đang chạy thật của TrustCabinet.
 Mục đích: bảng thiết kế test case để điền sheet **MethodList** của
-[Report5.1_Unit_Test.xlsx](../08-reports/test-reports/Report5.1_Unit_Test.xlsx), theo đúng sáu cột
+[Report5_1_Unit_Test.xlsx](../08-reports/test-reports/Report5_1_Unit_Test.xlsx), theo đúng sáu cột
 mẫu `No | Module Name | Method Name | Sheet Name | Description | Pre-Condition`.
 
 Đây là note làm việc, không thay thế Report 5.1 và không phải nguồn sinh workbook: workbook vẫn

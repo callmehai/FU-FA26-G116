@@ -3,7 +3,7 @@
   "projectCode": "SEP490-G116",
   "books": {
     "ui": {
-      "file": "Report5.2_Integration_Test.xlsx",
+      "file": "Report5_2_Integration_Test.xlsx",
       "version": "2.7",
       "issueDate": "2026-12-14",
       "title": "INTEGRATION TEST DOCUMENT",
@@ -12,7 +12,7 @@
       "creator": "Phạm Gia Khánh, Nguyễn Trường Huy"
     },
     "api": {
-      "file": "Report5.2.2_Integration_Test_API_Test.xlsx",
+      "file": "Report5_2_2_Integration_Test_API_Test.xlsx",
       "version": "2.9",
       "issueDate": "2026-12-14",
       "title": "API TEST",

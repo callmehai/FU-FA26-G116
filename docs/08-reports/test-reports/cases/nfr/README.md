@@ -1,6 +1,6 @@
 # Nguồn test case Report 5.4 System Test (NFRs)
 
-Nội dung của [Report5.4_System_Test_NFRs.xlsx](../../Report5.4_System_Test_NFRs.xlsx): kiểm thử **yêu cầu phi chức năng**
+Nội dung của [Report5_4_System_Test_NFRs.xlsx](../../Report5_4_System_Test_NFRs.xlsx): kiểm thử **yêu cầu phi chức năng**
 của [Report 3 §IV.2 Quality Attributes](../../../Report-3_Software_Requirement_Specification.md#iv-non-functional-requirements).
 5.3 ([../system/](../system/README.md)) kiểm yêu cầu chức năng (FRs) theo luồng nghiệp vụ; 5.4 kiểm hệ thống *tốt đến mức
 nào*: bảo mật, tốc độ, dễ dùng, độ tin cậy, sẵn sàng. Workbook sinh từ thư mục này: không sửa tay file Excel, kể cả để ghi kết quả.

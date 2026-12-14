@@ -7,15 +7,15 @@ Nội dung của dự án mẫu, người kiểm thử và kết quả mẫu đ�
 
 | File | Nội dung |
 |---|---|
-| `Report5.0_Test_Documentation.docx` | Phạm vi, chiến lược, kế hoạch, testcase và báo cáo, theo thứ tự mục của Word mẫu |
-| `Report5.1_Unit_Test.xlsx` | Test unit theo hàng: mỗi production function một sheet, mỗi sheet các nhóm `Class.Method` và các dòng `UTCnnn`; sinh từ `cases/FE-xx/unit/` |
-| `Report5.2_Integration_Test.xlsx` | Test tích hợp qua giao diện, mỗi Feature một sheet; sinh từ `cases/FE-xx/ui.json` |
-| `Report5.2.2_Integration_Test_API_Test.xlsx` | Test API, mỗi Feature một sheet, mỗi *endpoint* một nhóm; sinh từ `cases/FE-xx/api.json` |
+| `Report5_0_Test_Documentation.docx` | Phạm vi, chiến lược, kế hoạch, testcase và báo cáo, theo thứ tự mục của Word mẫu |
+| `Report5_1_Unit_Test.xlsx` | Test unit theo hàng: mỗi production function một sheet, mỗi sheet các nhóm `Class.Method` và các dòng `UTCnnn`; sinh từ `cases/FE-xx/unit/` |
+| `Report5_2_Integration_Test.xlsx` | Test tích hợp qua giao diện, mỗi Feature một sheet; sinh từ `cases/FE-xx/ui.json` |
+| `Report5_2_2_Integration_Test_API_Test.xlsx` | Test API, mỗi Feature một sheet, mỗi *endpoint* một nhóm; sinh từ `cases/FE-xx/api.json` |
 | `round1/` | Tài liệu làm việc Round 1 (checklist, bug, kế hoạch, prompt, ánh xạ AC, báo cáo agent); mục lục ở [round1/README.md](round1/README.md). Không phải nguồn của workbook |
 | `../../../scripts/test_reports/apply_trx.py` | Đọc file `.trx` của `dotnet test` và ghi `round1`/`date1`/`tester1` vào `cases/FE-xx/api.json` cho case có `Automated:`
-| `Report5.3_System_Test_FRs.xlsx` | Mười workflow end-to-end (WorkFlow1 → WorkFlow10) theo BF-01 → BF-05; sinh từ `cases/system/` bằng `scripts/test_reports/system_cases.py` — xem [cases/system/README.md](cases/system/README.md) |
-| `Report5.4_System_Test_NFRs.xlsx` | Yêu cầu phi chức năng (Report 3 §IV.2): năm sheet Security, Performance, Usability, Reliability, Availability; sinh từ `cases/nfr/` bằng `scripts/test_reports/nfr_cases.py` — xem [cases/nfr/README.md](cases/nfr/README.md) |
-| `Report5.5_Acceptance_Test.xlsx` | Bốn sheet gốc: Cover, Statistics, Customer Feedback Statistics, Customers Feedbacks |
+| `Report5_3_System_Test_FRs.xlsx` | Mười workflow end-to-end (WorkFlow1 → WorkFlow10) theo BF-01 → BF-05; sinh từ `cases/system/` bằng `scripts/test_reports/system_cases.py` — xem [cases/system/README.md](cases/system/README.md) |
+| `Report5_4_System_Test_NFRs.xlsx` | Yêu cầu phi chức năng (Report 3 §IV.2): năm sheet Security, Performance, Usability, Reliability, Availability; sinh từ `cases/nfr/` bằng `scripts/test_reports/nfr_cases.py` — xem [cases/nfr/README.md](cases/nfr/README.md) |
+| `Report5_5_Acceptance_Test.xlsx` | Bốn sheet gốc: Cover, Statistics, Customer Feedback Statistics, Customers Feedbacks |
 
 **5.2 / 5.2.2 viết lại theo Feature (FE-01 → FE-15), test case nghiệp vụ.** Nguồn là JSON trong
 [cases/](cases/README.md), không phải file Excel: sửa JSON rồi chạy
@@ -58,7 +58,7 @@ Ngày 12/12/2026 (SCRUM-204) viết case cho code `app` `26280b6a`, chưa chạy
 
 Ngày 13/12/2026 (SCRUM-204) viết case cho code `app` `de906329` — Quản trị xem hồ sơ đầu vào AI trong nhật ký ([ADR-0109](../../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)), người được thu hộ xác nhận hoặc từ chối, đồng ý thu hộ hết hiệu lực sau 30 ngày và giọng mẫu hết hạn sau 6 tháng (ADR-0107, ADR-0110) — và sửa các case ADR-0104 theo màn hình hiện tại: thêm `10` case UI (`588`), `17` case API (`874`), `37` UTC trong 9 sheet mới (`686`), `3` case System (`69`) và `2` case NFR Security (`48`). Cùng ngày chạy Round 1 cho mọi case viết cho `26280b6a` và `de906329` trên bản build cục bộ `027a0db2`: 27 UI, 43 API, 60 UTC, 12 System đều `Passed`, Round 2 và Round 3 của các case này cũng ghi `Passed`; TC-SEC-014 đến TC-SEC-020 `Pass` (TC-SEC-016 chạy trên bản sao DB). TC-SEC-009 giữ `Fail` và các lượt `Failed` cũ giữ nguyên. Sau khi merge `app` `90388656` (PR #650, [ADR-0111](../../05-decisions/0111-xem-tai-lieu-mat-chi-phu-watermark-tren-trinh-xem.md): xem tài liệu Mật trả tệp gốc, MSG488 ngừng dùng), 8 case nói ngược hành vi mới được viết lại và trở về `Pending` (5.4: `Not Run`), chưa chạy lại: `DOC_FT52`, `DOC_FT55`, `DOC_API_IT66`, `DOC_API_IT83`, `MeetingDocument.OpenContent` UTC010 và UTC012, `SYS_WF08_TC08` (nhóm đổi tên "Secret Meeting View Watermark") và `TC-SEC-017`. Ngày 14/12/2026 chạy lại 8 case này một lượt trên bản build cục bộ của PR #655 (`00e477a1`), tester Nguyễn Trường Huy: UTC010, UTC012 theo `MeetingDocumentServiceTests` (Application.Tests 1105/1105), `DOC_API_IT66`, `IT83` theo `MeetingDocumentReadEndpointsTests` (17/17), `DOC_FT52`, `DOC_FT55`, `SYS_WF08_TC08` bằng QA runner; cả 8 `Passed` (5.4: `Pass`), ghi cho Round 1, 2 và 3. Kịch bản chạy ở `tests/qa/plans/round-de906329.mjs`, `system-de906329.mjs`, `nfr-de906329.mjs`. Cùng ngày nhóm bỏ 8 case NFR `Blocked`/`Skip` chưa có số đo và TC-SEC-009 (`Fail`, lỗi SCRUM-215 đóng ngày 14/12/2026), 5.4 còn `39` case, đều `Pass`; danh sách ở [cases/nfr/README.md](cases/nfr/README.md).
 
-`generate-test-reports.cmd` bên dưới không còn đụng tới 5.1 / 5.2 / 5.2.2 / 5.3 / 5.4 NFRs; nó chỉ sinh 5.0 và `Report5.5_Acceptance_Test.xlsx`. Report 5.0 lấy số case 5.3 từ `cases/system/` và ảnh minh hoạ 5.3 từ workbook đã build, nên chạy `system_cases.py build --overwrite` trước khi sinh 5.0.
+`generate-test-reports.cmd` bên dưới không còn đụng tới 5.1 / 5.2 / 5.2.2 / 5.3 / 5.4 NFRs; nó chỉ sinh 5.0 và `Report5_5_Acceptance_Test.xlsx`. Report 5.0 lấy số case 5.3 từ `cases/system/` và ảnh minh hoạ 5.3 từ workbook đã build, nên chạy `system_cases.py build --overwrite` trước khi sinh 5.0.
 
 **5.1 viết lại theo production function (mỗi function một sheet), test case nghiệp vụ.**
 Nguồn là JSON trong [cases/](cases/README.md), không phải file Excel: sửa JSON rồi chạy
@@ -88,7 +88,7 @@ tuyệt đối không ghi `Automated:`, đường dẫn file test hay tên test 
 Trong Acceptance Test, giữ nguyên bảng tiêu chí/phản hồi ngắn của mẫu. Workbook không có Notes (ghi chú ô) và ô
 Notes để trống; precondition, procedure, expected result và source của từng kịch bản nằm trong `scripts/test_reports/manual_cases.py`.
 
-Phản hồi UAT ngày 27/11/2026 (2 người, form "Phiếu đánh giá UAT") được điền thẳng vào `Report5.5_Acceptance_Test.xlsx`
+Phản hồi UAT ngày 27/11/2026 (2 người, form "Phiếu đánh giá UAT") được điền thẳng vào `Report5_5_Acceptance_Test.xlsx`
 ngày 28/11/2026: Statistics mục 9–15, ba ảnh tóm tắt ở Customer Feedback Statistics và bảng Customers Feedbacks (email
 che bớt vì repo công khai). UAT-01 → UAT-08 vẫn `NotRun` vì form không chấm từng kịch bản. Chạy lại
 `generate-test-reports.cmd --overwrite` sẽ sinh 5.5 lại từ mẫu và mất phần này.

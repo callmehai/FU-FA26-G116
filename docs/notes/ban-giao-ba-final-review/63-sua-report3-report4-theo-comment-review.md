@@ -1,7 +1,7 @@
 # Sửa Report 3 và Report 4 theo comment review (27/11/2026)
 
 **Nhánh:** `docs/fix-report3-4-comments` (base `app`). **Phạm vi:** 26 comment trong hai DOCX
-(`docs/08-reports/source/Report_3_Software_Requirement_Specification.docx`: 11, `Report-4_Software Design Specification.docx`: 15).
+(`docs/08-reports/source/Report_3_Software_Requirement_Specification.docx`: 11, `Report_4_Software_Design_Specification.docx`: 15).
 Mọi comment đã được xử lý rồi xóa khỏi DOCX, nên file này là chỗ duy nhất ghi lại **comment nào, ở đâu, sửa thế nào**.
 Người review: đọc từng dòng, mở đúng vị trí trong DOCX, báo lại chỗ nào chưa ổn.
 

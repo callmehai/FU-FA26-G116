@@ -4,8 +4,8 @@ The content lives in docs/08-reports/test-reports/cases/:
   sheets.json          which sheets exist, in which order, and which groups each one must cover
                        (UI: one group per function; API: one group per endpoint)
   routes.json          every /api route the backend maps, dumped from the running route table
-  FE-xx/ui.json        UI cases of one feature   -> Report5.2_Integration_Test.xlsx
-  FE-xx/api.json       API cases of one feature  -> Report5.2.2_Integration_Test_API_Test.xlsx
+  FE-xx/ui.json        UI cases of one feature   -> Report5_2_Integration_Test.xlsx
+  FE-xx/api.json       API cases of one feature  -> Report5_2_2_Integration_Test_API_Test.xlsx
   (FE-xx/unit/ and functions.json belong to Report 5.1: scripts/test_reports/unit_cases.py)
 
 Usage (from the repository root):

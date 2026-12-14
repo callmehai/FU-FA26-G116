@@ -1,8 +1,8 @@
 # AGENTS.md — Report 5.1 Unit Test, Report 5.2 / 5.2.2 Integration Test
 
-Instructions for any agent that rewrites `Report5.1_Unit_Test.xlsx` (unit, row layout),
-`Report5.2_Integration_Test.xlsx` (UI integration) or
-`Report5.2.2_Integration_Test_API_Test.xlsx` (API integration). English, like the other agent
+Instructions for any agent that rewrites `Report5_1_Unit_Test.xlsx` (unit, row layout),
+`Report5_2_Integration_Test.xlsx` (UI integration) or
+`Report5_2_2_Integration_Test_API_Test.xlsx` (API integration). English, like the other agent
 instructions in this repo. Read [README.md](README.md) and the root [AGENTS.md](../../../AGENTS.md) first.
 
 ## 1. What is wrong today
@@ -134,8 +134,8 @@ The `.xlsx` files are regenerated; edits made in Excel are lost. Case content li
 ```
 cases/sheets.json        which sheets, in which order, and the groups each one must have (the plan)
 cases/routes.json        every /api route the backend maps, dumped from the running route table
-cases/FE-04/ui.json      -> Report5.2_Integration_Test.xlsx, sheet "Meeting Management"
-cases/FE-04/api.json     -> Report5.2.2_Integration_Test_API_Test.xlsx, same sheet name
+cases/FE-04/ui.json      -> Report5_2_Integration_Test.xlsx, sheet "Meeting Management"
+cases/FE-04/api.json     -> Report5_2_2_Integration_Test_API_Test.xlsx, same sheet name
 cases/preview/**.md      generated Markdown preview of each JSON, for reviewing in a PR
 ```
 
@@ -253,7 +253,7 @@ Source of truth — do not hand-edit the workbook:
 
 ```
 cases/functions.json             which sheets exist, in which order, and which methods each one covers (the plan)
-cases/FE-04/unit/<sheet>.json    UTC rows of one sheet -> Report5.1_Unit_Test.xlsx
+cases/FE-04/unit/<sheet>.json    UTC rows of one sheet -> Report5_1_Unit_Test.xlsx
 cases/preview/FE-04/unit-*.md    generated Markdown preview of each sheet, for reviewing in a PR
 ```
 
@@ -286,7 +286,7 @@ does everything mechanical; nobody opens the workbook to edit it:
 | `md` | writes `cases/preview/FE-xx/unit-<sheet>.md` |
 | `sync-back` | reads the old workbook in the repo (if present) and merges executed Round 1/2/3, Test date and Tester cells back into the JSON, matched by case id (`UTCnnn`). Only non-empty, non-Pending cells are merged; description/procedure/inputs/expected and every other standard field are never overwritten from Excel. Prints per-sheet merged counts; exits 0 when the old workbook is missing |
 | `build` | dry-run: runs `check` first (an error stops everything), then prints the diff between the old workbook and the JSON — cover version old→new, added/removed sheets, per-sheet UTC counts old→new (by case id), totals. Writes nothing |
-| `build --overwrite` | backs the old workbook up to `<name>.bak-<YYYYMMDD-HHMMSS>.xlsx` in the same directory, then `check` + `md` + `Report5.1_Unit_Test.xlsx` as before. Close the workbook in Excel first |
+| `build --overwrite` | backs the old workbook up to `<name>.bak-<YYYYMMDD-HHMMSS>.xlsx` in the same directory, then `check` + `md` + `Report5_1_Unit_Test.xlsx` as before. Close the workbook in Excel first |
 
 Template formula fixes (kept in both the template and the generated sheets): Test Cases D3/D4
 `#REF!` now point at `Cover!B4`/`Cover!B5`; the Type counts use `$E12` consistently (the

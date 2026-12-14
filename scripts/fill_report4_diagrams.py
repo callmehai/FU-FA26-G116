@@ -40,7 +40,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCX = ROOT / "docs/08-reports/source/Report-4_Software Design Specification.docx"
+DOCX = ROOT / "docs/08-reports/source/Report_4_Software_Design_Specification.docx"
 SEQ = ROOT / "docs/06-sequencediagram"
 CLS = ROOT / "docs/07-classdiagram"
 P_RE = re.compile(r"<w:p[ >].*?</w:p>", re.S)

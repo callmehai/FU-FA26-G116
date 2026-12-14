@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT
 SEQ_DIR = REPO / "docs" / "06-sequencediagram"
 CLS_DIR = REPO / "docs" / "07-classdiagram"
-DEFAULT_SOURCE = REPO / "docs" / "08-reports" / "source" / "Report-4_Software Design Specification.docx"
+DEFAULT_SOURCE = REPO / "docs" / "08-reports" / "source" / "Report_4_Software_Design_Specification.docx"
 
 def _load_check_docx():
     """Load the house validator without touching sys.path (keeps editors clean)."""

@@ -33,7 +33,7 @@ SEQ_UC58 = DOCS / "06-sequencediagram" / "transcription-voice-id" / "UC58_Genera
 SEQ_UC65 = DOCS / "06-sequencediagram" / "voting-management" / "UC65_CastVote.png"
 SEQ_UC72 = DOCS / "06-sequencediagram" / "minutes-management" / "UC72_SubmitMeetingMinutesForApproval.png"
 SEQ_UC73 = DOCS / "06-sequencediagram" / "minutes-management" / "UC73_ApproveAndIssueMeetingMinutes.png"
-R4 = DOCS / "08-reports" / "source" / "Report-4_Software Design Specification.docx"
+R4 = DOCS / "08-reports" / "source" / "Report_4_Software_Design_Specification.docx"
 
 
 def _keep_figures(r: Report, h):

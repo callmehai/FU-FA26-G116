@@ -10,11 +10,11 @@ cách chia việc: [AGENTS.md](../AGENTS.md).
 | `sheets.json` | Kế hoạch 5.2 / 5.2.2: danh sách sheet theo Feature, thứ tự, và các nhóm (*group*) mỗi sheet phải có — UI theo chức năng, API theo *endpoint* |
 | `functions.json` | Kế hoạch 5.1: mỗi production function một sheet, các method (nhóm) của nó |
 | `routes.json` | Mọi route `/api` backend đang map, lấy từ bảng route khi app chạy (`integration_cases.py routes`) |
-| `FE-xx/ui.json` | Case UI của Feature → `Report5.2_Integration_Test.xlsx` |
-| `FE-xx/api.json` | Case API của Feature → `Report5.2.2_Integration_Test_API_Test.xlsx` |
-| `FE-xx/unit/<sheet>.json` | Các dòng UTC của một sheet unit → `Report5.1_Unit_Test.xlsx` |
-| `system/` | Nguồn của `Report5.3_System_Test_FRs.xlsx` (workflow end-to-end) — có README riêng: [system/README.md](system/README.md) |
-| `nfr/` | Nguồn của `Report5.4_System_Test_NFRs.xlsx` (yêu cầu phi chức năng) — có README riêng: [nfr/README.md](nfr/README.md) |
+| `FE-xx/ui.json` | Case UI của Feature → `Report5_2_Integration_Test.xlsx` |
+| `FE-xx/api.json` | Case API của Feature → `Report5_2_2_Integration_Test_API_Test.xlsx` |
+| `FE-xx/unit/<sheet>.json` | Các dòng UTC của một sheet unit → `Report5_1_Unit_Test.xlsx` |
+| `system/` | Nguồn của `Report5_3_System_Test_FRs.xlsx` (workflow end-to-end) — có README riêng: [system/README.md](system/README.md) |
+| `nfr/` | Nguồn của `Report5_4_System_Test_NFRs.xlsx` (yêu cầu phi chức năng) — có README riêng: [nfr/README.md](nfr/README.md) |
 | `preview/FE-xx/` | Bản Markdown sinh ra để đọc trong PR — không sửa tay |
 
 Sinh lại, tại thư mục gốc repository (đóng Excel trước):

@@ -92,49 +92,49 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
     ),
     "4": (
         "1vPEW9IKH_5GZmkLOz9lkYRZdKHp-cKzd",
-        SOURCE_DIR / "Report-4_Software Design Specification.docx",
-        REPORTS_DIR / "Report-4_Software Design Specification.md",
+        SOURCE_DIR / "Report_4_Software_Design_Specification.docx",
+        REPORTS_DIR / "Report-4_Software_Design_Specification.md",
     ),
     "5.0": (
         "1hokAKFTmcJAmdnrJuKBfN4Z1zptNJSIy",
-        TEST_DIR / "Report5.0_Test_Documentation.docx",
+        TEST_DIR / "Report5_0_Test_Documentation.docx",
         None,
     ),
     "5.1": (
         "12TjU1izNI0KtQ9EfbgLCdYm-IrDnLP58",
-        TEST_DIR / "Report5.1_Unit_Test.xlsx",
+        TEST_DIR / "Report5_1_Unit_Test.xlsx",
         None,
     ),
     "5.2": (
         "1a9L8H_WE1PvDpXkqj8zpM9hv7plsShqV",
-        TEST_DIR / "Report5.2_Integration_Test.xlsx",
+        TEST_DIR / "Report5_2_Integration_Test.xlsx",
         None,
     ),
     # Local 5.3 System Test_FRs, 5.4 System Test_NFRs and 5.5 Acceptance Test keep the Drive numbers
     # (Drive 5.5 is named "Acceptance Test Scripts").
     "5.3": (
         "1a8pRvfEquTioVXf6XRXf0iiBukVWEXzQ",
-        TEST_DIR / "Report5.3_System_Test_FRs.xlsx",
+        TEST_DIR / "Report5_3_System_Test_FRs.xlsx",
         None,
     ),
     "5.4": (
         "1Y_i_wnKfyc1qUXSjnaJFwvavjtFvsOyj",
-        TEST_DIR / "Report5.4_System_Test_NFRs.xlsx",
+        TEST_DIR / "Report5_4_System_Test_NFRs.xlsx",
         None,
     ),
     "5.5": (
         "1cbHwanGSqSqumHlFE-UR_HLSWwSKf1cq",
-        TEST_DIR / "Report5.5_Acceptance_Test.xlsx",
+        TEST_DIR / "Report5_5_Acceptance_Test.xlsx",
         None,
     ),
     "6": (
         "1d_z9XEz_rOqqop6W0Et_Q0kywj492EHG",
-        SOURCE_DIR / "Report-6_Software User Guides.docx",
-        REPORTS_DIR / "Report-6_Software User Guides.md",
+        SOURCE_DIR / "Report_6_Software_User_Guides.docx",
+        REPORTS_DIR / "Report-6_Software_User_Guides.md",
     ),
     "7": (
         "1jXB0xKyxTkIQ7X_qodNX7H0MWYnGo8Fi",
-        SOURCE_DIR / "Report-7_Final Project Document.docx",
+        SOURCE_DIR / "Report_7_Final_Project_Document.docx",
         None,
     ),
     # Not a report: the AI-assisted development workflow written for the review council
@@ -152,7 +152,7 @@ DOCS_FOLDER = "19wdKDAYViFGn4nlrmCnyNJkDQ0IOw-Z7"
 NEW_FILES: dict[str, tuple[str, Path, str]] = {
     "5.2.2": (
         DOCS_FOLDER,
-        TEST_DIR / "Report5.2.2_Integration_Test_API_Test.xlsx",
+        TEST_DIR / "Report5_2_2_Integration_Test_API_Test.xlsx",
         "Report-5.2.2_Integration Test_API Test.xlsx",
     ),
 }

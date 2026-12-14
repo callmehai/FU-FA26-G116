@@ -21,7 +21,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-SOURCE = DOCS / "08-reports" / "source" / "Report-7_Final Project Document.docx"
+SOURCE = DOCS / "08-reports" / "source" / "Report_7_Final_Project_Document.docx"
 
 MAX_SIDE_PX = 3600  # Word shows "The picture can't be displayed" for very large bitmaps (10,000 px drawio exports)
 _IMG_CACHE = Path(tempfile.gettempdir()) / "report7-images"

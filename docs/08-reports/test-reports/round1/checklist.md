@@ -75,7 +75,7 @@ Xong khi: không còn case `Manual only` nào chưa có kết quả hoặc lý d
 ## Bước 4 — Build và chốt Report 5.2.2
 
 - [ ] `python scripts/test_reports/integration_cases.py build`.
-- [ ] Mở `Report5.2.2_Integration_Test_API_Test.xlsx`: kiểm đếm Passed / Failed / N/A / trống từng sheet.
+- [ ] Mở `Report5_2_2_Integration_Test_API_Test.xlsx`: kiểm đếm Passed / Failed / N/A / trống từng sheet.
 - [ ] Mỗi case `Failed` có ticket Jira trong `note`.
 
 Xong khi: 5.2.2 không còn case trống ngoài ý muốn.
@@ -108,7 +108,7 @@ Xong khi: 51 case H có kết quả.
 ## Bước 8 — Build và chốt Report 5.2
 
 - [ ] `python scripts/test_reports/integration_cases.py check`, rồi `build`.
-- [ ] Mở `Report5.2_Integration_Test.xlsx`: kiểm đếm từng sheet, logo và định dạng còn nguyên.
+- [ ] Mở `Report5_2_Integration_Test.xlsx`: kiểm đếm từng sheet, logo và định dạng còn nguyên.
 - [ ] Mỗi case `Failed` có ticket Jira trong `note`.
 
 Xong khi: 5.2 không còn case trống ngoài ý muốn.

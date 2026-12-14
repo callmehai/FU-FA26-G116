@@ -15,7 +15,7 @@ không commit, không động tới git).
 | 3b | Cùng biến môi trường, `dotnet test tests/TrustCabinet.Application.Tests --logger "trx;LogFileName=round1-app-full2.trx" …` | Application.Tests: **365/365/0**. File `TestResults/round1-app-full2.trx`. |
 | 4 | `python scripts/test_reports/apply_trx.py TestResults/round1-full2.trx --dry-run`, rồi chạy thật (không giới hạn `--features`) | Dry-run: Passed 1334, Failed 203, untouched 0. Chạy thật: 15/15 Feature đều được ghi, tổng **1334 Passed / 203 Failed / 0 untouched / 0 Pending**. |
 | 5 | `python scripts/test_reports/integration_cases.py check` | **0 error(s); 0 group(s) still without cases.** |
-| 6 | `python scripts/test_reports/integration_cases.py build` | Xong: `Report5.2_Integration_Test.xlsx` (15 sheets, 875 case), `Report5.2.2_Integration_Test_API_Test.xlsx` (15 sheets, 1537 case), kèm preview. |
+| 6 | `python scripts/test_reports/integration_cases.py build` | Xong: `Report5_2_Integration_Test.xlsx` (15 sheets, 875 case), `Report5_2_2_Integration_Test_API_Test.xlsx` (15 sheets, 1537 case), kèm preview. |
 
 Biến môi trường và cờ dòng lệnh ở bước 3 đều là cấu hình chạy (được phép theo nhiệm vụ):
 `Logging__EventLog__LogLevel__Default=None` tắt EventLog logger mà tiến trình Low-IL không ghi được;

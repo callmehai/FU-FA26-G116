@@ -18,8 +18,8 @@ Table of Contents
 | 05/10/2026 | A, M | KhanhPG | Added meeting, agenda, participant and notification use cases. |
 | 09/10/2026 | M, D | KhanhPG | Removed Meeting Session; agenda and votes belong to the meeting. |
 | 24/10/2026 | M | KhanhPG | Participants, documents and voting matched to the built system. |
-| 04/11/2026 | A, M | KhanhPG, | Added online room, recording, transcription, Voice ID and Guest access. |
-| 11/11/2026 | A, M | HuyNQ, | Added calendar, reports and audit log; three sensitivity levels. |
+| 04/11/2026 | A, M | KhanhPG | Added online room, recording, transcription, Voice ID and Guest access. |
+| 11/11/2026 | A, M | HuyNQ | Added calendar, reports and audit log; three sensitivity levels. |
 | 15/11/2026 | M, D | KhanhPG, HaiTV | The Chair approves and issues the minutes; no signing. |
 | 23/11/2026 | M | KhanhPG | Aligned with the app after the 21/11 trial. |
 | 26/11/2026 | M, D | HuyNQ | Renumbered BR and UC; screens matched to wireframe v16. |
@@ -35,7 +35,7 @@ Table of Contents
 | 14/12/2026 | A, M | LocHD | Background Job Inventory lists all 12 jobs; a document opened in the online room is shown over the room, not in a new tab. |
 | 14/12/2026 | M | LocHD | Performance: the AI summary target is 15 minutes after the request, instead of 5. |
 
-*A - Added M - Modified D – Deleted
+*A - Added M - Modified D - Deleted
 
 ## Definition and Acronyms
 
@@ -1263,7 +1263,7 @@ View the full-size image on Google Drive
 
 | Primary Actors | System Admin, Member, Approver, Chair, Secretary, Participant | Secondary Actors | None |
 | --- | --- | --- | --- |
-| Description | As an internal system user, I want to sign in using my email and password so that I can securely access the system through my internal account. |  |  |
+| Description | Allows an internal user to sign in with an email and password and securely access the system through their internal account. |  |  |
 | Preconditions | ● PRE-1: The user has an existing internal account; any role may sign in, including a role with no capabilities. (BR-002)<br>● PRE-2: The user's account is active.<br>● PRE-3: The user is currently on the system login page. |  |  |
 | Postconditions | ● POST-1: The user is authenticated.<br>● POST-2: The system identifies the corresponding internal user.<br>● POST-3: The user lands on the calendar, or on the page they opened from a link before signing in.<br>● POST-4: The sign-in, successful or failed for an existing account, is recorded in the audit log. (BR-009) |  |  |
 | Normal Flow | Sign in with Email and Password<br>1. The user enters their email and password on the login page. An empty email, a malformed email or an empty password is pointed out beside its field before the sign-in is sent.<br>2. The user clicks “Sign In”.<br>3. The system validates the provided credentials.<br>4. The system records the successful sign-in, and the method used, in the audit log. (BR-009)<br>5. The system signs the user in and opens the landing page, the calendar, unless the sign-in continued a page opened while signed out. |  |  |
@@ -1274,7 +1274,7 @@ View the full-size image on Google Drive
 
 | Primary Actors | System Admin, Member, Approver, Chair, Secretary, Participant | Secondary Actors | OAuth Provider |
 | --- | --- | --- | --- |
-| Description | As an internal system user, I want to sign in using my Google account so that I can securely and quickly access the system through my existing internal account. |  |  |
+| Description | Allows an internal user to sign in with a Google account and quickly and securely access the system through their existing internal account. |  |  |
 | Preconditions | ● PRE-1: The user has an existing internal account; any role may sign in, including a role with no capabilities. (BR-002)<br>● PRE-2: The user's account is active.<br>● PRE-3: The user is currently on the system login page. |  |  |
 | Postconditions | ● POST-1: User is authenticated.<br>● POST-2: System identifies the corresponding internal user.<br>● POST-3: The user lands on the calendar, on the same terms as UC-01 POST-3.<br>● POST-4: The sign-in with Google, successful or failed for an existing account, is recorded in the audit log. (BR-009) |  |  |
 | Normal Flow | Sign in with Google<br>1. User selects “Continue with Google” on the login page.<br>2. User signs in using their Google account.<br>3. System verifies that the Google account is associated with an authorized internal user.<br>4. The system records the successful sign-in with Google in the audit log. (BR-009)<br>5. System signs the user in, grants access according to the user's assigned role and opens the calendar, unless the sign-in continued a page opened while signed out. |  |  |
@@ -1285,7 +1285,7 @@ View the full-size image on Google Drive
 
 | Primary Actors | System Admin, Member, Approver, Chair, Secretary, Participant | Secondary Actors | None |
 | --- | --- | --- | --- |
-| Description | As an authenticated user, I want to sign out of the system so that I can securely end my current access to the system. |  |  |
+| Description | Allows an authenticated user to sign out and securely end their current access to the system. |  |  |
 | Preconditions | ● PRE-1: The user is currently signed in to the system.<br>● PRE-2: The user is currently accessing an authenticated area of the system. |  |  |
 | Postconditions | ● POST-1: User is signed out of the system.<br>● POST-2: The user's current authentication state is invalidated.<br>● POST-3: User is redirected to the login page.<br>● POST-4: Protected system functions are no longer accessible until the user signs in again. |  |  |
 | Normal Flow | Sign Out<br>1. User selects “Sign Out”.<br>2. System displays a confirmation message.<br>3. User confirms the sign-out action.<br>4. System signs the user out.<br>5. System redirects the user to the login page. |  |  |
@@ -4360,10 +4360,10 @@ Field Description
 | Consent card | Consent card shown before consent: the notice in the first person, an unticked checkbox and “Turn on Voice ID” enabled once ticked. |
 | Tabs | Tabs “Recorded by me” and “Recorded for me by others”, each with its count. |
 | Notice changed | Yellow banner shown when the notice version changed, asking to read and accept again. |
-| Voice samples | Voice sample cards with status chip, count, remaining-days chip (“Còn N ngày”, exact deletion date in tooltip; samples expire after 6 months) and Play/Delete buttons. |
+| Voice samples | Voice sample cards with status chip, count, remaining-days chip (“N days left”, exact deletion date in tooltip; samples expire after 6 months) and Play/Delete buttons. |
 | Record voice sample | Dialog with the reading passage; the button counts down until the minimum length, then offers Save sample or Record again. |
 | Turn off and delete samples | Red button “Turn off and delete samples” asking for confirmation and deleting all samples. |
-| On-behalf confirmation dialog | Dialog shown once after sign-in (and banner on this page if deferred with “Để sau”) showing who collected samples, sample count, 30-day deadline before automatic deletion and the current Voice ID notice, with Confirm and Refuse actions. |
+| On-behalf confirmation dialog | Dialog shown once after sign-in (and banner on this page if deferred with “Later”) showing who collected samples, sample count, 30-day deadline before automatic deletion and the current Voice ID notice, with Confirm and Refuse actions. |
 
 ### 10. FE-10 – Transcription, Speaker Identification & Meeting Summary
 
@@ -4471,7 +4471,7 @@ Field Description
 | Person | Row showing the person’s name, email and consent status (including “Awaiting confirmation” when consent was recorded on their behalf - samples are used straight away and deleted after 30 days if unconfirmed); recording is allowed with standing consent covering proxy collection or for a person who has never consented before. |
 | Agreement for this take | Required checkbox “Agreement for this take” ticked before each recording. |
 | Passage and recorder | Passage to read with “Start”/“Stop”, play back, “Save sample” or “Record again”; 6–60 seconds of clear speech, at most 5 collected samples per person, separate from the 5 self-recorded samples. |
-| Collected samples | List of collected samples with date, collector, remaining-days chip (“Còn N ngày”, exact deletion date in tooltip; samples expire after 6 months), Play and Delete on each. |
+| Collected samples | List of collected samples with date, collector, remaining-days chip (“N days left”, exact deletion date in tooltip; samples expire after 6 months), Play and Delete on each. |
 
 ### 11. FE-11 – Voting Management
 
@@ -5398,7 +5398,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 88 | MSG84 | Field error | UC-18 – Review Meeting Approval / Exception Flows | Rejection reason must not exceed 1000 characters. |
 | 89 | MSG95 | Page / Table message | UC-29 – View Meeting Participants / Exception Flows; UC-32 – View Participant Response Status / Exception Flows | Unable to load meeting participants. Please try again. |
 | 90 | MSG96 | Toast | UC-30a – Add Meeting Participant / Normal Flow | Meeting participant added successfully. |
-| 91 | MSG97 | Field error / Form error | UC-30a – Add Meeting Participant / Exception Flows | Invalid meeting participant information.Field messages:- The selected user is not available.- This user is already a meeting participant.- A valid meeting role is required.- The Member may only assign a missing Secretary during preparation.- Guest name and email are required.- Guest email is invalid.- This guest email is already invited to the meeting.- This email is already represented by an internal meeting participant. |
+| 91 | MSG97 | Field error / Form error | UC-30a – Add Meeting Participant / Exception Flows | Invalid meeting participant information.<br>Field messages:<br>- The selected user is not available.<br>- This user is already a meeting participant.<br>- A valid meeting role is required.<br>- The Member may only assign a missing Secretary during preparation.<br>- Guest name and email are required.<br>- Guest email is invalid.<br>- This guest email is already invited to the meeting.<br>- This email is already represented by an internal meeting participant. |
 | 92 | MSG98 | Dialog | UC-30a, UC-30b, UC-30c / Exception Flows | The meeting participant list cannot be modified in its current status. |
 | 93 | MSG99 | Toast | UC-30a – Add Meeting Participant / Exception Flows | Unable to add the meeting participant. Please try again. |
 | 94 | MSG100 | Toast | UC-30b – Manage Meeting Role / Normal Flow | Meeting role updated successfully. |

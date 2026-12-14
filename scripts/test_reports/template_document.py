@@ -69,7 +69,7 @@ def intro(tests):
 
 def nfr_summary():
     cases=nfr_cases();counts=Counter(c.get('status','Not Run') for c in cases)
-    return f' Non-functional requirements (Report 3 §IV.2): Report5.4_System_Test_NFRs.xlsx, {len(cases)} cases: '+', '.join(f'{k}={v}' for k,v in counts.items())+'.'
+    return f' Non-functional requirements (Report 3 §IV.2): Report5_4_System_Test_NFRs.xlsx, {len(cases)} cases: '+', '.join(f'{k}={v}' for k,v in counts.items())+'.'
 
 def serialize(root):return E.tostring(root,xml_declaration=True,encoding='UTF-8',standalone=True)
 def text_set(element,text):
@@ -155,11 +155,11 @@ def make_document(reference,destination,tests,manual,meta,build):
         138:'Measure standard API response time; the team must approve the target before a pass/fail decision',139:'AI timing and quality tests are deferred until an implemented AI integration is in scope',140:'Measure page-load time and record browser, network and build conditions',143:'Email-worker retry behavior and queue recovery under controlled SMTP failure',
         151:'File handling is deferred where the corresponding business endpoint is not implemented',
         170:'Input/Time: source-defined method and fixture; record actual duration from the test runner',175:'Token, password, validator and message-code behavior according to existing source tests',176:'No frontend component or hook test suite is inferred from backend xUnit tests',
-        179:'Code coverage: not measured; Round 1 results are recorded per unit test case in Report5.1_Unit_Test.xlsx',183:'Backend: Visual Studio Code (integrated terminal); Report5.1_Unit_Test.xlsx',
+        179:'Code coverage: not measured; Round 1 results are recorded per unit test case in Report5_1_Unit_Test.xlsx',183:'Backend: Visual Studio Code (integrated terminal); Report5_1_Unit_Test.xlsx',
         186:'Input/Time: API, repository, database, Redis and source-contract definitions; duration comes from actual execution',
         195:'API integration between frontend and backend, verified by the manual UI cases',
-        205:'Critical-path coverage: the business flows BF-01 to BF-05 are covered end to end by the system test workflows in Report5.3_System_Test_FRs.xlsx',
-        213:'Backend: Visual Studio Code (integrated terminal)',215:'API source cases are in Report5.2.2_Integration_Test_API_Test.xlsx; non-HTTP and UI cases are in Report5.2_Integration_Test.xlsx',
+        205:'Critical-path coverage: the business flows BF-01 to BF-05 are covered end to end by the system test workflows in Report5_3_System_Test_FRs.xlsx',
+        213:'Backend: Visual Studio Code (integrated terminal)',215:'API source cases are in Report5_2_2_Integration_Test_API_Test.xlsx; non-HTTP and UI cases are in Report5_2_Integration_Test.xlsx',
         218:'Input/Time: nine source-reviewed workflows; actual execution duration is recorded with evidence',
         228:'Approved performance targets are measured and met for the delivered scope',
         236:'Input/Time: eight proposed acceptance criteria and representative-user tasks; session timing is recorded when conducted',
@@ -171,30 +171,30 @@ def make_document(reference,destination,tests,manual,meta,build):
         284:'BA reconciles requirement documents during BA Final Review after frontend integration',
         285:'Jira SCRUM is the requirements source; testcase-to-UC mapping remains subject to BA review',
         288:'2.1.1 Component Test',289:'Table 2.1.1 Component Test',290:'2.1.2 API Test',291:'Table 2.1.2 API Test',292:'2.1.3 GUI Test',293:'Table 2.1.3 GUI Test',294:'2.1.4 Regression Test',295:'Table 2.1.4 Regression Test',
-        314:'View Unit Test Case at: Report5.1_Unit_Test.xlsx',317:'View Integration Test Case at: Report5.2_Integration_Test.xlsx',
-        318:'View API Test Case at: Report5.2.2_Integration_Test_API_Test.xlsx. Execution evidence: no verified TRX imported for this export.',
-        321:'View System Test Case at: Report5.3_System_Test_FRs.xlsx',322:'System test workflows follow the business flows BF-01 to BF-05; results are recorded per round in the workbook.',
-        325:'View Acceptance Test Case at: Report5.5_Acceptance_Test.xlsx',326:'Representative-user demo recording: not collected.',327:'Customer feedback: not collected. Record actual responses in Customers Feedbacks after a UAT session.',
-        331:'Refer: Report5.1_Unit_Test.xlsx. '+str(meta['classification'].get('UNIT',0))+' definitions; results are NotRun without verified evidence. Code coverage has not been measured.',
-        334:'Refer: Report5.2_Integration_Test.xlsx and Report5.2.2_Integration_Test_API_Test.xlsx. '+str(meta['classification'].get('INTEGRATION',0))+' non-HTTP definitions, '+str(meta['classification'].get('API',0))+' API definitions and 20 manual UI scenarios.',
-        337:'Refer: Report5.3_System_Test_FRs.xlsx.',
-        341:'Refer: Report5.5_Acceptance_Test.xlsx. Eight proposed acceptance criteria; zero customer responses; stakeholder sign-off is pending.',
+        314:'View Unit Test Case at: Report5_1_Unit_Test.xlsx',317:'View Integration Test Case at: Report5_2_Integration_Test.xlsx',
+        318:'View API Test Case at: Report5_2_2_Integration_Test_API_Test.xlsx. Execution evidence: no verified TRX imported for this export.',
+        321:'View System Test Case at: Report5_3_System_Test_FRs.xlsx',322:'System test workflows follow the business flows BF-01 to BF-05; results are recorded per round in the workbook.',
+        325:'View Acceptance Test Case at: Report5_5_Acceptance_Test.xlsx',326:'Representative-user demo recording: not collected.',327:'Customer feedback: not collected. Record actual responses in Customers Feedbacks after a UAT session.',
+        331:'Refer: Report5_1_Unit_Test.xlsx. '+str(meta['classification'].get('UNIT',0))+' definitions; results are NotRun without verified evidence. Code coverage has not been measured.',
+        334:'Refer: Report5_2_Integration_Test.xlsx and Report5_2_2_Integration_Test_API_Test.xlsx. '+str(meta['classification'].get('INTEGRATION',0))+' non-HTTP definitions, '+str(meta['classification'].get('API',0))+' API definitions and 20 manual UI scenarios.',
+        337:'Refer: Report5_3_System_Test_FRs.xlsx.',
+        341:'Refer: Report5_5_Acceptance_Test.xlsx. Eight proposed acceptance criteria; zero customer responses; stakeholder sign-off is pending.',
     }
     for index,text in replacements.items():text_set(pp[index],text)
     text_set(pp[29],intro(tests))
-    for idx,level,filename in [(331,'UNIT','Report5.1_Unit_Test.xlsx'),(337,'SYS','Report5.3_System_Test_FRs.xlsx'),(341,'UAT','Report5.5_Acceptance_Test.xlsx')]:
+    for idx,level,filename in [(331,'UNIT','Report5_1_Unit_Test.xlsx'),(337,'SYS','Report5_3_System_Test_FRs.xlsx'),(341,'UAT','Report5_5_Acceptance_Test.xlsx')]:
         cases=level_cases(level,tests,manual);counts=Counter(t['status'] for t in cases)
         text_set(pp[idx],'Refer: '+filename+'. '+str(len(cases))+' definitions / scenarios: '+', '.join(f'{k}={v}' for k,v in counts.items())+'. '+('Customer feedback and stakeholder sign-off are pending.' if level=='UAT' else 'Code coverage is not measured by these counts.'))
     # Empty hyperlink labels are replaced by raw URLs when Word refreshes fields.
     # Retain the original linked-filename pattern instead of leaving empty labels.
-    for index,prefix,label in [(314,'View Unit Test Case at: ','Report5.1_Unit_Test.xlsx'),(317,'View Integration Test Case at: ','Report5.2_Integration_Test.xlsx'),(318,'View API Test Case at: ','Report5.2.2_Integration_Test_API_Test.xlsx'),(321,'View System Test Case at: ','Report5.3_System_Test_FRs.xlsx'),(325,'View Acceptance Test Case at: ','Report5.5_Acceptance_Test.xlsx')]:linked_text(pp[index],prefix,label)
+    for index,prefix,label in [(314,'View Unit Test Case at: ','Report5_1_Unit_Test.xlsx'),(317,'View Integration Test Case at: ','Report5_2_Integration_Test.xlsx'),(318,'View API Test Case at: ','Report5_2_2_Integration_Test_API_Test.xlsx'),(321,'View System Test Case at: ','Report5_3_System_Test_FRs.xlsx'),(325,'View Acceptance Test Case at: ','Report5_5_Acceptance_Test.xlsx')]:linked_text(pp[index],prefix,label)
     linked_text(pp[322],'System test files: ','Drive folder','; one sheet per end-to-end workflow (BF-01 to BF-05 and the cross-feature flows), results recorded per round.'+nfr_summary())
     for index in (326,327):
         for link in pp[index].findall('.//w:hyperlink',N):link.getparent().remove(link)
-    for index,level,filename in [(331,'UNIT','Report5.1_Unit_Test.xlsx'),(337,'SYS','Report5.3_System_Test_FRs.xlsx'),(341,'UAT','Report5.5_Acceptance_Test.xlsx')]:
+    for index,level,filename in [(331,'UNIT','Report5_1_Unit_Test.xlsx'),(337,'SYS','Report5_3_System_Test_FRs.xlsx'),(341,'UAT','Report5_5_Acceptance_Test.xlsx')]:
         cases=level_cases(level,tests,manual);counts=Counter(c['status'] for c in cases)
         linked_text(pp[index],'Refer: ',filename,'. '+str(len(cases))+(' scenarios: ' if level=='UAT' else ' test cases: ')+', '.join(f'{k}={v}' for k,v in counts.items())+'. '+('Customer feedback and stakeholder sign-off are pending.' if level=='UAT' else nfr_summary().strip() if level=='SYS' else 'Code coverage has not been measured.'))
-    linked_text(pp[334],'Refer: ','Report5.2_Integration_Test.xlsx',' and Report5.2.2_Integration_Test_API_Test.xlsx'+integration_summary())
+    linked_text(pp[334],'Refer: ','Report5_2_Integration_Test.xlsx',' and Report5_2_2_Integration_Test_API_Test.xlsx'+integration_summary())
     # Remove the other team's change history; retain all row and cell formatting.
     for row in tables[0].findall('w:tr',N)[1:]:
         for cell in row.findall('w:tc',N):text_set(cell,'')

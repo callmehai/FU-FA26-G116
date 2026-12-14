@@ -7,7 +7,7 @@ Ngày: 2026-11-14 · Nhánh: `docs/integration-test` · Người nhận: điều
 - `cases/FE-11/ui.json` (20 case), `cases/FE-11/api.json` (43 case): hoàn chỉnh, `check` sạch.
 - `cases/FE-11/unit/`: `Vote.Validate` (6 UTC), `Vote.EligibleUsers` (4 UTC), `Vote.Percentage` (4 UTC).
 - `tests/TrustCabinet.Web.Tests/Votes/VoteRulesTests.cs`: 17 test trực tiếp (in-process, không HTTP/không DB), chạy pass 17/17.
-- Workbook `Report5.1_Unit_Test.xlsx` build lại được, mở bằng Excel không báo repair.
+- Workbook `Report5_1_Unit_Test.xlsx` build lại được, mở bằng Excel không báo repair.
 
 ## 2. Vấn đề: thiếu hẳn lớp test service
 
