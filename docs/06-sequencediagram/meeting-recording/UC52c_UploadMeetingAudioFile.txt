@@ -38,9 +38,9 @@ else Actor is not the current Secretary - EX-2
     RecordingController-->RecordingsTab: MSG295 - Only the meeting Secretary may manage recordings.
     RecordingsTab-->Actor: MSG295 - Only the meeting Secretary may manage recordings.
 else Meeting does not allow uploads - EX-3
-    RecordingService-->RecordingController: MSG294 - The Meeting is not in a valid state.
-    RecordingController-->RecordingsTab: MSG294 - The Meeting is not in a valid state.
-    RecordingsTab-->Actor: MSG294 - The Meeting is not in a valid state.
+    RecordingService-->RecordingController: MSG294 - Recordings may only be saved while the meeting is in progress or has ended.
+    RecordingController-->RecordingsTab: MSG294 - Recordings may only be saved while the meeting is in progress or has ended.
+    RecordingsTab-->Actor: MSG294 - Recordings may only be saved while the meeting is in progress or has ended.
 else Upload is valid
     RecordingService->RecordingStorage: Store the file
     activate RecordingStorage
@@ -66,9 +66,9 @@ else Upload is valid
     Publisher-->RecordingService: Published
     deactivate Publisher
 
-    RecordingService-->RecordingController: MSG290 - Meeting recording saved.
-    RecordingController-->RecordingsTab: MSG290 - Meeting recording saved.
-    RecordingsTab-->Actor: MSG290 - Meeting recording saved.
+    RecordingService-->RecordingController: Recording uploaded and queued for transcription
+    RecordingController-->RecordingsTab: Recording uploaded and queued for transcription
+    RecordingsTab-->Actor: Show uploaded audio file and start transcription (UC-54a)
 end
 
 deactivate RecordingService

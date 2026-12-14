@@ -50,10 +50,10 @@ REPORTS: dict[int, tuple[str, str, str | None, Path]] = {
         ROOT / "docs" / "08-reports" / "Report-3_Software_Requirement_Specification.md",
     ),
     6: (
-        "Report-6_Software User Guides.docx",
+        "Report_6_Software_User_Guides.docx",
         "Report 6 – Software User Guides",
         None,
-        ROOT / "docs" / "08-reports" / "Report-6_Software User Guides.md",
+        ROOT / "docs" / "08-reports" / "Report-6_Software_User_Guides.md",
     ),
 }
 SUPPORTED = "/".join(str(number) for number in REPORTS)

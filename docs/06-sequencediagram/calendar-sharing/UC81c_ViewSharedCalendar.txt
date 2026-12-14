@@ -42,6 +42,9 @@ else Actor is a Member
     SharingService-->SharingController: Week view
     SharingController-->SharingPage: Week view
     SharingPage-->Actor: Show week view with busy blocks
+    opt Actor opens a stopped share
+        SharingPage-->Actor: MSG439 - This calendar share was stopped because the viewer is no longer a Member or an account was deactivated. Ask for a new share.
+    end
 end
 
 deactivate SharingService

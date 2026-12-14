@@ -33,6 +33,7 @@ Markdown snapshot của Report 1–7.
 - Chỉ thay file đúng theo bảng link chuẩn bên dưới. Trước khi ghi, xác nhận tên file và ID từ Drive
   khớp với bảng. Sau khi ghi, kiểm tra cùng ID/link vẫn mở được và kích thước/thời gian cập nhật
   phản ánh bản mới.
+- Bản PDF để nộp nằm ở [`pdf/`](pdf/README.md), xuất từ DOCX; sửa DOCX thì xuất lại PDF.
 - Việc thay DOCX trên Drive không cập nhật Markdown. Việc tạo Markdown không đọc hay ghi Drive.
 - Chiều dữ liệu là **một chiều: repo → Drive**. `docs/08-reports/source/*.docx` là nguồn duy nhất;
   Markdown là snapshot sinh từ đó; Drive là bản phát hành, chỉ được ghi từ đó. Không có bước nào đọc
@@ -53,7 +54,7 @@ Markdown snapshot của Report 1–7.
    - `python scripts/push_reports.py <số>` — dry run, in ra file đích;
    - `python scripts/push_reports.py <số> --confirm` — ghi đè nội dung, giữ nguyên ID/link;
    - `python scripts/push_reports.py <số> --check` — phải ra `UP TO DATE`.
-   `<số>` nhận `1`–`4`, `5.0`–`5.3`, `5.2.2`, `5.5`, `6`; `tests` cho cả bộ Report 5; `minutes` cho cả thư
+   `<số>` nhận `1`–`4`, `5.0`–`5.5`, `5.2.2`, `6`, `7`, `ai-workflow`, `weekly`; `tests` cho cả bộ Report 5; `minutes` cho cả thư
    mục biên bản họp; `all` cho mọi đích. Biên bản họp là file mới mỗi buổi nên `minutes` tạo file còn
    thiếu thay vì thay nội dung file cũ; `minutes --confirm --full` thay luôn file có chữ giống hệt
    (dùng khi chỉ đổi định dạng, vì `--check` chỉ so chữ).
@@ -206,12 +207,12 @@ Có thể dùng `--output-dir <thư-mục>` để xem thử Markdown ở nơi kh
 đề, danh sách và bảng; ảnh, định dạng ký tự và bố cục trang không được thể hiện đầy đủ trong
 Markdown. Mỗi report được giữ trong một snapshot Markdown. `--report` hiện nhận 1, 2, 3 hoặc 6. Report 6
 không có link Drive trong script nên `--download` và việc tự tải report còn thiếu luôn bỏ qua nó:
-nguồn duy nhất là `source/Report-6_Software User Guides.docx`.
+nguồn duy nhất là `source/Report_6_Software_User_Guides.docx`.
 
-Sync Report 6 (snapshot `Report-6_Software User Guides.md`, ảnh chỉ còn caption "Figure n: …"):
+Sync Report 6 (snapshot `Report-6_Software_User_Guides.md`, ảnh chỉ còn caption "Figure n: …"):
 
 ```powershell
-python scripts/sync_reports.py --source "docs/08-reports/source/Report-6_Software User Guides.docx" --report 6
+python scripts/sync_reports.py --source "docs/08-reports/source/Report_6_Software_User_Guides.docx" --report 6
 ```
 
 Cập nhật snapshot chỉ bằng script với đúng DOCX và số report. Không vá snapshot bằng tay, kể cả khi
@@ -220,31 +221,34 @@ diff của script lớn hơn vùng vừa sửa trong DOCX. Rà diff để chắc
 ## Link Drive chuẩn Report 1–7
 
 Các link dưới đây là đích cố định. Khi cập nhật report trên Drive, thay nội dung đúng file ở link
-tương ứng, giữ nguyên file ID và URL.
+tương ứng, giữ nguyên file ID và URL. Từ 15/12/2026 mỗi lần đẩy cũng đổi tên file trên Drive theo tên local.
 
 | Report | Tên file trên Drive | Link Drive |
 |---|---|---|
 | 1 | `Report_1_Project_Introduction.docx` | [Report 1 – Project Introduction](https://docs.google.com/document/d/15ncrJ-7eInb0vLIOXmRfZsugiPkunGW6/edit) |
 | 2 | `Report_2_Project_Management_Plan.docx` | [Report 2 – Project Management Plan](https://docs.google.com/document/d/1oyefDV6vVOBY0qtO4sCQVMcoj3tDHKqo/edit) |
 | 3 | `Report_3_Software_Requirement_Specification.docx` | [Report 3 – Software Requirement Specification](https://docs.google.com/document/d/1JNNCwt0Yc_KLS9dPB6wtP8HW6x7D1fWl/edit) |
-| 4 | `Report-4_Software Design Specification.docx` | [Report 4 – Software Design Specification](https://docs.google.com/document/d/1vPEW9IKH_5GZmkLOz9lkYRZdKHp-cKzd/edit) |
-| 5 | `Report-5.0_Test Documentation.docx` | [Report 5.0 – Test Documentation](https://docs.google.com/document/d/1hokAKFTmcJAmdnrJuKBfN4Z1zptNJSIy/edit) |
-| 6 | `Report-6_Software User Guides.docx` | [Report 6 – Software User Guides](https://docs.google.com/document/d/1d_z9XEz_rOqqop6W0Et_Q0kywj492EHG/edit) |
-| 7 | `Report-7_Final Project Document.docx` | [Report 7 – Final Project Document](https://docs.google.com/document/d/1jXB0xKyxTkIQ7X_qodNX7H0MWYnGo8Fi/edit) |
+| 4 | `Report_4_Software_Design_Specification.docx` | [Report 4 – Software Design Specification](https://docs.google.com/document/d/1vPEW9IKH_5GZmkLOz9lkYRZdKHp-cKzd/edit) |
+| 5 | `Report5_0_Test_Documentation.docx` | [Report 5.0 – Test Documentation](https://docs.google.com/document/d/1hokAKFTmcJAmdnrJuKBfN4Z1zptNJSIy/edit) |
+| 6 | `Report_6_Software_User_Guides.docx` | [Report 6 – Software User Guides](https://docs.google.com/document/d/1d_z9XEz_rOqqop6W0Et_Q0kywj492EHG/edit) |
+| 7 | `Report_7_Final_Project_Document.docx` | [Report 7 – Final Project Document](https://docs.google.com/document/d/1jXB0xKyxTkIQ7X_qodNX7H0MWYnGo8Fi/edit) |
 
 Report 5 còn có các workbook kiểm thử riêng; chúng không phải file đích của DOCX Report 5.0. Bản nguồn
 nằm ở `test-reports/`; `push_reports.py tests` đẩy cả bộ. Số báo cáo local khớp Drive (Acceptance là 5.5 từ
-24/11/2026, trước đó local đặt tên 5.4, trùng với 5.4 NFRs). Drive 5.1 vốn là `.xls`; khi đẩy, file được đổi sang `.xlsx`
-(ID/link giữ nguyên). Report 5.2.2 chưa có trên Drive nên được tạo mới trong thư mục Docs:
+24/11/2026, trước đó local đặt tên 5.4, trùng với 5.4 NFRs):
 
 | Report | Tên file trên Drive | Link Drive |
 |---|---|---|
-| 5.1 (`.xlsx` từ 01/11/2026) | `Report-5.1_Unit Test.xlsx` | [Report 5.1 – Unit Test](https://docs.google.com/spreadsheets/d/12TjU1izNI0KtQ9EfbgLCdYm-IrDnLP58/edit) |
-| 5.2 | `Report-5.2_Integration Test.xlsx` | [Report 5.2 – Integration Test](https://docs.google.com/spreadsheets/d/1a9L8H_WE1PvDpXkqj8zpM9hv7plsShqV/edit) |
-| 5.2.2 | `Report-5.2.2_Integration Test_API Test.xlsx` | [Report 5.2.2 – Integration Test API Test](https://docs.google.com/spreadsheets/d/1YeXh-m2Rm56k6zfzVKBzycWCpOFodxD9/edit) |
-| 5.3 | `Report-5.3_System Test_FRs.xlsx` | [Report 5.3 – System Test FRs](https://docs.google.com/spreadsheets/d/1a8pRvfEquTioVXf6XRXf0iiBukVWEXzQ/edit) |
-| 5.4 | `Report-5.4_System Test_NFRs.xlsx` | [Report 5.4 – System Test NFRs](https://docs.google.com/spreadsheets/d/1Y_i_wnKfyc1qUXSjnaJFwvavjtFvsOyj/edit) |
-| 5.5 | `Report-5.5_Acceptance Test Scripts.xlsx` | [Report 5.5 – Acceptance Test Scripts](https://docs.google.com/spreadsheets/d/1cbHwanGSqSqumHlFE-UR_HLSWwSKf1cq/edit) |
+| 5.1 (`.xlsx` từ 01/11/2026) | `Report5_1_Unit_Test.xlsx` | [Report 5.1 – Unit Test](https://docs.google.com/spreadsheets/d/12TjU1izNI0KtQ9EfbgLCdYm-IrDnLP58/edit) |
+| 5.2 | `Report5_2_Integration_Test.xlsx` | [Report 5.2 – Integration Test](https://docs.google.com/spreadsheets/d/1a9L8H_WE1PvDpXkqj8zpM9hv7plsShqV/edit) |
+| 5.2.2 | `Report5_2_2_Integration_Test_API_Test.xlsx` | [Report 5.2.2 – Integration Test API Test](https://docs.google.com/spreadsheets/d/1YeXh-m2Rm56k6zfzVKBzycWCpOFodxD9/edit) |
+| 5.3 | `Report5_3_System_Test_FRs.xlsx` | [Report 5.3 – System Test FRs](https://docs.google.com/spreadsheets/d/1a8pRvfEquTioVXf6XRXf0iiBukVWEXzQ/edit) |
+| 5.4 | `Report5_4_System_Test_NFRs.xlsx` | [Report 5.4 – System Test NFRs](https://docs.google.com/spreadsheets/d/1Y_i_wnKfyc1qUXSjnaJFwvavjtFvsOyj/edit) |
+| 5.5 | `Report5_5_Acceptance_Test.xlsx` | [Report 5.5 – Acceptance Test Scripts](https://docs.google.com/spreadsheets/d/1cbHwanGSqSqumHlFE-UR_HLSWwSKf1cq/edit) |
+
+Weekly report ([Project_Weekly_Report_G116.xlsx](https://docs.google.com/spreadsheets/d/190iEs5GZ8hkEwKEyl2UgInxd-TSBtZf1/edit))
+đẩy bằng `push_reports.py weekly`. Bản PDF trong [`pdf/`](pdf/README.md) nằm ở thư mục con `PDF` cùng chỗ, đẩy bằng
+`python scripts/push_diagrams.py report-pdf --confirm`.
 
 Biên bản họp không có ID cố định vì mỗi buổi là một file mới. Chúng nằm trong thư mục
 [Meeting_Minutes](https://drive.google.com/drive/folders/14ir6QuR6UWga57nkrSayzSQZSNcRVhce) và được
@@ -292,7 +296,7 @@ và OrphanFilePurgeWorker. Số trang mục lục lấy từ Word sau khi dàn t
 Log (LocHD). Trước khi đẩy, md5 của file Drive trùng bản đẩy lần trước (không ai sửa trên Drive); đã đẩy bằng
 `push_reports.py 4 --confirm`, `--check` trả `UP TO DATE`, file ID và link không đổi.
 
-**Report 6 (21/11/2026):** tạo nguồn `source/Report-6_Software User Guides.docx` lần đầu. Template lấy từ bản sao
+**Report 6 (21/11/2026):** tạo nguồn `source/Report_6_Software_User_Guides.docx` lần đầu. Template lấy từ bản sao
 template trống trên Drive mà người dùng đưa (cùng nội dung với file chuẩn ở bảng trên, file chuẩn khi đó vẫn trống) —
 ngoại lệ Drive → repo có đồng ý, chỉ để lấy template; từ đây theo chiều repo → Drive. Giữ bìa, mục lục, Change Log,
 style và footer của template; footer dùng field `NUMPAGES` thay số "6" gõ cứng. Nội dung: mục I (Deliverable Package,
@@ -317,7 +321,7 @@ mẫu thứ ba "Họp rà soát tiến độ dự án số hoá hồ sơ" (14:00
 Giọng mẫu cho mic phòng và trang Voice ID điều khoản 1.4; micro và camera của Chrome luôn tắt. Ảnh Báo cáo vẫn là dữ
 liệu thử của server (caption ghi rõ). Mục
 lục và số trang cập nhật bằng Word (55 trang). Snapshot Markdown
-`Report-6_Software User Guides.md` sinh bằng `sync_reports.py --report 6` (script mở rộng cho Report 6 cùng đợt); chưa
+`Report-6_Software_User_Guides.md` sinh bằng `sync_reports.py --report 6` (script mở rộng cho Report 6 cùng đợt); chưa
 có đích trong `push_reports.py`.
 
 **Report 4 — fill script (`scripts/fill_report4.py`):** md5-sync ảnh mục I (kiến trúc, 4 trang

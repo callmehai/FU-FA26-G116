@@ -40,8 +40,10 @@ Thư mục gốc: [Diagrams](https://drive.google.com/drive/folders/18E52RJTqrrd
 | `architecture` | `docs/16-architecture-diagram/` | Diagrams › Architecture diagram (script tự tạo thư mục con) | `18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx` |
 | `package` | `docs/15-package-diagram/` | Package diagram | `1xPB5icagcceX-ZhXpqTNmo5ktQYDHehD` |
 | `report-figures` | `docs/08-reports/source/figures/` | Diagrams › Report figures (script tự tạo thư mục con) | `18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx` |
+| `state-machine` | `docs/10-statemachine/` | Diagrams › State machine (script tự tạo thư mục con) | `18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx` |
+| `ai-workflow` | `docs/17-ai-workflow/` | Diagrams › AI workflow (script tự tạo thư mục con) | `18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx` |
+| `report-pdf` | `docs/08-reports/pdf/` | Report › PDF (script tự tạo thư mục con) | `19wdKDAYViFGn4nlrmCnyNJkDQ0IOw-Z7` |
 
-`docs/10-statemachine/` chưa có thư mục tương ứng trên Drive nên chưa nằm trong phạm vi đồng bộ.
 `docs/13-erd/` chỉ còn hai bản của mô hình đích (`muc-tieu`, `chen`); ảnh chụp schema đang chạy đã bỏ
 ngày 03/11/2026 nên không còn thư mục nào ngoài phạm vi đồng bộ. Chi tiết ở
 [13-erd/README.md](13-erd/README.md).
@@ -122,7 +124,7 @@ python scripts/push_diagrams.py sequence --prune --confirm
 
 `target` nhận một trong ba dạng:
 
-- tên nhóm: `sequence`, `class`, `erd`, `main-flow`, `screen-flow`, `context`, `uc`, hoặc `all`;
+- tên nhóm ở bảng đích trên, hoặc `all`;
 - `nhóm/đoạn-đường-dẫn`: `sequence/auth/UC01`, `class/feature-07`;
 - một đoạn tên bất kỳ: `UC32a`, `BF-02`.
 

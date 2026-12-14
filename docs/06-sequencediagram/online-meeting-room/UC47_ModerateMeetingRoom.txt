@@ -44,6 +44,7 @@ else Target is no longer in the room or has no microphone on - EX-3
 else Eligible
     RoomService->RoomProvider: Mute the target's microphone for everyone (BR-102)
     activate RoomProvider
+    RoomProvider-->Page: Notify target: MSG339 - The Chair has muted your microphone. You can turn it back on when you need to speak.
     RoomProvider-->RoomService: Muted
     deactivate RoomProvider
 

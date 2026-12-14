@@ -41,18 +41,17 @@ else Sample belongs to the actor
     VoiceRepository-->VoiceService: Sample deleted
     deactivate VoiceRepository
 
-            VoiceService->VoiceRepository: Get the updated Voice ID
-        activate VoiceRepository
-        VoiceRepository->Database: Retrieve consent and samples of the actor
-        activate Database
-        Database-->VoiceRepository: Consent and samples
-        deactivate Database
-        VoiceRepository-->VoiceService: Consent and samples
-        deactivate VoiceRepository
-        VoiceService-->VoiceController: MSG311 - Voice sample deleted.
-        VoiceController-->VoicePage: MSG311 - Voice sample deleted.
-        VoicePage-->Actor: MSG311 - Voice sample deleted.
-    end
+    VoiceService->VoiceRepository: Get the updated Voice ID
+    activate VoiceRepository
+    VoiceRepository->Database: Retrieve consent and samples of the actor
+    activate Database
+    Database-->VoiceRepository: Consent and samples
+    deactivate Database
+    VoiceRepository-->VoiceService: Consent and samples
+    deactivate VoiceRepository
+    VoiceService-->VoiceController: MSG311 - Voice sample deleted.
+    VoiceController-->VoicePage: MSG311 - Voice sample deleted.
+    VoicePage-->Actor: MSG311 - Voice sample deleted.
 end
 
 deactivate VoiceService

@@ -2,10 +2,24 @@ title UC-03 - Sign Out
 
 actor "User" as User
 boundary "Authenticated Page" as AuthenticatedPage
+control ":Auth Controller" as AuthController
+control ":Authentication Service" as AuthService
 
-User->AuthenticatedPage: Select "Sign Out"
-activate AuthenticatedPage
-AuthenticatedPage-->User: Display confirmation message
 User->AuthenticatedPage: Confirm sign out
-AuthenticatedPage-->User: Redirect to login page
+activate AuthenticatedPage
+AuthenticatedPage->AuthController: signOut()
+activate AuthController
+AuthController->AuthService: signOut()
+activate AuthService
+alt System cannot complete sign out - EX-1
+    AuthService-->AuthController: Sign out failed
+    AuthController-->AuthenticatedPage: MSG06 - Unable to sign out. Please try again.
+    AuthenticatedPage-->User: MSG06 - Unable to sign out. Please try again.
+else Sign out succeeded
+    AuthService-->AuthController: Session invalidated
+    AuthController-->AuthenticatedPage: Signed out
+    AuthenticatedPage-->User: Redirect to login page
+end
+deactivate AuthService
+deactivate AuthController
 deactivate AuthenticatedPage

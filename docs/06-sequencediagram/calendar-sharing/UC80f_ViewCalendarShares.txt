@@ -27,6 +27,9 @@ deactivate ShareRepository
 SharingService-->SharingController: Shares
 SharingController-->SharingPage: Shares
 SharingPage-->Actor: Show shares with state chips and allowed actions
+opt Actor opens a stopped share
+    SharingPage-->Actor: MSG439 - This calendar share was stopped because the viewer is no longer a Member or an account was deactivated. Ask for a new share.
+end
 
 deactivate SharingService
 deactivate SharingController

@@ -34,7 +34,7 @@ Sơ đồ trình bày các lớp, cổng và quan hệ cần để hiểu từng
 `Async`, `CancellationToken` và kiểu bao `Task`. Các ghi chú ở §6–8 ghi lại từng đợt
 thiết kế trước đây, với mã UC tại thời điểm đó.
 
-Ở mục II của [Report 4](../08-reports/source/Report-4_Software%20Design%20Specification.docx),
+Ở mục II của [Report 4](../08-reports/source/Report_4_Software_Design_Specification.docx),
 Figure 1.1–15.1 lần lượt dùng 15 ảnh cùng tên trong bảng. FE-07, FE-09, FE-10 và FE-11 có thêm
 ba trang chi tiết theo luồng trong mỗi source draw.io. Hình tổng quan giữ các lớp và cổng giải thích
 luồng chính, quyền truy cập và ranh giới chức năng. Hình chi tiết giữ các cổng như khóa phiên khách

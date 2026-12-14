@@ -8,7 +8,12 @@ Actor->Page: Open the Participants panel
 activate Page
 Page->RoomProvider: Read the people connected now with their speaking and microphone state
 activate RoomProvider
-RoomProvider-->Page: People connected now
+alt Connection is lost - EX-1
+    RoomProvider-->Page: Connection lost
+    Page-->Actor: MSG333 - Connection lost, reconnecting…
+else Connected
+    RoomProvider-->Page: People connected now
+    Page-->Actor: Participants panel with the number of people connected
+end
 deactivate RoomProvider
-Page-->Actor: Participants panel with the number of people connected
 deactivate Page

@@ -52,7 +52,6 @@ Table of Contents
 | SDS | Software Design Specification |
 | SFU | Selective Forwarding Unit (media server) |
 | SRS | Software Requirement Specification |
-| TBD | To Be Determined |
 | UC | Use Case |
 | UI | User Interface |
 | UML | Unified Modeling Language |
@@ -72,7 +71,7 @@ The product scope comprises fifteen active core features grouped into five funct
 
 - Meeting intelligence - FE-09 Meeting Recording, FE-10 Transcription, Speaker Identification & Meeting Summary.
 
-- Meeting governance - FE-11 Voting Management and FE-12 Meeting Minutes & Approval
+- Meeting governance - FE-11 Voting Management, FE-12 Meeting Minutes & Approval.
 
 - Communication and visibility - FE-13 Email & In-App Notification, FE-14 Reporting & Statistics, FE-15 Working Calendar & Meeting Time Search.
 
@@ -106,7 +105,7 @@ TrustCabinet is a standalone capstone project with no delivery dependency on any
 
 ### 3. Cost & Time Estimations
 
-Effort is expressed in eight-hour person-days (pds). The 300 pds committed below are the effective working capacity; the 75 pds buffer remains unallocated. The total allocates 20 pds for initial planning and 40 pds for each of six iterations and the deployment phase. The fifteen active features are FE-01 to FE-14. Consolidating the Meeting lifecycle and narrowing voting changes work-package content; the iteration dates and closing milestone remain unchanged.
+Effort is expressed in eight-hour person-days (pds). The 300 pds committed below are the effective working capacity; the 75 pds buffer remains unallocated. The total allocates 20 pds for initial planning and 40 pds for each of six iterations and the deployment phase. The fifteen active features are FE-01 to FE-15. Consolidating the Meeting lifecycle and narrowing voting changes work-package content; the iteration dates and closing milestone remain unchanged.
 
 | # | Work Package | Effort<br>(pds) | Due Date |
 | --- | --- | --- | --- |
@@ -203,7 +202,7 @@ The buffer of 20% covers the time the team spends in meetings, reviews and retro
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| AI co-authored commits on app | 393 of 1,388 (28%). By area: backend 38%, tests 36%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
+| AI co-authored commits on app | 393 of 1,388 (28%). By area: backend 38%, tests 34%, documents 30%, frontend 26% | Git history, Co-Authored-By trailer |
 | Merged pull requests | 568 merged; 161 contain at least one AI co-authored commit | GitHub pull requests |
 | Pull requests returned with Changes Requested before approval | 41, of which 16 contain AI co-authored commits | GitHub pull request reviews |
 | Defects caught in document and pull-request review<br>before testing | 167 | Section I.5, objective 2 |
@@ -535,7 +534,7 @@ Quality is managed iteratively by embedding defect prevention, peer review and m
 
 ### 4. Responsibility Assignments
 
-The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the front end; the Business Analyst owns the requirements and the project documentation; the Architecture role owns the system architecture design; and the Backend Lead and the Test Lead own the back end and testing respectively.
+The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the frontend; the Business Analyst owns the requirements and the project documentation; the Architecture role owns the system architecture design; and the Backend Lead and the Test Lead own the backend and testing respectively.
 
 Figure 2: Project organizational chart
 

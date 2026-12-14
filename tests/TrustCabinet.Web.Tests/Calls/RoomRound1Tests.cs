@@ -148,7 +148,7 @@ public sealed class RoomCallRound1Tests : IDisposable
         _factory.LiveKit.Join(CallRoomNames.ForMeeting(_meetingId), secretary.Id,
             new RoomTrack("TR_sec", CallTrackSource.Microphone, Muted: false));
 
-        // UC-73 hands the Chair role to the member; the fake access rows move with it.
+        // UC-34 hands the Chair role to the member; the fake access rows move with it.
         _factory.Calls.Access[(_meetingId, chair.Id)] =
             _factory.Calls.Access[(_meetingId, chair.Id)] with { Role = MeetingRole.Member };
         _factory.Calls.Access[(_meetingId, member.Id)] =
@@ -213,7 +213,7 @@ public sealed class RoomCallRound1Tests : IDisposable
 
 /// <summary>
 /// Round 1 gap tests for FE-08 (Report 5.2.2) that need the real database: delegation, the speaking
-/// queue (UC-79) and the Secretary's notes (UC-82). Room presence is staged as LiveKit would report it.
+/// queue (UC-50) and the Secretary's notes (UC-28). Room presence is staged as LiveKit would report it.
 /// </summary>
 public sealed class SpeakingNotesRound1Tests(ParticipantFixture f) : IClassFixture<ParticipantFixture>
 {
@@ -332,8 +332,8 @@ public sealed class SpeakingNotesRound1Tests(ParticipantFixture f) : IClassFixtu
     [Fact]
     public async Task Chair_invites_from_the_meeting_page()
     {
-        // The Chair runs the queue from the room or the meeting page alike (BR-338).
-        // Deviation on UC-79 PRE-2 (noted on SCRUM-27): the code lets the Chair invite without being in the room.
+        // The Chair runs the queue from the room or the meeting page alike (BR-105).
+        // Deviation on UC-50 PRE-2 (noted on SCRUM-27): the code lets the Chair invite without being in the room.
         var s = await f.Seed(MeetingStatus.InProgress);
         using var member = f.Client(s.Member); using var chair = f.Client(s.Chair);
         await InRoom(s, CallMember.User(s.Member));

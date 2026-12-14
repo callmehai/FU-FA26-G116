@@ -3,7 +3,7 @@
 - Người kiểm thử: Phạm Gia Khánh
 - Ngày chạy: 21–22/11/2026
 - Mã nguồn được kiểm thử: nhánh `app`, commit `23c41181`
-- Số liệu và test case: `docs/08-reports/test-reports/cases/FE-xx/unit/*.json` → `Report5.1_Unit_Test.xlsx`
+- Số liệu và test case: `docs/08-reports/test-reports/cases/FE-xx/unit/*.json` → `Report5_1_Unit_Test.xlsx`
 - Test tự động: `tests/TrustCabinet.Application.Tests/Unit/Round1/` và `tests/TrustCabinet.Web.Tests/Authentication/PasswordVerifyJwtRound1Tests.cs`; mỗi test gắn với một UTC qua trait `UTC` và tên hiển thị.
 
 ## 1. Tóm tắt

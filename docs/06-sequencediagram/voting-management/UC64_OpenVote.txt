@@ -38,7 +38,11 @@ else Configuration is valid
             VoteService-->VoteController: MSG219 - Another vote is already open in this meeting. Close it before opening this vote.
             VoteController-->MeetingPage: MSG219 - Another vote is already open in this meeting. Close it before opening this vote.
             MeetingPage-->Actor: MSG219 - Another vote is already open in this meeting. Close it before opening this vote.
-        else No other Vote is Open
+        else No eligible voter - EX-4
+            VoteService-->VoteController: MSG220 - No eligible voters are available for the selected roles. Voting was not opened.
+            VoteController-->MeetingPage: MSG220 - No eligible voters are available for the selected roles. Voting was not opened.
+            MeetingPage-->Actor: MSG220 - No eligible voters are available for the selected roles. Voting was not opened.
+        else No other Vote is Open and eligible voters exist
             VoteService->VoteRepository: Open Vote and fix eligible voters
             activate VoteRepository
             VoteRepository->Database: Update Vote status and eligible voters

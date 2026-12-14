@@ -33,7 +33,7 @@ else The period is valid
         ReportsPage-->Actor: MSG484 - The report parameters are invalid. Choose the data, grouping or filter again.
 
     else Query parameters valid
-        ReportService->MeetingRepository: Count the readable Meetings in the period and get their attendance, actual start and end times, and first minutes issue (BR-149–BR-151)
+        ReportService->MeetingRepository: Count the readable Meetings in the period and get their attendance, actual start and end times, and first minutes issue (BR-149, BR-150)
         activate MeetingRepository
 
         MeetingRepository->Database: Retrieve counts, attendance marks, actual start and end times, and issue times of readable Meetings
@@ -45,7 +45,7 @@ else The period is valid
         MeetingRepository-->ReportService: Figures
         deactivate MeetingRepository
 
-        ReportService->ReportFactQuery: Read the rows of the table on screen for readable Meetings only, keeping draft votes and unissued minutes to current Chairs and Secretaries, recordings to current participants, and no combined hours (BR-153, BR-151)
+        ReportService->ReportFactQuery: Read the rows of the table on screen for readable Meetings only, keeping draft votes and unissued minutes to current Chairs and Secretaries, recordings to current participants, and no combined hours (BR-150, BR-152)
         activate ReportFactQuery
 
         ReportFactQuery->Database: Retrieve readable rows of the table on screen

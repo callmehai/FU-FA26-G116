@@ -20,18 +20,14 @@ UserRepository->Database: Get user account
 activate Database
 Database-->UserRepository: User account or not found
 UserRepository-->AuthService: User account or not found
-alt Invalid username or password
+alt Invalid email or password - EX-1
     AuthService-->AuthController: Invalid credentials
-    AuthController-->LoginPage: MSG01 - Invalid email or password
-    LoginPage-->User: Display error message
-else Internal account is deactivated
+    AuthController-->LoginPage: MSG01 - Invalid email or password.
+    LoginPage-->User: MSG01 - Invalid email or password.
+else Internal account is deactivated - EX-2
     AuthService-->AuthController: Account deactivated
-    AuthController-->LoginPage: MSG03 - Account unavailable
-    LoginPage-->User: Display error message
-else User has no active role or access
-    AuthService-->AuthController: Access denied
-    AuthController-->LoginPage: MSG04 - No system access
-    LoginPage-->User: Display error message
+    AuthController-->LoginPage: MSG02 - Your account is currently unavailable. Please contact your administrator for assistance.
+    LoginPage-->User: MSG02 - Your account is currently unavailable. Please contact your administrator for assistance.
 else User is authorized
     AuthService-->AuthController: Sign in successful
     AuthController-->LoginPage: Redirect to authenticated page

@@ -227,7 +227,7 @@ Sequence Diagram: [UC01_SignIn.txt](../06-sequencediagram/auth/UC01_SignIn.txt)
 |---|---|
 | **Primary Actors** | System Admin, Member, Approver, Chair, Secretary, Participant |
 | **Secondary Actors** | None |
-| **Description** | As an internal system user, I want to sign in using my email and password so that I can securely access the system through my internal account. |
+| **Description** | Allows an internal user to sign in with an email and password and securely access the system through their internal account. |
 | **Preconditions** | ● PRE-1: The user has an existing internal account; any role may sign in, including a role with no capabilities. (BR-002)<br>● PRE-2: The user's account is active.<br>● PRE-3: The user is currently on the system login page. |
 | **Postconditions** | ● POST-1: The user is authenticated.<br>● POST-2: The system identifies the corresponding internal user.<br>● POST-3: The user lands on the calendar, or on the page they opened from a link before signing in.<br>● POST-4: The sign-in, successful or failed for an existing account, is recorded in the audit log. (BR-009) |
 | **Normal Flow** | Sign in with Email and Password<br>1. The user enters their email and password on the login page. An empty email, a malformed email or an empty password is pointed out beside its field before the sign-in is sent.<br>2. The user clicks “Sign In”.<br>3. The system validates the provided credentials.<br>4. The system records the successful sign-in, and the method used, in the audit log. (BR-009)<br>5. The system signs the user in and opens the landing page, the calendar, unless the sign-in continued a page opened while signed out. |
@@ -242,7 +242,7 @@ Sequence Diagram: [UC02_SignInWithGoogle.txt](../06-sequencediagram/auth/UC02_Si
 |---|---|
 | **Primary Actors** | System Admin, Member, Approver, Chair, Secretary, Participant |
 | **Secondary Actors** | OAuth Provider |
-| **Description** | As an internal system user, I want to sign in using my Google account so that I can securely and quickly access the system through my existing internal account. |
+| **Description** | Allows an internal user to sign in with a Google account and quickly and securely access the system through their existing internal account. |
 | **Preconditions** | ● PRE-1: The user has an existing internal account; any role may sign in, including a role with no capabilities. (BR-002)<br>● PRE-2: The user's account is active.<br>● PRE-3: The user is currently on the system login page. |
 | **Postconditions** | ● POST-1: User is authenticated.<br>● POST-2: System identifies the corresponding internal user.<br>● POST-3: The user lands on the calendar, on the same terms as UC-01 POST-3.<br>● POST-4: The sign-in with Google, successful or failed for an existing account, is recorded in the audit log. (BR-009) |
 | **Normal Flow** | Sign in with Google<br>1. User selects “Continue with Google” on the login page.<br>2. User signs in using their Google account.<br>3. System verifies that the Google account is associated with an authorized internal user.<br>4. The system records the successful sign-in with Google in the audit log. (BR-009)<br>5. System signs the user in, grants access according to the user's assigned role and opens the calendar, unless the sign-in continued a page opened while signed out. |
@@ -257,7 +257,7 @@ Sequence Diagram: [UC03_SignOut.txt](../06-sequencediagram/auth/UC03_SignOut.txt
 |---|---|
 | **Primary Actors** | System Admin, Member, Approver, Chair, Secretary, Participant |
 | **Secondary Actors** | None |
-| **Description** | As an authenticated user, I want to sign out of the system so that I can securely end my current access to the system. |
+| **Description** | Allows an authenticated user to sign out and securely end their current access to the system. |
 | **Preconditions** | ● PRE-1: The user is currently signed in to the system.<br>● PRE-2: The user is currently accessing an authenticated area of the system. |
 | **Postconditions** | ● POST-1: User is signed out of the system.<br>● POST-2: The user's current authentication state is invalidated.<br>● POST-3: User is redirected to the login page.<br>● POST-4: Protected system functions are no longer accessible until the user signs in again. |
 | **Normal Flow** | Sign Out<br>1. User selects “Sign Out”.<br>2. System displays a confirmation message.<br>3. User confirms the sign-out action.<br>4. System signs the user out.<br>5. System redirects the user to the login page. |

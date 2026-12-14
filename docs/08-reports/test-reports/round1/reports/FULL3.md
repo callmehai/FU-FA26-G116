@@ -148,8 +148,8 @@ qua docker backend) nhưng mọi test Redis đều pass.
 `apply_trx.py TestResults/round1-full3.trx --dry-run` cho `Passed 1537, Failed 0,
 left untouched 0`; chạy thật không giới hạn `--features` cho kết quả tương tự trên cả 15
 Feature. `integration_cases.py check`: **0 error(s)**; `build` xong:
-`Report5.2_Integration_Test.xlsx` (15 sheets, 875 case),
-`Report5.2.2_Integration_Test_API_Test.xlsx` (15 sheets, 1537 case), kèm preview.
+`Report5_2_Integration_Test.xlsx` (15 sheets, 875 case),
+`Report5_2_2_Integration_Test_API_Test.xlsx` (15 sheets, 1537 case), kèm preview.
 
 | Feature | Passed | Failed | N/A | Pending |
 |---|---:|---:|---:|---:|

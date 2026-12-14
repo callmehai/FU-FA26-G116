@@ -1,6 +1,6 @@
 # Report 7 section fillers
 
-Report 7 (`docs/08-reports/source/Report-7_Final Project Document.docx`) is the school's template. It only
+Report 7 (`docs/08-reports/source/Report_7_Final_Project_Document.docx`) is the school's template. It only
 collects what Reports 1–6 and the repo already hold. Each **filler** here rebuilds one part of it; `scripts/fill_report7.py`
 runs them in file-name order. One agent / person owns one filler file and touches nothing else.
 
@@ -40,7 +40,7 @@ Leftovers in other sections are expected until their filler exists. Look at the 
 | Filler | Template part | Main sources | Pages |
 |---|---|---|---|
 | `s10_front_ch1.py` | cover members, Acknowledgements, Definitions and Acronyms, Chapter 1 (1–6) | Report 1, Report 2 cover, `docs/00-overview`, ADRs | ≤ 14 |
-| `s20_ch2_plan.py` | Chapter 2 (objectives, scope, methodology, assumptions, schedule, risks, RACI) | Report 2, weekly report xlsm, meeting minutes | ≤ 10 |
+| `s20_ch2_plan.py` | Chapter 2 (objectives, scope, methodology, assumptions, schedule, risks, RACI) | Report 2, weekly report xlsx, meeting minutes | ≤ 10 |
 | `s30_ch3_catalogue.py` | Ch.3 §1.3 entity table, §1.4.1 actors, §1.4.3 UC inventory, §1.5.1b screens, §1.5.2 external API, §1.5.3 jobs | Report 3, `docs/01-requirements/00-master-use-case-inventory.md`, code | ≤ 22 |
 | `s31_ch3_spec.py` | Ch.3 §2 UC specifications (6–8 key UC), §3 functional specs (key screens), §4 NFR, §5 business rules / messages / other | Report 3, `docs/01-requirements/`, `docs/wireframe/`, message catalogue | ≤ 30 |
 | `s40_ch4_design.py` | Ch.4 §1 text, §2 table descriptions, §4 NFR design, §5 other | Report 4, `docs/02-design`, ADRs, code | ≤ 22 |

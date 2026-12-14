@@ -49,7 +49,7 @@ def fill(r: Report):
 
 # ------------------------------------------------------------------ Chapter 5
 def fill_ch5(r: Report):
-    for title in ("Chapter 5 – Delivery Package", "1. Test & Quality Summary"):
+    for title in ("Chapter 5 - Delivery Package", "1. Test & Quality Summary"):
         h = r.find_heading(title)
         for el in r.section(h):
             r.body.remove(el)
@@ -63,17 +63,17 @@ def fill_ch5(r: Report):
             ["Level", "Scope", "Result", "Workbook"],
             [
                 ["UT", "Each production function: normal, abnormal and boundary cases. 686 cases across 159 functions.",
-                 "686 Passed, 0 Failed. Line coverage 71.5% (Application), 76.7% (Domain).", "Report5.1_Unit_Test.xlsx"],
-                ["IT (UI)", "Front end, back end and database together through the browser. 588 cases across 15 features.",
-                 "588 Passed, 0 Failed.", "Report5.2_Integration_Test.xlsx"],
+                 "686 Passed, 0 Failed. Line coverage 71.5% (Application), 76.7% (Domain).", "Report5_1_Unit_Test.xlsx"],
+                ["IT (UI)", "Frontend, backend and database together through the browser. 588 cases across 15 features.",
+                 "588 Passed, 0 Failed.", "Report5_2_Integration_Test.xlsx"],
                 ["IT (API)", "Every endpoint: normal use, validation messages, access rules, state rules and side effects. "
-                 "874 cases across 15 features.", "874 Passed, 0 Failed.", "Report5.2.2_Integration_Test_API_Test.xlsx"],
+                 "874 cases across 15 features.", "874 Passed, 0 Failed.", "Report5_2_2_Integration_Test_API_Test.xlsx"],
                 ["ST (FR)", "The five business flows BF-01 to BF-05 end to end: 10 workflows, 69 cases.",
-                 "69 Passed, 0 Failed.", "Report5.3_System_Test_FRs.xlsx"],
+                 "69 Passed, 0 Failed.", "Report5_3_System_Test_FRs.xlsx"],
                 ["ST (NFR)", "Security, performance, usability, reliability and availability: 39 cases.",
-                 "39 Passed, 0 Failed.", "Report5.4_System_Test_NFRs.xlsx"],
+                 "39 Passed, 0 Failed.", "Report5_4_System_Test_NFRs.xlsx"],
                 ["AT", "Eight acceptance scenarios (UAT-01 to UAT-08) and a stakeholder feedback survey.",
-                 "8 Passed; accepted by the Product Owner.", "Report5.5_Acceptance_Test.xlsx"],
+                 "8 Passed; accepted by the Product Owner.", "Report5_5_Acceptance_Test.xlsx"],
             ],
             widths_in=[0.7, 2.6, 1.6, 1.4], size=10),
     ])
@@ -203,10 +203,10 @@ def fill_ch5(r: Report):
                 ["Project Introduction", "Report_1_Project_Introduction.docx", "Context, problem, solution, feature list FE-01..FE-15."],
                 ["Project Planning", "Report_2_Project_Management_Plan.docx", "Iterative incremental plan, schedule, risks, RACI (with AI role), objective metrics."],
                 ["Software Requirement Specification", "Report_3_Software_Requirement_Specification.docx", "83 use cases, 159 consolidated business rules, 454 system messages, 66 screens."],
-                ["Software Design Specification", "Report-4_Software Design Specification.docx", "Architecture, database, class and 136+ sequence diagrams."],
-                ["Test documentation", "Report5.0_Test_Documentation.docx", "Test plan and 6 test workbooks."],
-                ["Software User Guides", "Report-6_Software User Guides.docx", "Installation and use per role with annotated screenshots."],
-                ["Final Project Document", "Report-7_Final Project Document.docx", "This document."],
+                ["Software Design Specification", "Report_4_Software_Design_Specification.docx", "Architecture, database, class and 136+ sequence diagrams."],
+                ["Test documentation", "Report5_0_Test_Documentation.docx", "Test plan and 6 test workbooks."],
+                ["Software User Guides", "Report_6_Software_User_Guides.docx", "Installation and use per role with annotated screenshots."],
+                ["Final Project Document", "Report_7_Final_Project_Document.docx", "This document."],
             ],
             widths_in=[1.7, 2.6, 2.0], size=10),
     ])
@@ -232,7 +232,7 @@ def fill_ch5(r: Report):
                 ["Self-hosted AI for minutes", "The minutes draft runs solely on the team's self-hosted language model with a fallback node.",
                  "The Chair or Secretary reviews and edits every draft before approval."],
                 ["Single server", "The system runs on one 4 vCPU server; capacity beyond it and failover to a second server were not verified.",
-                 "Sized for demonstration and a pilot; the back end keeps no session state, so it can be scaled out later."],
+                 "Sized for demonstration and a pilot; the backend keeps no session state, so it can be scaled out later."],
             ],
             widths_in=[1.5, 3.0, 1.8], size=10),
     ])

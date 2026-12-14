@@ -69,7 +69,7 @@ MSGS = ["MSG01", "MSG02", "MSG07", "MSG29", "MSG31", "MSG78", "MSG43", "MSG44", 
 
 # vendor / technology names that must not reach Chapter 3
 SCRUB = [
-    (r"Resend Email", "Email delivery service"), (r"\bResend\b(?! code)", "the email service"),
+    (r"Resend Email", "Email delivery service"), (r"\bthe Resend email service\b", "the email service"), (r"\bResend\b(?! code)", "the email service"),
     (r"\s*\(TLS 1\.2 or later; encrypted WebRTC media\)", ""),
     (r"using Docker( Compose)?", "using containers"),
     (r"\bSMTP( server)?\b", "email server"), (r"LiveKit( SFU| server)?", "the media server"),
@@ -465,7 +465,7 @@ def sec_nfr(r: Report, d3: R3Doc):
                 nfr_rows(d3, "2.6 Maintainability", ["Layered, replaceable design", "Code quality and test coverage",
                                                      "Configurability without code change",
                                                      "Schema evolution and documentation"])
-                + nfr_rows(d3, "2.7 Portability / Deployability", ["Self-hosted containerised deployment",
+                + nfr_rows(d3, "2.7 Portability / Deployability", ["Self-hosted containerized deployment",
                                                                    "Single deployable application",
                                                                    "Environment independence"])
                 + nfr_rows(d3, "2.8 Compliance", ["Personal data protection", "Issued minutes and records", "Licensing"]),

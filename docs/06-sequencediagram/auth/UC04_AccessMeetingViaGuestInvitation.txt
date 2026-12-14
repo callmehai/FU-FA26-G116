@@ -30,7 +30,11 @@ Service-->Controller: Invited Meeting and allowed Member participation actions
 Controller-->Page: Display invited Meeting
 Page-->Guest: Invited Meeting available
 else First access without verified email
-alt Code requested too soon or too many codes in 24 hours - EX-2
+alt Code requested too soon - EX-4
+Service-->Controller: MSG373 - Wait before requesting another code.
+Controller-->Page: MSG373 - Wait before requesting another code.
+Page-->Guest: MSG373 - Wait before requesting another code.
+else Too many codes requested in 24 hours - EX-5
 Service-->Controller: MSG379 - Too many codes requested. Try again later or contact the Meeting Secretary.
 Controller-->Page: MSG379 - Too many codes requested. Try again later or contact the Meeting Secretary.
 Page-->Guest: MSG379 - Too many codes requested. Try again later or contact the Meeting Secretary.
@@ -41,16 +45,20 @@ Database-->Repository: Saved
 Repository-->Service: Challenge saved
 Service->Email: Send code to the invited email
 Email-->Service: Delivery accepted
-Service-->Controller: Request one-time code entry
-Controller-->Page: Display invited-email code entry
-Page-->Guest: Enter the code sent to the invited email
+Service-->Controller: MSG375 - A verification code was sent to the invited email.
+Controller-->Page: MSG375 - A verification code was sent to the invited email.
+Page-->Guest: MSG375 - A verification code was sent to the invited email.
 Guest->Page: Submit the one-time code
 Page->Controller: Verify code for this invitation
 Controller->Service: verify(invitationId, linkToken, code)
-alt Code is incorrect, expired, already used or locked - EX-2
+alt Code is incorrect, expired or already used - EX-2
 Service-->Controller: MSG126 - Unable to verify the guest invitation. Check the code and try again.
 Controller-->Page: MSG126 - Unable to verify the guest invitation. Check the code and try again.
 Page-->Guest: MSG126 - Unable to verify the guest invitation. Check the code and try again.
+else Too many incorrect codes - EX-3
+Service-->Controller: MSG372 - Too many incorrect codes. Request a new code.
+Controller-->Page: MSG372 - Too many incorrect codes. Request a new code.
+Page-->Guest: MSG372 - Too many incorrect codes. Request a new code.
 else Code and invitation are valid
 Service->Repository: Consume code, open a Meeting-scoped Guest session valid for 12 hours (BR-053, BR-054)
 Repository->Database: Save consumed code, Guest session and audit entry
@@ -62,19 +70,24 @@ Page-->Guest: Enter display name and optional job title
 Guest->Page: Submit self-declared display information
 Page->Controller: Complete invited-Meeting access
 Controller->Service: saveProfile(session, displayName, jobTitle)
-alt Display information is invalid or already declared with different values - EX-3
+alt Display information is invalid - EX-6
 Service-->Controller: MSG377 - Invalid display information.
 Controller-->Page: MSG377 - Invalid display information.
 Page-->Guest: MSG377 - Invalid display information.
+else Display information already declared - EX-7
+Service-->Controller: MSG381 - The display name was already declared.
+Controller-->Page: MSG381 - The display name was already declared.
+Page-->Guest: MSG381 - The display name was already declared.
 else Display information is valid
 Service->Repository: Save display name and job title on the invitation
 Repository->Database: Save self-declared display information
 Database-->Repository: Saved
 Repository-->Service: Saved
-Service-->Controller: Invited Meeting and Member participation actions only (BR-055)
-Controller-->Page: Display invited Meeting
-Page-->Guest: MSG376 - Display information saved; invited Meeting available
-opt Guest chooses Thoát [Sign out] - AF-3
+Service-->Controller: Invited Meeting and Member participation actions only (BR-052)
+Controller-->Page: MSG376 - Display information saved.
+Page-->Guest: MSG376 - Display information saved.
+opt Guest signs out or session ends - AF-3 / EX-8
+alt Guest signs out - AF-3
 Guest->Page: Sign out
 Page->Controller: End this Guest session
 Controller->Service: signOut(session)
@@ -84,7 +97,12 @@ Database-->Repository: Saved
 Repository-->Service: Session ended
 Service-->Controller: Session ended
 Controller-->Page: Session ended
-Page-->Guest: You have left the meeting - Rejoin asks for a new code
+Page-->Guest: Remove Meeting data from screen
+else Session expires, invitation revoked or Meeting ended - EX-8
+Service-->Controller: MSG378 - The guest session has ended.
+Controller-->Page: MSG378 - The guest session has ended.
+Page-->Guest: MSG378 - The guest session has ended.
+end
 end
 end
 end

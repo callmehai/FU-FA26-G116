@@ -15,7 +15,7 @@ không commit, không động tới git).
 | 4 | `python scripts/test_reports/apply_trx.py TestResults/round1-full.trx --dry-run`, rồi chạy thật (không giới hạn `--features`) | Dry-run: Passed 1334, Failed 203, untouched 0. Chạy thật: 15/15 Feature đều được ghi, tổng **1334 Passed / 203 Failed / 0 untouched / 0 Pending**. |
 | 5 | FE-08/FE-09 | Không phải sửa note nào (cả 139 tên test được dẫn đều tồn tại trong source, không trùng tên giữa các class). Không viết test mới, không đánh N/A (mọi case đều đã có test và test đã chạy). Xem chi tiết mục 5. |
 | 6 | `python scripts/test_reports/integration_cases.py check` | **0 error(s); 0 group(s) still without cases.** |
-| 7 | `python scripts/test_reports/integration_cases.py build` | Xong: `Report5.2_Integration_Test.xlsx` (15 sheets, 875 case), `Report5.2.2_Integration_Test_API_Test.xlsx` (15 sheets, 1537 case), kèm preview. |
+| 7 | `python scripts/test_reports/integration_cases.py build` | Xong: `Report5_2_Integration_Test.xlsx` (15 sheets, 875 case), `Report5_2_2_Integration_Test_API_Test.xlsx` (15 sheets, 1537 case), kèm preview. |
 
 ## 2. Tổng số test (lần chạy chính thức)
 
