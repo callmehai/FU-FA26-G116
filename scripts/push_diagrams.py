@@ -250,6 +250,43 @@ GROUPS: tuple[Group, ...] = (
             ),
         ),
     ),
+    Group(
+        key="state-machine",
+        title="State machine",
+        drive_folder="18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx",  # Diagrams root; files go to its "State machine" subfolder
+        sources=(
+            Source(
+                local=ROOT / "docs" / "10-statemachine",
+                patterns=("*.drawio", "*.png"),
+                drive_dir="State machine",
+            ),
+        ),
+    ),
+    Group(
+        key="ai-workflow",
+        title="AI workflow",
+        drive_folder="18E52RJTqrrd3j9D9ROJllVC2kAvtOHJx",  # Diagrams root; files go to its "AI workflow" subfolder
+        sources=(
+            Source(
+                local=ROOT / "docs" / "17-ai-workflow",
+                patterns=("*.drawio", "*.png"),
+                drive_dir="AI workflow",
+            ),
+        ),
+    ),
+    Group(
+        key="report-pdf",
+        title="Report PDF",
+        drive_folder="19wdKDAYViFGn4nlrmCnyNJkDQ0IOw-Z7",  # Report folder; files go to its "PDF" subfolder
+        sources=(
+            Source(
+                local=ROOT / "docs" / "08-reports" / "pdf",
+                patterns=("*.pdf",),
+                recursive=True,
+                drive_dir="PDF",
+            ),
+        ),
+    ),
 )
 
 GROUPS_BY_KEY = {group.key: group for group in GROUPS}

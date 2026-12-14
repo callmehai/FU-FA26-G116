@@ -14,7 +14,7 @@ Run:
     python scripts/push_reports.py ai-workflow --check   # docs/17-ai-workflow DOCX
     python scripts/push_reports.py all --check        # every target
 
-Reports 1-4 and 5.0-5.5 (5.2.2 is created on first push) each have one fixed Drive file, listed in
+Reports 1-7, the AI workflow document and the weekly report each have one fixed Drive file, listed in
 `docs/08-reports/README.md` ("Link Drive chuẩn"); a report is only ever written
 to that ID. Meeting minutes are matched by file name inside the Drive folder
 "Meeting_Minutes" and created there when the local file is new, because a new
@@ -72,8 +72,8 @@ SUFFIX_MIME = {
 }
 
 # Fixed targets from "Link Drive chuẩn" in docs/08-reports/README.md. A report may
-# only ever be written to the ID named there. The Drive name and the local name can
-# differ (Report 5.0, 5.2), which is why the ID, not the name, is the key.
+# only ever be written to the ID named there, never looked up by name. A push also gives
+# the Drive file the local name, so a renamed report keeps its ID and link.
 TARGETS: dict[str, tuple[str, Path, Path | None]] = {
     "1": (
         "15ncrJ-7eInb0vLIOXmRfZsugiPkunGW6",
@@ -110,8 +110,12 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
         TEST_DIR / "Report5_2_Integration_Test.xlsx",
         None,
     ),
-    # Local 5.3 System Test_FRs, 5.4 System Test_NFRs and 5.5 Acceptance Test keep the Drive numbers
-    # (Drive 5.5 is named "Acceptance Test Scripts").
+    "5.2.2": (
+        "1YeXh-m2Rm56k6zfzVKBzycWCpOFodxD9",
+        TEST_DIR / "Report5_2_2_Integration_Test_API_Test.xlsx",
+        None,
+    ),
+    # Local 5.3 System Test_FRs, 5.4 System Test_NFRs and 5.5 Acceptance Test keep the Drive numbers.
     "5.3": (
         "1a8pRvfEquTioVXf6XRXf0iiBukVWEXzQ",
         TEST_DIR / "Report5_3_System_Test_FRs.xlsx",
@@ -144,16 +148,10 @@ TARGETS: dict[str, tuple[str, Path, Path | None]] = {
         ROOT / "docs" / "17-ai-workflow" / "AI_Development_Workflow.docx",
         None,
     ),
-}
-
-# Report files with no Drive counterpart yet: created in the Docs folder, then replaced
-# in place on later pushes. key -> (Drive folder, local file, Drive name)
-DOCS_FOLDER = "19wdKDAYViFGn4nlrmCnyNJkDQ0IOw-Z7"
-NEW_FILES: dict[str, tuple[str, Path, str]] = {
-    "5.2.2": (
-        DOCS_FOLDER,
-        TEST_DIR / "Report5_2_2_Integration_Test_API_Test.xlsx",
-        "Report-5.2.2_Integration Test_API Test.xlsx",
+    "weekly": (
+        "190iEs5GZ8hkEwKEyl2UgInxd-TSBtZf1",
+        SOURCE_DIR / "Project_Weekly_Report_G116.xlsx",
+        None,
     ),
 }
 
@@ -372,6 +370,9 @@ def run_target(key: str, args: argparse.Namespace) -> int:
     writable(before, "The Drive target")
 
     if args.check:
+        if before["mimeType"] != DOC_MIME and before["name"] != local.name:
+            print(f"NAME DIFFERS: {before['name']!r} on Drive, {local.name!r} here.")
+            return 1
         if local.suffix.lower() == ".docx":
             return check(file_id, local, before["mimeType"])
         if md5(local) == before.get("md5Checksum"):
@@ -391,12 +392,12 @@ def run_target(key: str, args: argparse.Namespace) -> int:
         return 0
 
     print("\nUploading ...")
-    # A stored .xls receiving an .xlsx workbook is retyped and renamed together, so Excel
-    # never opens .xlsx bytes under an .xls name. ID and link stay.
-    mime, new_name = before["mimeType"], None
-    if before["mimeType"] != DOC_MIME and before["name"].lower().endswith(".xls") and local.suffix.lower() == ".xlsx":
-        mime, new_name = XLSX_MIME, before["name"] + "x"
-    upload(file_id, local, mime, new_name)
+    # A stored file takes the local name and type together, so Excel never opens .xlsx
+    # bytes under an .xls or .xlsm name. ID and link stay.
+    if before["mimeType"] == DOC_MIME:
+        upload(file_id, local, DOC_MIME)
+    else:
+        upload(file_id, local, SUFFIX_MIME[local.suffix.lower()], local.name)
     after = metadata(file_id)
     describe("After", after)
 
@@ -405,40 +406,6 @@ def run_target(key: str, args: argparse.Namespace) -> int:
     if after.get("modifiedTime") == before.get("modifiedTime"):
         raise SystemExit("modifiedTime did not change; the upload probably did not apply.")
     print("\nOK: same file id, content replaced.")
-    return 0
-
-
-def run_new_file(key: str, args: argparse.Namespace) -> int:
-    folder_id, local, name = NEW_FILES[key]
-    if not local.is_file():
-        raise SystemExit(f"Local file not found: {local.relative_to(ROOT)}")
-    info = folder_files(folder_id).get(name)
-    same = info is not None and md5(local) == info.get("md5Checksum")
-
-    if args.check:
-        if info is None:
-            print(f"MISSING: {name} is not on Drive yet.")
-            return 1
-        print(f"{'UP TO DATE' if same else 'OUT OF DATE'}: {name} (id={info['id']})")
-        return 0 if same else 1
-
-    print(f"Local  {local.relative_to(ROOT)} ({local.stat().st_size:,} bytes)")
-    if info is None:
-        print(f"Drive  {name!r} does not exist; would create it in the Docs folder")
-    else:
-        writable(info, "The Drive target")
-        print(f"Drive  {name!r} id={info['id']} ({'same bytes' if same else 'differs'})")
-    if not args.confirm:
-        print("\nDry run. Re-run with --confirm to write, --check to compare.")
-        return 0
-    if same:
-        print("\nOK: already up to date.")
-    elif info is None:
-        result = create(folder_id, local, name)
-        print(f"\nOK: created {name!r} -> id={result['id']}")
-    else:
-        upload(info["id"], local, info["mimeType"])
-        print(f"\nOK: replaced {name!r} in place (id={info['id']})")
     return 0
 
 
@@ -533,7 +500,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "target", help="report key (1-4, 5.0-5.5, 5.2.2, 6, 7), 'ai-workflow', 'tests', 'minutes' or 'all'"
+        "target", help="report key (1-4, 5.0-5.5, 5.2.2, 6, 7), 'ai-workflow', 'weekly', 'tests', 'minutes' or 'all'"
     )
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="compare Drive with the local file")
@@ -546,14 +513,11 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    def run_key(key: str) -> int:
-        return run_new_file(key, args) if key in NEW_FILES else run_target(key, args)
-
     if args.target == "all":
         status = 0
-        for key in (*TARGETS, *NEW_FILES):
+        for key in TARGETS:
             print(f"--- Report {key}")
-            status = max(status, run_key(key))
+            status = max(status, run_target(key, args))
         print("--- Meeting minutes")
         return max(status, run_minutes(args))
 
@@ -564,13 +528,13 @@ def main() -> int:
         status = 0
         for key in TEST_SET:
             print(f"--- Report {key}")
-            status = max(status, run_key(key))
+            status = max(status, run_target(key, args))
         return status
 
-    if args.target not in TARGETS and args.target not in NEW_FILES:
-        known = sorted({*TARGETS, *NEW_FILES})
+    if args.target not in TARGETS:
+        known = sorted(TARGETS)
         raise SystemExit(f"Unknown target {args.target!r}; use one of {known}, 'tests', 'minutes' or 'all'.")
-    return run_key(args.target)
+    return run_target(args.target, args)
 
 
 if __name__ == "__main__":
