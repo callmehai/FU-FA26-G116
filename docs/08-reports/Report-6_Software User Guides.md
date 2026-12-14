@@ -20,6 +20,7 @@ Report 6 – Software User Guides
 | 07/12/2026 | M | LocHD | Documents show the reader’s name, email and time as a watermark. |
 | 11/12/2026 | M | KhanhPG | Aligned fonts, headings, tables and margins with the other reports; removed cross-references. |
 | 12/12/2026 | A, M | LocHD | Added the encryption key setting to the server setup; playing a recording of a Secret meeting is written to the audit log. |
+| 14/12/2026 | M, D | LocHD | Built-in roles are Member, Approver and Administrator; voice samples for others are collected from the user list only, terms 1.7; documents open over the room; AI input of the draft; 15 screenshots retaken. |
 
 *A - Added M - Modified D - Deleted
 
@@ -236,7 +237,7 @@ Step 6: Automatic deployment (optional)
 
 ## II. User Manual
 
-TrustCabinet is a paperless meeting system for one organization. A Secretary prepares a meeting, a Chair approves it, everybody invited reads the documents and joins in person or in the built-in online room, votes are cast on screen, the meeting is recorded and transcribed, and the minutes are drafted with AI, approved by the Chair and issued.
+TrustCabinet is a paperless meeting system for one organization. A Secretary prepares a meeting, an approver approves it, everybody invited reads the documents and joins in person or in the built-in online room, votes are cast on screen, the meeting is recorded and transcribed, and the minutes are drafted with AI, approved by the Chair and issued.
 
 The screens are in Vietnamese. In this manual each button or menu is written the way it appears on screen, in bold, with its meaning in brackets the first time - for example Tạo cuộc họp (Create meeting). Find your role below and go to your chapter.
 
@@ -251,7 +252,7 @@ The screens are in Vietnamese. In this manual each button or menu is written the
 
 Things to know before you start
 
-- A role is a set of permissions. The administrator gives each account one role. Inside a meeting, a person also has a meeting role - Chủ toạ, Thư ký or Thành viên - chosen by whoever creates the meeting.
+- A role is a set of permissions. The administrator gives each account one role: Thành viên (Member), Phê duyệt viên (Approver), Quản trị viên (Administrator) or a role created for your organization. Inside a meeting, a person also has a meeting role - Chủ toạ, Thư ký or Thành viên - chosen by whoever creates the meeting. Screenshots taken before 14/12/2026 may still show Chủ toạ or Thư ký as an account’s role; these are now meeting roles only.
 
 - Once published, a meeting is fixed. Before that the Secretary can still edit it, withdraw it to draft or fix it after a rejection; after publishing only the time can change (Reschedule). See Meeting Status Reference below for each status.
 
@@ -287,10 +288,10 @@ There is no self-registration. The administrator creates every account and gives
 
 | Email | Role | Can do |
 | --- | --- | --- |
-| quantri@trustcabinet.local | Quản trị viên | Manage users, roles, read the audit log |
-| thuky@trustcabinet.local | Thư ký | Create meetings, collect voice samples for others |
-| chutoa@trustcabinet.local | Chủ toạ | Create and approve meetings |
-| thanhvien@trustcabinet.local | Thành viên | Attend, read documents, vote |
+| quantri@trustcabinet.local | Quản trị viên | Manage users and roles, read the audit log, collect voice samples for others |
+| thuky@trustcabinet.local | Thành viên | Create meetings; Secretary in the sample meetings |
+| chutoa@trustcabinet.local | Phê duyệt viên | Create and approve meetings; Chair in the sample meetings |
+| thanhvien@trustcabinet.local | Thành viên | Create meetings; attend, read documents and vote in the sample meetings |
 
 | Note: the test server is public. Enter only made-up data there - never real documents, recordings or personal information. |
 | --- |
@@ -441,7 +442,7 @@ Figure 10: Sending a password-reset link
 
 #### 2.3 Roles and Permissions
 
-Open Quản trị › Vai trò (Administration › Roles). The Danh sách vai trò (Role list) tab shows each role, its description and how many accounts have it. The four built-in roles (Mặc định) cannot be deleted; roles you create can be edited and deleted.
+Open Quản trị › Vai trò (Administration › Roles). The Danh sách vai trò (Role list) tab shows each role, its description and how many accounts have it. The three built-in roles (Mặc định) - Thành viên, Phê duyệt viên and Quản trị viên - cannot be renamed or deleted; roles you create can be edited and deleted.
 
 Figure 11: Role list
 
@@ -453,8 +454,7 @@ Figure 12: Permission matrix
 | --- | --- |
 | Tạo cuộc họp (Create meetings) | Create and prepare meetings, find a time, see calendars shared with them |
 | Phê duyệt cuộc họp (Approve meetings) | Be chosen as the approver of a meeting and approve or reject it |
-| Thu giọng mẫu hộ (Collect voice samples) | Record Voice ID samples for a person at any time, without a meeting (with Administer users, from the user list). It also lets a meeting's Secretary open the room-microphone card in any status except Cancelled to list, play and delete the samples taken there. In a meeting, new samples are recorded only while it is published or in progress, with or without this permission |
-| Soạn biên bản (Write minutes) | Shown in the matrix but not enforced yet: today the minutes are written by the Chair or the Secretary of each meeting, whatever this box says |
+| Thu giọng mẫu hộ (Collect voice samples) | Record, listen to and delete Voice ID samples for other people from the user list, so the role also needs Administer users |
 | Quản trị người dùng (Administer users) | Every screen under Quản trị |
 
 To add a role, click Tạo vai trò (Create role), enter a name, an optional description and its first permissions, then Tạo vai trò.
@@ -479,7 +479,7 @@ As a Secretary you prepare meetings and their records:
 
 - find a time when everybody is free.
 
-Your account is created by the administrator with the Thư ký role (or any role with the Create meetings permission).
+Secretary is your role inside a meeting, chosen when the meeting is created; any account can have it. To create meetings your account needs the Create meetings permission, which every built-in role has.
 
 #### 3.1 The Meeting List
 
@@ -541,7 +541,7 @@ The Tài liệu (Documents) tab groups documents Theo nội dung họp (by agend
 
 - Từ kho của tôi (From my library) - pick documents you already have.
 
-Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it. In a Secret meeting, a file that cannot carry this watermark, for example a password-protected PDF, cannot be opened.
+Everybody who can see the meeting can read its documents. In a Secret meeting they can be read online only, never downloaded. Your name, email and the time are shown across a document while you read it and are added to every copy you download, so a copy that leaks shows who took it. A file that cannot carry this watermark, for example a password-protected PDF, can be read online but not downloaded.
 
 Figure 22: Documents tab, grouped by agenda item
 
@@ -603,7 +603,7 @@ Figure 33: The online room
 | Nội dung họp (Agenda) | The agenda; the Chair and Secretary can edit it here |
 | Ghi chú (Notes) | Your private notes for this meeting |
 | Điểm danh (Attendance) | Attendance (Secretary) |
-| Tài liệu (Documents) | The meeting documents, opened in a new tab |
+| Tài liệu (Documents) | The meeting documents; a document opens over the room and the call goes on |
 | Biểu quyết (Votes) | Votes |
 | Chat | Messages to the people in the room; not kept after the meeting |
 
@@ -633,7 +633,7 @@ Figure 39: Recordings tab: an uploaded recording with its transcript and two spe
 
 The Biên bản (Minutes) tab opens when the meeting ends. It has two cards:
 
-- Dự thảo nội dung (Content draft): click Tạo dự thảo and the AI summarizes the agenda, the votes and the transcript into sections I–III. Review and edit each section, then save. Tạo lại writes it again.
+- Dự thảo nội dung (Content draft): click Tạo dự thảo and the AI writes sections I–III from the agenda and the transcript; the system adds the vote results itself. Review and edit each section, then save. Tạo lại writes it again. The Hồ sơ đầu vào AI (AI input) icon shows the Chair and the Secretary which records the draft was written from: the agenda, the sentences with their speakers, and the vote results.
 
 - Biên bản (Minutes): creates the minutes from the organization's fixed template, filling in the meeting details, attendance, vote results and the draft. Edit the text directly; places still marked “……” are highlighted.
 
@@ -643,7 +643,7 @@ The Biên bản (Minutes) tab opens when the meeting ends. It has two cards:
 
 - To correct issued minutes, click Tạo bản đính chính (Create correction); it goes through the same approval and replaces the previous version. Tải xuống downloads any version.
 
-Figure 40: Minutes tab - approved AI content draft
+Figure 40: Minutes tab - approved AI content draft (sample content)
 
 Figure 41: Issued minutes in the organization's template
 
@@ -676,30 +676,30 @@ The Lịch được chia sẻ (Shared calendars) tab shows the week of busy hour
 
 #### 3.14 Collecting Voice Samples for Others
 
-You can record Voice ID samples for another person, so that the transcript recognizes them. Only people who have enabled Voice ID themselves can be recorded. There are two ways, with different conditions:
+You can record Voice ID samples for another person, so that the transcript recognizes them. It is done from the user list, at any time and without a meeting; being the Secretary of a meeting does not allow it.
 
-| Condition | In a meeting, on the room microphone | At any time, without a meeting |
-| --- | --- | --- |
-| Who | The Secretary of that meeting | Anybody whose role has the Thu giọng mẫu hộ (Collect voice samples) permission and can open Quản trị › Người dùng (the Administer users permission) |
-| When | New samples: the meeting is in person or hybrid, not Secret, and Đã công bố or Đang diễn ra. With the Collect voice samples permission the Secretary can also open the card in any other status except Đã huỷ, to list, play and delete the samples taken there. | Any time |
-| Whom | Participants of the meeting who agreed to the Voice ID terms version 1.3 or later | Any active account that agreed to the Voice ID terms version 1.4 or later |
-| Where | Thành phần tham dự tab, card Giọng mẫu cho mic phòng (Voice samples for the room microphone) | Quản trị › Người dùng (Administration › Users), microphone icon Giọng nói thu hộ (Collected voice samples) on the person's row |
+| Condition | Rule |
+| --- | --- |
+| Who | Anybody whose role has both the Thu giọng mẫu hộ (Collect voice samples) and the Quản trị người dùng (Administer users) permissions; the built-in Quản trị viên role has both |
+| When | Any time |
+| Whom | Any active account that agreed to the Voice ID terms version 1.4 or later, or that has never used Voice ID |
+| Where | Quản trị › Người dùng (Administration › Users), microphone icon Giọng nói thu hộ (Collected voice samples) on the person's row |
 
-- In a meeting, ask the person to sit where they usually sit and read the paragraph shown, so the sample matches the room microphone.
+- Open the dialog, click Thu (Record) and let the person read the paragraph shown. Use the meeting room’s microphone when you can, so the sample matches it. A sample needs 6 to 60 seconds of clear speech.
 
-- Each collector can record at most 5 samples for one person, and a person has at most 50 collected samples in all. In the anytime view you can listen to and delete every sample collected for that person, with the name of whoever collected it.
+- If the person has never used Voice ID, read the terms to them and tick that they agree. The sample is used straight away; the person confirms or refuses at sign-in, and what is not confirmed within 30 days is deleted.
 
-- The person is notified each time a sample is recorded for them, and can delete any sample or withdraw consent at any time.
+- A person has at most 5 collected samples in all, each kept for at most 6 months. You can listen to and delete every one of them, with the name of whoever collected it. The person is notified of each new sample and can delete it or withdraw consent at any time.
 
-Figure 47: The Voice samples for the room microphone card in a hybrid meeting; nobody here has agreed to Voice ID yet
+Figure 47: Collected voice samples of a person who has never used Voice ID
 
 ### 4. Chair Guide
 
-As a Chair you approve meetings, run them and approve their minutes. The built-in Chủ toạ role can also create meetings in the same way a Secretary does.
+As a Chair you run meetings and approve their minutes. Approving a meeting before it is published belongs to its approver, who may be the Chair or somebody else.
 
 #### 4.1 Approving or Rejecting a Meeting
 
-When a meeting is sent to you, you get a notification and the meeting shows Cuộc họp đang chờ bạn duyệt (Waiting for your approval).
+An approver is anyone whose role has the Approve meetings permission, such as the built-in Phê duyệt viên. When a meeting is sent to you, you get a notification and the meeting shows Cuộc họp đang chờ bạn duyệt (Waiting for your approval).
 
 Figure 48: A meeting waiting for your approval
 
@@ -758,11 +758,11 @@ Figure 59: Leaving the room, which does not end the meeting
 
 #### 4.5 Approving the Minutes
 
-When the Secretary sends the minutes you are notified. Open the Biên bản tab and read them, then:
+When the Secretary sends the minutes you are notified. You may also issue a draft yourself at any time after the meeting has ended, without waiting for it to be sent. Open the Biên bản tab and read the minutes, then:
 
 - Duyệt và ban hành (Approve and issue) - the minutes become Issued and everybody in the meeting can read and download them; or
 
-- Trả lại (Return) - enter what to change (up to 2,000 characters); the Secretary corrects and sends them again.
+- Trả lại (Return), for minutes sent to you - enter what to change (up to 2,000 characters); the Secretary corrects and sends them again.
 
 ### 5. Member Guide
 
@@ -776,13 +776,13 @@ As a member you take part in the meetings you are invited to:
 
 - read the minutes once issued.
 
-You cannot create meetings or see meetings you are not invited to.
+You cannot see meetings you are not invited to. With the built-in Thành viên role you can also create your own meetings, as described in the Secretary Guide.
 
 #### 5.1 Answering an Invitation
 
 When a meeting is published you get a notification and an email. Open the meeting and answer Bạn có tham dự cuộc họp này? (Will you attend this meeting?) with Tham dự (Attend) or Không tham dự (Decline). You can answer only once. Declining removes the meeting from your calendar.
 
-Figure 60: Meeting list, seen by a Member (no Create meeting button, three cards)
+Figure 60: Meeting list, seen by a Member (rows marked [Test FE] are test meetings on a development machine)
 
 Figure 61: Answering an invitation
 
@@ -846,11 +846,11 @@ Chia sẻ lịch (Calendar sharing), in the account menu, decides which meeting 
 
 - Everybody has the column Người xem được lịch của tôi (Who can see my calendar): click Chia sẻ lịch (Share my calendar), choose a person and the period. Only people who can create meetings can be chosen. Requests from organizers appear here with Đồng ý (Accept, where you may shorten the period) and Từ chối (Decline).
 
-- Only people who can create meetings also see the column Lịch được chia sẻ với tôi (Calendars shared with me) and the button Xin xem lịch (Ask to see a calendar), choosing the level - Normal meetings only, or Normal and Internal. Secret meetings never show. A Member sees one column only.
+- Only people who can create meetings also see the column Lịch được chia sẻ với tôi (Calendars shared with me) and the button Xin xem lịch (Ask to see a calendar), choosing the level - Normal meetings only, or Normal and Internal. Secret meetings never show.
 
 - The ⋮ menu ends a sharing; ended ones are listed under Chia sẻ đã kết thúc (Ended sharings).
 
-Figure 71: Calendar sharing, seen by a Secretary (both columns)
+Figure 71: Calendar sharing with both columns
 
 Figure 72: Sharing my calendar
 
@@ -862,17 +862,21 @@ Figure 74: Accepting, with the period to share
 
 Giọng nói của tôi (My voice) lets the system recognize you in the transcript of meetings you attend. Your voice is sensitive biometric data under the Personal Data Protection Law 2025, so it is used only with your consent:
 
-- Read the terms (version 1.4): what is stored (voice samples and a voice signature, both encrypted), who records them (you; the Secretary of a meeting you attend, with the room microphone; or a person the administrator gave the Collect voice samples permission, at any time - you are notified each time), and where they are used.
+- Read the terms (version 1.7): what is stored (voice samples and a voice signature, both encrypted), who records them (you, or a person the administrator gave the Collect voice samples permission, who asks you first - you are notified each time), how long they are kept, and where they are used.
 
 - Tick the consent box and click Đồng ý và bật (Agree and enable).
 
 - Record your sample by reading the paragraph shown.
 
-If you agreed to an older version, the page asks you once to agree to the new terms (Đồng ý điều khoản mới, Agree to the new terms); until you do, nobody can record samples for you outside a meeting.
+- Each sample is kept for at most 6 months, then deleted; you are told 14 days before, so you can record a new one.
+
+- If somebody agreed and recorded for you, you are asked to confirm or refuse when you sign in. What you have not confirmed within 30 days is deleted.
+
+If you agreed to an older version, the page asks you once to agree to the new terms (Đồng ý điều khoản mới, Agree to the new terms); if the version you agreed to is older than 1.4, nobody can record samples for you until you do.
 
 You can listen to and delete each sample and withdraw consent at any time on the same page; withdrawing deletes every sample, suggestion and name filled in by the system. Without Voice ID every other feature still works.
 
-Figure 75: Voice ID consent, terms version 1.4
+Figure 75: Voice ID consent, terms version 1.7
 
 #### 6.4 Reports
 

@@ -24,6 +24,7 @@ Table of Contents
 | 15/11/2026 | M, D | KhanhPG | Removed Personal Dashboard (FE-14) and account unlock. |
 | 24/11/2026 | M, A | LocHD | Aligned features with the built system; minutes are approved, not signed. |
 | 25/11/2026 | M | LocHD | Email via Resend only; fixed feature numbering and page layout. |
+| 14/12/2026 | M | LocHD | FE-07 also lists XLSX among the accepted document types. |
 
 *A - Added M - Modified D - Deleted
 
@@ -191,7 +192,7 @@ The gaps found in existing solutions are listed below with an identifier each. E
 | FE-04 | Meeting Management | Members create, update and submit meetings for approval before publishing; Approvers approve or reject with reasons, and cancellations notify invitees. The Chair starts and ends meetings, while lifecycle history and scheduling changes are audited. | GAP-03 |
 | FE-05 | Agenda Management | The Secretary creates, updates, deletes and reorders Agenda Items under a Meeting until it ends. During the meeting, the Chair sets and completes the active item, with actual execution times and progress tracked separately. | GAP-03, GAP-05 |
 | FE-06 | Meeting Participant Management | Organizers set initial roles, and the Secretary manages internal participants, Guest invitations, roles, responses and official attendance. After publication, only the Chair transfers the Chair role, keeping attendance distinct from presence. | GAP-03, GAP-05 |
-| FE-07 | Personal Document Library & Meeting Document Management | Internal users organize immutable PDF/DOCX files in personal folders and attach them to meetings alongside direct uploads. Participants preview and comment in-browser, while downloads are audited or blocked for Secret meetings and Guests. | GAP-03, GAP-06 |
+| FE-07 | Personal Document Library & Meeting Document Management | Internal users organize immutable PDF, DOCX and XLSX files in personal folders and attach them to meetings alongside direct uploads. Participants preview and comment in-browser, while downloads are audited or blocked for Secret meetings and Guests. | GAP-03, GAP-06 |
 | FE-08 | Online Meeting Room Management | Participants and verified Guests join a self-hosted browser meeting room supporting audio, video, screen sharing, chat and a floating call window. Attendees raise hands to speak while the Chair invites speakers and manages microphones. | GAP-02 |
 | FE-09 | Meeting Recording | With attendee consent, the Secretary records room takes or uploads audio, while online rooms capture microphones per sentence for post-meeting merging. Authorized users play or download MP3 audio, which is erased within 180 days. | GAP-01, GAP-02 |
 | FE-10 | Transcription, Speaker Identification & Meeting Summary | Recordings are transcribed with speaker separation and optional encrypted Voice ID matching under revocable consent. The Secretary refines transcripts and speaker labels, while the Chair or Secretary generates and approves an AI summary. | GAP-04, GAP-06 |

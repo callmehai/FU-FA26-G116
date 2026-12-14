@@ -32,6 +32,7 @@ Table of Contents
 | 12/12/2026 | A, M | KhanhPG | Voice ID samples collected on behalf of a person are used straight away; all samples expire after 6 months. |
 | 12/12/2026 | A, M, D | LocHD | Stored data is encrypted; entities and ERD follow the current schema; the Chair may issue the minutes after the Meeting ends. |
 | 14/12/2026 | A, M, D | LocHD | UC-59 lets the Chair and Secretary see what the AI used for the draft; documents of a Secret Meeting are shown as stored under a watermark, so UC-35b EX-6 and MSG488 are removed. |
+| 14/12/2026 | A, M | LocHD | Background Job Inventory lists all 12 jobs; a document opened in the online room is shown over the room, not in a new tab. |
 
 *A - Added M - Modified D – Deleted
 
@@ -1148,7 +1149,7 @@ View the full-size image on Google Drive
 | 8.3 | In-Room Participants & Attendance Panel | FE-08 Online Meeting Room Management | Allows users in the online room to view connected participants with their meeting role, who is speaking and muted, lets the Chair mute a participant, and in a separate Attendance panel lets the Secretary record Present or Absent without leaving the room. |
 | 8.4 | Screen Sharing & Chat | FE-08 Online Meeting Room Management | Allows users connected to the online room to present their screen on the main stage, follow a shared screen and exchange text chat messages that are not kept after the meeting. |
 | 8.5 | In-Room Voting Panel | FE-08 Online Meeting Room Management | Allows eligible voters in the online room to follow open Votes and cast a ballot without leaving the room. |
-| 8.6 | In-Room Documents Panel | FE-08 Online Meeting Room Management | Allows users in the online room to read meeting documents (current Agenda Item first), opening them in Document Preview Modal (7.5) or a new tab while the call continues. |
+| 8.6 | In-Room Documents Panel | FE-08 Online Meeting Room Management | Allows users in the online room to read meeting documents (current Agenda Item first), opening them in the Document Viewer (7.5) over the room while the call continues. |
 | 8.7 | My Recorded Speech | FE-08 Online Meeting Room Management | Allows each person in the online room to review, play and delete the sentences recorded from his or her own microphone. |
 | 8.8 | In-Room Speaking Queue Panel | FE-08 Online Meeting Room Management | Allows participants in the online room to raise or lower hands to request speaking turns and lets the Chair invite or manage speakers in the queue. |
 | 9.1 | Meeting Detail – Recordings Tab | FE-09 Meeting Recording | Allows the Secretary to upload the meeting audio after the meeting has ended, see processing status and uploaded files, review the speaker-attributed transcript and start generating the AI summary. |
@@ -1193,6 +1194,13 @@ View the full-size image on Google Drive
 | 3 | Erase expired recordings (JOB-03) | Scheduled worker | Every 15 minutes: erases recordings and recorded speech past their 180-day retention and saves room-microphone takes left open for 12 hours. |
 | 4 | Cancel or end overdue meetings (JOB-04) | Scheduled worker | Every 15 minutes: cancels Meetings not started 24 hours after their planned start and ends Meetings still in progress 24 hours after their planned end. |
 | 5 | Remove expired personal data (JOB-05) | Scheduled worker | Every 60 minutes: removes unused audio, Draft votes of Cancelled Meetings, old notifications, guest verification codes and the bodies of sent emails. |
+| 6 | Transcribe recordings (JOB-06) | Queue worker | Every 3 seconds: takes one recording from the transcription queue and turns it into a transcript. |
+| 7 | Write AI drafts of the minutes (JOB-07) | Queue worker | Every 3 seconds: writes one requested content draft at a time with the in-house language model. |
+| 8 | Build combined recordings (JOB-08) | Scheduled worker | Every 30 seconds: builds, or rebuilds after a change, the one combined recording of an Online or Hybrid Meeting. |
+| 9 | Purge unused document files (JOB-09) | Scheduled worker | Every 60 minutes: deletes stored document files that no document uses any more. |
+| 10 | Tidy online rooms (JOB-10) | Scheduled worker | Every 30 seconds: closes the rooms of Ended Meetings and removes people who may no longer be in them. |
+| 11 | Make playback copies (JOB-11) | Queue worker | Every 5 seconds: makes the oldest requested light MP3 copy of a WAV recording, so playback does not stream the large original. |
+| 12 | Retain Voice ID samples (JOB-12) | Scheduled worker | Every 60 minutes: deletes voice samples older than 6 months, warns their owners 14 days before, and ends consents given on behalf that are not confirmed within 30 days. |
 
 ## II. Use Case Specifications
 
@@ -4123,7 +4131,7 @@ Field Description
 
 Figure 66: In-Room Documents Panel
 
-The In-Room Documents Panel opens from the Documents icon in the bottom bar of the online room. It shows the Documents tab in a room layout and is read-only: the current Agenda Item comes first with its documents open and the other items folded, and a document opens in the Document Viewer in a new browser tab so the call is not interrupted. On a phone the panel sits behind the ⋯ menu together with Meeting content and Attendance.
+The In-Room Documents Panel opens from the Documents icon in the bottom bar of the online room. It shows the Documents tab in a room layout and is read-only: the current Agenda Item comes first with its documents open and the other items folded, and a document opens in the Document Viewer over the room, so the call is not interrupted. On a phone the panel sits behind the ⋯ menu together with Meeting content and Attendance.
 
 This screen allows users connected to the room (Chair, Secretary, Participant, and a verified Guest) to:
 
@@ -4140,7 +4148,7 @@ Field Description
 | Panel title | Panel title with the number of meeting documents. |
 | Online-only chip | Chip shown for a Secret meeting, or for a Guest in an Internal meeting, where documents cannot be downloaded. |
 | Current item group | Current item group following the Chair when the current agenda item changes. |
-| Document row | Document row with file badge, name, page count and comments; tooltip “Opens in a new tab · you stay in the room”. |
+| Document row | Document row with file badge, name, page count and comments; a click opens the document over the room. |
 | Other items | Collapsed rows of other items with order number, title and document count. |
 | Votes | Collapsed block per visible vote with its status and documents. |
 | General documents | General documents linked to no agenda item and to no vote. |

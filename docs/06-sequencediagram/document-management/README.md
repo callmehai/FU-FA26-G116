@@ -41,6 +41,9 @@ Từ 27/10/2026 mọi UC của FE-07 đều có sequence. Cột "Loại": **as-b
   `MSG347` (UC-40b). PNG SequenceDiagram.org và tab/`drawio-png` xuất lại sau khi chốt `.txt`.
 - UC-36a luồng chính tách file riêng (`UC36a_AddDocumentsFromLibrary`) vì là request khác với AF-1 tải từ máy.
 
+**14/12/2026 (PR #650, [ADR-0111](../../05-decisions/0111-xem-tai-lieu-mat-chi-phu-watermark-tren-trinh-xem.md)):** UC-35b: lần xem cuộc họp Mật trả tệp gốc, watermark do trình xem phủ;
+bỏ nhánh EX-6 (`MSG488` ngừng dùng). Chỉ bản tải về được đóng watermark (AF-1), không đóng được thì `MSG487` (EX-5).
+
 **12/12/2026 (SCRUM-286, review tuần 03–10/12):** UC-35b: xem tài liệu cuộc họp Mật cũng nhận bản sao có watermark, không gắn được thì
 `MSG488` (EX-6) và không ghi nhật ký xem.
 
