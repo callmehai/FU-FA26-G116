@@ -5127,7 +5127,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | Requirement | Description |
 | --- | --- |
 | Self-hosted containerized deployment | The complete system (application, PostgreSQL, Redis, the SeaweedFS file store and the media server) can be deployed on a single Linux host inside TrustSoft's network using Docker Compose; outgoing email is sent through the Resend email service. |
-| Single deployable application | The web front end and the API are delivered as one application served from the same origin; a new environment can be installed from the documented procedure within 1 working day by a person with basic Linux and Docker knowledge. |
+| Single deployable application | The web frontend and the API are delivered as one application served from the same origin; a new environment can be installed from the documented procedure within 1 working day by a person with basic Linux and Docker knowledge. |
 | Environment independence | All environment-specific values (URLs, credentials, Resend and Google settings, speech worker and language model addresses) are supplied by configuration, so the same build runs in development, test and production. |
 
 #### 2.8 Compliance
@@ -5577,7 +5577,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | 267 | MSG282 | Toast | UC-47 – Moderate Meeting Room / Exception Flows | This person is no longer in the room or has no microphone on. |
 | 268 | MSG283 | Toast | UC-43 – Join Meeting Room / Exception Flows | Unable to load the meeting room status. Please try again. |
 | 269 | MSG284 | Toast | UC-47 – Moderate Meeting Room / Exception Flows | Unable to mute the microphone. Please try again. |
-| 270 | MSG287 | Toast | Common – Access update (front-end event: access rights changed) | Your access rights have just been updated. |
+| 270 | MSG287 | Toast | Common – Access update (frontend event: access rights changed) | Your access rights have just been updated. |
 | 271 | MSG346 | Form error | UC-39 / EX-4 | The system’s document storage is full. No documents were uploaded. Please contact an administrator. |
 | 272 | MSG347 | Form error | UC-40b / EX-3 (document name invalid: blank, extension only, control characters, exceeds 255 chars, or changes extension) | The document name is not valid. It must not be blank and must keep the .pdf, .docx or .xlsx extension of the file. |
 | 273 | MSG348 | Form error | UC-41a / EX-5; UC-41b / EX-4 (folder name exceeds 400 characters); UC-38 / EX-6 (comment exceeds 4,000 characters) | The text is longer than allowed. |

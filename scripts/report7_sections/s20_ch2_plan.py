@@ -106,11 +106,11 @@ def methodology(r: Report):
         r.table(
             ["Area", "Owner(s)", "Integration point"],
             [
-                ["Planning, frontend lead, online room UI, Jira", "Tran Viet Hai", "Pull-request review of front-end changes"],
+                ["Planning, frontend lead, online room UI, Jira", "Tran Viet Hai", "Pull-request review of frontend changes"],
                 ["Requirements, UI/UX, BA final review, documents", "Pham Gia Khanh", "Reconciles UC specification with the code at BA Final Review"],
-                ["Backend lead, database, CI and deployment", "Hoang Duc Loc", "Reviews back-end changes; owns repository integrity"],
-                ["Architecture; participants, agenda, meeting lifecycle, attendance (back end and front end)", "Nguyen Quang Huy", "Owns the system architecture design; pairs with the room and notification owners"],
-                ["Testing, QA, notifications (front end)", "Nguyen Truong Huy", "Independent tester on every ticket before Done"],
+                ["Backend lead, database, CI and deployment", "Hoang Duc Loc", "Reviews backend changes; owns repository integrity"],
+                ["Architecture; participants, agenda, meeting lifecycle, attendance (backend and frontend)", "Nguyen Quang Huy", "Owns the system architecture design; pairs with the room and notification owners"],
+                ["Testing, QA, notifications (frontend)", "Nguyen Truong Huy", "Independent tester on every ticket before Done"],
             ],
             widths_in=[2.7, 1.5, 2.1],
             size=10,

@@ -534,7 +534,7 @@ Quality is managed iteratively by embedding defect prevention, peer review and m
 
 ### 4. Responsibility Assignments
 
-The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the front end; the Business Analyst owns the requirements and the project documentation; the Architecture role owns the system architecture design; and the Backend Lead and the Test Lead own the back end and testing respectively.
+The team consists of five members working under one supervisor. The supervisor's role is academic: he guides the team and reviews its work, and does not take the Product Owner role. The Product Owner is Dinh Van Toi of TrustSoft, who decides the product requirements and their priority, confirms the acceptance criteria and accepts the product. The team leader also leads the frontend; the Business Analyst owns the requirements and the project documentation; the Architecture role owns the system architecture design; and the Backend Lead and the Test Lead own the backend and testing respectively.
 
 Figure 2: Project organizational chart
 

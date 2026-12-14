@@ -2,7 +2,7 @@
 
 > **GENERATED — DO NOT EDIT.** Snapshot từ DOCX local. Sửa [`source/Report_6_Software_User_Guides.docx`](source/Report_6_Software_User_Guides.docx) rồi chạy `python scripts/sync_reports.py --source docs/08-reports/source/<tên>.docx --report 6`. Sửa tay file này sẽ mất ở lần sync sau. Chi tiết: [08-reports/README.md](README.md).
 
-Capstone Project Report
+CAPSTONE PROJECT REPORT
 
 Report 6 – Software User Guides
 
@@ -26,7 +26,7 @@ Report 6 – Software User Guides
 
 ## I. Installation Guides
 
-This part lists what is handed over with TrustCabinet and how to install it, first on a developer's machine and then on a server. TrustCabinet is one web application: an ASP.NET Core 10 back end that also serves the React front end, a PostgreSQL database, and a few supporting services that run in Docker containers.
+This part lists what is handed over with TrustCabinet and how to install it, first on a developer's machine and then on a server. TrustCabinet is one web application: an ASP.NET Core 10 backend that also serves the React frontend, a PostgreSQL database, and a few supporting services that run in Docker containers.
 
 ### 1. Deliverable Package
 
@@ -34,7 +34,7 @@ This part lists what is handed over with TrustCabinet and how to install it, fir
 | --- | --- | --- | --- | --- |
 |  | Code Package |  |  |  |
 | 1 | Source code | TrustCabinet.zip - backend/, frontend/, workers/speech/, deploy/, tests/, Dockerfile, docker-compose.yml, TrustCabinet.sln | zip | 1.0 |
-| 2 | Application image | trustcabinet-app (back end + built front end), built from Dockerfile | Docker image | 1.0 |
+| 2 | Application image | trustcabinet-app (backend + built frontend), built from Dockerfile | Docker image | 1.0 |
 | 3 | Speech worker image | trustcabinet-speech (Vietnamese speech-to-text and Voice ID), built from workers/speech | Docker image | 1.0 |
 |  | Database |  |  |  |
 | 4 | Database migrations | backend/TrustCabinet.Infrastructure/Migrations (EF Core, code-first) | C# source | 1.0 |
@@ -72,7 +72,7 @@ The containers that deploy/docker-compose.yml starts:
 
 | Container | Image | Purpose |
 | --- | --- | --- |
-| app | trustcabinet-app | ASP.NET Core 10 back end; serves the API, the SignalR hubs and the React front end |
+| app | trustcabinet-app | ASP.NET Core 10 backend; serves the API, the SignalR hubs and the React frontend |
 | postgres | postgres:17-alpine | Database |
 | redis | redis:8-alpine | Shared state for the online room and notifications |
 | livekit | livekit/livekit-server:v1.13.7 | Media server (SFU) for the online meeting room |
@@ -129,9 +129,9 @@ Copy the example environment file, open .env and set your own POSTGRES_PASSWORD,
 | cp .env.example .env<br>docker compose up -d<br>docker compose ps        # wait until postgres shows "healthy" |
 | --- |
 
-Step 3: Give the back end its connection string
+Step 3: Give the backend its connection string
 
-The connection string is never stored in the repository. Set it once with user-secrets; without it the back end refuses to start, on purpose.
+The connection string is never stored in the repository. Set it once with user-secrets; without it the backend refuses to start, on purpose.
 
 | dotnet user-secrets set "ConnectionStrings:TrustCabinet" \<br>"Host=localhost;Port=5432;Database=trustcabinet;Username=trustcabinet;Password=<POSTGRES_PASSWORD>" \<br>--project backend/TrustCabinet.Web |
 | --- |
@@ -150,9 +150,9 @@ Step 5: Enable the online room (optional)
 
 Speech-to-text and Voice ID require the self-hosted speech worker and the AI draft of the minutes needs a language model (Ollama with qwen2.5:7b-instruct). Both are optional: without them the related buttons say the service is not ready.
 
-Step 6: Run the back end and the front end
+Step 6: Run the backend and the frontend
 
-Use two terminals. In Development the back end applies the migrations and seeds the sample accounts and meetings by itself on first start.
+Use two terminals. In Development the backend applies the migrations and seeds the sample accounts and meetings by itself on first start.
 
 | dotnet run --project backend/TrustCabinet.Web      # API on http://localhost:5225 |
 | --- |
@@ -164,7 +164,7 @@ Step 7: Verify the installation
 
 - Open http://localhost:5225/api/health - it answers that the service and the database are healthy.
 
-- Open http://localhost:5173 (not 5225). The sign-in page appears; Vite forwards /api and /hubs to the back end.
+- Open http://localhost:5173 (not 5225). The sign-in page appears; Vite forwards /api and /hubs to the backend.
 
 - Sign in with one of the sample accounts listed under Creating Your Account in the User Manual below (password TrustCabinet@2026).
 

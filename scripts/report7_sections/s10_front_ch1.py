@@ -35,7 +35,7 @@ ACRONYMS = [
     ("Chair", "The person who presides over a meeting, starts and ends it, and approves its minutes"),
     ("Diarization", "Splitting a recording into segments by speaker (\"Speaker 1, 2, 3...\")"),
     ("ERD", "Entity Relationship Diagram"),
-    ("FE", "Feature; also Front-End in technical context"),
+    ("FE", "Feature; also Frontend in technical context"),
     ("JWT", "JSON Web Token - the signed token used for sign-in sessions"),
     ("LI / EX", "Limitation / Exclusion - an item deliberately out of scope"),
     ("LiveKit", "Open-source SFU used for the online meeting room"),
@@ -312,7 +312,7 @@ def fill_ch1(r: Report):
 
     # 5. Technologies and Tools
     r.replace_until(h5, h6, [
-        r.heading("5.1 Back end and data", 3),
+        r.heading("5.1 Backend and data", 3),
         r.table(["Technology", "Used for", "Why / alternative considered"], [
             ("ASP.NET Core 10 (Minimal API), C#", "REST API, SignalR hubs, background workers", "Course requirement and team expertise."),
             ("EF Core 10 + Npgsql; PostgreSQL 17", "Code-first model, migrations, all business data", "Free, fits a 4 GB server. Alternative: SQL Server, rejected for RAM and image size."),
@@ -322,7 +322,7 @@ def fill_ch1(r: Report):
             ("Resend", "Invitation, change, guest OTP and reset emails, delivery results", "Delivery status is visible via webhook, unlike personal SMTP."),
             ("QuestPDF, PdfPig, AngleSharp", "Minutes export, PDF page counting, HTML minutes handling", "In-process libraries; no external service."),
         ], [1.9, 2.0, 2.4], size=10),
-        r.heading("5.2 Front end", 3),
+        r.heading("5.2 Frontend", 3),
         r.table(["Technology", "Used for", "Why / alternative considered"], [
             ("React 19, TypeScript, Vite", "Single-page app, split by feature", "Common stack, fast build. Alternative: Blazor."),
             ("React Router 7", "Route table with capability-gated routes", "A restricted route renders the same 404 as an unknown one."),
@@ -341,7 +341,7 @@ def fill_ch1(r: Report):
         r.table(["Tool", "Used for"], [
             ("Git, GitHub, GitHub Actions", "Version control, pull requests, CI that builds the backend with warnings as errors and runs tests"),
             ("Docker Compose, Caddy, AWS Lightsail", "Shared test server, deployed automatically with a database backup before migration"),
-            ("xUnit with a real PostgreSQL; node --test; browser acceptance runner", "Integration and use-case tests, front-end unit tests, browser acceptance runs"),
+            ("xUnit with a real PostgreSQL; node --test; browser acceptance runner", "Integration and use case tests, frontend unit tests, browser acceptance runs"),
             ("Jira (project SCRUM), Google Workspace, draw.io", "Backlog and tracking, documents, diagrams"),
         ], [2.3, 4.0], size=10),
     ])
@@ -351,7 +351,7 @@ def fill_ch1(r: Report):
         r.text("This section summarizes the key architectural, security, real-time media, and artificial "
                "intelligence concepts applied in the design and implementation of TrustCabinet."),
         r.table(["Foundation", "Meaning and use in TrustCabinet"], [
-            ("Clean Architecture (four projects)", "Dependencies point one way: Web -> Application -> Domain, and Infrastructure -> Application -> Domain. Domain holds entities and rules and references nothing; Application holds use-case services and ports; Infrastructure implements the ports. Automated architecture tests enforce the direction."),
+            ("Clean Architecture (four projects)", "Dependencies point one way: Web -> Application -> Domain, and Infrastructure -> Application -> Domain. Domain holds entities and rules and references nothing; Application holds use case services and ports; Infrastructure implements the ports. Automated architecture tests enforce the direction."),
             ("Role-based access control with capabilities", "A user has a role; a role is a set of capabilities that an administrator can edit while the system runs. The UI only hides what a user may not use; every endpoint re-checks on the server and answers 404 for a record the caller may not see, so its existence is not revealed."),
             ("Meeting life cycle as a state machine", "A meeting moves through Draft, WaitingApproval, Approved or Rejected, Published, InProgress, Ended and Cancelled; every change is written to an append-only status history kept as evidence."),
             ("Selective Forwarding Unit (SFU)", "Each participant sends one stream to a server that forwards it to the others. Upload cost stays flat per participant, unlike a peer-to-peer mesh where every client sends to every other."),

@@ -49,7 +49,7 @@ def fill(r: Report):
 
 # ------------------------------------------------------------------ Chapter 5
 def fill_ch5(r: Report):
-    for title in ("Chapter 5 – Delivery Package", "1. Test & Quality Summary"):
+    for title in ("Chapter 5 - Delivery Package", "1. Test & Quality Summary"):
         h = r.find_heading(title)
         for el in r.section(h):
             r.body.remove(el)
@@ -64,7 +64,7 @@ def fill_ch5(r: Report):
             [
                 ["UT", "Each production function: normal, abnormal and boundary cases. 686 cases across 159 functions.",
                  "686 Passed, 0 Failed. Line coverage 71.5% (Application), 76.7% (Domain).", "Report5_1_Unit_Test.xlsx"],
-                ["IT (UI)", "Front end, back end and database together through the browser. 588 cases across 15 features.",
+                ["IT (UI)", "Frontend, backend and database together through the browser. 588 cases across 15 features.",
                  "588 Passed, 0 Failed.", "Report5_2_Integration_Test.xlsx"],
                 ["IT (API)", "Every endpoint: normal use, validation messages, access rules, state rules and side effects. "
                  "874 cases across 15 features.", "874 Passed, 0 Failed.", "Report5_2_2_Integration_Test_API_Test.xlsx"],
@@ -232,7 +232,7 @@ def fill_ch5(r: Report):
                 ["Self-hosted AI for minutes", "The minutes draft runs solely on the team's self-hosted language model with a fallback node.",
                  "The Chair or Secretary reviews and edits every draft before approval."],
                 ["Single server", "The system runs on one 4 vCPU server; capacity beyond it and failover to a second server were not verified.",
-                 "Sized for demonstration and a pilot; the back end keeps no session state, so it can be scaled out later."],
+                 "Sized for demonstration and a pilot; the backend keeps no session state, so it can be scaled out later."],
             ],
             widths_in=[1.5, 3.0, 1.8], size=10),
     ])

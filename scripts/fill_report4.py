@@ -17,7 +17,7 @@ What the script does:
   - writes Figure captions under every diagram in sections I and II
     ("Figure 11.2.8: Sequence Diagram of UC-76a - ...",
     "Figure 11.1: Class Diagram of FE-11 Voting Management",
-    "Figure 2.2: Back-End Package Diagram"), regenerated from the heading
+    "Figure 2.2: Backend Package Diagram"), regenerated from the heading
     numbers on each run;
   - preserves the manual UC-33b split (two cropped halves): never touched.
 
@@ -266,9 +266,9 @@ NEW_POS = {"FE-01": 1, "FE-02": 2, "FE-03": 3, "FE-04": 4, "FE-05": 5,
 SEC1_FIGURES = [
     ("1. Software Architecture", "docs/16-architecture-diagram/kien-truc-phan-mem.png"),
     ("2.1 Overview", "docs/15-package-diagram/package-tong-quan.png"),
-    ("2.2 Back-End Package Diagram", "docs/15-package-diagram/package-backend.png"),
+    ("2.2 Backend Package Diagram", "docs/15-package-diagram/package-backend.png"),
     ("2.3 Domain Package Diagram", "docs/15-package-diagram/package-domain.png"),
-    ("2.4 Front-End Package Diagram", "docs/15-package-diagram/package-frontend.png"),
+    ("2.4 Frontend Package Diagram", "docs/15-package-diagram/package-frontend.png"),
 ]
 
 # Section I.3: the target table-form ERD figure straight under H2, then one

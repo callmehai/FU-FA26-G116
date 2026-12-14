@@ -55,10 +55,10 @@ ACTORS = [  # (title, file)
 
 PACKAGES = [
     ("Package overview", "package-tong-quan.png"),
-    ("Back-end packages", "package-backend.png"),
+    ("Backend packages", "package-backend.png"),
     ("Application package", "package-application.png"),
     ("Domain package", "package-domain.png"),
-    ("Front-end packages", "package-frontend.png"),
+    ("Frontend packages", "package-frontend.png"),
 ]
 
 
