@@ -4980,6 +4980,14 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
   body:has(.mic-dock) .content:has(.list-fill) { --content-pad-bottom: 32px; }
   body:has(.mic-dock) .list-fill .table-fill { padding-bottom: var(--mic-dock-h, 0px); }
   body:has(.mic-dock) .list-fill > .pagination { padding-right: max(16px, calc(var(--mic-dock-w, 0px) - 24px)); }
+  /* The calendar fills the window the same way and left the same blank band (Khánh 13/12/2026): the week scrolls its
+     last hours up clear of the card, the month keeps the frame's height and scrolls its last week up over a spacer,
+     and the legend wraps left of the card. */
+  body:has(.mic-dock) .content:has(.calendar) { --content-pad-bottom: 32px; }
+  body:has(.mic-dock) .calendar-week .calendar-scroll { padding-bottom: var(--mic-dock-h, 0px); }
+  body:has(.mic-dock) .month { flex: none; height: 100%; }
+  body:has(.mic-dock) .month-scroll::after { content: ''; flex: none; height: var(--mic-dock-h, 0px); }
+  body:has(.mic-dock) .calendar-legend { padding-right: max(12px, calc(var(--mic-dock-w, 0px) - 24px)); }
 }
 /* A phone keeps the sidebar's rail on the left: the card stays clear of it. */
 @media (max-width: 560px) {
@@ -5025,13 +5033,15 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
   .name-voice-play { width: 36px; height: 36px; }
   .name-voices-actions .btn { flex: 1; }
 }
-/* The audit entry's way into what the AI was given (Lộc 12/12/2026: an icon, easy to see): tinted like a call to act,
-   so it stands apart from the grey close button beside it. */
-.audit-ai-input {
+/* The way into what the AI was given, in the audit entry and on the Dự thảo card (Lộc 12/12/2026: an icon, easy to
+   see): tinted like a call to act, so it stands apart from the grey close button beside it. */
+.ai-input-button {
   width: 32px; height: 32px; border: 1px solid var(--brand-wash-line); background: var(--brand-wash); color: var(--brand);
 }
-.audit-ai-input:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
-@media (pointer: coarse) { .audit-ai-input { width: 40px; height: 40px; } }
+.ai-input-button:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: #fff; }
+/* As tall as the small buttons beside it on the Dự thảo card. */
+.minutes-card-actions .ai-input-button { width: 28px; height: 28px; }
+@media (pointer: coarse) { .ai-input-button, .minutes-card-actions .ai-input-button { width: 40px; height: 40px; } }
 /* "Hồ sơ đầu vào AI" (ADR-0109): the records the AI drew on as a two-column table, then each call to the model folded
    to one line — its number, its step, how long it took — and opened to the prompt and the answer word for word. Wider
    than the other sheets: a prompt is read line by line. */
@@ -5049,7 +5059,6 @@ body:has(.mic-dock) .content { --content-pad-bottom: calc(var(--mic-dock-h, 0px)
 .ai-input-facts th { width: 128px; color: var(--muted-ink); font-weight: 500; white-space: nowrap; }
 .ai-input-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; overflow-wrap: anywhere; }
 .ai-input-speakers { flex-basis: 100%; }
-.ai-input-list { color: var(--ink-soft); }
 .ai-input-calls { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ai-call { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .ai-call > summary {

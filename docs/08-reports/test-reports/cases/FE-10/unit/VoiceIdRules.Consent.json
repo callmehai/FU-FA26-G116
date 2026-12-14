@@ -1,0 +1,196 @@
+{
+  "feature": "FE-10",
+  "module": "TRANS",
+  "sheet": "VoiceIdRules.Consent",
+  "description": "Voice ID rules: waiting on-behalf consent, use for matching, confirmation deadline and sample expiry.",
+  "precondition": "None: pure functions.",
+  "methods": [
+    {
+      "method": "VoiceIdRules.AwaitsConfirmation",
+      "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+      "line": 51,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "Consent with GrantedById set, ConfirmedAt and WithdrawnAt empty."
+          ],
+          "inputs": "consent: that consent.",
+          "return": "Return true.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "Consent the person gave themself (no GrantedById), or an on-behalf one already confirmed."
+          ],
+          "inputs": "consent: each.",
+          "return": "Return false for both.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Domain"
+    },
+    {
+      "method": "VoiceIdRules.UsableForMatching",
+      "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+      "line": 59,
+      "cases": [
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "An on-behalf consent waiting for confirmation, not withdrawn."
+          ],
+          "inputs": "consent: that consent.",
+          "return": "Return true: ADR-0110 uses its samples straight away.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · ADR-0110",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC004",
+          "preconditions": [
+            "A withdrawn consent."
+          ],
+          "inputs": "consent: that consent.",
+          "return": "Return false.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · ADR-0110",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Domain"
+    },
+    {
+      "method": "VoiceIdRules.ConfirmBy",
+      "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+      "line": 62,
+      "cases": [
+        {
+          "id": "UTC005",
+          "preconditions": [
+            "Consent granted 2026-12-12T03:00:00Z."
+          ],
+          "inputs": "consent: that consent; confirmationDays: 30.",
+          "return": "Return 2027-01-11T03:00:00Z.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Domain"
+    },
+    {
+      "method": "VoiceIdRules.ExpiresAt",
+      "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+      "line": 67,
+      "cases": [
+        {
+          "id": "UTC006",
+          "preconditions": [
+            "Sample recorded 2026-06-12T03:00:00Z."
+          ],
+          "inputs": "sample: that sample; retentionMonths: 6.",
+          "return": "Return 2026-12-12T03:00:00Z.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Domain"
+    },
+    {
+      "method": "VoiceIdRules.ExpiresAt",
+      "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+      "line": 67,
+      "cases": [
+        {
+          "id": "UTC007",
+          "preconditions": [
+            "None."
+          ],
+          "inputs": "recordedAt: 2026-08-31T03:00:00Z; retentionMonths: 6.",
+          "return": "Return 2027-02-28T03:00:00Z: a month without the 31st ends on its last day.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-56b · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Domain"
+    }
+  ]
+}

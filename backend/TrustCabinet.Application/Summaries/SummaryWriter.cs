@@ -10,7 +10,7 @@ public sealed record AgendaFacts(Guid Id, string Title, string? Presenter, strin
     DateTimeOffset? StartedAt, DateTimeOffset? EndedAt);
 
 public sealed record MeetingFacts(string Title, IReadOnlyList<AgendaFacts> Agenda, IReadOnlyList<string> Votes,
-    IReadOnlyList<string> Documents, IReadOnlyList<TranscriptLine> Lines);
+    IReadOnlyList<TranscriptLine> Lines);
 
 /// <summary>
 /// Writes the Dự thảo (SCRUM-36) with AI-eCabinet's outline rules (workers/ai/src/ai/llm.py, commit bba2097f), adapted
@@ -120,7 +120,7 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
     public SummaryInput Input(MeetingFacts facts) => new(RulesFor(facts.Lines), new SummaryInputFacts(
         facts.Title, facts.Agenda.Count, facts.Agenda.Count(a => !string.IsNullOrWhiteSpace(a.Conclusion)), facts.Lines.Count,
         [.. facts.Lines.Select(l => l.Speaker).Distinct()], facts.Lines.Count > 0 ? facts.Lines.Min(l => l.At) : null,
-        facts.Lines.Count > 0 ? facts.Lines.Max(l => l.At) : null, facts.Documents, facts.Votes,
+        facts.Lines.Count > 0 ? facts.Lines.Max(l => l.At) : null, facts.Votes,
         TaskGrounding.HandOutLines(facts).Count), [.. calls]);
 
     private sealed record Part(Guid? AgendaItemId, string Title, string? Presenter, IReadOnlyList<TranscriptLine> Lines);
@@ -200,8 +200,6 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
                 .AppendLine($"TÊN CUỘC HỌP: {facts.Title}")
                 .AppendLine($"NỘI DUNG: {part.Title}")
                 .AppendLine($"NGƯỜI TRÌNH BÀY: {part.Presenter ?? "(không có)"}");
-            if (facts.Documents.Count > 0)
-                prompt.AppendLine($"TÀI LIỆU (chỉ có tên, không có nội dung): {string.Join("; ", facts.Documents)}");
             if (chunks.Count > 1) prompt.AppendLine($"(Đây là phần {pieces.Count + 1}/{chunks.Count} của lời thoại.)");
             prompt.AppendLine().AppendLine("BẢN GHI LỜI THOẠI (lời nói, số đọc thành chữ):");
             foreach (var line in chunk) prompt.AppendLine($"[{Clock(line.At)}] {line.Speaker}: {line.Text}");

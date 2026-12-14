@@ -1,0 +1,80 @@
+{
+  "feature": "FE-10",
+  "module": "TRANS",
+  "sheet": "VoiceIdRetention.DeleteExpired",
+  "description": "Voice ID retention: samples older than the retention period are deleted.",
+  "precondition": "Samples of various ages.",
+  "methods": [
+    {
+      "method": "VoiceIdRetentionService.DeleteExpiredAsync",
+      "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdRetentionService.cs",
+      "line": 91,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "A person with consent and 3 samples: two recorded 6 months and 1 day ago (one own, one proxy), one recorded last week; SampleRetentionMonths 6."
+          ],
+          "inputs": "Run of the retention job.",
+          "return": "Returns 2; the two old samples are deleted; the recent one and the consent stay.",
+          "exception": "N/A",
+          "log": "Two audit rows \"voice.sample_deleted\" with reason \"expired\", recordedAt, retentionMonths 6 and scope \"self\" / \"proxy\"; one notification \"Giọng mẫu Voice ID đã hết hạn\".",
+          "type": "Normal",
+          "note": "UC-56b · BR-124 · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "A sample recorded exactly 6 months before now."
+          ],
+          "inputs": "Run of the retention job.",
+          "return": "Returns 1: a sample is deleted on the day its 6 months end.",
+          "exception": "N/A",
+          "log": "Audit row with reason \"expired\".",
+          "type": "Boundary",
+          "note": "UC-56b · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "Samples all younger than 6 months."
+          ],
+          "inputs": "Run of the retention job.",
+          "return": "Returns 0; nothing is deleted and nobody is told.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-56b · ADR-0107",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Application"
+    }
+  ]
+}

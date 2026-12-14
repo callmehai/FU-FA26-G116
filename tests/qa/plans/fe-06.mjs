@@ -1872,10 +1872,8 @@ export default {
         qa.expectStatus(await as(qa, 'chair').post(`/api/meetings/${meeting.id}/transitions`, { action: 'Approve' }), 200)
         qa.expectStatus(await as(qa, 'secretary').post(`/api/meetings/${meeting.id}/transitions`, { action: 'Publish' }), 200)
         try {
-          await qa.goto('/calendar')
-          await press(qa, qa.page.getByRole('button', { name: 'Danh sách' }))
-          // Họp ngày mai (sau Chủ nhật 22/11) nằm ở tuần sau.
-          await press(qa, qa.page.getByRole('button', { name: 'Tuần sau' }))
+          // List view of the whole week holding the meeting, whatever day the plan runs on.
+          await qa.goto(`/calendar?mode=list&span=full&week=${start.slice(0, 10)}`)
           const card = qa.page.locator('article').filter({ hasText: meeting.title })
           await qa.expect(card).toBeVisible({ timeout: 15_000 })
           await qa.expect(card.getByText('Xác nhận tham dự?')).toBeVisible()

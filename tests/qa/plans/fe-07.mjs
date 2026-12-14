@@ -1260,7 +1260,7 @@ export default {
           qa.expect(mf.name).toMatch(new RegExp(`^${m.title.replace(/[[\]()]/g, '\\$&')} – \\d{2}/\\d{2}/\\d{4}$`))
           const inFolder = (await library(qa, 'secretary', mf.id)).documents.map((d) => d.fileName)
           qa.expect(inFolder).toEqual(qa.expect.arrayContaining([pdf.name, docx.name]))
-          // R1/FE-07 (DOC_FT56): tệp sai loại trong hộp thêm vào họp.
+          // R1/FE-07 (DOC_FT45): tệp sai loại trong hộp thêm vào họp.
           await press(qa, docsPanel(qa).getByRole('button', { name: 'Thêm tài liệu chung' }))
           const badForm = dialog(qa, 'Thêm tài liệu chung')
           await badForm.locator('input[type=file]').setInputFiles([textFile(qa.name(`FE-07 Văn bản ${rand()}.txt`))])
@@ -1991,7 +1991,7 @@ export default {
         const t = rand()
         try {
           const [libDoc] = await libraryUpload(qa, 'secretary', [pdfFile(qa.name(`FE-07 Để đó ${t}.pdf`), 1)])
-          // Kho (DOC_FT16).
+          // Kho (DOC_FT18).
           await openLibrary(qa)
           const beforeLib = (await library(qa, 'secretary')).documents.length
           await press(qa, qa.page.getByRole('button', { name: /Tải (tài liệu )?lên/ }).first())
@@ -2288,7 +2288,7 @@ export default {
       async run(qa) {
         const t = rand()
         try {
-          // DOC_FT18.
+          // DOC_FT20.
           const folder = await createFolder(qa, 'secretary', qa.name(`FE-07 Sẽ mất ${t}`))
           await openLibrary(qa, folder.id)
           await press(qa, qa.page.getByRole('button', { name: /Tải (tài liệu )?lên/ }).first())
@@ -2303,7 +2303,7 @@ export default {
           await settled(qa)
           await qa.shot('tai-vao-thu-muc-da-xoa')
           // Hộp thoại tự đóng khi gửi; khay giữ lỗi.
-          // DOC_FT24.
+          // DOC_FT26.
           const [d] = await libraryUpload(qa, 'secretary', [pdfFile(qa.name(`FE-07 Sẽ đổi ${t}.pdf`), 1)])
           await openLibrary(qa)
           await press(qa, libRow(qa, d.fileName).getByRole('button', { name: `Đổi tên ${d.fileName}` }))
@@ -2565,7 +2565,7 @@ export default {
       id: 'AC35',
       role: 'anon',
       devices: ['desktop', 'phone'],
-      title: 'Khách đọc tài liệu cuộc họp: danh sách đủ tài liệu đúng nhóm, không có nút thêm/gỡ/gắn; mở tài liệu theo /guest/{id}/documents/{docId} (DOC_FT27)',
+      title: 'Khách đọc tài liệu cuộc họp: danh sách đủ tài liệu đúng nhóm, không có nút thêm/gỡ/gắn; mở tài liệu theo /guest/{id}/documents/{docId} (DOC_FT29)',
       steps: [
         'Thư ký tạo cuộc họp Đã công bố, tải lên một PDF ở nhóm chung và mời Khách (email riêng cho lần chạy)',
         'Khách mở link, xác minh OTP, khai tên, mở tab Tài liệu',

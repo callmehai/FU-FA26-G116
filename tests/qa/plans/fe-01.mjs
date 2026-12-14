@@ -563,7 +563,8 @@ export default {
         dialog = await askSignOut(qa, active.fullName)
         await qa.page.route('**/api/auth/logout', async (route) => {
           await new Promise((r) => setTimeout(r, 400))
-          await route.continue()
+          // The page may already have moved on (unroute below, then /login): a late continue must not crash the run.
+          await route.continue().catch(() => {})
         })
         await dialog.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
         // AUTH_FT17 E2: the confirm button reports the work in progress.

@@ -22,13 +22,6 @@ public sealed class SummarySourceQuery(TrustCabinetDbContext db) : ISummarySourc
                 a.Conclusion, a.ActualStartedAt, a.ActualEndedAt))
             .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<string>> ListDocumentNamesAsync(Guid meetingId, CancellationToken ct)
-        => await db.MeetingDocuments.AsNoTracking()
-            .Where(d => d.MeetingId == meetingId && d.RemovedAt == null)
-            .OrderBy(d => d.CreatedAt)
-            .Select(d => d.FileName)
-            .ToListAsync(ct);
-
     public async Task<IReadOnlyList<ClosedVote>> ListClosedVotesAsync(Guid meetingId, CancellationToken ct)
         => await db.VotingSessions.AsNoTracking()
             .Where(v => v.MeetingId == meetingId && v.Status == VotingStatus.Closed)

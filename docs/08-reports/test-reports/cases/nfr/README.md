@@ -85,9 +85,8 @@ Thêm vào JSON của case:
 - `Fail`, `Blocked`, `Skip` cần `reason`: một câu ngắn vì sao (ví dụ "Needs 30 real devices."), in ra ở cột **Notes**
   để báo cáo in ra không có trạng thái nào thiếu lý do. `Pass` và `Not Run` để Notes trống (`check` chặn `reason` ở đó);
   không có trường `note`.
-- Chi tiết — ai chạy, số đo, mã lượt chạy, môi trường — vào `aiNote`; đạt khi điều kiện test chưa đủ thì mở đầu bằng `Partial pass: …`. Cùng dòng Report 3,
-  `condition`, ngày và người test, `aiNote` nằm ở cột **AI context** bị ẩn ngay bên phải Notes: để agent và reviewer đọc,
-  không hiện khi in báo cáo.
+- Chi tiết — ai chạy, số đo, mã lượt chạy, môi trường — vào `aiNote`; đạt khi điều kiện test chưa đủ thì mở đầu bằng `Partial pass: …`. `aiNote`
+  chỉ nằm trong JSON và bản preview; workbook không có cột ẩn (11/12/2026).
 - Chạy trên server test hoặc bản local cùng commit `app`; ghi môi trường vào `aiNote`. Ảnh để trong `tests/qa/out/`
   (đã gitignore).
 - `check`, `build --overwrite`, rồi commit JSON, preview và workbook trong cùng một commit.

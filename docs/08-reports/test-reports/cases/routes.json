@@ -1,6 +1,7 @@
 [
   "GET /api/audit-log",
   "GET /api/audit-log/event-types",
+  "GET /api/audit-log/{id}/ai-input",
   "POST /api/auth/google",
   "POST /api/auth/login",
   "POST /api/auth/logout",
@@ -39,6 +40,9 @@
   "GET /api/health",
   "POST /api/livekit/webhook",
   "GET /api/me/voice",
+  "DELETE /api/me/voice/confirmation",
+  "GET /api/me/voice/confirmation",
+  "POST /api/me/voice/confirmation",
   "DELETE /api/me/voice/consent",
   "POST /api/me/voice/consent",
   "POST /api/me/voice/samples",

@@ -92,7 +92,7 @@ public sealed class SummaryWriterTests
         var model = new ScriptedModel(p => p.Contains("MỤC TIÊU:") ? "MỤC TIÊU:\nM.\nKẾT LUẬN:\n**K.**\nNHIỆM VỤ:\nKhông có." : "# Tóm tắt\nĐoạn.");
         var said = new AgendaFacts(Guid.NewGuid(), "Mục có thảo luận", null, null, Start, Start.AddMinutes(10));
         var silent = new AgendaFacts(Guid.NewGuid(), "Mục im lặng", "Lê Văn A", null, Start.AddMinutes(10), Start.AddMinutes(20));
-        var facts = new MeetingFacts("Họp thử", [said, silent], ["Biểu quyết A: Đồng ý 2 phiếu. Kết luận: Thông qua."], [],
+        var facts = new MeetingFacts("Họp thử", [said, silent], ["Biểu quyết A: Đồng ý 2 phiếu. Kết luận: Thông qua."],
             [new TranscriptLine("c:1", Start.AddMinutes(1), "Người nói 1", "Nội dung.")]);
 
         var draft = await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
@@ -114,7 +114,7 @@ public sealed class SummaryWriterTests
             p.Contains("Gộp các đoạn") ? "Bản gộp." : "Một đoạn tóm tắt đủ dài để không bị coi là không có thảo luận gì cả trong phần này.");
         var lines = Enumerable.Range(0, 30).Select(i => new TranscriptLine($"c:{i}", Start.AddSeconds(i), "Người nói 1",
             new string('a', 500))).ToList();
-        var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [], [], [], lines), CancellationToken.None);
+        var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [], [], lines), CancellationToken.None);
 
         Assert.Contains(model.Prompts, p => p.Contains("(Đây là phần 1/2 của lời thoại.)"));
         Assert.Contains(model.Prompts, p => p.Contains("Gộp các đoạn"));
@@ -133,7 +133,7 @@ public sealed class SummaryWriterTests
         var lines = Enumerable.Range(0, 30).Select(i => new TranscriptLine($"c:{i}", Start.AddSeconds(i), i % 2 == 0 ? "Lộc" : "Người nói 1",
             new string('a', 500))).ToList();
         var item = new AgendaFacts(Guid.NewGuid(), "Báo cáo", null, "Thống nhất.", Start, Start.AddMinutes(10));
-        var facts = new MeetingFacts("Họp", [item], ["Biểu quyết A: Đồng ý 2 phiếu. Kết luận: Thông qua."], ["Kế hoạch.pdf"], lines);
+        var facts = new MeetingFacts("Họp", [item], ["Biểu quyết A: Đồng ý 2 phiếu. Kết luận: Thông qua."], lines);
         var writer = new SummaryWriter(model);
 
         await writer.WriteAsync(facts, CancellationToken.None);
@@ -146,7 +146,6 @@ public sealed class SummaryWriterTests
         Assert.Equal(SummaryWriter.RulesFor(lines), input.Rules);
         Assert.Equal(("Họp", 1, 1, 30, Start, Start.AddSeconds(29), 0), (input.Facts.Title, input.Facts.AgendaItems,
             input.Facts.AgendaConclusions, input.Facts.Lines, input.Facts.From, input.Facts.To, input.Facts.HandOutLines));
-        Assert.Equal(["Kế hoạch.pdf"], input.Facts.Documents);
         Assert.Equal(facts.Votes, input.Facts.Votes);
         Assert.Equal(["Lộc", "Người nói 1"], input.Facts.Speakers);
         // The vote lines are listed, but no prompt carries them: the system copies them into section III itself.
@@ -158,7 +157,7 @@ public sealed class SummaryWriterTests
     {
         var model = new ScriptedModel(p => p.Contains("MỤC TIÊU:") ? "KẾT LUẬN:\nKhông có."
             : "1. kế hoạch quý tới:\n- Đề nghị tăng ngân sách 10%.\n\n2. Lịch trực Tết :\nChốt trước ngày 20/1.");
-        var facts = new MeetingFacts("Họp", [], [], [], [new TranscriptLine("c:1", Start, "Người nói 1", "Nội dung.")]);
+        var facts = new MeetingFacts("Họp", [], [], [new TranscriptLine("c:1", Start, "Người nói 1", "Nội dung.")]);
 
         var draft = await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
 
@@ -175,7 +174,7 @@ public sealed class SummaryWriterTests
         var talk = Enumerable.Range(0, 7).Select(i => new TranscriptLine($"c:{i}", Start.AddMinutes(i + 1), "Người nói 1",
             "Dự thảo kế hoạch năm 2027 gồm ba trọng tâm, tổng kinh phí dự kiến là 4,8 tỷ đồng.")).ToList();
 
-        var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [item], [], [], talk), CancellationToken.None);
+        var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [item], [], talk), CancellationToken.None);
 
         Assert.DoesNotContain(SummaryWriter.NoDiscussion, model.Prompts[0]);
         Assert.Equal("1. Kế hoạch năm 2027\nTrần Văn B trình bày dự thảo kế hoạch năm 2027 gồm ba trọng tâm. Kinh phí 4,8 tỷ đồng.",
@@ -187,7 +186,7 @@ public sealed class SummaryWriterTests
     {
         var model = new ScriptedModel(p => p.Contains("MỤC TIÊU:") ? "KẾT LUẬN:\nKhông có." : SummaryWriter.NoDiscussion);
         var item = new AgendaFacts(Guid.NewGuid(), "Mục ngắn", null, null, Start, Start.AddMinutes(5));
-        var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [item], [], [],
+        var draft = await new SummaryWriter(model).WriteAsync(new MeetingFacts("Họp", [item], [],
             [new TranscriptLine("c:1", Start.AddMinutes(1), "Người nói 1", "Xin chào mọi người.")]), CancellationToken.None);
 
         Assert.Contains(SummaryWriter.NoDiscussion, model.Prompts[0]);

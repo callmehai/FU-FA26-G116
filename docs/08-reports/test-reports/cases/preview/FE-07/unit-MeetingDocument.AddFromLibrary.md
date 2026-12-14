@@ -6,7 +6,7 @@ Precondition: Meeting with documents; personal library documents.
 
 ## MeetingDocumentService.AddFromLibraryAsync
 
-Layer: Application · `backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs:182`
+Layer: Application · `backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs:236`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

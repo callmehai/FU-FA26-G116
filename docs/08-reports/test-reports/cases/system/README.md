@@ -52,10 +52,11 @@ case Failed thì các case phụ thuộc phía sau ghi `N/A` kèm lý do trong `
 - `expected`: điều nhìn thấy được, kiểm được ở mỗi bên: toast, trạng thái, chuông thông báo, email, lịch, lịch sử.
   Hiệu ứng xuyên Feature là trọng tâm của 5.3.
 - `preconditions`: case nào trước đó phải Passed, và dữ liệu hay tài khoản cần thêm.
-- Không có trường `note`: cột Note của workbook để trống (`check` chặn nếu có).
+- Không có trường `note` (`check` chặn nếu có). Cột Note của workbook để trống, hoặc in một dòng ngắn từ `shortNote`
+  (hay phần `Bug:` của vòng Failed).
 - `aiNote`: bắt đầu bằng BF của workflow, rồi `UC · BR · MSG · 5.2: <ID case 5.2 liên quan>`, ai chạy (người hay
-  `QA runner`), mã lượt chạy, môi trường và lý do mọi thay đổi. Workbook đặt nó ở cột **AI context** (cột P) bị ẩn, bên phải Note: để agent và reviewer đọc, không hiện
-  khi in báo cáo.
+  `QA runner`), mã lượt chạy, môi trường và lý do mọi thay đổi. Chỉ nằm trong JSON và bản preview; workbook không có cột
+  ẩn (11/12/2026).
 - Role theo [ADR-0075](../../../../05-decisions/0075-bo-vai-tro-he-thong-chu-toa-thu-ky.md): vai trò hệ thống chỉ có
   Thành viên, Phê duyệt viên, Quản trị viên; Chủ toạ và Thư ký là vai trò **trong cuộc họp**.
 - Cấm: `Automated:`, tên test method, đường dẫn `tests/`, `frontend/src`, `backend/`. 5.3 mô tả hệ thống đang chạy, không

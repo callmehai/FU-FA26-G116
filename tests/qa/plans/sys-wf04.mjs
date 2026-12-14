@@ -265,7 +265,7 @@ export default {
         let st = (await sec.get(`/api/meetings/${m.id}/minutes`)).body
         qa.expectStatus(await sec.post(`/api/minutes/${st.minutes.id}/submit`, { updatedAt: st.minutes.updatedAt }), 200)
         st = (await sec.get(`/api/meetings/${m.id}/minutes`)).body
-        qa.expectStatus(await (await client(qa, 'memberA')).post(`/api/minutes/${st.minutes.id}/approve`, { updatedAt: st.minutes.updatedAt }), 200)
+        qa.expectStatus(await (await client(qa, 'memberA')).post(`/api/minutes/${st.minutes.id}/approve`, { updatedAt: st.minutes.updatedAt, confirmed: true }), 200)
         const original = st.minutes.id
         const LINE = 'Đính chính: bổ sung ý kiến của phòng Tài chính về số liệu dự toán.'
         const open = async (page) => {

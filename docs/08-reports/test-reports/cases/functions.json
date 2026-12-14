@@ -38,12 +38,28 @@
         "type": "M",
         "description": "Round 2 run on app 65a059e6, 626/626 Passed; added Minutes.Approve UTC005 (Chair issues their own draft, ADR-0101), Minutes.Approve UTC006 and Summary.Review UTC004 (read confirmation missing, MSG486).",
         "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "12/12/2026",
+        "version": "2.4",
+        "item": "FE-07, FE-09, FE-10, FE-11, FE-12",
+        "type": "A",
+        "description": "Code under test moved to app 26280b6a (relinked). +23 UTCs: MeetingDocument.OpenContent +8 (watermark, MSG487/MSG488, audit), new sheet DocumentWatermark.Text +3, Recording.Playback +3 (Mật listening log, 5-minute link), VoiceCollection.Add +3 (ADR-0104), Minutes.Approve +3 (ADR-0106), Minutes.Export +1, Summary.Review +1, Vote.Mutate +1; Recording.Playback UTC001, VoiceCollection.Add UTC002 and Minutes.Approve UTC005 rewritten to the current code. New UTCs are Pending.",
+        "reference": "Report 5.0 Test Documentation"
+      },
+      {
+        "date": "13/12/2026",
+        "version": "2.5",
+        "item": "FE-03, FE-10",
+        "type": "A",
+        "description": "Code of app de906329: +37 UTCs in 9 new sheets (Summary.GetInputForAudit, SummaryWriter.Input, VoiceId.GetConfirmation, VoiceId.Confirm, VoiceId.Refuse, VoiceIdRules.Consent, VoiceIdRetention.EndUnconfirmed, VoiceIdRetention.WarnExpiring, VoiceIdRetention.DeleteExpired; ADR-0107, ADR-0109, ADR-0110). Round 1 run for the 60 UTCs written for apps 26280b6a and de906329, marked Passed in Rounds 2 and 3 as well. MeetingDocument.OpenContent UTC010 and UTC012 rewritten for ADR-0111 (app 90388656, PR #650: a Secret meeting's view is never stamped, MSG488 retired) and back to Pending; 684 Passed, 2 Pending.",
+        "reference": "Report 5.0 Test Documentation"
       }
     ],
     "creator": "Phạm Gia Khánh",
     "reviewer": "Nguyễn Trường Huy",
-    "issueDate": "2026-12-07",
-    "version": "2.3"
+    "issueDate": "2026-12-13",
+    "version": "2.5"
   },
   "inventory": {
     "infrastructure": [
@@ -856,7 +872,7 @@
         {
           "decides": "Valid PDF/DOCX files pass with SHA-256 and page counts; access, file count, total and per-file sizes, type mismatches and hostile PDFs are refused per file with an index.",
           "file": "backend/TrustCabinet.Domain/Documents/DocumentFileRules.cs",
-          "line": 94,
+          "line": 103,
           "method": "DocumentFileRules.ValidateAsync",
           "layer": "Domain"
         }
@@ -872,7 +888,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 168,
+          "line": 222,
           "method": "MeetingDocumentService.UploadAsync",
           "layer": "Application"
         }
@@ -888,7 +904,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 182,
+          "line": 236,
           "method": "MeetingDocumentService.AddFromLibraryAsync",
           "layer": "Application"
         }
@@ -904,7 +920,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 187,
+          "line": 241,
           "method": "MeetingDocumentService.RemoveAsync",
           "layer": "Application"
         }
@@ -920,7 +936,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Documents/MeetingDocumentService.cs",
-          "line": 202,
+          "line": 256,
           "method": "MeetingDocumentService.AttachAsync",
           "layer": "Application"
         }
@@ -1040,6 +1056,22 @@
       "module": "DOC",
       "precondition": "Document readable by the actor.",
       "sheet": "DocumentComment.Add"
+    },
+    {
+      "description": "The line a meeting document is stamped with: who took it and when, in Vietnam time.",
+      "feature": "FE-07",
+      "methods": [
+        {
+          "decides": "Builds \"{name} · {email} · HH:mm dd/MM/yyyy\" with the name and email trimmed and the time converted to Vietnam time, whatever the server zone.",
+          "file": "backend/TrustCabinet.Domain/Documents/DocumentWatermark.cs",
+          "line": 12,
+          "method": "DocumentWatermark.Text",
+          "layer": "Domain"
+        }
+      ],
+      "module": "DOC",
+      "precondition": "None: a pure function.",
+      "sheet": "DocumentWatermark.Text"
     },
     {
       "description": "Online room status: whether the call room is open for a meeting status and mode.",
@@ -1272,7 +1304,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 141,
+          "line": 148,
           "method": "RecordingService.DownloadAsync",
           "layer": "Application"
         }
@@ -1288,7 +1320,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Recordings/RecordingService.cs",
-          "line": 173,
+          "line": 180,
           "method": "RecordingService.EraseAsync",
           "layer": "Application"
         }
@@ -1608,7 +1640,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-          "line": 35,
+          "line": 37,
           "method": "VoiceIdService.GrantAsync",
           "layer": "Application"
         }
@@ -1624,7 +1656,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-          "line": 88,
+          "line": 93,
           "method": "VoiceIdService.WithdrawAsync",
           "layer": "Application"
         }
@@ -1640,7 +1672,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-          "line": 106,
+          "line": 204,
           "method": "VoiceIdService.AddSampleAsync",
           "layer": "Application"
         }
@@ -1656,7 +1688,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-          "line": 181,
+          "line": 282,
           "method": "VoiceIdService.DeleteSampleAsync",
           "layer": "Application"
         }
@@ -1672,7 +1704,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
-          "line": 202,
+          "line": 303,
           "method": "VoiceIdService.SampleAudioAsync",
           "layer": "Application"
         }
@@ -1688,7 +1720,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-          "line": 68,
+          "line": 88,
           "method": "VoiceCollectionService.AddForPersonAsync",
           "layer": "Application"
         }
@@ -1704,7 +1736,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-          "line": 154,
+          "line": 195,
           "method": "VoiceCollectionService.PersonAudioAsync",
           "layer": "Application"
         }
@@ -1720,7 +1752,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/VoiceId/VoiceCollectionService.cs",
-          "line": 176,
+          "line": 217,
           "method": "VoiceCollectionService.DeletePersonSampleAsync",
           "layer": "Application"
         }
@@ -1736,7 +1768,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 79,
+          "line": 113,
           "method": "SummaryService.RequestAsync",
           "layer": "Application"
         }
@@ -1752,7 +1784,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 123,
+          "line": 169,
           "method": "SummaryService.EditAsync",
           "layer": "Application"
         }
@@ -1768,7 +1800,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 159,
+          "line": 205,
           "method": "SummaryService.ReviewAsync",
           "layer": "Application"
         }
@@ -1784,7 +1816,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
-          "line": 205,
+          "line": 251,
           "method": "SummaryService.ProcessNextAsync",
           "layer": "Application"
         }
@@ -1792,6 +1824,178 @@
       "module": "TRANS",
       "precondition": "Queued summary job; language model replaced.",
       "sheet": "Summary.ProcessNext"
+    },
+    {
+      "description": "Voice ID: what an on-behalf consent waiting for the person shows them.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceId.GetConfirmation",
+      "precondition": "User with and without an on-behalf consent waiting.",
+      "methods": [
+        {
+          "decides": "Says whether the caller has an on-behalf consent still within its confirmation period, with who recorded it, the deadline and the sample count.",
+          "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
+          "line": 108,
+          "method": "VoiceIdService.GetConfirmationAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "Voice ID: the person confirms the consent a collector recorded for them.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceId.Confirm",
+      "precondition": "User with an on-behalf consent waiting.",
+      "methods": [
+        {
+          "decides": "Confirms a waiting on-behalf consent under the consent lock, renewing it to the current notice, or refuses a stale notice or nothing to confirm.",
+          "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
+          "line": 134,
+          "method": "VoiceIdService.ConfirmAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "Voice ID: the person refuses the consent a collector recorded for them.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceId.Refuse",
+      "precondition": "User with an on-behalf consent waiting.",
+      "methods": [
+        {
+          "decides": "Ends a waiting on-behalf consent by the withdrawal path, erasing every sample and suggestion, or refuses when there is nothing to refuse.",
+          "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
+          "line": 157,
+          "method": "VoiceIdService.RefuseAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "Voice ID retention: an on-behalf consent unconfirmed after the period lapses.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceIdRetention.EndUnconfirmed",
+      "precondition": "On-behalf consents of various ages.",
+      "methods": [
+        {
+          "decides": "Ends each on-behalf consent unconfirmed for ProxyConfirmationDays by the withdrawal path and tells the person; re-reads under the lock.",
+          "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdRetentionService.cs",
+          "line": 65,
+          "method": "VoiceIdRetentionService.EndUnconfirmedAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "Voice ID retention: samples older than the retention period are deleted.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceIdRetention.DeleteExpired",
+      "precondition": "Samples of various ages.",
+      "methods": [
+        {
+          "decides": "Deletes every sample recorded SampleRetentionMonths ago or earlier, one audit row each, keeps the consent and tells the person.",
+          "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdRetentionService.cs",
+          "line": 91,
+          "method": "VoiceIdRetentionService.DeleteExpiredAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "Voice ID retention: the person is warned once before samples expire.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceIdRetention.WarnExpiring",
+      "precondition": "Samples close to expiry.",
+      "methods": [
+        {
+          "decides": "Tells each person once, ExpiryWarningDays ahead, that samples will be deleted, marking them warned.",
+          "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdRetentionService.cs",
+          "line": 125,
+          "method": "VoiceIdRetentionService.WarnExpiringAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "AI draft minutes: what the AI was given, read from a \"Tạo dự thảo AI\" audit entry.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "Summary.GetInputForAudit",
+      "precondition": "Audit entries of AI draft requests.",
+      "methods": [
+        {
+          "decides": "Returns the stored AI input of the draft an audit entry asked for, or a state saying why there is none; nothing for a Mật meeting.",
+          "file": "backend/TrustCabinet.Application/Summaries/SummaryService.cs",
+          "line": 79,
+          "method": "SummaryService.GetInputForAuditAsync",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "AI draft minutes: the record of what the AI is given.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "SummaryWriter.Input",
+      "precondition": "Meeting facts for a draft.",
+      "methods": [
+        {
+          "decides": "Builds the stored input: the shared rules, a summary of the facts and every call made so far.",
+          "file": "backend/TrustCabinet.Application/Summaries/SummaryWriter.cs",
+          "line": 120,
+          "method": "SummaryWriter.Input",
+          "layer": "Application"
+        }
+      ]
+    },
+    {
+      "description": "Voice ID rules: waiting on-behalf consent, use for matching, confirmation deadline and sample expiry.",
+      "feature": "FE-10",
+      "module": "TRANS",
+      "sheet": "VoiceIdRules.Consent",
+      "precondition": "None: pure functions.",
+      "methods": [
+        {
+          "decides": "An on-behalf consent not yet confirmed and not withdrawn.",
+          "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+          "line": 51,
+          "method": "VoiceIdRules.AwaitsConfirmation",
+          "layer": "Domain"
+        },
+        {
+          "decides": "Samples of a consent still standing are used to name the speaker.",
+          "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+          "line": 59,
+          "method": "VoiceIdRules.UsableForMatching",
+          "layer": "Domain"
+        },
+        {
+          "decides": "End of the confirmation period.",
+          "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+          "line": 62,
+          "method": "VoiceIdRules.ConfirmBy",
+          "layer": "Domain"
+        },
+        {
+          "decides": "When a sample is deleted.",
+          "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+          "line": 65,
+          "method": "VoiceIdRules.ExpiresAt",
+          "layer": "Domain"
+        },
+        {
+          "decides": "When a recording time expires.",
+          "file": "backend/TrustCabinet.Domain/VoiceId/VoiceIdRuleTypes.cs",
+          "line": 67,
+          "method": "VoiceIdRules.ExpiresAt",
+          "layer": "Domain"
+        }
+      ]
     },
     {
       "description": "Vote draft validation: question, options, eligibility roles and anonymity flag.",
@@ -1928,7 +2132,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 108,
+          "line": 107,
           "method": "MinutesService.SaveAsync",
           "layer": "Application"
         }
@@ -1944,7 +2148,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 214,
+          "line": 213,
           "method": "MinutesService.SubmitAsync",
           "layer": "Application"
         }
@@ -1960,7 +2164,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 233,
+          "line": 232,
           "method": "MinutesService.ApproveAsync",
           "layer": "Application"
         }
@@ -2008,7 +2212,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 155,
+          "line": 154,
           "method": "MinutesService.ExportAsync",
           "layer": "Application"
         }
@@ -2024,7 +2228,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Summaries/MinutesService.cs",
-          "line": 192,
+          "line": 191,
           "method": "MinutesService.GetRevisionAsync",
           "layer": "Application"
         }
@@ -2072,7 +2276,7 @@
         {
           "decides": "Queues one reminder row per active participant of Published meetings in the window; existing keys are skipped so a reschedule creates a new key; returns the created count.",
           "file": "backend/TrustCabinet.Application/Notifications/NotificationService.cs",
-          "line": 119,
+          "line": 125,
           "method": "NotificationService.QueueStartingSoonAsync",
           "layer": "Application"
         }
@@ -2152,7 +2356,7 @@
         {
           "decides": null,
           "file": "backend/TrustCabinet.Application/Notifications/NotificationService.cs",
-          "line": 166,
+          "line": 172,
           "method": "NotificationService.PendingPushAsync",
           "layer": "Application"
         }
@@ -4228,10 +4432,22 @@
       "class": "WordTimings",
       "method": "WordTimings.SaidIn",
       "reason": "Covered indirectly via RoomTake.DeleteTake (UTC005-UTC020, SCRUM-284): which words were said in an erased take."
+    },
+    {
+      "method": "AuditService.RecordedWithinAsync",
+      "reason": "Read-only query with no business rule of its own: it asks the repository whether a row exists since a time; the once-per-link rule it serves is tested under Recording.Playback."
+    },
+    {
+      "method": "VoiceIdRetentionService.RunAsync",
+      "reason": "Orchestration only: runs the three retention rules in turn, each tested on its own sheet (VoiceIdRetention.*), and turns a rule failure into a log line."
+    },
+    {
+      "method": "VoiceIdDates.Day",
+      "reason": "Formatting helper with no business rule: writes a date as dd/MM/yyyy in Vietnam time for notification text; covered through VoiceIdRetention.WarnExpiring."
     }
   ],
   "source": {
     "note": "The four-project backend (ADR-0065); read with git show, never from the working tree.",
-    "ref": "65a059e6e4ba0bcc22ad6094f5190ce4bb23c50f"
+    "ref": "de906329c5c41cd6f199fea2378d58489a1b1e60"
   }
 }

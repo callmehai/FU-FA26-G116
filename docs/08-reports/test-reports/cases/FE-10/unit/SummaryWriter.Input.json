@@ -1,0 +1,59 @@
+{
+  "feature": "FE-10",
+  "module": "TRANS",
+  "sheet": "SummaryWriter.Input",
+  "description": "AI draft minutes: the record of what the AI is given.",
+  "precondition": "Meeting facts for a draft.",
+  "methods": [
+    {
+      "method": "SummaryWriter.Input",
+      "file": "backend/TrustCabinet.Application/Summaries/SummaryWriter.cs",
+      "line": 120,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "Meeting \"Họp quý 3\" with 2 agenda items (1 with a conclusion), 12 transcript lines by 3 speakers from 09:00 to 10:05, 1 document, 1 vote; two calls made."
+          ],
+          "inputs": "facts: those meeting facts.",
+          "return": "Input with the rules, facts {title, 2 items, 1 concluded, 12 lines, 3 speakers, first 09:00, last 10:05, documents, votes, hand-out lines} and the two calls in order with step, prompt and answer word for word.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Normal",
+          "note": "UC-58 · ADR-0109",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "Meeting facts with no transcript line."
+          ],
+          "inputs": "facts: no lines.",
+          "return": "Input with 0 lines, no speaker and no first/last time.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-58 · ADR-0109",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Application"
+    }
+  ]
+}

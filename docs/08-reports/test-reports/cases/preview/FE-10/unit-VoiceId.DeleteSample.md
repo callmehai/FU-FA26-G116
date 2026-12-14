@@ -6,7 +6,7 @@ Precondition: User with consent; speech worker replaced.
 
 ## VoiceIdService.DeleteSampleAsync
 
-Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:181`
+Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:282`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|

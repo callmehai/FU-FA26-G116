@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="BF-02" id="0">
-    <mxGraphModel dx="3323" dy="2329" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1776" dy="1245" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -30,9 +30,6 @@
         </mxCell>
         <mxCell id="o8" parent="org" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="Reschedule Meeting (time, location, link)" vertex="1">
           <mxGeometry height="50" width="170" x="35" y="1855" as="geometry" />
-        </mxCell>
-        <mxCell id="end" parent="org" style="ellipse;shape=endState;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#000000;fontSize=12;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;spacingRight=8;" value="End" vertex="1">
-          <mxGeometry height="30" width="30" x="305" y="2040" as="geometry" />
         </mxCell>
         <mxCell id="o0" parent="org" style="rhombus;spacingLeft=16;spacingRight=16;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=11;" value="Find Common Time Slot?" vertex="1">
           <mxGeometry height="76" width="160" x="40" y="120" as="geometry" />
@@ -137,7 +134,7 @@
           <mxGeometry height="50" width="170" x="35" y="2095" as="geometry" />
         </mxCell>
         <mxCell id="endC" parent="eml" style="ellipse;shape=endState;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#000000;fontSize=12;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;spacingRight=8;" value="End" vertex="1">
-          <mxGeometry height="30" width="30" x="105" y="2185" as="geometry" />
+          <mxGeometry height="30" width="30" x="105" y="2219" as="geometry" />
         </mxCell>
         <mxCell id="e0" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontColor=#000000;fontSize=10;fontStyle=1;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="o0" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -289,11 +286,14 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="eI" edge="1" parent="1" source="o9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontColor=#000000;fontSize=10;fontStyle=1;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="end" value="No">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="eI" edge="1" parent="1" source="o9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontColor=#000000;fontSize=10;fontStyle=1;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="endC" value="No">
+          <mxGeometry relative="1" x="-0.914" as="geometry">
             <Array as="points">
               <mxPoint x="340" y="2028" />
+              <mxPoint x="340" y="2220" />
+              <mxPoint x="1800" y="2220" />
             </Array>
+            <mxPoint x="340" y="2060" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="eJ" edge="1" parent="1" source="o9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontColor=#000000;fontSize=10;fontStyle=1;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="o10" value="Yes">

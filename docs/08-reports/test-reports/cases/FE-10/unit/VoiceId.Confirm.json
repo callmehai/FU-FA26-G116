@@ -1,0 +1,101 @@
+{
+  "feature": "FE-10",
+  "module": "TRANS",
+  "sheet": "VoiceId.Confirm",
+  "description": "Voice ID: the person confirms the consent a collector recorded for them.",
+  "precondition": "User with an on-behalf consent waiting.",
+  "methods": [
+    {
+      "method": "VoiceIdService.ConfirmAsync",
+      "file": "backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs",
+      "line": 134,
+      "cases": [
+        {
+          "id": "UTC001",
+          "preconditions": [
+            "The person has an on-behalf consent recorded by collector Nguyễn Thu (GrantedById set, not confirmed, not withdrawn) 10 days ago, with 2 proxy samples. Its notice is 1.6."
+          ],
+          "inputs": "actorId: the person; noticeVersion: \"1.7\".",
+          "return": "Success with the profile (MSG489 \"Đã xác nhận đồng ý Voice ID. Giọng mẫu của bạn được dùng để nhận ra bạn.\"); ConfirmedAt = now; the consent is now on notice 1.7; both samples stay.",
+          "exception": "N/A",
+          "log": "Audit row \"voice.consent_confirmed\" by the person with grantedById = the collector, from 1.6 to 1.7 and the purpose.",
+          "type": "Normal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107 · MSG489",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC002",
+          "preconditions": [
+            "The person has an on-behalf consent recorded by collector Nguyễn Thu (GrantedById set, not confirmed, not withdrawn) 10 days ago, with 2 proxy samples."
+          ],
+          "inputs": "actorId: the person; noticeVersion: \"1.6\".",
+          "return": "Failure Invalid (400 MSG313) with the field error \"Nội dung thông báo đã thay đổi. Hãy tải lại trang và đọc lại trước khi đồng ý.\"; nothing changes.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107 · MSG313",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC003",
+          "preconditions": [
+            "The person granted Voice ID themself."
+          ],
+          "inputs": "actorId: the person; noticeVersion: \"1.7\".",
+          "return": "Failure NothingToConfirm (409 MSG491 \"Không có đồng ý Voice ID nào đang chờ bạn xác nhận.\").",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Abnormal",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107 · MSG491",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        },
+        {
+          "id": "UTC004",
+          "preconditions": [
+            "An on-behalf consent recorded 31 days ago, not yet ended."
+          ],
+          "inputs": "actorId: the person; noticeVersion: \"1.7\".",
+          "return": "Failure NothingToConfirm (409 MSG491): the period is over.",
+          "exception": "N/A",
+          "log": "N/A",
+          "type": "Boundary",
+          "note": "UC-56b · BR-116, BR-124 · ADR-0107 · MSG491",
+          "round1": "Passed",
+          "date1": "2026-12-13",
+          "tester1": "Nguyễn Trường Huy",
+          "round2": "Passed",
+          "date2": "2026-12-13",
+          "tester2": "Nguyễn Trường Huy",
+          "round3": "Passed",
+          "date3": "2026-12-13",
+          "tester3": "Nguyễn Trường Huy"
+        }
+      ],
+      "layer": "Application"
+    }
+  ]
+}

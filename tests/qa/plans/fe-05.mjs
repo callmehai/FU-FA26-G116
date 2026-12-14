@@ -1266,12 +1266,10 @@ export default {
           const base = new URL(qa.page.url()).origin
           const token = await bearer(qa)
           // A real PDF: the server parses the header and counts the pages, so a fake byte stream is refused.
-          const { readFileSync } = await import('node:fs')
-          const { fileURLToPath } = await import('node:url')
-          const { dirname, join } = await import('node:path')
-          const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-          const pdf = readFileSync(join(repoRoot, 'e2e', 'khanh', 'artifacts', 'bb11-01a1cb20-5fc4-7d08-9756-52d483c3d364.pdf'))
+          // Built in memory (sys-lib makePdf), not read from a teammate's local e2e folder.
+          const { pdfFile } = await import('./sys-lib.mjs')
           const fileName = `qa-fe05-gan-kem-${Date.now().toString(36)}.pdf`
+          const pdf = pdfFile(fileName, 2).buffer
           const up = await qa.context.request.post(`${base}/api/meetings/${m.id}/agenda/${itemId}/documents/upload`, {
             headers: { Authorization: `Bearer ${token}` },
             multipart: {
@@ -2161,8 +2159,11 @@ export default {
           await qa.page.keyboard.press('Space')
           await qa.expect(live).toContainText(`Đã chuyển "${t3}" tới vị trí 2 trên 3.`, { timeout: 10_000 })
           await qa.expect(panel(qa).locator('li.agenda-item .agenda-title').nth(1)).toContainText(t3)
+          // The drop announces before the reorder request completes: wait for the saved order, not the first read.
+          await qa.expect
+            .poll(async () => (await snapshot(qa, 'secretary', m.id)).items.map((i) => i.title)[1], { timeout: 10_000 })
+            .toBe(t3)
           const after = (await snapshot(qa, 'secretary', m.id)).items.map((i) => i.title)
-          qa.expect(after[1]).toBe(t3)
           await settled(qa)
           await qa.shot('ban-phim-da-tha')
           // Esc huỷ: nhấc rồi huỷ, thứ tự giữ nguyên.

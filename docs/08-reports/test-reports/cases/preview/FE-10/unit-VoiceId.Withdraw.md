@@ -6,7 +6,7 @@ Precondition: User with and without consent.
 
 ## VoiceIdService.WithdrawAsync
 
-Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:88`
+Layer: Application · `backend/TrustCabinet.Application/VoiceId/VoiceIdService.cs:93`
 
 | ID | Pre-conditions | Inputs | Expected | Type | Note |
 |---|---|---|---|---|---|
