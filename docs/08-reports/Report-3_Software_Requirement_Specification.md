@@ -5136,7 +5136,7 @@ The quality attributes below are stated as measurable targets for a single-organ
 | --- | --- |
 | Personal data protection | Processing of personal data, including voices in uploaded meeting audio, complies with the Personal Data Protection Law 91/2025/QH15 and Decree 356/2025/ND-CP: stated purpose, recorded consent, defined retention and recorded erasure. |
 | Issued minutes and records | Minutes are approved and issued by the Chair with a complete audit trail; they carry no CA-issued digital signature. Issued minutes, vote conclusions and lifecycle histories are retained as immutable records. |
-| Licensing | All third-party libraries, tools and services used must be free, open-source or student-licensed, with licenses compatible with internal deployment at TrustSoft. |
+| Licensing | All third-party libraries, tools, services and AI models used must be free and open-source, with licenses compatible with internal deployment at TrustSoft. |
 
 ## V. Requirement Appendix
 
