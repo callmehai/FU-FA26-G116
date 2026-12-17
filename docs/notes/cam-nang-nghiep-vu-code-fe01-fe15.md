@@ -46,7 +46,67 @@ flowchart LR
 | [FE-14](#fe-14--reporting--statistics) | Reporting & Statistics | UC-79a → UC-79b | Thống kê tối đa 24 tháng, 6 bảng truy vấn động & xuất Excel `.xlsx` có audit |
 | [FE-15](#fe-15--working-calendar--meeting-time-search) | Working Calendar & Meeting Time Search | UC-80a → UC-81c | Lịch cá nhân, chia sẻ rảnh/bận 2 mức độ, lịch tuần chung & tìm giờ họp |
 
+- [Cập nhật Nghiệp vụ trọng tâm sau 01/12/2026 (Chuẩn bị Bảo vệ Hội đồng)](#cập-nhật-nghiệp-vụ-trọng-tâm-sau-01122026-chuẩn-bị-bảo-vệ-hội-đồng)
 - [Tra cứu nhanh 41 bảng DB → Cụm chức năng](#tra-cứu-nhanh-41-bảng-db--cụm-chức-năng)
+
+---
+
+## Cập nhật Nghiệp vụ trọng tâm sau 01/12/2026 (Chuẩn bị Bảo vệ Hội đồng)
+
+> **Mục tiêu đọc nhanh trước Hội đồng**: Phần này tóm tắt toàn bộ thay đổi từ **01/12 đến 16/12/2026** dưới góc nhìn **quy trình nghiệp vụ và lý do thiết kế**, bỏ qua chi tiết kỹ thuật rườm rà để bạn dễ đọc hiểu và trả lời phản biện.
+
+### 1. Hỗ trợ bảng tính Excel (`.xlsx`), chặn `.xls` và tệp chứa macro
+- **Bối cảnh**: Tiếp thu góp ý của Hội đồng ngày 03/12/2026, cuộc họp cơ quan thường xuyên cần bảng dự toán, bảng số liệu kế toán.
+- **Quy định nghiệp vụ**: Kho tài liệu cá nhân và tài liệu cuộc họp nhận thêm định dạng bảng tính `.xlsx` (xem trực tiếp từng trang tính dạng bảng ngay trên trình duyệt, chỉ hiển thị giá trị đã lưu). Hệ thống **từ chối `.xls` cũ và các tệp chứa macro** (`.xlsm`, `.xlsb`, `.xltx`).
+- **Ý để trả lời Hội đồng**: Kiểm tra cấu trúc thực chất bên trong tệp chứ không tin đuôi tệp; chặn `.xls` và macro để loại bỏ nguy cơ mã độc văn phòng và tránh phụ thuộc máy chủ chuyển đổi định dạng cũ khi xem trực tuyến.
+
+### 2. Đóng dấu bảo mật (Watermark) tài liệu họp — Xem vs Tải, và cơ chế riêng cho Họp Mật
+- **Bối cảnh**: Tiếp thu góp ý của Hội đồng ngày 03/12/2026 về việc chống phát tán tài liệu nội bộ ra ngoài sau khi tải về.
+- **Quy định nghiệp vụ**:
+  - **Khi xem trực tuyến**: Mọi tài liệu cuộc họp (PDF, Word, Excel) đều phủ lớp chữ chéo gồm **tên, email người đọc và thời gian xem** ngay trên trình xem.
+  - **Khi tải về**: Bản tải về là **bản sao được đóng dấu watermark** lên từng trang (tệp gốc lưu trên hệ thống không bao giờ bị sửa đổi). Nếu tệp không thể đóng dấu khi tải, hệ thống báo lỗi không cho tải (`422/MSG487`) để không lọt bản sạch.
+  - **Riêng cuộc họp Mật (`Secret`)**: Cuộc họp Mật vốn **cấm tải về dưới mọi hình thức**. Khi người tham dự mở xem trực tuyến, máy chủ trả về tệp gốc và **trình xem phủ lớp chữ watermark** lên mọi loại tệp để giữ tốc độ mở nhanh và ổn định; đồng thời **mọi lượt mở xem đều được ghi vào Nhật ký kiểm toán**, và nếu hệ thống đang bận sẽ tự thử lại (2 giây, 4 giây, 8 giây).
+- **Ý để trả lời Hội đồng**: Phân tách rõ **tính toàn vẹn tài liệu gốc** (không đụng vào bản gốc) với **trách nhiệm truy xuất nguồn rò rỉ** (bản đến tay từng người đọc đều mang danh tính người đó). Với họp Mật, vì đã cấm tải về nên không cần tốn tài nguyên xử lý đóng dấu cứng trên máy chủ cho mỗi lượt lật trang.
+
+### 3. Mã hoá dữ liệu lúc lưu (Encryption at Rest)
+- **Bối cảnh**: Đáp ứng yêu cầu an toàn thông tin đối với dữ liệu cuộc họp nhạy cảm, kể cả trong kịch bản ổ đĩa lưu trữ tệp hoặc cơ sở dữ liệu bị lộ.
+- **Quy định nghiệp vụ**:
+  - **Tài liệu và bản ghi âm**: Tệp đính kèm và tệp âm thanh được mã hoá ngay khi lưu; riêng tệp âm thanh dùng chế độ mã hoá cho phép **tua nhanh hoặc phát lại mượt mà từ bất kỳ đoạn nào** mà không cần giải mã toàn bộ cả file dài. Nghe lại bản ghi cuộc họp Mật cũng ghi dấu vào Nhật ký kiểm toán.
+  - **Nội dung cuộc họp trong cơ sở dữ liệu**: Các cột nội dung nhạy cảm (biên bản, dự thảo AI, hồ sơ đầu vào AI, lựa chọn phiếu bầu công khai...) được mã hoá bằng khoá riêng của hệ thống.
+  - **Bỏ phiếu kín vẫn bất khả xâm phạm**: Lá phiếu kín vẫn tuyệt đối **không lưu ai chọn phương án nào** (chỉ lưu biên nhận đã bầu và cộng bộ đếm); chỉ lá phiếu công khai mới lưu lựa chọn và được mã hoá.
+  - **Bản gỡ băng không mã hoá**: Giữ nguyên dạng văn bản để hệ thống tìm kiếm và đối chiếu nhanh khi biên tập, đồng thời không chứa dấu vân giọng sinh trắc học.
+- **Ý để trả lời Hội đồng**: Kết hợp **hai lớp phòng thủ** — lớp trên là phân quyền theo vai trò và độ mật cuộc họp, lớp dưới là mã hoá dữ liệu tại nơi lưu trữ; dữ liệu cũ trước khi bật tính năng cũng có công cụ chuyển đổi sang trạng thái mã hoá một lần.
+
+### 4. Voice ID — Thu hộ dùng được ngay, nhưng giữ chặt quyền tự quyết (30 ngày) & thời hạn lưu trữ (6 tháng)
+- **Bối cảnh**: Thực tế họp cơ quan, lãnh đạo hoặc đại biểu mới chưa kịp đăng nhập tự thu giọng mẫu trước cuộc họp, trong khi Luật Bảo vệ dữ liệu cá nhân / Luật 91/2025/QH15 & Nghị định 356/2025/NĐ-CP yêu cầu phải có sự đồng ý của chính chủ và thời hạn lưu trữ rõ ràng.
+- **Quy định nghiệp vụ**:
+  - **Thu hộ dùng ngay**: Người được cấp quyền thu hộ (`VoiceCollector`) có thể thu mẫu giọng cho người chưa từng đăng ký và xác nhận người đó đã đồng ý điều khoản (`1.7`). Mẫu giọng thu hộ có tác dụng **nhận diện người nói ngay lập tức** để cuộc họp hôm đó không bị gián đoạn.
+  - **Đồng ý tạm và hạn xác nhận 30 ngày**: Sự đồng ý do người thu hộ ghi thay chỉ mang tính **tạm thời**. Khi chính chủ đăng nhập lần sau, hệ thống nhắc **Xác nhận** hoặc **Từ chối** (nếu từ chối, xoá sạch ngay mẫu giọng và các gợi ý/tên máy tự điền). Nếu quá **30 ngày** chính chủ vẫn chưa xác nhận, hệ thống **tự động xoá sạch** dữ liệu sinh trắc học đó (nhưng vẫn giữ tên do Thư ký tự sửa bằng tay trong biên bản).
+  - **Thời hạn lưu trữ tối đa 6 tháng**: Mọi mẫu giọng đều có hạn lưu trữ tối đa **6 tháng** kể từ lúc thu; hệ thống tự động thông báo trước **14 ngày** và xoá khi hết hạn nếu người dùng không gia hạn/thu lại.
+- **Ý để trả lời Hội đồng**: Giải bài toán cân bằng giữa **tính thực dụng khi vận hành họp** (dùng được ngay qua thu hộ) và **tuân thủ pháp lý sinh trắc học** (quyền tự quyết tối hậu thuộc về chính chủ trong 30 ngày và không lưu giữ vô thời hạn).
+
+### 5. Tách người nói chặt chẽ hơn & Minh bạch "Hồ sơ đầu vào AI"
+- **Bối cảnh**: Từ kết quả thử nghiệm thực tế (kể cả buổi bảo vệ thử ngày 03/12/2026) và yêu cầu minh bạch hoá khi dùng AI hỗ trợ soạn thảo biên bản.
+- **Quy định nghiệp vụ**:
+  - **Tách và gộp người nói an toàn hơn**: Nâng ngưỡng gộp hai cụm giọng ở vòng 2 từ `0.80` lên **`0.90`** (vì đo thực tế trên 16 bản ghi phòng cho thấy hai người khác nhau có thể giống nhau tới `0.844`); chỉ giữ nhãn *"Người nói N"* cho những giọng máy chưa đặt được tên; bỏ nhãn phỏng đoán *"Có thể là…"* gây rối mắt; thống nhất đơn vị hiển thị là **"câu"** thay cho **"lượt"**.
+  - **Dự thảo AI dễ đọc và không suy diễn**: Phần II (Nội dung thảo luận) trình bày gọn thành **mỗi mục một đoạn văn** dưới tên mục nghị sự. Hệ thống **không gửi tên tài liệu đính kèm cho AI** nữa để tránh AI tự suy diễn nội dung tài liệu mà nó không được đọc.
+  - **Minh bạch "Hồ sơ đầu vào AI"**: Hệ thống lưu nguyên văn dữ liệu AI đã dùng để viết dự thảo. Tại **tab Biên bản**, Chủ toạ và Thư ký xem được mục **"Hồ sơ đã dùng"** (tóm tắt số liệu nguồn, không lộ câu lệnh hệ thống). Tại **Nhật ký kiểm toán**, Quản trị viên xem được chi tiết hồ sơ đầu vào của từng lần tạo dự thảo (riêng cuộc họp Mật được ẩn để bảo mật).
+- **Ý để trả lời Hội đồng**: Tăng độ tin cậy của bản gỡ băng (thà tách thận trọng còn hơn gộp nhầm hai đại biểu thành một người) và bảo đảm **tính giải trình (auditability)** — biết rõ AI đã đọc những gì để viết ra bản dự thảo.
+
+### 6. Chủ toạ duyệt và ban hành biên bản bất cứ lúc nào sau khi họp kết thúc
+- **Bối cảnh**: Trước đây quy trình ép Thư ký phải bấm "Gửi duyệt" thì Chủ toạ mới bấm "Phê duyệt và ban hành" được — gây vướng nếu Chủ toạ tự rà soát, chỉnh sửa xong biên bản ngay sau họp.
+- **Quy định nghiệp vụ**: Sau khi cuộc họp đã chuyển sang trạng thái **Đã kết thúc**, Chủ toạ có toàn quyền **duyệt và ban hành biên bản bất cứ lúc nào**, không phụ thuộc Thư ký đã gửi duyệt hay chưa và không phụ thuộc ai là người sửa bản nháp sau cùng. Nếu cuộc họp chưa kết thúc, hệ thống chặn thao tác ban hành (`409/MSG426`).
+- **Ý để trả lời Hội đồng**: Vẫn giữ đúng nguyên tắc **chỉ Chủ toạ mới có thẩm quyền ban hành pháp lý**, đồng thời loại bỏ điểm nghẽn hình thức khi Thư ký vắng mặt hoặc Chủ toạ trực tiếp hoàn tất biên bản sau cuộc họp.
+
+### 7. Hoàn tất kiểm thử toàn hệ thống Round 3 đạt 100% (14/12/2026)
+- **Bối cảnh**: Sau Round 1 (còn ghi nhận lỗi thực tế ở xoá đoạn ghi âm, giao diện điện thoại và sao lưu dữ liệu), nhóm đã sửa dứt điểm và kiểm thử lại qua Round 2 → Round 3.
+- **Kết quả chốt cuối kỳ (14/12/2026)**:
+  - **Unit Test**: **686 / 686 Passed** (100%).
+  - **Integration Test (UI + API)**: **588 / 588 UI Passed** + **874 / 874 API Passed** (**1.462 / 1.462 Passed**, 100%).
+  - **System Test (Chức năng FRs)**: **69 / 69 Passed** (100%).
+  - **System Test (Phi chức năng NFRs)**: **39 / 39 Pass** (đã đóng lỗi sao lưu `SCRUM-215` và loại bỏ 8 ca thiếu điều kiện hạ tầng đo dài ngày).
+  - **Tổng hợp lỗi toàn dự án**: **230 lỗi đã đóng, 0 lỗi còn mở**.
+- **Ý để trả lời Hội đồng**: Chứng minh quy trình kiểm thử có chiều sâu và trung thực — có ghi nhận lỗi thật ở vòng đầu, sửa lỗi triệt để kèm test hồi quy tự động và đạt 100% ở vòng chốt cuối.
 
 ---
 
@@ -233,10 +293,10 @@ flowchart LR
 5. **Bản đồ Code (BE + FE)**:
 | Tầng | Thành phần chính |
 |---|---|
-| `Endpoints (Web)` | `RolePermissionEndpoints.cs` (`/api/roles/capabilities`: `GET`, `PUT`); `RoleEndpoints.cs` (`/api/roles`: `GET`, `POST`, `PUT /{id:guid}`, `DELETE /{id:guid}`); `AuditLogEndpoints.cs` (`/api/audit-log`: `GET`, `/event-types`) |
-| `Service (Application)` | `RolePermissionService` & `RoleService` (dùng `AdministratorInvariantGuard`, chuẩn hoá Unicode NFC tên role, `ICapabilitiesChangePublisher`); `AuditService` & `AuditLogQueryService` (`WithoutNames` lọc `AuditLogSecrecy`) |
+| `Endpoints (Web)` | `RolePermissionEndpoints.cs` (`/api/roles/capabilities`: `GET`, `PUT`); `RoleEndpoints.cs` (`/api/roles`: `GET`, `POST`, `PUT /{id:guid}`, `DELETE /{id:guid}`); `AuditLogEndpoints.cs` (`/api/audit-log`: `GET`, `/event-types`, `/{id}/ai-input`) |
+| `Service (Application)` | `RolePermissionService` & `RoleService` (dùng `AdministratorInvariantGuard`, chuẩn hoá Unicode NFC tên role, `ICapabilitiesChangePublisher`); `AuditService` & `AuditLogQueryService` (`WithoutNames` lọc `AuditLogSecrecy`, `summary.requested` mở hồ sơ đầu vào AI trừ cuộc họp `Secret`) |
 | `Rules & Entity (Domain)` | `BuiltInRoles` (`Member`, `Approver`, `Admin`), `PermissionCatalog`, `AuditEventCatalog`, `AuditLogSecrecy`; `Role`, `RoleCapability`, `AuditLogEntry` |
-| `Frontend` | `features/access/` (`RolesPage.tsx`, `RoleFormDialog.tsx`); `features/audit/` (`AuditLogPage.tsx`, `AuditEntrySheet.tsx`) |
+| `Frontend` | `features/access/` (`RolesPage.tsx`, `RoleFormDialog.tsx`); `features/audit/` (`AuditLogPage.tsx`, `AuditEntrySheet.tsx`, `AiInputSheet.tsx`) |
 
 6. **Bảng DB chính**:
 ```mermaid
@@ -527,16 +587,16 @@ erDiagram
 
 ## FE-07 — Personal Document Library & Meeting Document Management
 
-1. **Tóm tắt**: Quản lý kho tài liệu cá nhân (thư mục tối đa 5 cấp, tệp PDF/DOCX) và gắn, xem, tải, góp ý, xác nhận đã đọc tài liệu trong phạm vi từng cuộc họp.
+1. **Tóm tắt**: Quản lý kho tài liệu cá nhân (thư mục tối đa 5 cấp, tệp PDF/DOCX/XLSX) và gắn, xem, tải, góp ý, xác nhận đã đọc tài liệu trong phạm vi từng cuộc họp kèm watermark bảo mật và mã hoá lúc lưu.
 
 2. **Luồng chính (Mermaid)**:
 ```mermaid
 flowchart LR
-  U["Upload / Chọn từ Kho cá nhân"] --> V["Validate PDF/DOCX (<=10MB, <=10 tệp/100MB)"]
-  V --> S["StoredFileWriter: khoá 250GB & ghi SeaweedFS"]
+  U["Upload / Chọn từ Kho cá nhân"] --> V["Validate PDF/DOCX/XLSX (<=10MB, <=10 tệp/100MB)"]
+  V --> S["StoredFileWriter: mã hoá AES-256-GCM & ghi SeaweedFS"]
   S --> M["Gắn vào Cuộc họp / Mục nghị sự / Biểu quyết"]
-  M --> R["Xem trực tuyến (DocumentOverlay) & Góp ý (UC-38)"]
-  M --> D["Tải về (trừ họp Mật & Guest họp Nội bộ)"]
+  M --> R["Xem trực tuyến (phủ Watermark tên/email/giờ) & Góp ý (UC-38)"]
+  M --> D["Tải về bản sao có Watermark (trừ họp Mật & Guest Nội bộ)"]
   M --> C["Xác nhận đọc trang cuối (UC-42)"]
 ```
 
@@ -553,7 +613,8 @@ flowchart LR
 | UC-42 | Xác nhận đã đọc tài liệu Biểu quyết | Cử tri hợp lệ (kể cả Guest) | Họp InProgress, Vote đang Open, đã cuộn tới trang cuối PDF |
 
 4. **BR cốt lõi phải nhớ**:
-- **Không phiên bản file**: File tải lên không bao giờ sửa nội dung (`BR-068`); chỉ chấp nhận PDF/DOCX thực chất theo byte (`BR-069`).
+- **Không phiên bản file & Định dạng (`BR-068`, `BR-069`, ADR-0102)**: File tải lên không sửa nội dung gốc; nhận **PDF, DOCX và XLSX** (kiểm magic bytes/OPC XML, chặn `.xls`, `.xlsm`, `.xlsb`, `.xltx`); FE đọc XLSX thành bảng bằng `jszip` (chỉ giá trị đã lưu).
+- **Watermark & Mã hoá lúc lưu (ADR-0103, ADR-0105, ADR-0111)**: Mọi tài liệu họp khi xem phủ lớp chữ tên/email/giờ trên trình xem; bản tải về gắn watermark trong tiến trình con (tệp gốc không đổi, lỗi trả `422 MSG487`). Cuộc họp `Secret` trả tệp gốc và chỉ phủ watermark trên trình xem (`MSG488` ngừng dùng; retry `503` sau `2, 4, 8s`). File trên SeaweedFS mã hoá **AES-256-GCM theo khối 64 KiB**.
 - **Tài liệu họp tách biệt Kho cá nhân**: Gỡ khỏi cuộc họp không xoá ở kho cá nhân và ngược lại; thêm lại cùng file không khôi phục góp ý cũ (`BR-074`, `BR-075`, `BR-076`).
 - **Độc lập sau khi kết thúc**: Tài liệu và góp ý chuyển sang chỉ đọc khi cuộc họp Ended (`BR-080`); chỉ Chair/Secretary thêm/gỡ/gắn link trước khi kết thúc (`BR-070`, `BR-071`).
 - **Chính sách tải & Audit**: Họp Mật cấm tải với mọi vai trò và audit mọi lượt xem; họp Nội bộ audit lượt tải và cấm Guest tải (`BR-010`, `BR-081`, `BR-055`).
@@ -716,7 +777,8 @@ erDiagram
 
 7. **Điểm hay bị hỏi / Dễ nhầm**:
 - **Bị loại giữa cuộc họp**: Khi bị xoá khỏi danh sách hoặc huỷ mời Guest, `CallRoomAccessPublisher` ép LiveKit đá khỏi phòng trong ~2 giây (không chờ 30s của `CallRoomJanitor`) và đóng luôn yêu cầu phát biểu đang mở.
-- **Thư ký trong họp Hybrid**: Khi vào phòng LiveKit, nút mic của Thư ký điều khiển thẳng **mic phòng** (`RoomRecorder`) thay vì tạo thêm luồng `SpeechClip` cá nhân.
+- **Ghi lời trên điện thoại & F5**: Bỏ ràng buộc `deviceId 'default'` để iPhone/mobile ghi được lời; F5 vào phòng tự lấy lại khoá mic của chính tab đó; thanh mic nổi (`mic-dock`) tự chừa đáy trên Lịch và danh sách.
+- **Một nút Kết thúc (BF-02)**: Luồng kết thúc cuộc họp hợp nhất về một nút End duy nhất.
 
 ---
 
@@ -750,7 +812,8 @@ flowchart LR
 - **Quyền quản lý & đồng thuận**: Chỉ Secretary bật/tắt mic phòng, upload, xoá take hoặc xoá bản ghi (`BR-108`); lần ghi đầu tiên phải xác nhận đã thông báo người dự và lưu mục đích (`BR-109`).
 - **Lưu trữ 180 ngày**: Bản ghi, bản gỡ băng và các câu nói tự động xoá sau 180 ngày tính từ lượt ghi đầu tiên; các lượt sau không gia hạn (`BR-110`).
 - **Phân quyền nghe, tải & loại câu**: Thành viên tham gia được nghe (`BR-111`); chỉ Chair/Secretary được tải MP3/xuất text và bị chặn ở họp Mật (`BR-112`); câu bị loại cần lý do (`Leak`/`Other`) và chỉ Chair/Secretary đọc được (`BR-114`).
-- **Xử lý nội bộ & bản tổng hợp**: Audio xử lý hoàn toàn nội bộ không gửi ra ngoài (`BR-121`); bản ghi tổng hợp chỉ để nghe và tải, không tạo transcript riêng (`BR-122`).
+- **Xử lý nội bộ & Mã hoá lúc lưu (`BR-121`, `BR-122`, ADR-0105)**: Audio xử lý hoàn toàn nội bộ và mã hoá trên SeaweedFS bằng **AES-256-CTR** (seek/tua được khi phát lại); nghe bản ghi cuộc họp `Secret` ghi nhận audit log (`SCRUM-290`); bản ghi tổng hợp chỉ để nghe/tải, không tạo transcript riêng.
+- **Nhật ký & Đồng bộ thời gian mic**: Báo một lần cho người dự khi Thư ký bật mic phòng thu âm; bù lệch đồng hồ máy người nói (`sentAt`) và tính giờ câu lùi từ mẫu mới nhất; thời lượng từng người nói tính theo tổng thời lượng câu; log câu bị bỏ/từ chối (không ghi nội dung).
 
 5. **Bản đồ Code (BE + FE)**:
 | Tầng | Thành phần chính |
@@ -822,8 +885,8 @@ flowchart LR
 | UC-55a/b | Sửa text & gán tên theo voice hoặc từng câu | Secretary | Gợi ý Voice ID chỉ Secretary thấy; chỉ gán người trong roster hoặc Guest hợp lệ |
 | UC-55c/d | Loại/khôi phục câu hoặc xoá hẳn câu mic | `55c`: Chair, Secretary; `55d`: Secretary (hoặc Speaker ở UC-53) | Loại giữ nguyên dữ liệu (chỉ 2 officer thấy); xoá mất cả text lẫn audio |
 | UC-56a..f | Quản lý Voice ID cá nhân (consent, thu/nghe/xoá, rút) | Mọi internal user | Tối đa 5 mẫu tự thu; rút đồng thuận xoá sạch mẫu, gợi ý và tên máy tự điền |
-| UC-57a..d | Thu hộ, nghe, xoá giọng mẫu ngoài cuộc họp | Người có capability `VoiceCollector` | Target active, đồng ý notice >= `1.4` và xác nhận từng lượt (`personAgreed`); tối đa 5 mẫu |
-| UC-58..61 | Tạo/tạo lại, xem, sửa, duyệt dự thảo AI 3 mục | Chair, Secretary tạo/sửa/duyệt; người khác chỉ xem sau review | Meeting `Ended` và có >= 1 câu thoại; sửa bản đã duyệt sẽ xoá trạng thái review |
+| UC-57a..d | Thu hộ, nghe, xoá giọng mẫu ngoài cuộc họp | Người có capability `VoiceCollector` | Target active, xác nhận đồng ý thay dùng nhận giọng **ngay** (tạm 30 ngày, `ADR-0110`), tối đa 5 mẫu; chính chủ xác nhận (`MSG489`) hoặc từ chối (`MSG490`) |
+| UC-58..61 | Tạo/tạo lại, xem, sửa, duyệt dự thảo AI 3 mục | Chair, Secretary tạo/sửa/duyệt; người khác chỉ xem sau review | Meeting `Ended` và có >= 1 câu thoại; lưu `ai_input` (mã hoá, `ADR-0109`); Chair/Secretary xem *Hồ sơ đã dùng* (`ADR-0112`); AI không nhận tên tài liệu |
 
 4. **BR cốt lõi phải nhớ**:
 - **Không lộ dữ liệu ra ngoài (`BR-121`, `BR-129`)**: Audio, Voice ID và bản gỡ băng chỉ xử lý tại speech worker và LLM nội bộ.
@@ -836,9 +899,9 @@ flowchart LR
 | Tầng | Thành phần chính |
 |---|---|
 | `Endpoints (Web)` | `TranscriptEndpoints.cs` (`/api/recordings/{id}/transcript`, `/speakers/{label}`, `/transcribe`, `/transcript.txt`, `/api/transcript-segments/{id}`), `SpeechClipEndpoints.cs` (`/api/meetings/{id}/speech-clips`), `VoiceIdEndpoints.cs` (`/api/me/voice`, `/api/users/{id}/voice-collection`), `SummaryEndpoints.cs` (`/api/meetings/{id}/summary`, `/review`) |
-| `Service (Application)` | `TranscriptionService` + `TranscriptionWorker`, `SpeechClipService` (`SpeechClipGate`), `VoiceIdService` + `VoiceCollectionService` + `VoiceIdErasure`, `SummaryService` + `SummaryWorker` + `SummaryWriter` + `DeadlineGrounding` (AES-256-GCM cho voiceprint, `SpeakerMatcher` so khớp cosine, `SummaryWriter` cắt transcript theo agenda cho LLM local) |
+| `Service (Application)` | `TranscriptionService` + `TranscriptionWorker`, `SpeechClipService` (`SpeechClipGate`), `VoiceIdService` + `VoiceCollectionService` + `VoiceIdRetentionService` (`VoiceIdRetentionWorker`), `SummaryService` + `SummaryWorker` + `SummaryWriter` + `DeadlineGrounding` (AES-256-GCM cho voiceprint, `SpeakerMatcher` so khớp cosine, `SummaryWriter` cắt transcript theo agenda viết đoạn văn phần II — ADR-0100, lưu `ai_input` mã hoá — ADR-0109) |
 | `Rules & Entity (Domain)` | `TranscriptRules`, `TranscriptCarry`, `ShortLineRules`, `VoiceIdRules`, `SummaryLimits`; entities `Transcript`, `TranscriptSegment`, `TranscriptSpeaker`, `SpeechClip`, `VoiceConsent`, `VoiceSample`, `MeetingSummary` |
-| `Frontend` | `features/recordings/` (`TranscriptView`, `SpeakerList`, `SpokenWords`), `features/speech/` (`SpeechPanel`, `SpeechTimeline`, `useMicCapture`), `features/voice/` (`VoicePage`, `VoiceEnrol`, `PersonVoiceCollection`), `features/minutes/` (`OutlineSections`, `NameVoicesSheet`) |
+| `Frontend` | `features/recordings/` (`TranscriptView`, `SpeakerList`, `SpokenWords`), `features/speech/` (`SpeechPanel`, `SpeechTimeline`, `useMicCapture`), `features/voice/` (`VoicePage`, `VoiceEnrol`, `PersonVoiceCollection`, `VoiceConfirmation`, `SampleExpiry`), `features/minutes/` (`OutlineSections`, `NameVoicesSheet`, `AiInputFacts`) |
 
 6. **Bảng DB chính**:
 ```mermaid
@@ -896,7 +959,9 @@ erDiagram
 - **`transcripts` & `meeting_summaries`**: Tối đa 1 transcript mỗi `recording_id` và tối đa 1 `meeting_summaries` mỗi `meeting_id`; sửa text ở `transcript_segments` tự xoá `word_starts_ms`/`word_confidence`.
 
 7. **Điểm hay bị hỏi / Dễ nhầm**:
-- **Lệch UC Spec vs Code ở Voice ID**: UC Spec ghi tối đa **50** mẫu thu hộ và notice `1.4`, nhưng code thực tế (`VoiceIdRuleTypes.cs`) đã siết còn **5** mẫu thu hộ (`MaxProxySamples = 5`), notice hiện hành là **`1.5`** và bỏ luồng Thư ký thu hộ trong phòng họp (chỉ `VoiceCollector` thu ngoài cuộc họp).
+- **Voice ID — Thu hộ dùng ngay & Thời hạn lưu trữ (ADR-0107, ADR-0110)**: Notice hiện hành là **`1.7`**, tối đa **5** mẫu thu hộ (`MaxProxySamples = 5`), chỉ `VoiceCollector` thu ngoài cuộc họp. Mẫu thu hộ được dùng nhận giọng **ngay lập tức** (`onBehalf`), nhưng chính chủ phải xác nhận trong **30 ngày** (`MSG489` / từ chối `MSG490`), quá hạn tự xoá cả gợi ý & tên máy đã điền. Mọi mẫu giọng lưu tối đa **6 tháng** (`VoiceIdRetentionWorker` báo trước 14 ngày rồi xoá theo Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP).
+- **Gỡ băng & Ghép người nói (ADR-0099, ADR-0108)**: Ẩn chip *"Có thể là…"* trên màn Bản ghi (vẫn giữ/phát câu nghi lọt); danh sách Người nói đổi "lượt" thành **"câu"**; gộp vòng 2 nâng ngưỡng từ `0,8` lên **`0,9`**, **"Người nói N"** chỉ đếm các giọng máy không đặt được tên.
+- **Dự thảo AI (ADR-0100, ADR-0109, ADR-0112)**: Phần II viết **mỗi mục một đoạn văn** (bỏ bước đổi tên người nói bằng code); lưu nguyên văn `meeting_summaries.ai_input` (mã hoá) kèm audit `summary.requested`; Chair/Secretary xem *Hồ sơ đã dùng* (`inputFacts`) ở tab Biên bản; AI không nhận tên tài liệu nữa.
 - **Combined recording (`BR-122`)**: Bản ghi tổng hợp chỉ để nghe/tải; gọi `POST /transcribe` trả `409 MSG479` vì lời nói đã được gỡ băng ở mic phòng và từng mic riêng. Bảng `ai_provider_settings` cũ đã bỏ theo ADR-0088.
 
 ---
@@ -994,7 +1059,7 @@ erDiagram
     voting_sessions ||--o{ vote_choices : "lá phiếu (chỉ Public)"
     voting_options ||--o{ vote_choices : "được chọn"
 ```
-- **Cơ chế bỏ phiếu kín (`BR-096`, `BR-097`)**: Khi `is_anonymous = true`, hệ thống **chỉ** ghi `vote_receipts` (ép mỗi cử tri chỉ bầu 1 lần) và cộng `voting_options.ballot_count`, **tuyệt đối không ghi dòng nào vào `vote_choices`** (check `num_nonnulls(voter_id, guest_invitation_id) = 1` cấm lưu dòng vô danh).
+- **Cơ chế bỏ phiếu kín & Mã hoá lúc lưu (`BR-096`, `BR-097`, ADR-0105)**: Khi `is_anonymous = true`, hệ thống **chỉ** ghi `vote_receipts` (ép mỗi cử tri chỉ bầu 1 lần) và cộng `voting_options.ballot_count`, **tuyệt đối không ghi dòng nào vào `vote_choices`** (check `num_nonnulls(voter_id, guest_invitation_id) = 1` cấm lưu dòng vô danh). Phiếu công khai (`vote_choices`) và 7 cột nội dung họp được mã hoá `enc:v1:` (`VoteChoiceSeal` gắn lựa chọn với phiên + người, bỏ FK).
 - **Ép quy tắc ở DB**: Unique partial index trên `voting_sessions(meeting_id)` khi `status = 'Open'` đảm bảo tối đa 1 vote đang mở; `document_read_confirmations` gắn theo `meeting_document_id` nên xác nhận đọc 1 lần dùng chung cho mọi Vote gắn cùng tài liệu.
 
 7. **Điểm hay bị hỏi / Dễ nhầm**:
@@ -1025,7 +1090,7 @@ stateDiagram-v2
 | UC-70 | Tạo / tạo lại biên bản từ mẫu cố định | Chair, Secretary | Meeting `Ended`; ghép thông tin họp, ghi chú Thư ký, kết quả vote đóng và Dự thảo AI I–III |
 | UC-71 | Sửa nội dung biên bản | Chair, Secretary | Revision ở `Draft` hoặc `Rejected`; kiểm tra optimistic lock theo `UpdatedAt` |
 | UC-72 | Gửi duyệt biên bản | Chỉ Secretary | Meeting `Ended`, revision ở `Draft` hoặc `Rejected`; không có thao tác rút lại |
-| UC-73 | Phê duyệt & ban hành ngay | Chỉ Chair | Revision ở `WaitingApproval`; lưu audit `BR-010`, gửi notification + email cho người đọc |
+| UC-73 | Phê duyệt & ban hành ngay | Chỉ Chair | Meeting `Ended`, bất kể Thư ký đã gửi duyệt hay chưa (`ADR-0106`); lưu audit `BR-010`, gửi notification + email |
 | UC-74 | Trả lại biên bản để sửa | Chỉ Chair | Revision ở `WaitingApproval`; bắt buộc lý do 1..2.000 ký tự |
 | UC-75 | Tạo bản đính chính từ bản đã ban hành | Chair, Secretary | Revision đang chọn là `Issued` và chưa có bản đính chính nào chưa ban hành |
 | *(Đã drop)* | Ký số / giả lập chữ ký biên bản (former UC-62/63 cũ, SCRUM-37) | — | PO đã loại bỏ khỏi phạm vi ngày 2026-11-14 |
@@ -1033,7 +1098,7 @@ stateDiagram-v2
 4. **BR cốt lõi phải nhớ**:
 - **Một mẫu cố định & Tasks là text thuần (`BR-130`, `BR-133`)**: Chỉ dùng Mẫu 1.4 NĐ 30/2020/NĐ-CP; không quản lý đầu việc, người phụ trách hay hạn hoàn thành.
 - **Phân tách quyền xem theo trạng thái (`BR-131`, `BR-139`)**: `Draft`, `WaitingApproval`, `Rejected` chỉ Chủ toạ và Thư ký thấy; người đọc nội bộ khác chỉ thấy bản `Issued`/`Superseded`.
-- **Phân vai trình – duyệt chặt chẽ (`BR-135`, `BR-136`, `BR-137`)**: Chỉ Thư ký gửi duyệt; chỉ Chủ toạ duyệt hoặc trả lại kèm lý do; duyệt là ban hành ngay, Meeting giữ nguyên trạng thái `Ended`.
+- **Phân vai trình – duyệt & Ban hành sau họp (`BR-135`–`BR-137`, ADR-0106)**: Chỉ Thư ký gửi duyệt; sau khi cuộc họp `Ended`, Chủ toạ có thể duyệt và **ban hành ngay bất cứ lúc nào** (kể cả khi Thư ký chưa gửi duyệt hay ai sửa sau cùng; chưa kết thúc trả `409 MSG426`). Bỏ cột `meeting_minutes.last_edited_by_id` (`DropMinutesLastEditor`). Meeting vẫn giữ trạng thái `Ended`.
 - **Bất biến sau ban hành & cơ chế đính chính (`BR-138`)**: Bản `Issued` không sửa được; đính chính tạo `RevisionNumber + 1` kế thừa text cũ (tối đa 1 bản chưa ban hành cùng lúc).
 - **Chặn xuất file cuộc họp Mật (`BR-132`)**: Biên bản cuộc họp `Secret` chỉ xem trực tuyến, chặn tải Word/PDF.
 
@@ -1043,7 +1108,7 @@ stateDiagram-v2
 | `Endpoints (Web)` | `MinutesEndpoints.cs` (`/api/meetings/{id}/minutes`, `/api/minutes/{id}`, `/submit`, `/approve`, `/reject`, `/corrections`, `/export?format=docx|pdf`) |
 | `Service (Application)` | `MinutesService`, `MinutesTemplate` (lock row `Meeting` & `MeetingMinutes`, sanitize HTML allow-list qua `IMinutesRenderer`, optimistic lock `UpdatedAt` ±1ms, xuất DOCX/PDF và xếp hàng email khi ban hành) |
 | `Rules & Entity (Domain)` | `MinutesLimits`, `MeetingNoteRules`; entity `MeetingMinutes` (`RevisionNumber`, `SupersedesId`, `BuiltFromDraftAt`, `Status`, `RejectionReason`) |
-| `Frontend` | `features/minutes/` (`MinutesPanel`, `MinutesPaper`, `MinutesEditor` lazy-loaded TipTap, `ReturnMinutesDialog`, `editor/Toolbar`, `editor/FindBar`, `editor/schema`) |
+| `Frontend` | `features/minutes/` (`MinutesPanel`, `MinutesPaper`, `MinutesEditor` lazy-loaded TipTap, `ReturnMinutesDialog`, `AiInputFacts`, `editor/Toolbar`, `editor/FindBar`, `editor/schema`) |
 
 6. **Bảng DB chính**:
 ```mermaid
@@ -1342,4 +1407,4 @@ erDiagram
 | 40 | `meeting_invitation_dispatches` | `MeetingInvitationDispatch` | [FE-13](#fe-13--email--in-app-notification) |
 | 41 | `calendar_shares` | `CalendarShare` | [FE-15](#fe-15--working-calendar--meeting-time-search) |
 
-> **Cố ý KHÔNG có bảng trong DB** ([02-erd.md](../02-design/02-erd.md)): nhiệm vụ/action items (`tasks`), tổ chức/đơn vị (`organizations`, `org_units`), khoá chữ ký biên bản (`minutes_signatures` đã xoá theo PO 14/11/2026), cấu hình AI (`ai_provider_settings` đã xoá theo ADR-0088), phiên họp tách rời (`meeting_sessions` đã gộp vào `meetings` theo ADR-0013), tin nhắn chat trong phòng (`BR-103`). Refresh token & password reset token lưu ở **Redis**, file nhị phân lưu ở **SeaweedFS**.
+> **Cố ý KHÔNG có bảng trong DB** ([02-erd.md](../02-design/02-erd.md)): nhiệm vụ/action items (`tasks`), tổ chức/đơn vị (`organizations`, `org_units`), khoá chữ ký biên bản (`minutes_signatures` đã xoá theo PO 14/11/2026), cấu hình AI (`ai_provider_settings` đã xoá theo ADR-0088), phiên họp tách rời (`meeting_sessions` đã gộp vào `meetings` theo ADR-0013), tin nhắn chat trong phòng (`BR-103`). Refresh token & password reset token lưu ở **Redis**, file nhị phân lưu ở **SeaweedFS** (mã hoá **AES-256-GCM / AES-256-CTR** theo **ADR-0105** cùng 7 cột nội dung DB mã hoá `enc:v1:` bằng `Encryption:Key` + HKDF; chuyển đổi dữ liệu cũ một lần qua `--encrypt-existing`).
