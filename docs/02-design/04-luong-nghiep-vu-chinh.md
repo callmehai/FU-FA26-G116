@@ -1,7 +1,7 @@
 # Luồng nghiệp vụ chính (Main Business Flows)
 
-> Diễn giải **4 Main Business Flow** BF-01 → BF-04 của TrustCabinet, theo sơ đồ rà lại ngày 24/11/2026 cho khớp hệ thống
-> đã làm. Sơ đồ swimlane gốc ở [09-bussinessflow/](../09-bussinessflow/README.md); Report 3 §I.2 dùng cùng 4 sơ đồ này.
+> Diễn giải **5 Main Business Flow** BF-01 → BF-05 của TrustCabinet, theo sơ đồ rà lại cho khớp hệ thống
+> đã làm (BF-05 thêm ngày 28/11/2026; cập nhật nội dung đến 16/12/2026). Sơ đồ swimlane gốc ở [09-bussinessflow/](../09-bussinessflow/README.md); Report 3 §I.2 dùng cùng 5 sơ đồ này.
 > **Liên kết:** [Vòng đời cuộc họp](01-vong-doi-cuoc-hop.md) · [ERD](02-erd.md) ·
 > [Master UC Inventory](../01-requirements/00-master-use-case-inventory.md) · [Đặc tả Use Case](../01-requirements/05-use-case-specifications.md) ·
 > [Business Rules](../01-requirements/06-business-rules.md).
@@ -27,6 +27,8 @@ BF-03 Meeting Execution & Decision Making
    → Published → InProgress → Ended (agenda, biểu quyết, kết luận, bản ghi đã lưu)
 BF-04 Post-Meeting Processing & Formal Records
    → Bản ghi → Bản gỡ băng → Dự thảo AI (tóm tắt) → Biên bản theo mẫu → Duyệt và ban hành
+BF-05 Meeting Document Sharing & Review
+   → Chọn từ kho / tải lên → Lưu & gắn mục nghị sự / dự thảo biểu quyết → Xem (watermark) / tải theo quyền → Góp ý & xác nhận đã đọc
 ```
 
 Các quyết định định hình các luồng này:
@@ -209,12 +211,44 @@ bị huỷ trước khi diễn ra.
 
 ---
 
-# 6. Quan hệ giữa các luồng
+# 6. BF-05 – Meeting Document Sharing & Review
+
+**Trigger:** Chair hoặc Secretary cần chia sẻ tài liệu cho một cuộc họp (từ `Draft` đến trước khi `Ended` / `Cancelled`).
+**Kết thúc:** tài liệu được lưu và gắn vào mục agenda hoặc dự thảo biểu quyết khi cần; người tham dự mở xem / tải theo đúng quyền và độ mật; góp ý và xác nhận đã đọc được ghi nhận.
+
+| Swimlane | Việc chính |
+|---|---|
+| Chair / Secretary | Thêm tài liệu vào cuộc họp (chọn từ Kho cá nhân hoặc tải từ máy tính), gắn / gỡ liên kết với mục agenda hoặc dự thảo biểu quyết |
+| TrustCabinet | Kiểm tra định dạng, dung lượng và hạn mức; mã hoá lúc lưu; lưu tài liệu cuộc họp và bản sao Kho cá nhân (khi tải từ máy); kiểm tra quyền xem/tải theo độ mật; phủ watermark; ghi Audit Log; lưu góp ý và xác nhận đã đọc |
+| Participant / Guest | Mở xem hoặc tải tài liệu cuộc họp theo quyền, góp ý tài liệu (kèm số trang PDF, trả lời 1 cấp), xác nhận đã đọc trang cuối tài liệu biểu quyết |
+
+**Luồng:**
+
+1. **Thêm tài liệu vào cuộc họp (UC-36a):** Chair hoặc Secretary chọn nguồn tài liệu (trước khi cuộc họp `Ended` hoặc `Cancelled`; BR-070, BR-071):
+   - **Chọn từ Kho cá nhân (*Personal Library*):** chọn các tệp có sẵn trong kho cá nhân (UC-37) → hệ thống tạo liên kết tài liệu vào cuộc họp mà không sao chép thêm byte tệp (BR-074).
+   - **Tải từ máy tính (*Computer*):** tải tối đa 10 tệp / 100 MB tổng / 10 MB mỗi tệp. Hệ thống kiểm tra định dạng thực chất (magic bytes / OPC XML) — nhận **PDF, DOCX và XLSX**, từ chối `.xls` và tệp chứa macro (`.xlsm`, `.xlsb`, `.xltx`; BR-069, [ADR-0102](../05-decisions/0102-nhan-tai-lieu-xlsx-khong-nhan-xls.md)).
+     - Không hợp lệ → báo lỗi, người dùng chọn lại.
+     - Hợp lệ → mã hoá AES-256-GCM lúc lưu trên SeaweedFS ([ADR-0105](../05-decisions/0105-ma-hoa-du-lieu-luc-luu.md)), lưu vào cuộc họp đồng thời tự động lưu thêm vào Kho cá nhân của người tải lên (BR-075).
+2. **Gắn vào mục agenda / dự thảo biểu quyết (UC-36b, UC-68)** — nhánh tuỳ chọn (*Link to Agenda / Draft Vote?*). Có → hệ thống lưu liên kết tài liệu với mục agenda tương ứng hoặc với dự thảo biểu quyết (từ `Approved`; BR-094). Tài liệu gắn vào biểu quyết đang ở trạng thái nháp chỉ hiển thị với Chair và Secretary.
+3. **Mở xem và tải tài liệu (UC-35a, UC-35b):** Participant hoặc Guest mở tài liệu cuộc họp. Hệ thống kiểm tra quyền đọc cuộc họp (không có quyền trả `404`), trạng thái biểu quyết và độ mật cuộc họp (BR-055, BR-081):
+   - **Xem trực tuyến:** mọi tài liệu họp (PDF, DOCX, XLSX) đều phủ lớp chữ watermark gồm **tên, email người đọc và thời gian xem** trên trình xem ([ADR-0103](../05-decisions/0103-watermark-ban-tai-ve-tai-lieu-cuoc-hop.md), [ADR-0111](../05-decisions/0111-xem-tai-lieu-mat-chi-phu-watermark-tren-trinh-xem.md)). Riêng cuộc họp **Mật (`Secret`)** cấm tải về dưới mọi hình thức, trình xem phủ watermark trực tiếp và **mọi lượt mở xem đều ghi Audit Log** (BR-010).
+   - **Tải về:** hệ thống tạo bản sao có đóng dấu watermark lên từng trang (tệp gốc không đổi; lỗi đóng dấu trả `422/MSG487` để không lọt bản sạch). Họp **Nội bộ (`Internal`)** cấm Guest tải và ghi Audit Log mọi lượt tải.
+4. **Góp ý và xác nhận đã đọc (UC-38, UC-42)** — nhánh tuỳ chọn (*Comment / Confirm Read?*):
+   - **Góp ý (UC-38):** người xem được cuộc họp (kể cả Guest) gửi góp ý (có thể gắn số trang PDF, trả lời tối đa 1 cấp) trước khi cuộc họp `Ended` / `Cancelled`; sau khi kết thúc, tài liệu và góp ý chuyển sang chỉ đọc (BR-080). Gỡ tài liệu khỏi cuộc họp (UC-36c) chỉ gắn cờ `removed_at`, giữ lịch sử góp ý và không xoá tệp trong Kho cá nhân (BR-076).
+   - **Xác nhận đã đọc (UC-42):** khi cuộc họp `InProgress` và biểu quyết đang `Open`, cử tri hợp lệ (kể cả Guest) cuộn đến trang cuối tài liệu biểu quyết và xác nhận đã đọc trước khi bỏ phiếu (BR-095).
+
+*Lưu ý sơ đồ:* ảnh `BF-05_Meeting_Document_Sharing_Review.drawio.png` vẽ ngày 28/11/2026 giữ khung luồng chính (thêm → gắn → mở xem → góp ý/xác nhận đọc); các chi tiết mở rộng sau 01/12/2026 (`.xlsx`, watermark xem vs tải, mã hoá lúc lưu, họp Mật) được diễn giải đầy đủ ở trên và trong [UC-35 → UC-42](../01-requirements/05-use-case-specifications.md).
+
+---
+
+# 7. Quan hệ giữa các luồng
 
 ```text
 BF-01 ──(tài khoản, vai trò)──> BF-02 ──(Published, lời mời)──> BF-03 ──(Ended, biểu quyết, bản ghi)──> BF-04
                                   ↑ │  └──> Cancelled (huỷ trước khi họp)
                                   └─┘ vòng duyệt: Rejected → sửa → gửi lại
+                                   │                            │
+                                   └─── BF-05 (tài liệu họp) ───┘  (từ Draft đến trước khi Ended/Cancelled)
 ```
 
 - BF-02 có nhánh tìm giờ họp chung ở đầu, vòng duyệt lặp tới khi `Approved`, nhánh dời lịch và nhánh huỷ sau khi
@@ -222,8 +256,10 @@ BF-01 ──(tài khoản, vai trò)──> BF-02 ──(Published, lời mời)
 - BF-03 lặp theo từng mục agenda; biểu quyết là nhánh tuỳ chọn trong vòng lặp; bản ghi tạo trong lúc họp.
 - BF-04 có bốn vòng lặp: tệp audio không hợp lệ → tải lại; gỡ băng lỗi → chạy lại; Chủ toạ trả biên bản → Thư ký sửa →
   gửi duyệt lại; biên bản đã ban hành cần đính chính → Thư ký tạo bản đính chính → sửa → gửi duyệt → ban hành bản mới.
+- BF-05 chạy song hành từ giai đoạn chuẩn bị (BF-02) xuyên sang điều hành cuộc họp (BF-03): tài liệu được thêm và gắn vào
+  agenda/biểu quyết trước khi họp kết thúc, còn xác nhận đã đọc (UC-42) là điều kiện tiên quyết để bỏ phiếu trong BF-03.
 
-# 7. Quy tắc khi vẽ / sửa swimlane
+# 8. Quy tắc khi vẽ / sửa swimlane
 
 - Mỗi ô là một mốc nghiệp vụ hoặc một quyết định; tên ô tiếng Anh, động từ đứng đầu.
 - Ô quyết định chỉ có nhánh *Yes / No*.

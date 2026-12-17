@@ -26,7 +26,7 @@ Quy trình đưa AI vào đường ống này, phân vai Người–AI, bộ pro
 | [06-sequencediagram/](06-sequencediagram/) | Sơ đồ tuần tự theo từng UC; source `.txt`, ảnh `.png`, file draw.io nhiều tab và ảnh `.drawio.png` trong [drawio-png/](06-sequencediagram/drawio-png/README.md) |
 | [07-classdiagram/](07-classdiagram/) | Sơ đồ lớp chi tiết của hệ thống |
 | [08-reports/](08-reports/) | **Nguồn = DOCX trong `08-reports/source/`.** Các `Report-*.md` là snapshot do `scripts/sync_reports.py` sinh — **cấm sửa tay**. Sửa DOCX → chạy sync → (chỉ khi được yêu cầu) push Drive. Chi tiết: [08-reports/README.md](08-reports/README.md) |
-| [09-bussinessflow/](09-bussinessflow/) | Swimlane 4 luồng nghiệp vụ chính BF-01 → BF-04 |
+| [09-bussinessflow/](09-bussinessflow/) | Swimlane 5 luồng nghiệp vụ chính BF-01 → BF-05 |
 | [10-statemachine/](10-statemachine/) | Sơ đồ trạng thái nghiệp vụ và các trạng thái liên quan |
 | [11-contextdiagram/](11-contextdiagram/) | Context diagram của hệ thống và file ảnh xuất |
 | [12-screenflow/](12-screenflow/) | Sơ đồ luồng chuyển màn hình (Screen Flow) và file ảnh xuất |
