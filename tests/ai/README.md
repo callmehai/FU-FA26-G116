@@ -64,7 +64,9 @@ python3 tests/ai/benchmark.py run --label qwen3.6-27b-l40s --timeout 1500
 uvx modal app stop trustcabinet-llm                            # xong thì tắt hẳn
 ```
 
-- Lần gọi đầu phải chờ máy khởi động: lần đầu tải 31 GB trọng số (vài phút), các lần sau đọc từ volume (1–3 phút).
+- Modal chỉ cho dùng GPU L40S khi tài khoản có thẻ thanh toán (30 USD miễn phí vẫn được trừ trước). Đặt ngay ở Settings → Usage
+  & billing: *usage limit* 10 USD và *spend limit* 5 USD; script chỉ chạy tối đa 1 GPU. Đo ngày 18/12/2026 hết 0,74 USD, thẻ không bị trừ.
+- Lần gọi đầu phải chờ máy khởi động: lần đầu khoảng 4,5 phút (tải 31 GB trọng số, nạp vào GPU, biên dịch), các lần sau đọc từ volume (1–3 phút).
   `--timeout 1500` đủ cho lần đó.
 - Server tắt chế độ suy luận của Qwen (`enable_thinking: false`), vì app không gửi tham số này.
 - Đổi model: sửa `MODEL`, `SERVED_NAME`, `GPU` ở đầu file (model 60 GB như Qwen 4 35B-A3B FP8 cần `A100-80GB` hoặc `H100`).
