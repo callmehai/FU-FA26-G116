@@ -40,6 +40,7 @@ app = modal.App("trustcabinet-llm")
     image=image,
     gpu=GPU,
     scaledown_window=SCALEDOWN_MINUTES * 60,
+    max_containers=1,  # never more than one GPU billed at a time, however many calls arrive
     timeout=30 * 60,
     volumes={"/root/.cache/huggingface": weights, "/root/.cache/vllm": compiled},
     secrets=[modal.Secret.from_name("trustcabinet-llm")],  # VLLM_API_KEY: vLLM refuses calls without it
