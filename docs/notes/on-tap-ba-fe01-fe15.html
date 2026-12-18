@@ -5646,7 +5646,21 @@
 
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+    mermaid.initialize({
+      startOnLoad: false,
+      htmlLabels: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      themeVariables: {
+        fontFamily: '"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        fontSize: '13px'
+      },
+      flowchart: { htmlLabels: false, curve: 'basis', padding: 14 },
+      er: { layoutDirection: 'TB', minEntityWidth: 110, entityPadding: 10, fontSize: 12 }
+    });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      mermaid.run({ querySelector: '.mermaid' });
+    });
   </script>
   <script>
     function openLightbox(src, alt) {
