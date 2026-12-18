@@ -45,3 +45,26 @@ python3 tests/ai/benchmark.py clean                         # huỷ các cuộc 
 - **Lệnh `clean`** chuyển các cuộc họp sang "Đã huỷ" chứ không xoá, vì lịch sử trạng thái cuộc họp không cho xoá.
 - **Máy nóng:** model 7B dùng hết CPU khoảng 1–2 phút cho mỗi cuộc họp. Chạy xong thì `ollama stop <model>` để giải
   phóng RAM.
+- **Cuộc họp không có lời thoại** bị app chặn trước khi gọi AI (`MSG481`): báo cáo ghi "app không gọi AI" và không tính ý
+  của case đó.
+
+## Đo model lớn tự host trên GPU thuê theo giây
+
+[`serverless/modal_llm.py`](serverless/modal_llm.py) chạy một model mở (mặc định Qwen 3.6 27B FP8 trên vLLM) trên GPU L40S
+48 GB của [Modal](https://modal.com/pricing): tính tiền theo giây, tắt sau 5 phút không dùng, gói Starter có 30 USD miễn phí mỗi tháng.
+Cùng file trọng số chạy được trên máy bên sử dụng tự mua, nên kết quả đo là chất lượng của phương án đó
+([NOTE 18/12/2026](../../docs/notes/NOTE-phuong-an-nang-cap-model-ai-18-12-2026.md)).
+
+```bash
+uvx modal token new                                            # đăng nhập Modal (mở trình duyệt)
+uvx modal secret create trustcabinet-llm VLLM_API_KEY=$(openssl rand -hex 24)
+uvx modal deploy tests/ai/serverless/modal_llm.py              # in ra URL https://<tài khoản>--trustcabinet-llm-serve.modal.run
+# backend: Ai:BaseUrl=<URL>/v1, Ai:Model=qwen3.6-27b, Ai:ApiKey=<khoá ở trên>; khởi động lại backend, rồi:
+python3 tests/ai/benchmark.py run --label qwen3.6-27b-l40s --timeout 1500
+uvx modal app stop trustcabinet-llm                            # xong thì tắt hẳn
+```
+
+- Lần gọi đầu phải chờ máy khởi động: lần đầu tải 31 GB trọng số (vài phút), các lần sau đọc từ volume (1–3 phút).
+  `--timeout 1500` đủ cho lần đó.
+- Server tắt chế độ suy luận của Qwen (`enable_thinking: false`), vì app không gửi tham số này.
+- Đổi model: sửa `MODEL`, `SERVED_NAME`, `GPU` ở đầu file (model 60 GB như Qwen 4 35B-A3B FP8 cần `A100-80GB` hoặc `H100`).
