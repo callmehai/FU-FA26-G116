@@ -70,3 +70,21 @@ uvx modal app stop trustcabinet-llm                            # xong thì tắt
   `--timeout 1500` đủ cho lần đó.
 - Server tắt chế độ suy luận của Qwen (`enable_thinking: false`), vì app không gửi tham số này.
 - Đổi model: sửa `MODEL`, `SERVED_NAME`, `GPU` ở đầu file (model 60 GB như Qwen 4 35B-A3B FP8 cần `A100-80GB` hoặc `H100`).
+
+### Model MoE trên máy chơi game (giả lập)
+
+[`serverless/modal_llamacpp.py`](serverless/modal_llamacpp.py) chạy Qwen 4 35B-A3B nén 4-bit trên llama.cpp, giả lập một máy bàn
+RTX 4060 Ti 16 GB + 32 GB RAM: GPU L4 (cùng thế hệ, gần bằng băng thông bộ nhớ), expert của một nửa số tầng để ở RAM để card chỉ giữ
+khoảng 15 GB. Dùng chung secret `trustcabinet-llm` với script trên.
+
+```bash
+uvx modal run tests/ai/serverless/modal_llamacpp.py::download  # một lần: tải 36 GB trọng số vào volume, chỉ dùng CPU
+uvx modal deploy tests/ai/serverless/modal_llamacpp.py         # in ra URL https://<tài khoản>--trustcabinet-llm-moe-serve.modal.run
+# backend: Ai:BaseUrl=<URL>/v1, Ai:Model=qwen4-35b-a3b, Ai:ApiKey=<khoá>; khởi động lại backend, rồi:
+python3 tests/ai/benchmark.py run --label qwen4-35b-a3b-l4-offload --timeout 1500
+uvx modal app stop trustcabinet-llm-moe -y
+```
+
+- Khởi động nhanh hơn vLLM: khoảng 40 giây từ lúc gọi tới khi trả lời. Đo ngày 18/12/2026 hết khoảng 0,24 USD.
+- Kiểm tra card giữ bao nhiêu: `uvx modal container list`, rồi `uvx modal container exec <id> nvidia-smi`. Muốn giả lập card khác thì
+  đổi `CPU_MOE_LAYERS` (nhiều tầng ở RAM hơn thì card giữ ít hơn).
