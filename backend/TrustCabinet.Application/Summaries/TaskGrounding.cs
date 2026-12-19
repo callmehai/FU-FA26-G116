@@ -104,17 +104,35 @@ public static class TaskGrounding
             .Where(n => n.Length > 0 && !n.StartsWith("Người nói", StringComparison.Ordinal)).Select(GivenName).ToHashSet();
 
     /// <summary>
-    /// A line that hands work out or takes it on: it has a cue, or it calls one of the people by name and says when the
-    /// work is due.
+    /// A line that hands work out or takes it on: it has a cue, it calls one of the people by name followed by "sẽ", or
+    /// it calls one of the people by name and says when the work is due.
     /// </summary>
     internal static bool HandsOut(TranscriptLine line, HashSet<string> people)
     {
         // A role being described ("Khánh là người phụ trách tài liệu") is not work handed out in the meeting.
         var text = RoleWords.Aggregate(Lower(line.Text), (t, role) => t.Replace(role, " ", StringComparison.Ordinal));
         if (Cues.Any(cue => text.Contains(cue, StringComparison.Ordinal))) return true;
+        if (CalledToDo(Split(text), people)) return true;
         if (!DueWords.Any(due => text.Contains(due, StringComparison.Ordinal))) return false;
         return Split(text).Any(people.Contains);
     }
+
+    /// <summary>
+    /// A person called by name and told what they will do: "Huy sẽ dọn sạch dữ liệu…", "Khánh thì sẽ sửa…". The Chair of
+    /// 19/12/2026 handed out the work of four people this way, with no cue and no deadline, and the draft kept a single
+    /// task, given to the wrong people. A given name that is also a pronoun ("anh", "em") is left out: "anh sẽ" is said by everyone.
+    /// </summary>
+    internal static bool CalledToDo(string[] words, HashSet<string> people)
+    {
+        for (var k = 0; k + 1 < words.Length; k++)
+        {
+            if (!people.Contains(words[k]) || Pronouns.Contains(words[k])) continue;
+            if (words[k + 1] == "sẽ" || (words[k + 1] == "thì" && k + 2 < words.Length && words[k + 2] == "sẽ")) return true;
+        }
+        return false;
+    }
+
+    private static readonly HashSet<string> Pronouns = ["anh", "chị", "em", "bạn", "cô", "thầy", "mình", "tôi", "ông", "bà"];
 
     /// <summary>
     /// The lines that hand work out, as "Speaker: text", for the model to write the tasks from: it writes them from the

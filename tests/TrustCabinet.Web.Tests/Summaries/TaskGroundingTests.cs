@@ -90,6 +90,29 @@ public sealed class TaskGroundingTests
         Assert.Equal("- Tài liệu: Chỉ nhận PDF và Word.", TaskGrounding.Conclusions("Không có.", withAgenda));
     }
 
+    // The Chair of 19/12/2026 gave four people their work as "<name> sẽ …", with no cue and no deadline.
+    [Fact]
+    public void Calling_a_name_with_se_hands_work_out()
+    {
+        var facts = Facts(
+            ("Hoàng Đức Lộc", "Đầu tiên là Huy sẽ dọn sạch dữ liệu mẫu cho cuộc họp. Khánh thì sẽ sửa khoảng cách bảng tài liệu."),
+            ("Trần Việt Hải", "Mình sẽ bật mic để ghi âm trực tiếp."),
+            ("Trường Huy", "Mình không kẹt gì nhé Lộc."),
+            ("Gia Khánh", "Mình nhận hết rồi nha."));
+        Assert.Equal(
+            ["Hoàng Đức Lộc: Đầu tiên là Huy sẽ dọn sạch dữ liệu mẫu cho cuộc họp.", "Hoàng Đức Lộc: Khánh thì sẽ sửa khoảng cách bảng tài liệu."],
+            TaskGrounding.HandOutLines(facts));
+        Assert.Equal("- Dọn sạch dữ liệu mẫu — Trường Huy\n- Sửa khoảng cách bảng tài liệu — Gia Khánh",
+            TaskGrounding.Apply("- Dọn sạch dữ liệu mẫu — Trường Huy\n- Sửa khoảng cách bảng tài liệu — Gia Khánh\n- Bật mic ghi âm — Trần Việt Hải", facts));
+    }
+
+    [Fact]
+    public void A_given_name_that_is_a_pronoun_does_not_hand_work_out_with_se()
+    {
+        var facts = Facts(("Nguyễn Văn Anh", "Báo cáo đã gửi."), ("Hoàng Đức Lộc", "Anh sẽ xem lại sau."));
+        Assert.Empty(TaskGrounding.HandOutLines(facts));
+    }
+
     [Fact]
     public void None_stays_none()
         => Assert.Equal("Không có.", TaskGrounding.Apply("Không có.", Facts(("A", "nhờ làm"))));
