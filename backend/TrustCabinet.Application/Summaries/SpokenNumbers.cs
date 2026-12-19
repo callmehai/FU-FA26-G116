@@ -45,7 +45,8 @@ public static class SpokenNumbers
             var length = end - i;
             var next = end < words.Length ? Bare(words[end]) : "";
             var after = i > 0 ? Bare(words[i - 1]) : "";
-            if (length > 0 && (length >= 2 || Units.Contains(next) || Before.Contains(after)) && Parse(words, i, end) is { } number)
+            var number = length > 0 && (length >= 2 || Units.Contains(next) || Before.Contains(after)) ? Parse(words, i, end, after) : null;
+            if (number is not null)
             {
                 var tail = Trailing(words[end - 1]);
                 output.Add(Lead(words[i]) + number + tail);
@@ -58,8 +59,11 @@ public static class SpokenNumbers
                 }
                 continue;
             }
-            output.Add(words[i]);
-            i++;
+            // A run that is not one number ("hai ba người", 2 or 3 people) stays words as a whole: converting its last
+            // word alone would write "hai 3 người".
+            var keep = Math.Max(length, 1);
+            output.AddRange(words.Skip(i).Take(keep));
+            i += keep;
         }
         return string.Join(' ', output);
     }
@@ -75,12 +79,13 @@ public static class SpokenNumbers
         || word is "mười" or "mươi" or "trăm" or "nghìn" or "ngàn" || (inRun && word is "phẩy" or "lẻ" or "linh"));
 
     /// <summary>The run's value as written in Vietnamese administrative style, or null when it does not parse.</summary>
-    private static string? Parse(string[] words, int from, int to)
+    private static string? Parse(string[] words, int from, int to, string after)
     {
         var tokens = Enumerable.Range(from, to - from).Select(k => Bare(words[k])).ToList();
         // "hai không hai bảy": digits read one by one, as years and codes are.
         if (tokens.Count >= 3 && tokens.All(t => Digits.ContainsKey(t) && t is not ("lăm" or "mốt" or "tư")))
             return string.Concat(tokens.Select(t => Digits[t].ToString(CultureInfo.InvariantCulture)));
+        if (tokens.Count == 2 && tokens.All(Digits.ContainsKey)) return TwoDigits(tokens[0], tokens[1], after);
         var comma = tokens.IndexOf("phẩy");
         if (comma >= 0)
         {
@@ -92,18 +97,38 @@ public static class SpokenNumbers
         return Value(tokens)?.ToString(CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Reads "bốn mươi lăm", "một trăm lẻ năm", "hai nghìn không trăm hai mươi bảy".</summary>
+    /// <summary>
+    /// Two digit words side by side. Speech uses them for a range ("hai ba người", 2 or 3 people), which stays words, and
+    /// for a short way of saying the tens: "hai lăm" (25), "ba mốt" (31), "hai tư" (24) — those units only follow tens —
+    /// and the day of a date, "ngày hai ba" (23). They are never added up: "ngày hai, ba" became "ngày 5" and a deadline
+    /// of 5/12 in the draft of 19/12/2026.
+    /// </summary>
+    private static string? TwoDigits(string tens, string unit, string after)
+    {
+        var (t, u) = (Digits[tens], Digits[unit]);
+        if (t < 2 || tens is "lăm" or "mốt" or "tư") return null;
+        if (unit is "lăm" or "mốt" or "tư") return (t * 10 + u).ToString(CultureInfo.InvariantCulture);
+        return after == "ngày" && t * 10 + u <= 31 ? (t * 10 + u).ToString(CultureInfo.InvariantCulture) : null;
+    }
+
+    /// <summary>
+    /// Reads "bốn mươi lăm", "một trăm lẻ năm", "hai nghìn không trăm hai mươi bảy", and "bốn linh bốn" (404), the hundred
+    /// left unsaid. A digit straight after a digit, or "mười" after a number, is not one number: null.
+    /// </summary>
     private static long? Value(IReadOnlyList<string> tokens)
     {
         if (tokens.Count == 0) return null;
         long total = 0, group = 0, current = 0;
         var seenAny = false;
+        var digitLast = false;
         foreach (var token in tokens)
         {
+            var isDigit = false;
             switch (token)
             {
                 case "mười":
-                    current += 10;
+                    if (current != 0) return null;
+                    current = 10;
                     break;
                 case "mươi":
                     current = (current == 0 ? 1 : current) * 10;
@@ -118,12 +143,20 @@ public static class SpokenNumbers
                     current = 0;
                     break;
                 case "lẻ" or "linh":
+                    // "bốn linh bốn": a digit before "linh" with no "trăm" is the hundreds.
+                    if (group == 0 && current is > 0 and < 10)
+                    {
+                        group = current * 100;
+                        current = 0;
+                    }
                     break;
                 default:
-                    if (!Digits.TryGetValue(token, out var digit)) return null;
+                    if (!Digits.TryGetValue(token, out var digit) || digitLast) return null;
                     current += digit;
+                    isDigit = true;
                     break;
             }
+            digitLast = isDigit;
             seenAny = true;
         }
         return seenAny ? total + group + current : null;
