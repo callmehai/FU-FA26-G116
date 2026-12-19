@@ -64,6 +64,15 @@ public sealed class LanguageModelBackupTests
         Assert.Equal(["main"], alone.Calls);
     }
 
+    [Fact]
+    public async Task The_request_body_is_sent_with_its_length_not_chunked()
+    {
+        var net = new Network();
+        await NewClient(net, new Clock()).CompleteAsync("s", "u", default);
+
+        Assert.True(net.LastContentLength > 0);
+    }
+
     private static LanguageModelClient NewClient(Network net, Clock clock, string backup = Backup)
         => new(new Factory(net), Options.Create(new LanguageModelOptions { BaseUrl = Main, BackupBaseUrl = backup, Model = "m" }),
             clock, NullLogger<LanguageModelClient>.Instance);
@@ -74,11 +83,13 @@ public sealed class LanguageModelBackupTests
         public bool BackupDown { get; set; }
         public HttpStatusCode MainStatus { get; set; } = HttpStatusCode.OK;
         public List<string> Calls { get; } = [];
+        public long? LastContentLength { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var main = request.RequestUri!.Host == "100.1.1.1";
             Calls.Add(main ? "main" : "backup");
+            LastContentLength = request.Content?.Headers.ContentLength;
             if (main ? MainDown : BackupDown) throw new HttpRequestException("Connection timed out");
             var status = main ? MainStatus : HttpStatusCode.OK;
             var text = main ? "từ máy chính" : "từ máy dự phòng";

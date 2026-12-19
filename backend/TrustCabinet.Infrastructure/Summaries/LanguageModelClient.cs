@@ -123,12 +123,16 @@ public sealed class OpenAiCompatibleModel(IHttpClientFactory clients, string cli
         if (!IsConfigured) throw new LanguageModelException("Máy AI chưa sẵn sàng.");
         var client = clients.CreateClient(clientName);
         client.Timeout = TimeSpan.FromMinutes(timeoutMinutes);
+        // Temperature 0: a draft restates what was said; it must not invent (AI-eCabinet uses 0 too).
+        var payload = JsonContent.Create(new ChatRequest(model,
+            [new("system", system), new("user", user)], 0.0, maxTokens, false), options: Json);
+        // Sent with its length rather than chunked: some proxies in front of a rented GPU (Modal's web endpoints) answer
+        // a chunked body with 500.
+        await payload.LoadIntoBufferAsync(ct);
         using var request = new HttpRequestMessage(HttpMethod.Post,
             new Uri(new Uri(baseUrl.TrimEnd('/') + "/"), "chat/completions"))
         {
-            // Temperature 0: a draft restates what was said; it must not invent (AI-eCabinet uses 0 too).
-            Content = JsonContent.Create(new ChatRequest(model,
-                [new("system", system), new("user", user)], 0.0, maxTokens, false), options: Json),
+            Content = payload,
         };
         if (!string.IsNullOrEmpty(apiKey))
             request.Headers.Authorization = new("Bearer", apiKey);

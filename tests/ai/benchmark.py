@@ -110,8 +110,9 @@ def seed(base: str, cases: list[dict]) -> None:
         def at(minutes: float) -> str:
             return (start + dt.timedelta(minutes=minutes)).isoformat()
 
-        sql = [f"update meetings set status='InProgress', planned_start_time={q(at(0))}, planned_end_time={q(at(120))}, "
-               f"actual_started_at={q(at(0))} where id={q(meeting)};"]
+        # A draft is written only for an ended meeting (MSG386).
+        sql = [f"update meetings set status='Ended', planned_start_time={q(at(0))}, planned_end_time={q(at(120))}, "
+               f"actual_started_at={q(at(0))}, actual_ended_at={q(at(120))} where id={q(meeting)};"]
         for position, item in enumerate(case["agenda"], 1):
             started = item["start"] is not None
             done = item.get("end") is not None
@@ -202,6 +203,11 @@ def run(base: str, label: str, timeout: int, cases: list[dict]) -> None:
         meeting = fixture[case["key"]]
         token = login(base, "thuky")
         status, body = api(base, "POST", f"/api/meetings/{meeting}/summary", token)
+        if status == 409 and body.get("code") == "MSG481":
+            # No transcript at all: the app refuses before any AI call, so there is nothing to invent.
+            results.append({"case": case, "seconds": 0, "refused": body["code"]})
+            print(f"{case['key']}: refused {body['code']} before calling the model")
+            continue
         if status != 202:
             sys.exit(f"{case['key']}: {status} {body}")
         began = time.monotonic()
@@ -235,7 +241,7 @@ def run(base: str, label: str, timeout: int, cases: list[dict]) -> None:
 
 
 def write_report(label: str, results: list[dict]) -> None:
-    expected = sum(len(r["case"]["expect"]) for r in results)
+    expected = sum(len(r["case"]["expect"]) for r in results if "refused" not in r)
     hit = sum(len(r.get("hits", [])) for r in results)
     slips = sum(len(r.get("slips", [])) for r in results)
     lines = [f"# Đo dự thảo AI — {label}", "",
@@ -246,6 +252,9 @@ def write_report(label: str, results: list[dict]) -> None:
         case = r["case"]
         if "error" in r:
             lines.append(f"| {case['title']} | lỗi: {r['error']} | | {r['seconds']} giây |")
+            continue
+        if "refused" in r:
+            lines.append(f"| {case['title']} | app không gọi AI ({r['refused']}), không tính | 0 | 0 giây |")
             continue
         missing = [p for p in case["expect"] if p not in r["hits"]]
         lines.append(f"| {case['title']} | {len(r['hits'])}/{len(case['expect'])}"
