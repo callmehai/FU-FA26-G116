@@ -36,7 +36,11 @@ Model không có token cho các từ tiếng Anh này, phải ghép từng chữ
    eCabinet; "FPCO" → ASP.NET Core; "GET 19" → React 19; "POS rebit", "Progest" → PostgreSQL… Chỉ thay cả cụm, nguyên
    từ ("Revie" không đụng "review", "chất" và "trước" đứng một mình không đụng). Cách nghe sai cũng là từ hay chữ viết tắt
    thường ("BK", "VS", "Postit") để lại cho từ điển ở mục 1.
-3. **Thêm từ khoá ưu tiên** cho tên công nghệ và hai mức giá đã đo ở trên, giữ mức cộng 1.0. Lời thoại lưu trong hệ thống
+3. **Câu chuyển lời giữa hai người trình bày không phải câu giao việc.** "Phần tiếp theo là phần thiết kế hệ thống của bạn
+   Huy phụ trách." có chữ "phụ trách" nên cả 7B lẫn 35B đều ghi thành việc "Thiết kế hệ thống — Nguyễn Quang Huy". Câu có
+   "phần tiếp theo", "tiếp theo là phần", "sau đây là phần", "chuyển sang phần", "xin mời", "nhường lời"… không còn được
+   coi là giao việc, trừ khi câu đó nói cả hạn ("trước thứ Sáu", "chậm nhất"…).
+4. **Thêm từ khoá ưu tiên** cho tên công nghệ và hai mức giá đã đo ở trên, giữ mức cộng 1.0. Lời thoại lưu trong hệ thống
    vẫn giữ chữ máy nghe; chỉ dự thảo được sửa tên.
 
 ## Phương án đã cân nhắc
