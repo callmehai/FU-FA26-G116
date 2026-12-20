@@ -73,33 +73,33 @@ Theo sơ đồ 4 làn bên trái, mỗi ticket Jira đi qua **4 chặng khép k�
 
 *Chỉ tay vào 4 cột của sơ đồ bên trái khi nói 4 chặng; không cần đọc chữ nhỏ trong từng ô. Chốt ý: AI không tự merge và không tự chốt Done.*
 
-## Slide 21 — AI Skills & Subagents (khoảng 45 giây)
+## Slide 21 — AI Skills & Subagents (khoảng 35 giây)
 
-"Thay vì prompt tự do, nhóm đóng gói quy chuẩn dự án thành **12 project skill** và **4 subagent** lưu trực tiếp trong repo,
-được kiểm tra đồng bộ tự động bằng `SkillMirrorTests`. Khi thuyết trình mình nói theo 4 nhóm:
+"Để AI viết đúng chuẩn của dự án chứ không làm theo kiểu tự do, nhóm đóng gói toàn bộ quy tắc thành **12 skill** và **4 subagent**
+dùng chung ngay trong repo, chia làm 4 nhóm:
 
-- **Backend & DB (2 skills):** `add-endpoint` và `add-migration`, giữ chuẩn Clean Architecture 4 tầng, phân quyền phía server và mã lỗi `MSGnn`.
-- **Frontend & UI (5 skills):** `frontend-ui-design`, `minimize-text`, `sloplint`, `verify-ui-in-browser` và `check-responsive`, để đồng nhất giao diện, giảm chữ thừa, chống giao diện kiểu AI và kiểm tra tốt ở màn hình điện thoại 390px.
-- **Delivery & QA (5 skills):** `jira-deviation-note`, `ship-pr`, `github-stacked-prs`, `qa-ticket` và `doc-audit`, để ghi chú lệch lên Jira, mở PR sạch, chạy Playwright QA và đối chiếu báo cáo với code.
-- **Review Subagents (4 agents):** 3 subagent chỉ đọc (`authz-reviewer`, `docs-sync-reviewer`, `ef-migration-reviewer`) soi lỗi trước khi mở PR, cùng `integration-test-writer` chuyên viết integration test trên PostgreSQL thật."
+- **Backend (2 skill):** đảm bảo mọi API đi đúng kiến trúc 4 tầng, có phân quyền phía server và mã lỗi thống nhất.
+- **Frontend (5 skill):** giữ giao diện đồng nhất, gọn chữ, chống kiểu giao diện AI sơ sài và hiển thị tốt trên cả máy tính lẫn điện thoại.
+- **Quản lý và kiểm thử (5 skill):** hỗ trợ mở PR đúng chuẩn, ghi chú thay đổi lên Jira, tự chạy test trình duyệt và đối chiếu báo cáo với code.
+- **Review tự động (4 subagent):** 3 công cụ chỉ đọc để soi lỗi bảo mật, tài liệu và database trước khi mở PR, cùng 1 công cụ chuyên viết test tích hợp trên dữ liệu thật.
 
-*Không cần đọc thuộc lòng hết 16 tên tiếng Anh khi đứng trước hội đồng; chỉ cần nêu số lượng từng nhóm và 1-2 ví dụ tiêu biểu (như `sloplint`, `qa-ticket`, `authz-reviewer`).*
+Nhờ vậy, dù ai trong nhóm dùng AI thì đầu ra vẫn đi theo cùng một chuẩn chung."
 
-## Slide 22 — Capacity Planning (khoảng 40 giây)
+*Chỉ cần nêu 4 nhóm và tác dụng chính — không đọc thuộc lòng từng tên tiếng Anh trên bảng.*
 
-"Về **Capacity Planning**: 5 thành viên trong 15 tuần có tổng **375 người-ngày**. Nhóm giữ **20% dự phòng** (75 người-ngày)
-cho họp hành, sửa lỗi sau review và lịch học môn khác; công suất cam kết thực tế là **300 người-ngày**
-(113 triển khai tính năng, 91 kiểm thử và ổn định, 58 yêu cầu và thiết kế, 38 tài liệu và PMP).
+## Slide 22 — Capacity Planning (khoảng 35 giây)
 
-Điểm đáng chú ý là **hơn một nửa công suất thực tế - 155 trên 300 người-ngày (52%)** - được dành cho kiểm định và review của con người.
+"Về **Capacity Planning**, với 5 thành viên trong 15 tuần, nhóm có tổng **375 người-ngày**. Nhóm giữ lại **20% dự phòng**, còn **300 người-ngày**
+cam kết thực tế - chi tiết phân bổ từng mảng có ngay trên bảng bên trái.
 
-Dữ liệu thật từ Git và GitHub cho thấy: **28% số commit** trên nhánh `app` có AI đồng tác giả (393 trên 1.388 commit),
-**161 trên 568 PR** có AI hỗ trợ (trong đó 41 PR bị trả về sửa trước khi duyệt), **167 lỗi** được chặn ngay từ khâu review trước khi test,
-cùng **30 kịch bản kiểm thử tự động Playwright QA**.
+Điểm nhóm muốn nhấn mạnh là **hơn một nửa thời gian - 52%, tương đương 155 người-ngày** - được dành cho con người đọc lại, review và kiểm thử.
 
-Chốt lại: **AI giúp tăng tốc khâu nháp, còn con người chịu trách nhiệm 100% chất lượng đầu ra.**"
+Nhìn sang số liệu thực tế từ GitHub bên phải: khoảng **28% commit** có AI đồng tác giả, nhưng nhóm đã chặn tới **167 lỗi** ngay từ khâu review
+trước khi vào kiểm thử chính thức.
 
-*Chỉ vào 3 ô số to ở hàng trên (`375 -> 300 -> 155 pds / 52%`), sau đó đọc câu chốt trong khung xanh dưới cùng.*
+Chốt lại: **AI giúp tăng tốc khâu làm nháp, còn con người kiểm soát và chịu trách nhiệm 100% chất lượng sản phẩm.**"
+
+*Chỉ vào 3 ô số to ở hàng trên (`375 -> 300 -> 155 pds / 52%`), rồi đọc câu chốt trong khung xanh dưới cùng.*
 
 ## Slide 23 — Quản lý chất lượng (khoảng 50 giây)
 
