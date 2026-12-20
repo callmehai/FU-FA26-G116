@@ -51,17 +51,49 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
         """;
 
     /// <summary>
+    /// The names this organisation's meetings use and how the speech model writes them (ADR-0114). Gipformer hears them as
+    /// Vietnamese syllables ("Chất Kinet", "trước shop", "ghét mười chín") and no hotword boost pulls it to the English
+    /// spelling (measured on the room recording of 20/12/2026), so the model writing the draft is told what they stand for.
+    /// Each entry is the right name, then the spellings heard for it.
+    /// </summary>
+    internal static readonly IReadOnlyList<(string Name, string Heard)> Glossary =
+    [
+        ("TrustCabinet (tên hệ thống)", "Chất Kinet, Chất Camb, Trớt Ebinet, Trust Cabinet"),
+        ("TrustSoft (tên công ty)", "Trước shop, Chất shop, Trust soft"),
+        ("eCabinet (phần mềm phòng họp không giấy)", "EKBS, Ebinet, Evnet, E cabinet"),
+        ("BKAV eCabinet", "BK, BK Evnet, BKAV Epinet, Bê ca"),
+        ("SEP490-G116 (mã nhóm đồ án)", "SMB bốn chín mươi G một một sáu, sép bốn chín mươi"),
+        ("ASP.NET Core", "FPCO, ASP dot net, ét pê đốt nét"),
+        ("React 19", "Get 19, Ghét mười chín, React mười chín"),
+        ("TypeScript", "Ty script, Discript"),
+        ("VS Code", "VS"),
+        ("Jira", "Gra, Gi ra"),
+        ("GitHub Actions", "Gith action, Ít h"),
+        ("pull request", "Pulli web, Pun quét, Pul web"),
+        ("xUnit", "X unit, X unit oxy"),
+        ("PostgreSQL", "POS rebit, Progest, Postit"),
+        ("Redis", "Revie, Revie tán"),
+        ("LiveKit", "Like kit"),
+        ("AWS", "ABS"),
+    ];
+
+    private static readonly string GlossaryRule = "- TỪ ĐIỂN TÊN RIÊNG của cơ quan: máy nhận dạng giọng nói hay chép sai các tên dưới đây. "
+        + "Lời thoại có cách viết giống hoặc gần giống cách nghe sai thì viết đúng tên; KHÔNG thêm tên nào lời thoại không nhắc tới.\n"
+        + string.Join('\n', Glossary.Select(g => $"  {g.Name}: nghe sai thành {g.Heard}"));
+
+    /// <summary>
     /// The rules for one meeting. The voices left unnamed are listed by the labels this transcript has, and only when it
     /// has some: written as an example ("Người nói 1", "Người nói 2"), the 7B model put both into drafts of meetings where
     /// every voice was named (Lộc, 29/11/2026).
     /// </summary>
     internal static string RulesFor(IReadOnlyList<TranscriptLine> lines)
     {
+        var rules = Rules.TrimEnd() + "\n" + GlossaryRule;
         var unnamed = lines.Select(l => l.Speaker).Where(s => UnnamedVoice().IsMatch(s)).Distinct()
             .OrderBy(s => s.Length).ThenBy(s => s, StringComparer.Ordinal).ToList();
-        if (unnamed.Count == 0) return Rules;
+        if (unnamed.Count == 0) return rules;
         var labels = string.Join(", ", unnamed.Select(s => $"\"{s}\""));
-        return Rules + $"\n- {labels} là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai. Không dùng nhãn nào khác cho người nói.";
+        return rules + $"\n- {labels} là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai. Không dùng nhãn nào khác cho người nói.";
     }
 
     [GeneratedRegex(@"\ANgười nói( \d+)?\z")]

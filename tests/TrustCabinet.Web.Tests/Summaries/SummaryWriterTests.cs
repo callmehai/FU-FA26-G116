@@ -72,6 +72,18 @@ public sealed class SummaryWriterTests
         Assert.DoesNotContain("Người nói 2", some);
     }
 
+    [Fact]
+    public void Every_call_is_told_the_names_the_speech_model_mishears()
+    {
+        // 20/12/2026: the draft wrote "ChatKinet", "Chất Shop" and "GET 19" for TrustCabinet, TrustSoft and React 19.
+        var rules = SummaryWriter.RulesFor([new TranscriptLine("r", Start, "Trần Việt Hải", "Chất Kinet là hệ thống.")]);
+        Assert.Contains("TỪ ĐIỂN TÊN RIÊNG", rules);
+        Assert.Contains("TrustCabinet (tên hệ thống): nghe sai thành Chất Kinet", rules);
+        Assert.Contains("TrustSoft (tên công ty): nghe sai thành Trước shop", rules);
+        Assert.Contains("React 19: nghe sai thành Get 19", rules);
+        Assert.Contains("KHÔNG thêm tên nào lời thoại không nhắc tới", rules);
+    }
+
     private sealed class ScriptedModel(Func<string, string> answer) : ILanguageModel
     {
         internal readonly List<string> Prompts = [];
