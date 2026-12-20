@@ -137,6 +137,49 @@ public sealed class SummaryWriterTests
     }
 
     [Fact]
+    public async Task A_merge_cut_off_by_the_token_budget_gives_way_to_its_pieces()
+    {
+        // 20/12/2026: the 35B model wrote far past the merge's 350 words and the part stopped after its first flow.
+        var piece = 0;
+        var model = new CutOffModel(p => p.Contains("MỤC TIÊU:") ? "KẾT LUẬN:\nKhông có." :
+            p.Contains("Gộp các đoạn") ? null : $"{++piece}. Vấn đề {piece}\nĐoạn tóm tắt đủ dài của phần {piece}, không phải câu không có thảo luận.");
+        var lines = Enumerable.Range(0, 30).Select(i => new TranscriptLine($"c:{i}", Start.AddSeconds(i), "Người nói 1",
+            new string('a', 500))).ToList();
+        var writer = new SummaryWriter(model);
+
+        var draft = await writer.WriteAsync(new MeetingFacts("Họp", [], [], lines), CancellationToken.None);
+
+        Assert.Equal("1. Vấn đề 1\nĐoạn tóm tắt đủ dài của phần 1, không phải câu không có thảo luận.\n"
+            + "2. Vấn đề 2\nĐoạn tóm tắt đủ dài của phần 2, không phải câu không có thảo luận.", draft.Discussion);
+        Assert.Contains(writer.Input(new MeetingFacts("Họp", [], [], lines)).Calls,
+            c => c.Step.EndsWith(SummaryWriter.CutOffNote, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_cut_answer_keeps_its_complete_sentences()
+    {
+        Assert.Equal("Câu một. Câu hai!", SummaryWriter.WholeSentences("Câu một. Câu hai! Câu ba bị cắt giữa"));
+        Assert.Equal("Không có dấu chấm nào", SummaryWriter.WholeSentences("Không có dấu chấm nào "));
+    }
+
+    [Fact]
+    public void Unmerged_pieces_are_numbered_again_only_without_an_agenda()
+    {
+        Assert.Equal("1. A\nĐoạn.\n2. B\nĐoạn.", SummaryWriter.Unmerged(["1. A\nĐoạn.", "1. B\nĐoạn."], noAgenda: true));
+        Assert.Equal("Đoạn một.\nĐoạn hai.", SummaryWriter.Unmerged(["Đoạn một.", "Đoạn hai."], noAgenda: false));
+    }
+
+    /// <summary>Answers as scripted; a null answer is a call cut off by the token budget mid-sentence.</summary>
+    private sealed class CutOffModel(Func<string, string?> answer) : ILanguageModel
+    {
+        public bool IsConfigured => true;
+        public string Model => "scripted";
+        public Task<string> CompleteAsync(string system, string user, CancellationToken ct)
+            => answer(user) is { } text ? Task.FromResult(text)
+                : throw new LanguageModelCutOffException("1. Vấn đề 1\nBản gộp dài, dừng ở giữa", 2048);
+    }
+
+    [Fact]
     public async Task Every_call_is_kept_in_order_with_its_step_prompt_and_answer_word_for_word()
     {
         // ADR-0109: what the AI was given, shown next to the draft; the answer before any tidying.

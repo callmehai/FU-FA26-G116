@@ -73,6 +73,19 @@ public sealed class LanguageModelBackupTests
         Assert.True(net.LastContentLength > 0);
     }
 
+    [Fact]
+    public async Task An_answer_cut_off_by_the_token_budget_is_not_passed_off_as_whole()
+    {
+        var net = new Network { Reply = """{"choices":[{"finish_reason":"length","message":{"role":"assistant","content":"Đoạn bị cắt giữa"}}]}""" };
+        var cut = await Assert.ThrowsAsync<LanguageModelCutOffException>(() => NewClient(net, new Clock()).CompleteAsync("s", "u", default));
+        Assert.Equal("Đoạn bị cắt giữa", cut.Partial);
+
+        // Cut while still thinking: there is no answer at all.
+        net.Reply = """{"choices":[{"finish_reason":"length","message":{"role":"assistant","content":"<think>đang nghĩ"}}]}""";
+        var thinking = await Assert.ThrowsAsync<LanguageModelException>(() => NewClient(net, new Clock()).CompleteAsync("s", "u", default));
+        Assert.Equal("Máy AI dùng hết 2048 token khi đang suy luận, chưa kịp trả lời.", thinking.Message);
+    }
+
     private static LanguageModelClient NewClient(Network net, Clock clock, string backup = Backup)
         => new(new Factory(net), Options.Create(new LanguageModelOptions { BaseUrl = Main, BackupBaseUrl = backup, Model = "m" }),
             clock, NullLogger<LanguageModelClient>.Instance);
@@ -84,6 +97,7 @@ public sealed class LanguageModelBackupTests
         public HttpStatusCode MainStatus { get; set; } = HttpStatusCode.OK;
         public List<string> Calls { get; } = [];
         public long? LastContentLength { get; private set; }
+        public string? Reply { get; set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -95,7 +109,7 @@ public sealed class LanguageModelBackupTests
             var text = main ? "từ máy chính" : "từ máy dự phòng";
             return Task.FromResult(new HttpResponseMessage(status)
             {
-                Content = new StringContent($$$"""{"choices":[{"message":{"role":"assistant","content":"{{{text}}}"}}]}""",
+                Content = new StringContent(Reply ?? $$$"""{"choices":[{"message":{"role":"assistant","content":"{{{text}}}"}}]}""",
                     Encoding.UTF8, "application/json"),
             });
         }

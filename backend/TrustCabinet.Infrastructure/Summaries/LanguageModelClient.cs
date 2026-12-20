@@ -165,7 +165,12 @@ public sealed class OpenAiCompatibleModel(IHttpClientFactory clients, string cli
                     // A reasoning model that spent the whole budget thinking: the answer was cut before it began.
                     ? $"Máy AI dùng hết {maxTokens} token khi đang suy luận, chưa kịp trả lời."
                     : "Máy AI không trả lời.");
-            return StripThinking(content).Trim();
+            var answer = StripThinking(content).Trim();
+            if (choice!.FinishReason != "length") return answer;
+            // Cut in the middle of its thinking: no answer began.
+            if (answer.Length == 0 || answer.StartsWith("<think>", StringComparison.Ordinal))
+                throw new LanguageModelException($"Máy AI dùng hết {maxTokens} token khi đang suy luận, chưa kịp trả lời.");
+            throw new LanguageModelCutOffException(answer, maxTokens);
         }
     }
 

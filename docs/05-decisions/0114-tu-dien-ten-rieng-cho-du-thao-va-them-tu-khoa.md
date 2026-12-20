@@ -40,7 +40,14 @@ Model không có token cho các từ tiếng Anh này, phải ghép từng chữ
    Huy phụ trách." có chữ "phụ trách" nên cả 7B lẫn 35B đều ghi thành việc "Thiết kế hệ thống — Nguyễn Quang Huy". Câu có
    "phần tiếp theo", "tiếp theo là phần", "sau đây là phần", "chuyển sang phần", "xin mời", "nhường lời"… không còn được
    coi là giao việc, trừ khi câu đó nói cả hạn ("trước thứ Sáu", "chậm nhất"…).
-4. **Thêm từ khoá ưu tiên** cho tên công nghệ và hai mức giá đã đo ở trên, giữ mức cộng 1.0. Lời thoại lưu trong hệ thống
+4. **Câu trả lời bị cắt vì hết token không còn được nhận như câu trả lời đủ.** Ở bước gộp các đoạn tóm tắt của một
+   phần dài, 35B viết khoảng 1.700 chữ dù được dặn tối đa 350, chạm giới hạn 2048 token và bị cắt; code trước đây chỉ báo
+   lỗi khi câu trả lời rỗng nên dự thảo cuộc 29/11 15:00 dừng sau luồng đầu tiên mà không ai biết. Nay máy AI trả
+   `finish_reason: "length"` thì: bước gộp dùng lại các đoạn tóm tắt nguyên vẹn, nối theo thứ tự (không chương trình thì
+   đánh số lại các vấn đề); bước khác giữ đến câu trọn vẹn cuối cùng. Trang "Hồ sơ đầu vào AI" ghi bước đó "câu trả lời
+   quá dài, bị cắt". Không nâng giới hạn 2048: con 7B chạy Ollama trên laptop, lời thoại đưa vào cộng câu trả lời dài hơn
+   có thể vượt cửa sổ ngữ cảnh của nó.
+5. **Thêm từ khoá ưu tiên** cho tên công nghệ và hai mức giá đã đo ở trên, giữ mức cộng 1.0. Lời thoại lưu trong hệ thống
    vẫn giữ chữ máy nghe; chỉ dự thảo được sửa tên.
 
 ## Phương án đã cân nhắc
