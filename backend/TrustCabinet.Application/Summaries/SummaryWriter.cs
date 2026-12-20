@@ -51,17 +51,49 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
         """;
 
     /// <summary>
+    /// The names this organisation's meetings use and how the speech model writes them (ADR-0114). Gipformer hears them as
+    /// Vietnamese syllables ("Chất Kinet", "trước shop", "ghét mười chín") and no hotword boost pulls it to the English
+    /// spelling (measured on the room recording of 20/12/2026), so the model writing the draft is told what they stand for.
+    /// Each entry is the right name, then the spellings heard for it.
+    /// </summary>
+    internal static readonly IReadOnlyList<(string Name, string Heard)> Glossary =
+    [
+        ("TrustCabinet (tên hệ thống)", "Chất Kinet, Chất Camb, Trớt Ebinet, Trust Cabinet"),
+        ("TrustSoft (tên công ty)", "Trước shop, Chất shop, Trust soft"),
+        ("eCabinet (phần mềm phòng họp không giấy)", "EKBS, Ebinet, Evnet, E cabinet"),
+        ("BKAV eCabinet", "BK, BK Evnet, BKAV Epinet, Bê ca"),
+        ("SEP490-G116 (mã nhóm đồ án)", "SMB bốn chín mươi G một một sáu, sép bốn chín mươi"),
+        ("ASP.NET Core", "FPCO, ASP dot net, ét pê đốt nét"),
+        ("React 19", "Get 19, Ghét mười chín, React mười chín"),
+        ("TypeScript", "Ty script, Discript"),
+        ("VS Code", "VS"),
+        ("Jira", "Gra, Gi ra"),
+        ("GitHub Actions", "Gith action, Ít h"),
+        ("pull request", "Pulli web, Pun quét, Pul web"),
+        ("xUnit", "X unit, X unit oxy"),
+        ("PostgreSQL", "POS rebit, Progest, Postit"),
+        ("Redis", "Revie, Revie tán"),
+        ("LiveKit", "Like kit"),
+        ("AWS", "ABS"),
+    ];
+
+    private static readonly string GlossaryRule = "- TỪ ĐIỂN TÊN RIÊNG của cơ quan: máy nhận dạng giọng nói hay chép sai các tên dưới đây. "
+        + "Lời thoại có cách viết giống hoặc gần giống cách nghe sai thì viết đúng tên; KHÔNG thêm tên nào lời thoại không nhắc tới.\n"
+        + string.Join('\n', Glossary.Select(g => $"  {g.Name}: nghe sai thành {g.Heard}"));
+
+    /// <summary>
     /// The rules for one meeting. The voices left unnamed are listed by the labels this transcript has, and only when it
     /// has some: written as an example ("Người nói 1", "Người nói 2"), the 7B model put both into drafts of meetings where
     /// every voice was named (Lộc, 29/11/2026).
     /// </summary>
     internal static string RulesFor(IReadOnlyList<TranscriptLine> lines)
     {
+        var rules = Rules.TrimEnd() + "\n" + GlossaryRule;
         var unnamed = lines.Select(l => l.Speaker).Where(s => UnnamedVoice().IsMatch(s)).Distinct()
             .OrderBy(s => s.Length).ThenBy(s => s, StringComparer.Ordinal).ToList();
-        if (unnamed.Count == 0) return Rules;
+        if (unnamed.Count == 0) return rules;
         var labels = string.Join(", ", unnamed.Select(s => $"\"{s}\""));
-        return Rules + $"\n- {labels} là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai. Không dùng nhãn nào khác cho người nói.";
+        return rules + $"\n- {labels} là giọng chưa biết tên: giữ NGUYÊN nhãn đó, cấm đoán là ai. Không dùng nhãn nào khác cho người nói.";
     }
 
     [GeneratedRegex(@"\ANgười nói( \d+)?\z")]
@@ -105,13 +137,55 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
     /// draft can then be shown next to exactly what the AI was given (Hải 12/12/2026, a teacher asked how the AI reached
     /// its text).
     /// </summary>
-    private async Task<string> AskAsync(string step, MeetingFacts facts, string prompt, CancellationToken ct)
+    /// <summary>
+    /// One call. An answer cut off by the token budget is never taken as if it were whole: <paramref name="whenCutOff"/>
+    /// says what to use instead, and by default only its complete sentences are kept. The step says it was cut, so the
+    /// "Hồ sơ đầu vào AI" page shows it.
+    /// </summary>
+    private async Task<string> AskAsync(string step, MeetingFacts facts, string prompt, CancellationToken ct,
+        Func<string, string>? whenCutOff = null)
     {
         var started = time.GetTimestamp();
-        var answer = await model.CompleteAsync(RulesFor(facts.Lines), prompt, ct);
-        calls.Add(new(step, prompt, answer, (long)time.GetElapsedTime(started).TotalMilliseconds));
+        string said, answer;
+        try
+        {
+            answer = said = await model.CompleteAsync(RulesFor(facts.Lines), prompt, ct);
+        }
+        catch (LanguageModelCutOffException cut)
+        {
+            said = cut.Partial;
+            answer = (whenCutOff ?? WholeSentences)(said);
+            step += CutOffNote;
+        }
+        // What the model said, cut or not, word for word: the page shows the call as it went.
+        calls.Add(new(step, prompt, said, (long)time.GetElapsedTime(started).TotalMilliseconds));
         return answer;
     }
+
+    internal const string CutOffNote = " (câu trả lời quá dài, bị cắt)";
+
+    /// <summary>An answer cut mid-sentence, up to its last complete sentence; all of it when it has none.</summary>
+    internal static string WholeSentences(string text)
+    {
+        var end = text.TrimEnd().LastIndexOfAny(['.', '!', '?']);
+        return end > 0 ? text[..(end + 1)] : text.Trim();
+    }
+
+    /// <summary>
+    /// The summaries of a part's pieces, one after the other, when the call merging them was cut off: the pieces are
+    /// whole, the cut merge had lost the end of the meeting. Without an agenda each piece numbers its issues from 1, so
+    /// they are numbered again in order.
+    /// </summary>
+    internal static string Unmerged(IReadOnlyList<string> pieces, bool noAgenda)
+    {
+        var text = string.Join('\n', pieces);
+        if (!noAgenda) return text;
+        var n = 0;
+        return IssueNumber().Replace(text, _ => $"{++n}. ");
+    }
+
+    [GeneratedRegex(@"^\d{1,2}\.[ \t]+", RegexOptions.Multiline)]
+    private static partial Regex IssueNumber();
 
     /// <summary>
     /// What the last <see cref="WriteAsync"/> gave the AI: the records it drew on, counted, the rules every call carried and
@@ -230,7 +304,8 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
         merge.AppendLine("Gộp các đoạn trên thành một phần tóm tắt duy nhất, tối đa 350 chữ, giữ đủ ý kiến, số liệu và tên người phát biểu, bỏ ý trùng lặp. "
             + ParagraphRule(noAgenda));
         if (noAgenda) merge.AppendLine(IssueRule + " Vấn đề trùng nhau giữa các đoạn thì gộp làm một.");
-        return Clean(await AskAsync($"Gộp các phần của “{part.Title}”", facts, merge.ToString(), ct));
+        return Clean(await AskAsync($"Gộp các phần của “{part.Title}”", facts, merge.ToString(), ct,
+            _ => Unmerged(useful, noAgenda)));
     }
 
     private async Task<(string Objectives, string Conclusions, string Tasks)> OverviewAsync(MeetingFacts facts,

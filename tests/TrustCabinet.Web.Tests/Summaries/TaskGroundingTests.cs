@@ -114,6 +114,25 @@ public sealed class TaskGroundingTests
     }
 
     [Fact]
+    public void Passing_the_floor_to_the_next_presenter_hands_no_work_out()
+    {
+        var facts = Facts(
+            ("Hoàng Đức Lộc", "Phần tiếp theo là phần thiết kế hệ thống của bạn Huy phụ trách."),
+            ("Nguyễn Quang Huy", "Em xin trình bày về thiết kế hệ thống."),
+            ("Trần Việt Hải", "Tiếp theo sẽ đến phần của bạn Lộc về các luồng trong hệ thống."));
+        Assert.Empty(TaskGrounding.HandOutLines(facts));
+        Assert.Equal("Không có.", TaskGrounding.Apply("- Thiết kế hệ thống — Nguyễn Quang Huy", facts));
+    }
+
+    [Fact]
+    public void Passing_the_floor_with_a_deadline_still_hands_work_out()
+    {
+        var facts = Facts(("Hoàng Đức Lộc", "Phần tiếp theo là kịch bản demo, Khánh phụ trách, nộp trước thứ Sáu."), ("Gia Khánh", "Ok."));
+        Assert.Equal("- Viết kịch bản demo — Gia Khánh — trước thứ Sáu",
+            TaskGrounding.Apply("- Viết kịch bản demo — Gia Khánh — trước thứ Sáu", facts));
+    }
+
+    [Fact]
     public void None_stays_none()
         => Assert.Equal("Không có.", TaskGrounding.Apply("Không có.", Facts(("A", "nhờ làm"))));
 }

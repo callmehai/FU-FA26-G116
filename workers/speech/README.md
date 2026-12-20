@@ -529,6 +529,13 @@ Lô 8 đoạn như trước #512 cho 16,8 % trên cùng đáp án; `max_active_p
 - Tốc độ: từ khoá không làm chậm bước chuyển chữ (riêng bước này, 506 giây lời của hai đoạn, MacBook M1, 2 luồng, lấy lần nhanh nhất trong 3 lần chạy xen kẽ: RTF 0,020 không từ khoá, 0,019 có từ khoá).
 - **Lời đọc thường không bị ảnh hưởng**: tập test VIVOS (760 câu đọc, 45 phút, 7.623 từ) qua hồ sơ `clip` cho WER khoảng 4,9 % cả khi có lẫn khi không có từ khoá; chia bốn phần thì từng phần bằng nhau tới 0,1 %.
 
+**Thêm tên công nghệ và tên riêng (20/12/2026, [ADR-0114](../../docs/05-decisions/0114-tu-dien-ten-rieng-cho-du-thao-va-them-tu-khoa.md)).**
+Đo trên bản ghi mic phòng buổi tập thuyết trình 20/12 (bốn đoạn, 17 phút), danh sách mới ở mức 1.0 sửa được "unit", "GitHub
+Actions", "Redis" và câu giá "mười hai triệu bốn trăm tám mươi nghìn đồng"; tên sản phẩm (TrustCabinet, TrustSoft, BKAV
+eCabinet, React 19) vẫn ra âm tiết Việt ("chất kinet", "trước shop", "ghét mười chín"). Cộng riêng các tên đó lên 4 thì ra
+chữ cụt ("TRUST") và "REACT" ở chỗ không ai nói, nên không dùng; dự thảo AI sửa các tên này bằng từ điển thay vào đó.
+Trên VIVOS (760 câu, hồ sơ `clip`) WER 4,7% và CER 2,8% với cả danh sách cũ lẫn mới.
+
 Từ khoá riêng của từng cuộc họp (tên người tham dự, từ trong tên cuộc họp) chưa làm. sherpa-onnx đã cho truyền từ khoá
 theo từng luồng (`create_stream(hotwords=…)`, cộng thêm vào danh sách chung), nên phần worker chỉ là một tham số mới của
 `/v1/transcribe`; phần lớn việc nằm ở backend (gửi danh sách) và ở việc đo lại, vì tên riêng tiếng Việt là từ thường

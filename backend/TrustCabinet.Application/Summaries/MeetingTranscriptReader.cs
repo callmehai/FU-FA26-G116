@@ -6,7 +6,8 @@ namespace TrustCabinet.Application.Summaries;
 /// <summary>
 /// Everything said in a meeting as one timeline, for the summary (SCRUM-36): the sentences of each person's mic
 /// (SCRUM-109) and the segments of the room mic or an uploaded file (SCRUM-31). Excluded sentences stay out (UC-54b).
-/// Numbers read aloud arrive as digits (<see cref="SpokenNumbers"/>). In a hybrid meeting the room mic's copy of an
+/// Numbers read aloud arrive as digits (<see cref="SpokenNumbers"/>) and misheard product names spelled right
+/// (<see cref="MisheardNames"/>). In a hybrid meeting the room mic's copy of an
 /// online attendee's words, heard through the room's speakers, is left out: their own mic has them (ADR-0061). Called
 /// inside the caller's unit of work, which translates a storage failure.
 /// </summary>
@@ -19,7 +20,7 @@ public sealed class MeetingTranscriptReader(IMeetingTranscriptQuery query)
 
         var clips = await query.ListClipsAsync(meetingId, ct);
         lines.AddRange(clips.Select(c => new TranscriptLine(TranscriptLine.ClipRef(c.Id), c.StartedAt, c.Speaker ?? "Người nói",
-            SpokenNumbers.Normalise(c.Text.Trim()))));
+            MisheardNames.Fix(SpokenNumbers.Normalise(c.Text.Trim())))));
         RoomEcho.Span[] online = hybrid
             ? [.. clips.Select(c => new RoomEcho.Span(c.StartedAt, c.StartedAt.AddMilliseconds(c.DurationMs), c.Text))]
             : [];
@@ -36,7 +37,7 @@ public sealed class MeetingTranscriptReader(IMeetingTranscriptQuery query)
                     && RoomEcho.IsEcho(new(at, at.AddMilliseconds(Math.Max(0, segment.EndMs - segment.StartMs)), segment.Text), online))
                     continue;
                 var name = speakers.GetValueOrDefault(segment.SpeakerLabel) ?? LabelName(segment.SpeakerLabel);
-                lines.Add(new(TranscriptLine.SegmentRef(segment.Id), at, name, SpokenNumbers.Normalise(segment.Text.Trim())));
+                lines.Add(new(TranscriptLine.SegmentRef(segment.Id), at, name, MisheardNames.Fix(SpokenNumbers.Normalise(segment.Text.Trim()))));
             }
         }
 

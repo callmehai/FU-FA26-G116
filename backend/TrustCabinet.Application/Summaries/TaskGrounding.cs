@@ -98,6 +98,17 @@ public static class TaskGrounding
 
     private static readonly string[] RoleWords = ["là người phụ trách", "là phụ trách", "người phụ trách", "trưởng phụ trách"];
 
+    /// <summary>
+    /// Words of a presenter passing the floor to the next one. "Phần tiếp theo là phần thiết kế hệ thống của bạn Huy phụ
+    /// trách." introduced Huy's talk at the rehearsal of 20/12/2026, and both the 7B and the 35B model made it a task
+    /// "Thiết kế hệ thống — Nguyễn Quang Huy". A line that also says when work is due still hands it out.
+    /// </summary>
+    private static readonly string[] HandOver =
+    [
+        "phần tiếp theo", "tiếp theo là phần", "tiếp theo sẽ là phần", "tiếp theo sẽ đến phần", "tiếp theo đến phần",
+        "sau đây là phần", "sau đây sẽ là phần", "chuyển sang phần", "đến phần của", "xin mời", "nhường lời",
+    ];
+
     /// <summary>The given names of the people of the meeting: speakers and presenters, unknown voices left out.</summary>
     internal static HashSet<string> People(MeetingFacts facts)
         => facts.Lines.Select(l => l.Speaker).Concat(facts.Agenda.Select(a => a.Presenter ?? ""))
@@ -105,16 +116,18 @@ public static class TaskGrounding
 
     /// <summary>
     /// A line that hands work out or takes it on: it has a cue, it calls one of the people by name followed by "sẽ", or
-    /// it calls one of the people by name and says when the work is due.
+    /// it calls one of the people by name and says when the work is due. A presenter passing the floor does not, unless
+    /// the line also says when work is due.
     /// </summary>
     internal static bool HandsOut(TranscriptLine line, HashSet<string> people)
     {
         // A role being described ("Khánh là người phụ trách tài liệu") is not work handed out in the meeting.
         var text = RoleWords.Aggregate(Lower(line.Text), (t, role) => t.Replace(role, " ", StringComparison.Ordinal));
+        var due = DueWords.Any(d => text.Contains(d, StringComparison.Ordinal));
+        if (!due && HandOver.Any(h => text.Contains(h, StringComparison.Ordinal))) return false;
         if (Cues.Any(cue => text.Contains(cue, StringComparison.Ordinal))) return true;
         if (CalledToDo(Split(text), people)) return true;
-        if (!DueWords.Any(due => text.Contains(due, StringComparison.Ordinal))) return false;
-        return Split(text).Any(people.Contains);
+        return due && Split(text).Any(people.Contains);
     }
 
     /// <summary>

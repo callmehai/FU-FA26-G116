@@ -59,3 +59,40 @@ trustcabinet
 livekit
 jira
 claude
+
+# Added 20/12/2026 (ADR-0114), measured on that day's room recording: unit, GitHub Actions, Redis and the price came out
+# right, the product names did not (Gipformer hears "chất kinet", "trước shop"), so those stay listed at the default
+# boost only and the AI draft gets a glossary for them instead. Boosting the names to 4 cut them in half ("TRUST") and
+# put "REACT" where nobody said it.
+trust cabinet
+trustsoft
+trust soft
+ecabinet
+e cabinet
+bkav
+bkav ecabinet
+asp dot net
+asp dot net core
+web api
+react
+react mười chín
+typescript
+vs code
+visual studio code
+github
+github actions
+pull request
+git
+docker
+aws
+postgresql
+redis
+python
+signalr
+xunit
+unit test
+integration test
+
+# Prices said in the defence presentation, as spoken
+mười hai triệu bốn trăm tám mươi nghìn đồng
+sáu trăm hai mươi tư triệu đồng

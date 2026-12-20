@@ -29,6 +29,18 @@ public sealed class LanguageModelException(string message, Exception? inner = nu
 }
 
 /// <summary>
+/// The model used up its token budget in the middle of its answer (<c>finish_reason: "length"</c>). On the defence
+/// rehearsal of 20/12/2026 the 35B model wrote some 1,700 words for a merge asked to keep to 350, and the part was cut
+/// after its first flow with nothing to say so. <see cref="Partial"/> is what it wrote before the cut, for the caller to
+/// decide what to keep.
+/// </summary>
+public sealed class LanguageModelCutOffException(string partial, int maxTokens)
+    : Exception($"Máy AI dùng hết {maxTokens} token, câu trả lời bị cắt giữa chừng.")
+{
+    public string Partial { get; } = partial;
+}
+
+/// <summary>
 /// One thing said, on the meeting's clock. <see cref="Ref"/> points back at its source so a summary can cite it:
 /// <c>c:&lt;id&gt;</c> for a sentence of someone's mic, <c>s:&lt;id&gt;</c> for a segment of a recording.
 /// </summary>
