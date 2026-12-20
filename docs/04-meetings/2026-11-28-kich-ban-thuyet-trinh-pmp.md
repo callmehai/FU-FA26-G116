@@ -1,11 +1,12 @@
 # Kịch bản thuyết trình phần PMP (Report 2) và thuyết minh Use Case Diagram
 
-> **Dùng cho:** buổi bảo vệ, phần *Project Management Plan* của deck Canva SEP490-G116 (slide 16 → 23) và phần thuyết minh
+> **Dùng cho:** buổi bảo vệ, phần *Project Management Plan* của deck Canva SEP490-G116 (slide 16 -> 24) và phần thuyết minh
 > *Use Case Diagram* khi hội đồng hỏi hoặc khi chuyển sang phần yêu cầu.
-> **Nguồn số liệu:** [Report 2](../08-reports/Report-2_Project_Management_Plan.md), [Master Use Case Inventory](../01-requirements/00-master-use-case-inventory.md),
-> [UC Diagram theo actor](../14-uc-diagram/README.md), [DEVELOPMENT_WORKFLOW](../DEVELOPMENT_WORKFLOW.md). Số trang theo số in trên slide.
+> **Nguồn số liệu:** [Report 2](../08-reports/Report-2_Project_Management_Plan.md), [Quy trình sử dụng AI](../17-ai-workflow/01-quy-trinh-su-dung-ai.md),
+> [Master Use Case Inventory](../01-requirements/00-master-use-case-inventory.md), [UC Diagram theo actor](../14-uc-diagram/README.md),
+> [DEVELOPMENT_WORKFLOW](../DEVELOPMENT_WORKFLOW.md). Số trang theo số in trên slide.
 > **Cách đọc:** chữ thường là lời nói; **[Chuyển slide]** là lúc bấm; *chữ nghiêng* là ghi chú cho người nói, không đọc ra.
-> **Tổng thời lượng phần A:** khoảng 8 phút. Phần B (UC Diagram) khoảng 3–4 phút nếu trình bày đủ, 1 phút nếu rút gọn.
+> **Tổng thời lượng phần A:** khoảng 7 phút (đã rút gọn Project Tools, đào sâu AI Development Flow, AI Skills & Subagents, và Capacity Planning). Phần B (UC Diagram) khoảng 3-4 phút nếu trình bày đủ, 1 phút nếu rút gọn.
 
 ---
 
@@ -14,10 +15,10 @@
 ## Slide 16 — Mở đầu phần PMP (khoảng 20 giây)
 
 "Sau phần giới thiệu, em xin trình bày kế hoạch quản lý dự án, tức Report 2. Phần này trả lời bốn câu hỏi:
-nhóm làm theo quy trình nào và theo lịch nào, nhóm dùng công cụ gì, nhóm phối hợp và kiểm soát rủi ro ra sao,
-và nhóm bảo đảm chất lượng bằng cách nào."
+nhóm làm theo quy trình và lịch nào, dùng công cụ gì, vận hành AI Development Workflow cùng Capacity Planning ra sao,
+và bảo đảm chất lượng, quản lý công việc bằng cách nào."
 
-*Ba ý chính nhắc hội đồng: (1) mô hình lặp, (2) lịch 15 tuần và cách phối hợp, (3) rủi ro và chất lượng.*
+*Ba ý chính nhắc hội đồng: (1) mô hình lặp và lịch 15 tuần, (2) AI Development Workflow và Capacity Planning, (3) chất lượng và quản lý công việc trên Jira.*
 
 ## Slide 17 — Quy trình: Iterative Incremental (khoảng 50 giây)
 
@@ -49,56 +50,58 @@ Nhóm cố ý đưa hai phần rủi ro cao nhất, âm thanh và phòng họp, 
 
 *Số nhớ: 15 tuần, 7 giai đoạn, 6 vòng, 375 pd tổng, đệm 75 pd, giao việc 300 pd; 20 pd cho tuần lập kế hoạch, 40 pd mỗi vòng và giai đoạn triển khai.*
 
-## Slide 19 — Công cụ (khoảng 40 giây)
+## Slide 19 — Công cụ (khoảng 15 giây)
 
-"Về công cụ, nhóm chia thành ba nhóm.
+"Về công cụ, hệ thống sử dụng bộ công cụ này để phát triển trên .NET và React, quản lý dự án trên Jira,
+quản lý mã nguồn và CI/CD trên GitHub, lưu trữ tài liệu trên Google Drive và triển khai bằng Docker trên AWS Lightsail."
 
-Thứ nhất là **nền tảng**: backend ASP.NET Core 10, frontend React 19 với TypeScript và Vite, dữ liệu lưu trên PostgreSQL 17, và Redis cho phiên đăng nhập.
-
-Thứ hai là **kiểm thử và kiểm soát tự động**: xUnit để viết test, Oxlint để kiểm tra mã giao diện, và GitHub Actions chạy tất cả mỗi khi có pull request.
-Cấu hình của nhóm coi cảnh báo của trình biên dịch là lỗi, nên mã lỗi không vào được nhánh chính.
-
-Thứ ba là **quản lý và triển khai**: Jira quản lý công việc, Google Drive lưu tài liệu, và hệ thống chạy bằng Docker kèm Caddy trên AWS Lightsail.
-
-Nghĩa là mọi thay đổi đều phải qua kiểm tra tự động trước khi tới người dùng."
+**[Chuyển slide ngay sang AI Development Flow]**
 
 *Nếu hỏi vì sao Lightsail: đơn giản, chi phí thấp, dự án không có ngân sách riêng, một server thử nghiệm là đủ.*
 
-## Slide 20 — Kế hoạch giao tiếp (khoảng 50 giây)
+## Slide 20 — AI Development Flow (khoảng 40 giây)
 
-"Nhóm có bốn loại cuộc họp chính, mỗi loại có người tham gia, mục đích và thời điểm cố định.
+"Với AI Development Flow, nguyên tắc của nhóm rất rõ ràng: **con người quyết định và chịu trách nhiệm**, còn AI chỉ hỗ trợ viết nháp
+dựa trên đặc tả, kiến trúc và hợp đồng API đã thống nhất - mọi đầu ra đều phải qua kiểm thử tự động, review và QA trước khi merge.
 
-Một, **họp tiến độ** vào thứ Hai, thứ Tư, thứ Sáu lúc 21 giờ, cả nhóm tham gia: báo cáo tiến độ, cập nhật Jira, nêu vướng mắc và rủi ro.
+Theo sơ đồ 4 làn bên trái, mỗi ticket Jira đi qua **4 chặng khép kín**:
 
-Hai, **họp lập kế hoạch** vào ngày đầu của mỗi vòng lặp: đặt mục tiêu vòng, ước lượng công sức, giao việc cho BA, backend, frontend và tester.
+- **Chặng 1 - Spec & API:** chốt yêu cầu trên Jira, đặc tả Use Case cơ bản và hợp đồng API trước.
+- **Chặng 2 - Backend & CI:** Dev cùng AI làm Backend và viết test, bắt buộc pass build và xUnit trên CI.
+- **Chặng 3 - Frontend & UI:** làm Frontend và kiểm tra trực tiếp trên trình duyệt thật ở cả máy tính lẫn điện thoại.
+- **Chặng 4 - Review & QA:** review độc lập trên GitHub PR, BA đối chiếu lại tài liệu và Tester QA pass hết mới chốt `Done`."
 
-Ba, **xác nhận yêu cầu** trong ba ngày đầu của vòng, giữa PO, BA và Test Lead: chốt yêu cầu và tiêu chí chấp nhận trước khi bắt đầu viết mã.
+*Chỉ tay vào 4 cột của sơ đồ bên trái khi nói 4 chặng; không cần đọc chữ nhỏ trong từng ô. Chốt ý: AI không tự merge và không tự chốt Done.*
 
-Bốn, **họp với giảng viên hướng dẫn** vào mỗi thứ Năm: demo phần đã chạy được, xem lại tiến độ và rủi ro, nhận góp ý.
+## Slide 21 — AI Skills & Subagents (khoảng 45 giây)
 
-Nhờ vậy yêu cầu được chốt trước khi làm, và có phản hồi mỗi tuần."
+"Thay vì prompt tự do, nhóm đóng gói quy chuẩn dự án thành **12 project skill** và **4 subagent** lưu trực tiếp trong repo,
+được kiểm tra đồng bộ tự động bằng `SkillMirrorTests`. Khi thuyết trình mình nói theo 4 nhóm:
 
-*Ngoài bốn cuộc họp trên slide, Report 2 còn có Design Review, Iteration Evaluation, Technical Discussion, Document Review và Quick Communication (Messenger, Zalo). Chỉ nhắc nếu được hỏi.*
+- **Backend & DB (2 skills):** `add-endpoint` và `add-migration`, giữ chuẩn Clean Architecture 4 tầng, phân quyền phía server và mã lỗi `MSGnn`.
+- **Frontend & UI (5 skills):** `frontend-ui-design`, `minimize-text`, `sloplint`, `verify-ui-in-browser` và `check-responsive`, để đồng nhất giao diện, giảm chữ thừa, chống giao diện kiểu AI và kiểm tra tốt ở màn hình điện thoại 390px.
+- **Delivery & QA (5 skills):** `jira-deviation-note`, `ship-pr`, `github-stacked-prs`, `qa-ticket` và `doc-audit`, để ghi chú lệch lên Jira, mở PR sạch, chạy Playwright QA và đối chiếu báo cáo với code.
+- **Review Subagents (4 agents):** 3 subagent chỉ đọc (`authz-reviewer`, `docs-sync-reviewer`, `ef-migration-reviewer`) soi lỗi trước khi mở PR, cùng `integration-test-writer` chuyên viết integration test trên PostgreSQL thật."
 
-## Slide 21 — Quản lý rủi ro (khoảng 60 giây)
+*Không cần đọc thuộc lòng hết 16 tên tiếng Anh khi đứng trước hội đồng; chỉ cần nêu số lượng từng nhóm và 1-2 ví dụ tiêu biểu (như `sloplint`, `qa-ticket`, `authz-reviewer`).*
 
-"Nhóm nhận diện các rủi ro lớn nhất và đánh giá theo khả năng xảy ra và mức ảnh hưởng. Slide nêu bốn rủi ro tiêu biểu.
+## Slide 22 — Capacity Planning (khoảng 40 giây)
 
-Hai rủi ro nặng nhất, cùng ở mức cao-cao, là **phòng họp trực tuyến** và **phạm vi tính năng rộng so với quy mô nhóm**.
-Phòng họp có độ phức tạp kỹ thuật cao: kết nối, âm thanh hình ảnh nhiều người. Nhóm xử lý bằng cách làm bản thử sớm trên một media server đã được kiểm chứng,
-và có sẵn phương án thu gọn phòng họp nếu chất lượng chưa đủ. Với phạm vi rộng, nhóm làm các tính năng bắt buộc trước, giữ 20% thời gian dự phòng
-và cắt tính năng tùy chọn nếu trễ.
+"Về **Capacity Planning**: 5 thành viên trong 15 tuần có tổng **375 người-ngày**. Nhóm giữ **20% dự phòng** (75 người-ngày)
+cho họp hành, sửa lỗi sau review và lịch học môn khác; công suất cam kết thực tế là **300 người-ngày**
+(113 triển khai tính năng, 91 kiểm thử và ổn định, 58 yêu cầu và thiết kế, 38 tài liệu và PMP).
 
-Rủi ro thứ ba là **nhận diện người nói tiếng Việt**, ảnh hưởng cao, khả năng trung bình. Nhóm thử sớm trên âm thanh họp thật,
-và cho phép người dùng tự sửa bản gỡ băng và nhãn người nói.
+Điểm đáng chú ý là **hơn một nửa công suất thực tế - 155 trên 300 người-ngày (52%)** - được dành cho kiểm định và review của con người.
 
-Rủi ro thứ tư là **môi trường chạy AI**, ảnh hưởng cao nhưng khả năng thấp, vì mô hình đã chạy tại chỗ trên máy của nhóm, và có máy dự phòng.
+Dữ liệu thật từ Git và GitHub cho thấy: **28% số commit** trên nhánh `app` có AI đồng tác giả (393 trên 1.388 commit),
+**161 trên 568 PR** có AI hỗ trợ (trong đó 41 PR bị trả về sửa trước khi duyệt), **167 lỗi** được chặn ngay từ khâu review trước khi test,
+cùng **30 kịch bản kiểm thử tự động Playwright QA**.
 
-Rủi ro nào cũng có phương án dự phòng, và được xem lại ở cuối mỗi vòng lặp."
+Chốt lại: **AI giúp tăng tốc khâu nháp, còn con người chịu trách nhiệm 100% chất lượng đầu ra.**"
 
-*Trong Report 2 phần I.6 có 5 rủi ro (R01–R05); rủi ro thứ năm là phân bổ khối lượng không đều giữa các thành viên (Trung bình / Trung bình). Slide gộp lại bốn cái để dễ đọc. Mức Prob/Impact trong Report: R01 Cao/Cao, R02 Trung bình/Cao, R03 Thấp/Cao, R04 Cao/Cao, R05 Trung bình/Trung bình.*
+*Chỉ vào 3 ô số to ở hàng trên (`375 -> 300 -> 155 pds / 52%`), sau đó đọc câu chốt trong khung xanh dưới cùng.*
 
-## Slide 22 — Quản lý chất lượng (khoảng 50 giây)
+## Slide 23 — Quản lý chất lượng (khoảng 50 giây)
 
 "Chất lượng được kiểm soát qua **sáu bước**, theo thứ tự.
 
@@ -113,7 +116,7 @@ Một Use Case chưa đủ cả ba thứ đó thì chưa được tính là Done
 
 *Mục tiêu đã đặt trong Report 2: độ phủ unit test từ 70% trở lên (thực tế 72%), hoàn thành yêu cầu từ 90% (thực tế 93%).*
 
-## Slide 23 — Quản lý công việc (khoảng 45 giây)
+## Slide 24 — Quản lý công việc (khoảng 45 giây)
 
 "Nhóm quản lý công việc trên Jira: mỗi Use Case là một ticket, đi qua sáu trạng thái: To Do, Business Analyst, Backend, Frontend, Testing, rồi Done.
 Hai ảnh bên dưới là danh sách task và bảng tổng hợp thật trên Jira của nhóm.
@@ -213,9 +216,9 @@ Phạm vi cụ thể của khách trong phòng họp: xem trang đúng sơ đồ
 Số liệu trong Report 2 (mục I.5): hoàn thành yêu cầu **93%** (mục tiêu 90%), độ phủ unit test **72%** (mục tiêu 70%), dùng đúng **300/300** người-ngày.
 **Timeliness 70% so với mục tiêu 90%**: đây là chỉ số thấp nhất; nên nói thẳng là một số sản phẩm giao trễ hạn dự kiến, và nhóm dùng vùng đệm 20% để không đẩy việc sang vòng sau.
 
-**2. Vì sao Review Defects là 142 trong khi kế hoạch chỉ 30?**
-*Chỉ số này vượt xa mục tiêu; hãy chuẩn bị trước.* Gợi ý cách nói: lỗi được bắt ở bước review tài liệu và pull request là lỗi bắt **sớm**, trước khi test, nên chi phí sửa thấp.
-Unit test chỉ 1 lỗi (kế hoạch 40) cho thấy lỗi đã bị chặn từ review. **Hãy xác nhận cách diễn giải này với Test Lead (HuyNT) trước buổi bảo vệ**, vì tài liệu không ghi nguyên nhân.
+**2. Vì sao Review Defects là 167 trong khi kế hoạch chỉ 30?**
+*Chỉ số này vượt xa mục tiêu; hãy chuẩn bị trước.* Gợi ý cách nói: lỗi được bắt ở bước review tài liệu và pull request (bao gồm rà soát đầu ra có AI hỗ trợ) là lỗi bắt **sớm**, trước khi test, nên chi phí sửa thấp.
+**Hãy xác nhận cách diễn giải này với Test Lead (HuyNT) trước buổi bảo vệ**, vì tài liệu Report 2 ghi nhận số lượng mà không kết luận một nguyên nhân duy nhất.
 
 **3. Nếu trễ thì làm gì?**
 Thời hạn đóng dự án 27/12 không dời được; nhóm điều chỉnh **phạm vi** chứ không dời lịch (xem mục Constraints của Report 2). Tính năng bắt buộc (FE-01 → FE-13) làm trước, FE-14 và FE-15 là Should-have.
@@ -233,11 +236,16 @@ Team Leader và Frontend Lead: Trần Việt Hải; BA và UI/UX: Phạm Gia Kh�
 **7. Dữ liệu và AI có ra khỏi hệ thống không?**
 Không với gỡ băng và dự thảo biên bản: chạy trên máy của nhóm, âm thanh không ra ngoài. Giọng nói dùng nhận diện là dữ liệu sinh trắc nhạy cảm, chỉ lưu mã hóa, dưới sự đồng ý có thể rút lại (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15).
 
+**8. Dùng AI hỗ trợ code thì làm sao chứng minh nhóm làm chủ và kiểm soát chất lượng?**
+Nhóm có 3 lớp bằng chứng thật trên repo và GitHub: (1) **41 trên 161 PR** có AI hỗ trợ bị reviewer người thật gắn `CHANGES_REQUESTED` trước khi duyệt; (2) **167 review defects** được chặn sớm trước khi vào kiểm thử chính thức; (3) **155 trên 300 người-ngày (52%)** được dành cho khâu kiểm định của con người. Hai case study điển hình để kể ngay: `PR #315` (`CalendarShareStopper.cs` thiếu điều kiện `end_date >= today`, reviewer bắt lỗi logic SQL mà AI bỏ sót) và `PR #617` (reviewer chặn công thức `Report5.2.2` trỏ nhầm Round 1 trước khi merge).
+
+**9. Kế hoạch giao tiếp và quản lý rủi ro đâu, sao không đưa lên slide?**
+Hai phần này vẫn có đầy đủ trong **Report 2** (Mục `II.5` có 4 lịch họp cố định: họp tiến độ T2/T4/T6 21:00, lập kế hoạch đầu vòng, xác nhận yêu cầu ngày 1-3 và họp GVHD thứ Năm; Mục `I.6` có 6 rủi ro `R01-R06` gồm phòng họp trực tuyến, nhận diện người nói, môi trường AI, phạm vi, cân bằng tải và rủi ro đầu ra AI). Trên slide, nhóm ưu tiên đào sâu **AI Development Flow, AI Skills & Subagents và Capacity Planning** theo góp ý review để tập trung vào phần hội đồng quan tâm nhất.
+
 ---
 
 # GHI CHÚ KHI TẬP
 
-- Slide Tools vẫn in "Page 21" (Canva không tự đổi số trang); nếu hội đồng để ý, nói là số trang theo bản gốc.
-- Slide Quality hiện có **6 bước**; bản Report 2 chỉ mô tả Quality theo các cấp kiểm thử (đơn vị, tích hợp, hệ thống, nghiệm thu). Nếu hỏi, nối sáu bước với năm cấp đó: "kiểm thử" ở slide gồm unit, integration, system; "hoàn thành" gồm nghiệm thu với PO.
+- Slide Quality hiện có **6 bước**; bản Report 2 mô tả Quality theo các cấp kiểm thử (đơn vị, tích hợp, hệ thống, nghiệm thu). Nếu hỏi, nối sáu bước với các cấp đó: "kiểm thử" ở slide gồm unit, integration, system; "hoàn thành" gồm nghiệm thu với PO.
 - Ảnh Jira trên slide Task Management là ảnh chụp thật của nhóm; sẵn sàng mở Jira để chứng minh nếu được hỏi.
-- Tên và số liệu ở trên lấy từ Report 2 bản 26/11/2026; nếu Report đổi, cập nhật lại tại đây.
+- Số liệu trên lấy từ **Report 2 (13/12/2026)** và [01-quy-trinh-su-dung-ai.md](../17-ai-workflow/01-quy-trinh-su-dung-ai.md); nếu Report đổi, cập nhật lại tại đây.
