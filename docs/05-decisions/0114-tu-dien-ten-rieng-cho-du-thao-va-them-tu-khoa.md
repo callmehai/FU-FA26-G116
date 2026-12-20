@@ -1,4 +1,4 @@
-# ADR-0114: Từ điển tên riêng trong lời dặn AI viết dự thảo; thêm từ khoá ưu tiên cho tên công nghệ
+# ADR-0114: Sửa tên riêng nghe sai trước khi AI viết dự thảo; thêm từ khoá ưu tiên cho tên công nghệ
 
 - **Trạng thái:** Đề xuất — Hải 20/12/2026
 - **Ngày:** 2026-12-20
@@ -31,22 +31,31 @@ Model không có token cho các từ tiếng Anh này, phải ghép từng chữ
    quan và các cách máy nghe sai ("TrustCabinet: nghe sai thành Chất Kinet, Chất Camb, Trớt Ebinet…"), kèm lệnh chỉ sửa khi
    lời thoại có cách viết giống, không thêm tên nào lời thoại không nhắc tới. Danh sách nằm trong code
    (`SummaryWriter.Glossary`), như danh sách từ khoá của speech worker; trang "Hồ sơ đầu vào AI" hiện nó cùng các quy tắc khác.
-2. **Thêm từ khoá ưu tiên** cho tên công nghệ và hai mức giá đã đo ở trên, giữ mức cộng 1.0. Lời thoại vẫn giữ chữ máy
-   nghe; chỉ dự thảo được sửa tên.
+2. **Thay thẳng những cách nghe sai không trùng từ thường**, trong bản lời thoại đưa cho AI (`MisheardNames`, chạy sau khi
+   đổi số đọc thành chữ số): "Chất Kinet", "Trớt Ebinet" → TrustCabinet; "trước shop", "chất shop" → TrustSoft; "EKBS" →
+   eCabinet; "FPCO" → ASP.NET Core; "GET 19" → React 19; "POS rebit", "Progest" → PostgreSQL… Chỉ thay cả cụm, nguyên
+   từ ("Revie" không đụng "review", "chất" và "trước" đứng một mình không đụng). Cách nghe sai cũng là từ hay chữ viết tắt
+   thường ("BK", "VS", "Postit") để lại cho từ điển ở mục 1.
+3. **Thêm từ khoá ưu tiên** cho tên công nghệ và hai mức giá đã đo ở trên, giữ mức cộng 1.0. Lời thoại lưu trong hệ thống
+   vẫn giữ chữ máy nghe; chỉ dự thảo được sửa tên.
 
 ## Phương án đã cân nhắc
 
 | Phương án | Ưu | Nhược | Vì sao không chọn |
 |---|---|---|---|
 | Chỉ dùng từ khoá ưu tiên | Lời thoại cũng đúng | Đo ra không sửa được tên riêng | Không giải quyết lỗi chính |
-| Thay chữ thẳng trong lời thoại ("chất kinet" → TrustCabinet) | Lời thoại và dự thảo cùng đúng | "chất", "trước" là từ thường; mỗi người đọc sai một kiểu | Dễ thay nhầm câu đúng |
+| Chỉ dùng từ điển trong lời dặn | Không thay nhầm câu nào | Con 7B server đang chạy chép nguyên "Trớt Ebinet", "Trước shop", "EKBS", "GET 19" vào dự thảo | Không đủ với 7B; giữ làm lớp thứ hai |
+| Thay chữ thẳng trong lời thoại đã lưu | Màn hình lời thoại cũng đúng | "chất", "trước" là từ thường; sửa dữ liệu gốc thì không còn biết máy nghe gì | Chỉ thay trong bản đưa cho AI, và chỉ cả cụm |
 | Cho Thư ký tự nhập từ điển trên màn hình | Cơ quan khác tự thêm tên | Thêm bảng, màn hình, quyền | Một tổ chức (ADR-0004); để sau nếu cần |
 
 ## Hệ quả
 
 - Thử trên cả buổi 20/12 với qwen4-35b-a3b: có từ điển, phần tóm tắt viết đúng TrustCabinet, TrustSoft, SEP490-G116, BKAV
   eCabinet, ASP.NET Core, React 19, TypeScript, LiveKit, AWS; không có từ điển, nó viết "ChatKinet", "ChatShop", "eKBS" và
-  tự thêm "Golang, Vue.js". Chưa đo trên con 7B.
+  tự thêm "Golang, Vue.js".
+- Cùng buổi đó với qwen2.5:7b-instruct (con server đang chạy): chỉ có từ điển, dự thảo vẫn chép nguyên "Trớt Ebinet",
+  "Trước shop", "EKBS", "GET 19"; thêm bước thay thẳng ở mục 2, dự thảo viết đúng TrustCabinet, TrustSoft, BKAV eCabinet,
+  ASP.NET Core, React 19, PostgreSQL 17, Redis, GitHub Actions.
 - Danh sách từ khoá mới không làm hỏng lời nói thường: trên VIVOS (760 câu) WER 4,7%, CER 2,8%, như danh sách cũ.
 - Lời dặn dài thêm khoảng 20 dòng ở mọi lượt gọi.
-- Đổi tên sản phẩm hoặc thêm tên mới thì sửa danh sách trong code.
+- Đổi tên sản phẩm hoặc thêm tên mới thì sửa hai danh sách trong code (`SummaryWriter.Glossary`, `MisheardNames`).
