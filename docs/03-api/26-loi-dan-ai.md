@@ -1,4 +1,4 @@
-# System prompt (lời dặn AI) — ADR-0115
+# Quy tắc AI (system prompt) — ADR-0115
 
 **Trạng thái:** BE và FE đã triển khai 21/12/2026 · Quyết định: [ADR-0115](../05-decisions/0115-quan-tri-sua-loi-dan-ai.md).
 
