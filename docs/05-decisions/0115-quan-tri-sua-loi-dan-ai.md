@@ -1,6 +1,6 @@
 # ADR-0115: Quản trị xem và sửa lời dặn AI của dự thảo biên bản; hồ sơ là dữ liệu, không phải lệnh
 
-- **Trạng thái:** Đề xuất — Lộc 21/12/2026
+- **Trạng thái:** Đã chấp nhận — PO (Hải) ngày 21/12/2026, sau khi merge PR #665
 - **Ngày:** 2026-12-21
 - **Người quyết định:** Lộc (yêu cầu trên Discord 21/12/2026), Hải
 - **Thêm vào:** [ADR-0054](0054-ai-du-thao-bien-ban-chay-tai-cho.md) (dự thảo AI chạy tại chỗ). Không làm lại màn Cấu
