@@ -23,7 +23,8 @@ namespace TrustCabinet.Application.Summaries;
 /// </summary>
 public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummarySourceQuery sources, IUnitOfWork unitOfWork,
     IMeetingRepository meetings, ILanguageModel model, MeetingTranscriptReader transcript, TimeProvider clock,
-    ILogger<SummaryService> logger, IAuditLogRepository auditLog, IMeetingChangePublisher? changes = null)
+    ILogger<SummaryService> logger, IAuditLogRepository auditLog, IMeetingChangePublisher? changes = null,
+    IAiPromptRepository? prompts = null)
     : ISummaryService
 {
     /// <summary>
@@ -267,7 +268,9 @@ public sealed class SummaryService(IMeetingSummaryRepository summaries, ISummary
         try
         {
             var facts = await ReadAsync(token => FactsAsync(next.MeetingId, token), ct);
-            var writer = new SummaryWriter(model, clock);
+            // The administrator's wording of each instruction as it stands now (ADR-0115), the default for the rest.
+            var said = prompts is null ? PromptSet.Default : AiPromptCatalog.Compose(await ReadAsync(prompts.ListAsync, ct));
+            var writer = new SummaryWriter(model, clock, said);
             var draft = await writer.WriteAsync(facts, ct);
             content = JsonSerializer.Serialize(draft, Json);
             input = JsonSerializer.Serialize(writer.Input(facts), Json);

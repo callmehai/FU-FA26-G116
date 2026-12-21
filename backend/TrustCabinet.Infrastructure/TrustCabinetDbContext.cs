@@ -58,6 +58,7 @@ public class TrustCabinetDbContext(DbContextOptions<TrustCabinetDbContext> optio
     public DbSet<CallSession> CallSessions => Set<CallSession>();
     public DbSet<CallParticipant> CallParticipants => Set<CallParticipant>();
     public DbSet<CalendarShare> CalendarShares => Set<CalendarShare>();
+    public DbSet<AiPrompt> AiPrompts => Set<AiPrompt>();
 
     /// <summary>
     /// The audit row written alongside each lifecycle row (BR-022, BR-023), keyed by the history row, so a retried save does

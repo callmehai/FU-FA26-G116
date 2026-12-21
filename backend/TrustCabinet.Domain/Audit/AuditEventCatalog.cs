@@ -80,6 +80,8 @@ public static class AuditEventCatalog
 
         new(AuditActions.SummaryRequested, "Tạo dự thảo AI", Minutes),
         new(AuditActions.SummaryReviewed, "Duyệt dự thảo AI", Minutes),
+        new(AuditActions.AiPromptUpdated, "Sửa lời dặn AI", Minutes),
+        new(AuditActions.AiPromptReset, "Khôi phục lời dặn AI mặc định", Minutes),
         new(AuditActions.MinutesIssued, "Ban hành biên bản", Minutes),
         new(AuditActions.MinutesDownloaded, "Tải về biên bản cuộc họp Nội bộ", Minutes),
 

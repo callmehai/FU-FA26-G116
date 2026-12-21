@@ -255,6 +255,7 @@ app.MapSpeechClipEndpoints();
 app.MapTranscriptEndpoints();
 app.MapSummaryEndpoints();
 app.MapAuditLogEndpoints();
+app.MapAiPromptEndpoints();
 app.MapMinutesEndpoints();
 app.MapMeetingNoteEndpoints();
 

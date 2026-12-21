@@ -228,6 +228,7 @@ public static class DependencyInjection
     {
         services.AddScoped<MeetingTranscriptReader>();
         services.AddScoped<ISummaryService, SummaryService>();
+        services.AddScoped<IAiPromptService, AiPromptService>();
         services.AddScoped<IMinutesService, MinutesService>();
     }
 

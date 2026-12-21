@@ -22,6 +22,7 @@ const MeetingRoomPage = lazy(() =>
 const UsersPage = lazy(() => import('../features/access/UsersPage').then((m) => ({ default: m.UsersPage })))
 const RolesPage = lazy(() => import('../features/access/RolesPage').then((m) => ({ default: m.RolesPage })))
 const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })))
+const AiPromptsPage = lazy(() => import('../features/aiPrompts/AiPromptsPage').then((m) => ({ default: m.AiPromptsPage })))
 const ResetPasswordPage = lazy(() =>
   import('../features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
 )
@@ -150,6 +151,14 @@ export function App() {
               element={
                 <RequireCapability cap="AdminUsers">
                   <AuditLogPage />
+                </RequireCapability>
+              }
+            />
+            <Route
+              path={routes.adminAiPrompts}
+              element={
+                <RequireCapability cap="AdminUsers">
+                  <AiPromptsPage />
                 </RequireCapability>
               }
             />

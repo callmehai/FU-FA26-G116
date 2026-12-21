@@ -101,6 +101,7 @@ FE và BE thống nhất ở đây **trước khi** code, để hai bên chạy 
 - [`23-chia-se-lich.md`](23-chia-se-lich.md) — SCRUM-142: chia sẻ lịch bận/rảnh (UC-80a → UC-80f), danh sách người để chọn `share-candidates`, xem tuần được chia sẻ (UC-81c), dừng khi vô hiệu hoá / mất quyền tạo cuộc họp (BR-142, BR-143), hết ngày kết thúc tính lúc đọc (BR-142, BR-143); mã `MSG435`–`MSG455`, `MSG467`, `MSG468`. Note cho FE: [`23-chia-se-lich-note-cho-fe.md`](23-chia-se-lich-note-cho-fe.md)
 - [`24-tim-gio-hop.md`](24-tim-gio-hop.md) — SCRUM-137: tìm khung giờ mọi người cùng rảnh từ lịch đã chia sẻ (UC-81a, `POST /api/calendar/slots`) và tạo cuộc họp Nháp từ một khung (UC-81b, `POST /api/calendar/slots/draft`); mã `MSG444`–`MSG446`, dùng lại `MSG448`, `MSG453`, `MSG29`, `MSG31`, `MSG35`, `MSG277`. Note cho FE: [`24-tim-gio-hop-note-cho-fe.md`](24-tim-gio-hop-note-cho-fe.md)
 - [`25-tu-cap-nhat-khi-nguoi-khac-thay-doi.md`](25-tu-cap-nhat-khi-nguoi-khac-thay-doi.md) — màn hình tự đọc lại khi người khác thay đổi: event `meetingChanged`, `minutesChanged`, `commentsChanged` trên `/hubs/meetings`, màn hình đọc lại theo thông báo hoặc khi quay lại tab
+- [`26-loi-dan-ai.md`](26-loi-dan-ai.md) — ADR-0115: quản trị xem và sửa bốn lời dặn mà dự thảo biên bản AI gửi cho model (`GET`, `PUT`, `DELETE /api/ai-prompts`); mã `MSG492`–`MSG495`
 
 Dự kiến có thêm:
 

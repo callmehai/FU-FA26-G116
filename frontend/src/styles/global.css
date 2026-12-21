@@ -1520,6 +1520,22 @@ body:has(.shell-phone) { --corner-bottom: calc(var(--tabbar-height) + env(safe-a
   .row-actions-labelled .row-action-label { display: inline; }
 }
 
+/* AI instructions (ADR-0115): one card per instruction, its text in a field the width of the card. */
+.ai-prompt-list { display: grid; gap: 16px; max-width: 960px; }
+.ai-prompt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ai-prompt-title { margin: 0; font-size: 16px; font-weight: 600; }
+.ai-prompt-meta { color: var(--muted-ink); font-size: 13px; }
+.ai-prompt-text { width: 100%; font-size: 14px; line-height: 1.55; }
+.ai-prompt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.ai-prompt-count { color: var(--muted-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ai-prompt-count.is-over { color: var(--danger); }
+.ai-prompt-actions { display: flex; gap: 8px; margin-left: auto; }
+@media (max-width: 640px) {
+  .ai-prompt-card { padding: 16px; }
+  .ai-prompt-actions { width: 100%; }
+  .ai-prompt-actions .btn { flex: 1; }
+}
+
 /* System audit log (SCRUM-16, screen 3.3). */
 /* Its filters list every person and event, so they keep one width (steady) up to a cap and cut a long name with "…". */
 .audit-toolbar .toolbar-filters .select { max-width: 240px; }

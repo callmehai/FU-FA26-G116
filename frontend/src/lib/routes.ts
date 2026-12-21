@@ -33,6 +33,7 @@ export const routes = {
   adminRoles: '/mgmt/admin/roles',
   /** SCRUM-16 (UC-12): the system audit log, read-only. */
   adminAuditLog: '/mgmt/admin/audit-log',
+  adminAiPrompts: '/mgmt/admin/ai-prompts',
   /** SCRUM-113: a deactivated person's library, read-only, for the administrator who recovers it. */
   userLibrary: (userId: string, folderId: string | null = null) =>
     `/mgmt/admin/users/${userId}/library${folderId ? `?folder=${folderId}` : ''}`,
