@@ -130,6 +130,50 @@ namespace TrustCabinet.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrustCabinet.Domain.Entities.AiPrompt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)")
+                        .HasColumnName("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ai_prompts");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ai_prompts_key");
+
+                    b.HasIndex("UpdatedById")
+                        .HasDatabaseName("ix_ai_prompts_updated_by_id");
+
+                    b.ToTable("ai_prompts", (string)null);
+                });
+
             modelBuilder.Entity("TrustCabinet.Domain.Entities.AuditLogEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3096,6 +3140,17 @@ namespace TrustCabinet.Infrastructure.Migrations
                     b.Navigation("Presenter");
 
                     b.Navigation("PresenterGuestInvitation");
+                });
+
+            modelBuilder.Entity("TrustCabinet.Domain.Entities.AiPrompt", b =>
+                {
+                    b.HasOne("TrustCabinet.Domain.Entities.User", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ai_prompts_users_updated_by_id");
+
+                    b.Navigation("UpdatedBy");
                 });
 
             modelBuilder.Entity("TrustCabinet.Domain.Entities.AuditLogEntry", b =>

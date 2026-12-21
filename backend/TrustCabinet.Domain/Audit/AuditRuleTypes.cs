@@ -284,6 +284,17 @@ public static class AuditActions
 
     public const string MinutesObjectType = "MeetingMinutes";
 
+    /// <summary>
+    /// ADR-0115 — an administrator reworded one instruction the AI draft gives the model, or put it back to the default.
+    /// The details carry the text before and after: it changes every draft written afterwards.
+    /// </summary>
+    public const string AiPromptUpdated = "ai_prompt.updated";
+
+    public const string AiPromptReset = "ai_prompt.reset";
+
+    /// <summary>The <c>ObjectType</c> of both; the <c>ObjectId</c> is the <c>ai_prompts</c> row.</summary>
+    public const string AiPromptObjectType = "AiPrompt";
+
     /// <summary>The Secretary saved attendance (UC-44); every changed entry, before and after, is in the details.</summary>
     public const string MeetingAttendanceRecorded = "meeting.attendance.recorded";
 

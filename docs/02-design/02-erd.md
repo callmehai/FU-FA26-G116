@@ -72,6 +72,7 @@ Các trạng thái dưới đây nói về code/schema hiện tại. `NOT IMPLEM
 | TranscriptSpeaker | Một giọng trong bản gỡ băng và người được gán tên (SCRUM-35) | IMPLEMENTED (migration `TranscriptSpeakerGuest`) | `TranscriptId`, `Label` (SPEAKER_00…), `SpeechMs`; máy gợi ý `SuggestedUserId` + `SuggestionScore`, và từ 03/11/2026 (ADR-0045) tự **điền** `AssignedUserId` khi điểm khớp đạt ngưỡng tự gán (mặc định 0,75) và người đó đã đồng ý thông báo 1.2; Thư ký gán hoặc đổi sang `AssignedUserId` **hoặc** `AssignedGuestId` (Khách còn lời mời). `AssignedById` rỗng nghĩa là máy điền, có người là Thư ký điền; cờ `autoAssigned` chỉ có trong phản hồi API, không lưu. Không lưu vector giọng. |
 | MeetingMinutes | Phiên bản biên bản | IMPLEMENTED (migration `MinutesApproval`) | Trạng thái `Draft`/`WaitingApproval`/`Rejected`/`Issued`/`Superseded` theo luồng SCRUM-33 đã chốt: Thư ký gửi duyệt, Chủ tọa duyệt là ban hành, trả lại kèm lý do (`RejectionReason`, tối đa 2.000 ký tự); `SubmittedById`, `ReturnedById`, `ReturnedAt` ghi ai gửi, ai trả lại. Chủ tọa ban hành bất cứ lúc nào sau khi họp kết thúc, Thư ký gửi duyệt hay chưa (ADR-0106), nên không lưu người sửa sau cùng: cột `LastEditedById` thêm ở migration `MinutesLastEditor` (03/12/2026) đã bỏ ở migration `DropMinutesLastEditor` (12/12/2026). Không ghi đè bản đã ban hành: đính chính là revision mới trỏ `SupersedesId` về bản cũ, bản cũ thành `Superseded` khi bản mới ban hành. Không ký số theo PO 14/11/2026 (SCRUM-37 đóng); bảng `minutes_signatures` đã xoá (migration `DropMinutesSignature`). |
 | MeetingSummary | Dự thảo AI hiện hành của cuộc họp (SCRUM-36, [ADR-0054](../05-decisions/0054-ai-du-thao-bien-ban-chay-tai-cho.md)) | IMPLEMENTED (migration `AiMeetingSummaryJob`) | Tối đa một mỗi Meeting. `Content` là JSON 3 mục I–III và khoảng giờ lời thoại của từng phần. `Status` Queued/Running/Ready/Failed là hàng chờ của máy AI (`RequestedById`, `RequestedAt`, `ErrorMessage`). Duyệt = `ReviewedById`/`ReviewedAt`: trước đó chỉ Chủ toạ, Thư ký thấy; sửa (`EditedById`, `EditedAt`) thì bỏ duyệt. Duyệt và công bố gộp làm một bước, khác dự kiến cũ (Draft/Approved/Published). `AiInput` (migration `AddSummaryAiInput`, [ADR-0109](../05-decisions/0109-luu-dau-vao-ai-cua-du-thao.md)) giữ nguyên văn dữ liệu AI đã dùng, thay cùng `Content`. |
+| AiPrompt | Lời dặn AI của dự thảo biên bản mà quản trị đã sửa ([ADR-0115](../05-decisions/0115-quan-tri-sua-loi-dan-ai.md)) | IMPLEMENTED (migration `AddAiPrompts`) | `Key` duy nhất (`rules`, `part`, `merge`, `overview`), `Text` (tối đa 8.000 ký tự, service kiểm), `UpdatedById` (SetNull khi xoá tài khoản). Chỉ lời dặn đã sửa mới có dòng; khôi phục mặc định xoá dòng. Không liên kết cuộc họp; dự thảo đọc bộ lời dặn lúc bắt đầu viết. |
 | EmailMessage | Bản ghi gửi email/outbox | IMPLEMENTED | Giữ khóa chống trùng và thông tin thử gửi lại; id thư phía Resend và kết quả giao thư từ webhook ([ADR-0031](../05-decisions/0031-gui-email-qua-resend.md)). |
 | AuditLogEntry | Bằng chứng kiểm toán nghiệp vụ | IMPLEMENTED | Chỉ ghi thêm. |
 | CallSession | Lượt gọi hoặc phòng trực tuyến | NEED MIGRATION / RESTRUCTURE | StartedById nullable; phòng gắn với Meeting. |
@@ -440,6 +441,7 @@ erDiagram
     Meeting ||--o{ MeetingMinutes : "issuing"
     MeetingMinutes ||--o| MeetingMinutes : "superseding"
     Meeting ||--o| MeetingSummary : "generating"
+    User o|--o{ AiPrompt : "rewording"
     User ||--o{ Recording : "uploading"
 
     Recording {
@@ -567,7 +569,16 @@ erDiagram
         uuid EditedById FK "nullable"
         timestamptz EditedAt "nullable"
     }
+    AiPrompt {
+        uuid Id PK
+        string Key UK "rules|part|merge|overview (ADR-0115)"
+        string Text "lời dặn quản trị đã sửa, tối đa 8000 ký tự"
+        uuid UpdatedById FK "nullable; SetNull"
+        timestamptz UpdatedAt
+    }
 ```
+
+`AiPrompt` chỉ có dòng cho lời dặn quản trị đã sửa; lời dặn còn lại dùng bản trong code ([ADR-0115](../05-decisions/0115-quan-tri-sua-loi-dan-ai.md)).
 
 Mỗi giọng trong bản gỡ băng là một `TranscriptSpeaker`: máy chỉ **gợi ý** (`SuggestedUserId`, `SuggestionScore`)
 người trên roster đã đồng ý Voice ID có giọng giống nhất; từ 03/11/2026 (ADR-0045) máy **điền tên** vào

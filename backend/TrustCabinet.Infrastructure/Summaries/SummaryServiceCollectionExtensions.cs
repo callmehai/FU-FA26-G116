@@ -26,6 +26,7 @@ public static class SummaryServiceCollectionExtensions
         services.AddSingleton<ILanguageModel, LanguageModelClient>();
         services.AddScoped<IMeetingTranscriptQuery, MeetingTranscriptQuery>();
         services.AddScoped<IMeetingSummaryRepository, MeetingSummaryRepository>();
+        services.AddScoped<IAiPromptRepository, AiPromptRepository>();
         services.AddScoped<ISummarySourceQuery, SummarySourceQuery>();
         services.AddScoped<IMeetingMinutesRepository, MeetingMinutesRepository>();
         services.AddScoped<IMinutesSourceQuery, MinutesSourceQuery>();

@@ -5,6 +5,8 @@ const OBJECT_TYPE_LABEL: Record<string, string> = {
   Meeting: 'Cuộc họp',
   MeetingDocument: 'Tài liệu',
   MeetingMinutes: 'Biên bản',
+  // ADR-0115: an instruction the AI draft gives the model.
+  AiPrompt: 'Quy tắc AI',
   VotingSession: 'Biểu quyết',
   Recording: 'Bản ghi',
   SpeechClip: 'Câu nói',
