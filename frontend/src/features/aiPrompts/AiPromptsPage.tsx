@@ -87,7 +87,7 @@ export function AiPromptsPage() {
       if (isApiError(error, 400, MSG493_INVALID)) {
         setErrors((all) => ({ ...all, [prompt.key]: fieldError(error) }))
       } else if (isApiError(error, 404)) {
-        toast.show('Lời dặn này không còn. Danh sách đã được cập nhật.', 'error')
+        toast.show('Prompt này không còn. Danh sách đã được cập nhật.', 'error')
         void load()
       } else {
         setErrors((all) => ({ ...all, [prompt.key]: errorMessage(error) }))
@@ -113,8 +113,8 @@ export function AiPromptsPage() {
   return (
     <>
       <PageHeader
-        title="Lời dặn AI"
-        description={prompts ? `${prompts.length} lời dặn · ${customCount} đã sửa` : undefined}
+        title="System prompt"
+        description={prompts ? `${prompts.length} prompt · ${customCount} đã sửa` : undefined}
       />
 
       {loadError ? (
@@ -201,7 +201,7 @@ export function AiPromptsPage() {
 
       {resetTarget && (
         <ConfirmDialog
-          title="Khôi phục lời dặn mặc định?"
+          title="Khôi phục prompt mặc định?"
           confirmLabel="Khôi phục"
           pendingLabel="Đang khôi phục…"
           onConfirm={() => reset(resetTarget)}

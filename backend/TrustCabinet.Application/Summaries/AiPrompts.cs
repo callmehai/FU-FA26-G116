@@ -30,13 +30,13 @@ public static class AiPromptCatalog
             "Gửi kèm mọi lần gọi AI. Hệ thống tự thêm từ điển tên riêng và nhãn người nói chưa biết tên vào sau.",
             SummaryWriter.DefaultRules.Trim(), []),
         new(Part, "Tóm tắt từng nội dung",
-            "Lời dặn khi viết mục II cho từng nội dung chương trình, sau câu nêu người trình bày. Hệ thống tự thêm quy tắc viết thành một đoạn văn.",
+            "Prompt khi viết mục II cho từng nội dung chương trình, sau câu nêu người trình bày. Hệ thống tự thêm quy tắc viết thành một đoạn văn.",
             SummaryWriter.DefaultPart, []),
         new(Merge, "Gộp các đoạn",
-            "Lời dặn khi một nội dung dài phải tóm tắt thành nhiều đoạn rồi gộp lại.",
+            "Prompt khi một nội dung dài phải tóm tắt thành nhiều đoạn rồi gộp lại.",
             SummaryWriter.DefaultMerge, []),
         new(Overview, "Mục tiêu, kết luận, nhiệm vụ",
-            "Lời dặn khi viết mục I và III. Phải giữ ba nhãn MỤC TIÊU:, KẾT LUẬN:, NHIỆM VỤ: vì hệ thống cắt câu trả lời theo chúng.",
+            "Prompt khi viết mục I và III. Phải giữ ba nhãn MỤC TIÊU:, KẾT LUẬN:, NHIỆM VỤ: vì hệ thống cắt câu trả lời theo chúng.",
             SummaryWriter.DefaultOverview, ["MỤC TIÊU:", "KẾT LUẬN:", "NHIỆM VỤ:"]),
     ];
 
@@ -53,8 +53,8 @@ public static class AiPromptCatalog
     /// <summary>What is wrong with a wording, or null when it can be saved.</summary>
     public static string? Problem(AiPromptDefinition prompt, string? text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return "Lời dặn không được để trống.";
-        if (text.Length > MaxLength) return $"Lời dặn dài quá {MaxLength} ký tự.";
+        if (string.IsNullOrWhiteSpace(text)) return "Prompt không được để trống.";
+        if (text.Length > MaxLength) return $"Prompt dài quá {MaxLength} ký tự.";
         var missing = prompt.Labels.Where(l => !text.Contains(l, StringComparison.Ordinal)).ToList();
         return missing.Count == 0 ? null : $"Thiếu nhãn {string.Join(" ", missing)} — hệ thống cắt câu trả lời của AI theo các nhãn này.";
     }

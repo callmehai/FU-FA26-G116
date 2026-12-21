@@ -20,7 +20,7 @@ luôn được người duyệt trước khi ban hành. Rủi ro còn lại là 
 ## Quyết định
 
 1. **Bốn lời dặn sửa được**, khoá cố định: `rules` (Quy tắc chung), `part` (Tóm tắt từng nội dung), `merge` (Gộp các
-   đoạn), `overview` (Mục tiêu, kết luận, nhiệm vụ). Màn *Lời dặn AI* (`/mgmt/admin/ai-prompts`) nằm trong nhóm Quản
+   đoạn), `overview` (Mục tiêu, kết luận, nhiệm vụ). Màn *System prompt* (`/mgmt/admin/ai-prompts`) nằm trong nhóm Quản
    trị, sau quyền `AdminUsers` như các màn quản trị khác; endpoint ở [`26-loi-dan-ai.md`](../03-api/26-loi-dan-ai.md).
 2. **Phần code tự thêm thì không sửa được**: từ điển tên riêng (ADR-0114), nhãn người nói chưa biết tên, quy tắc viết
    một đoạn văn, câu nêu người trình bày. Chúng phụ thuộc dữ liệu từng cuộc họp hoặc cách code đọc câu trả lời.

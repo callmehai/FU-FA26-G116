@@ -28,12 +28,12 @@ public static class AiPromptEndpoints
         group.MapPut("/{key}", async (string key, [FromBody] UpdateAiPromptRequest request, ClaimsPrincipal principal,
             IAiPromptService service, CancellationToken ct) =>
             Answer(await service.UpdateAsync(key, request.Text, AdminCallerRevalidation.RevalidatedUserId(principal), ct),
-                Msg492Saved, "Đã lưu lời dặn AI. Dự thảo tạo từ giờ dùng lời dặn mới."));
+                Msg492Saved, "Đã lưu system prompt. Dự thảo tạo từ giờ dùng prompt mới."));
 
         group.MapDelete("/{key}", async (string key, ClaimsPrincipal principal, IAiPromptService service,
             CancellationToken ct) =>
             Answer(await service.ResetAsync(key, AdminCallerRevalidation.RevalidatedUserId(principal), ct),
-                Msg495Reset, "Đã khôi phục lời dặn mặc định."));
+                Msg495Reset, "Đã khôi phục prompt mặc định."));
     }
 
     private static IResult Answer(AiPromptResult result, string code, string message) => result.Failure switch
@@ -43,10 +43,10 @@ public static class AiPromptEndpoints
         AiPromptFailure.Invalid => Results.Json(new
         {
             code = Msg493Invalid,
-            message = "Lời dặn AI không hợp lệ.",
+            message = "System prompt không hợp lệ.",
             errors = new Dictionary<string, string> { ["text"] = result.Problem! },
         }, statusCode: StatusCodes.Status400BadRequest),
-        _ => Results.Json(new { code = Msg494SaveFailed, message = "Không lưu được lời dặn AI. Vui lòng thử lại." },
+        _ => Results.Json(new { code = Msg494SaveFailed, message = "Không lưu được system prompt. Vui lòng thử lại." },
             statusCode: StatusCodes.Status500InternalServerError),
     };
 }
