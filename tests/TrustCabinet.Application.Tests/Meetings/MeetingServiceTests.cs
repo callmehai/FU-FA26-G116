@@ -174,4 +174,104 @@ public sealed class MeetingServiceTests
         Assert.Equal([TransactionMode.None], _unitOfWork.Modes);
         Assert.Equal((0, 0), (_unitOfWork.Commits, _unitOfWork.Rollbacks));
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    public async Task Approve_of_a_meeting_whose_start_has_passed_is_refused_and_saves_nothing(int minutesPast)
+    {
+        var meeting = GivenWaitingApproval();
+        meeting.PlannedStartTime = Now.AddMinutes(-minutesPast);
+        meeting.PlannedEndTime = Now.AddHours(1);
+
+        var result = await Service().TransitionAsync(meeting.Id, Approve(), _approver);
+
+        Assert.Equal(MeetingWorkflowOutcome.StartTimePassed, result.Outcome);
+        Assert.Equal(MeetingStatus.WaitingApproval, meeting.Status);
+        Assert.Empty(_meetings.History);
+        Assert.Empty(_meetings.Notifications);
+        Assert.Equal(0, _unitOfWork.Saves);
+    }
+
+    [Fact]
+    public async Task Publish_of_a_meeting_whose_start_has_passed_is_refused_before_the_roster_is_checked()
+    {
+        var meeting = new Meeting
+        {
+            Title = "Họp giao ban", Status = MeetingStatus.Approved, CreatedById = _organizer,
+            AssignedApproverId = _approver, PlannedStartTime = Now.AddMinutes(-5), PlannedEndTime = Now.AddHours(1),
+        };
+        _meetings.Meetings.Add(meeting);
+        _meetings.Capabilities.Add((_organizer, Capability.MeetingCreator));
+
+        var result = await Service().TransitionAsync(
+            meeting.Id, new MeetingTransitionCommand(MeetingTransitionAction.Publish), _organizer);
+
+        Assert.Equal(MeetingWorkflowOutcome.StartTimePassed, result.Outcome);
+        Assert.Equal(MeetingStatus.Approved, meeting.Status);
+        Assert.Empty(_meetings.History);
+        Assert.Equal(0, _unitOfWork.Saves);
+    }
+
+    [Fact]
+    public async Task Submit_of_a_draft_whose_start_has_passed_is_not_ready_and_names_the_start()
+    {
+        var meeting = new Meeting
+        {
+            Title = "Họp giao ban", Status = MeetingStatus.Draft, CreatedById = _organizer,
+            PlannedStartTime = Now.AddMinutes(-1), PlannedEndTime = Now.AddHours(1),
+        };
+        _meetings.Meetings.Add(meeting);
+        _meetings.Capabilities.Add((_organizer, Capability.MeetingCreator));
+        _meetings.Capabilities.Add((_approver, Capability.MeetingApprover));
+
+        var result = await Service().TransitionAsync(
+            meeting.Id, new MeetingTransitionCommand(MeetingTransitionAction.SubmitForApproval, _approver), _organizer);
+        var readiness = await Service().GetSubmissionReadinessAsync(meeting.Id, _organizer);
+
+        Assert.Equal(MeetingWorkflowOutcome.SubmissionNotReady, result.Outcome);
+        Assert.Equal("Thời gian bắt đầu phải sau thời điểm hiện tại.", result.Errors!["plannedStartTime"]);
+        Assert.Equal(MeetingStatus.Draft, meeting.Status);
+        Assert.Equal(0, _unitOfWork.Saves);
+        Assert.False(readiness.Ready);
+        Assert.Contains("plannedStartTime", readiness.Errors.Keys);
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("JAVASCRIPT:alert(document.cookie)")]
+    [InlineData("data:text/html,<script>alert(1)</script>")]
+    [InlineData("vbscript:msgbox(1)")]
+    [InlineData("//meet.example.com/room")]
+    [InlineData("meet.example.com/room")]
+    public async Task Create_refuses_an_online_link_that_is_not_http_or_https(string link)
+    {
+        var input = Input("Họp giao ban") with { Mode = "Online", OnlineLink = link };
+
+        var result = await Service().CreateAsync(input, _organizer);
+
+        Assert.Equal(MeetingOutcome.InvalidInformation, result.Outcome);
+        Assert.Equal("Link họp trực tuyến phải là địa chỉ http hoặc https.", result.Errors!["onlineLink"]);
+        Assert.Empty(_meetings.Added);
+    }
+
+    [Theory]
+    [InlineData("https://meet.google.com/abc-defg-hij")]
+    [InlineData("http://192.168.1.10:8080/room")]
+    [InlineData("  https://zoom.us/j/123  ")]
+    public async Task Update_keeps_an_http_or_https_online_link(string link)
+    {
+        var meeting = new Meeting
+        {
+            Title = "Họp cũ", Status = MeetingStatus.Draft, CreatedById = _organizer,
+            PlannedStartTime = Now.AddDays(1), PlannedEndTime = Now.AddDays(1).AddHours(1),
+        };
+        _meetings.Meetings.Add(meeting);
+        var input = Input("Họp giao ban") with { Mode = "Online", OnlineLink = link };
+
+        var result = await Service().UpdateAsync(meeting.Id, input, _organizer);
+
+        Assert.Equal(MeetingOutcome.Success, result.Outcome);
+        Assert.Equal(link.Trim(), meeting.OnlineLink);
+    }
 }

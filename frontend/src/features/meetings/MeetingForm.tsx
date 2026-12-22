@@ -8,6 +8,7 @@ import { SegmentedControl } from '../../components/SegmentedControl'
 import { TimeField } from '../../components/TimeField'
 import { fromDateTimeInput, toDateTimeInput } from '../../lib/dateInput'
 import { errorMessage, isApiError } from '../../lib/errors'
+import { isWebLink, ONLINE_LINK_MAX, ONLINE_LINK_SCHEME_ERROR } from '../../lib/webLink'
 import {
   MEETING_MODES,
   MEETING_MODE_LABEL,
@@ -29,7 +30,6 @@ import { Icon } from '../../components/Icon'
 /** The backend's limits (MeetingRules). The inputs enforce them; the backend checks again. */
 const TITLE_MAX = 300
 const LOCATION_MAX = 300
-const ONLINE_LINK_MAX = 1000
 const DESCRIPTION_MAX = 4000
 
 /** `date` is the form's own field; the two times use the request's names so server errors land on them. */
@@ -171,8 +171,11 @@ function validate(values: Values): FieldErrors {
   if (start && new Date(start).getTime() <= Date.now()) {
     errors.plannedStartTime = 'Thời gian bắt đầu phải sau thời điểm hiện tại.'
   }
-  if (values.mode !== 'InPerson' && values.onlineLink.trim().length > ONLINE_LINK_MAX) {
+  const link = values.onlineLink.trim()
+  if (values.mode !== 'InPerson' && link.length > ONLINE_LINK_MAX) {
     errors.onlineLink = 'Link họp trực tuyến không được vượt quá 1.000 ký tự.'
+  } else if (values.mode !== 'InPerson' && link && !isWebLink(link)) {
+    errors.onlineLink = ONLINE_LINK_SCHEME_ERROR
   }
   return errors
 }
@@ -685,6 +688,8 @@ export function MeetingForm({
                   name="onlineLink"
                   value={values.onlineLink}
                   onChange={(e) => set('onlineLink', e.target.value)}
+                  maxLength={ONLINE_LINK_MAX}
+                  inputMode="url"
                   placeholder="Để trống: phòng họp TrustCabinet"
                   aria-invalid={!!fieldErrors.onlineLink}
                 />

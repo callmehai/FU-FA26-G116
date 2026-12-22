@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { Select } from '../../components/Select'
 import { errorMessage, isApiError } from '../../lib/errors'
+import { isWebLink, ONLINE_LINK_MAX, ONLINE_LINK_SCHEME_ERROR } from '../../lib/webLink'
 import {
   MEETING_MODES,
   MEETING_MODE_LABEL,
@@ -23,7 +24,6 @@ import { clockOf, dayLabel } from './slotRules'
 /** The backend's limits (MeetingRules), as in MeetingForm. */
 const TITLE_MAX = 300
 const LOCATION_MAX = 300
-const ONLINE_LINK_MAX = 1000
 const DESCRIPTION_MAX = 4000
 
 const MODE_OPTIONS = MEETING_MODES.map((value) => ({ value, label: MEETING_MODE_LABEL[value] }))
@@ -114,6 +114,7 @@ export function SlotDraftDialog({
     event.preventDefault()
     const local: Partial<Record<Field, string>> = {}
     if (!title.trim()) local.title = 'Tên cuộc họp không được để trống.'
+    if (mode !== 'InPerson' && onlineLink.trim() && !isWebLink(onlineLink)) local.onlineLink = ONLINE_LINK_SCHEME_ERROR
     if (people.filter((p) => roles[p.id] === 'Chair').length !== 1) local.roles = 'Chọn một Chủ toạ.'
     setErrors(local)
     setFormError(null)
@@ -287,6 +288,7 @@ export function SlotDraftDialog({
                   value={onlineLink}
                   onChange={(e) => setOnlineLink(e.target.value)}
                   maxLength={ONLINE_LINK_MAX}
+                  inputMode="url"
                   placeholder="Để trống: phòng họp TrustCabinet"
                   aria-invalid={!!errors.onlineLink}
                 />

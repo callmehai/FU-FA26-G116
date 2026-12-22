@@ -8,6 +8,7 @@ import { backState } from '../../lib/backTarget'
 import { errorMessage } from '../../lib/errors'
 import { formatClock, formatWeekdayDate } from '../../lib/format'
 import { routes } from '../../lib/routes'
+import { isWebLink } from '../../lib/webLink'
 import { MEETING_MODE_LABEL, type Meeting, type MeetingListItem } from '../../types/meeting'
 import type { ParticipantRow } from '../../types/participant'
 import { useAccessLost } from '../auth/useAccessLost'
@@ -152,11 +153,14 @@ export function OverviewContent({
           {item.mode !== 'InPerson' &&
             (meeting ? (
               <Row label="Liên kết tham gia">
-                {meeting.onlineLink ? (
-                  <a className="overview-link" href={meeting.onlineLink} target="_blank" rel="noreferrer">
+                {isWebLink(meeting.onlineLink) ? (
+                  <a className="overview-link" href={meeting.onlineLink.trim()} target="_blank" rel="noreferrer">
                     Tham gia cuộc họp trực tuyến
                     <Icon name="externalLink" size={14} />
                   </a>
+                ) : meeting.onlineLink ? (
+                  // A link saved before the http/https rule is shown, never made clickable.
+                  meeting.onlineLink
                 ) : (
                   'Phòng họp trực tuyến TrustCabinet'
                 )}

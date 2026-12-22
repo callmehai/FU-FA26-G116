@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using TrustCabinet.Application.CalendarSharing;
 using TrustCabinet.Application.Meetings;
 using TrustCabinet.Domain.CalendarSharing;
+using HttpJsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
 
 namespace TrustCabinet.Web.Endpoints;
 
@@ -13,6 +15,7 @@ public static class MeetingSlotEndpoints
 {
     private const string Msg29Created = "MSG29";
     private const string Msg31InvalidInformation = "MSG31";
+    private const string Msg34UnsupportedContentType = "MSG34";
     private const string Msg35CreateFailed = "MSG35";
     private const string Msg277InvalidParticipants = "MSG277";
     private const string Msg444InvalidSearch = "MSG444";
@@ -20,6 +23,7 @@ public static class MeetingSlotEndpoints
     private const string Msg446SlotTaken = "MSG446";
     private const string Msg448NotOrganizer = "MSG448";
     private const string Msg453ReadFailed = "MSG453";
+    private const string Msg87BodyTooLarge = "MSG87";
 
     internal sealed record SearchBody(
         Guid[]? UserIds, bool? IncludeMe, int? DurationMinutes, DateOnly? FromDate, DateOnly? ToDate, int[]? Weekdays,
@@ -36,8 +40,13 @@ public static class MeetingSlotEndpoints
         var slots = app.MapGroup("/api/calendar/slots").WithTags("MeetingSlots")
             .RequireActiveUser(Error(500, Msg453ReadFailed, "Không tải được dữ liệu chia sẻ lịch. Vui lòng thử lại."));
 
-        slots.MapPost("", async (SearchBody? body, HttpContext context, IMeetingSlotService service, CancellationToken ct) =>
+        slots.MapPost("", async (HttpContext context, IMeetingSlotService service, IOptions<HttpJsonOptions> json,
+            CancellationToken ct) =>
         {
+            var read = await MeetingEndpoints.ReadJsonBodyAsync<SearchBody>(context.Request, json.Value.SerializerOptions, ct);
+            if (BodyError(read.Status, Msg444InvalidSearch, "Thông tin tìm giờ họp không hợp lệ.") is { } refused)
+                return refused;
+            var body = read.Value;
             var input = new SlotSearchInput(body?.UserIds, body?.IncludeMe, body?.DurationMinutes, body?.FromDate,
                 body?.ToDate, body?.Weekdays, body?.WorkStart, body?.WorkEnd, body?.LunchBreak, body?.LunchStart,
                 body?.LunchEnd, body?.BufferMinutes, body?.StepMinutes);
@@ -59,9 +68,13 @@ public static class MeetingSlotEndpoints
             });
         });
 
-        slots.MapPost("/draft", async (DraftBody? body, HttpContext context, IMeetingSlotService service,
+        slots.MapPost("/draft", async (HttpContext context, IMeetingSlotService service, IOptions<HttpJsonOptions> json,
             CancellationToken ct) =>
         {
+            var read = await MeetingEndpoints.ReadJsonBodyAsync<DraftBody>(context.Request, json.Value.SerializerOptions, ct);
+            if (BodyError(read.Status, Msg31InvalidInformation, "Nội dung JSON không hợp lệ.") is { } refused)
+                return refused;
+            var body = read.Value;
             var input = new SlotDraftInput(body?.Title, body?.PlannedStartTime, body?.PlannedEndTime, body?.Mode,
                 body?.Location, body?.OnlineLink, body?.Sensitivity, body?.Description, body?.UserIds, body?.IncludeMe,
                 body?.BufferMinutes, body?.AcceptedBusyUserIds, body?.Roles);
@@ -94,6 +107,17 @@ public static class MeetingSlotEndpoints
             "Danh sách thành phần tham dự không hợp lệ.", errors),
         _ => Error(500, Msg453ReadFailed, "Không tải được dữ liệu chia sẻ lịch. Vui lòng thử lại."),
     };
+
+    /// <summary>Both routes read their body as meeting create does: JSON only, at most 64 KiB.</summary>
+    private static IResult? BodyError(MeetingEndpoints.JsonBodyStatus status, string malformedCode, string malformedMessage)
+        => status switch
+        {
+            MeetingEndpoints.JsonBodyStatus.UnsupportedContentType => Error(415, Msg34UnsupportedContentType,
+                "Content-Type phải là application/json."),
+            MeetingEndpoints.JsonBodyStatus.TooLarge => Error(413, Msg87BodyTooLarge, "Nội dung JSON vượt quá 64 KiB."),
+            MeetingEndpoints.JsonBodyStatus.Malformed => Error(400, malformedCode, malformedMessage),
+            _ => null,
+        };
 
     private static IResult Error(int status, string code, string message, IReadOnlyDictionary<string, string>? errors = null)
         => Results.Json(new MeetingErrorResponse(code, message, errors), statusCode: status);

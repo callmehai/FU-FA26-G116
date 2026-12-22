@@ -401,7 +401,7 @@ public sealed class MeetingService(
                     return ReadinessFailure(MeetingWorkflowOutcome.StatusConflict, id, meeting.Status);
                 }
 
-                var errors = MeetingSubmissionReadinessRules.Validate(meeting);
+                var errors = MeetingSubmissionReadinessRules.Validate(meeting, UtcNow);
                 return new MeetingSubmissionReadiness(
                     MeetingWorkflowOutcome.Success, id, meeting.Status, errors);
             }, TransactionMode.None, ct);
@@ -533,6 +533,14 @@ public sealed class MeetingService(
                     return MeetingWorkflowResult.Failure(MeetingWorkflowOutcome.StatusConflict);
                 }
 
+                // Saves and submission already require a start after now (BR-013); a meeting that waited past its start
+                // for approval or publication would otherwise be approved or published into the past.
+                if (command.Action is MeetingTransitionAction.Approve or MeetingTransitionAction.Publish
+                    && meeting.PlannedStartTime <= UtcNow)
+                {
+                    return MeetingWorkflowResult.Failure(MeetingWorkflowOutcome.StartTimePassed);
+                }
+
                 if (command.Action == MeetingTransitionAction.Publish)
                 {
                     var activeChairCount = meeting.Participants.Count(participant =>
@@ -577,7 +585,7 @@ public sealed class MeetingService(
 
                 if (command.Action == MeetingTransitionAction.SubmitForApproval)
                 {
-                    var readinessErrors = MeetingSubmissionReadinessRules.Validate(meeting);
+                    var readinessErrors = MeetingSubmissionReadinessRules.Validate(meeting, UtcNow);
                     if (readinessErrors.Count > 0)
                     {
                         return MeetingWorkflowResult.Invalid(MeetingWorkflowOutcome.SubmissionNotReady, readinessErrors);
