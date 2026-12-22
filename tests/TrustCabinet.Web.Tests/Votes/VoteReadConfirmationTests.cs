@@ -252,4 +252,42 @@ public sealed class VoteReadConfirmationTests(ParticipantFixture f) : IClassFixt
         Assert.Equal("Open", ended.GetProperty("status").GetString());
         Assert.False(ended.GetProperty("canConfirmRead").GetBoolean());
     }
+
+    [Fact]
+    public async Task A_malformed_body_gets_its_parse_error_before_any_business_answer()
+    {
+        var s = await f.Seed(MeetingStatus.InProgress);
+        using var chair = f.Client(s.Chair); using var secretary = f.Client(s.Secretary); using var member = f.Client(s.Member);
+        var document = await Document(s);
+        var vote = await Draft(secretary, s, Body(roles: ["Chair", "Member"]));
+        await Attach(secretary, s, vote, document);
+        await Code(await chair.PostAsync($"{s.Url}/votes/{vote}/open", null), 200, "MSG217");
+        var option = (await Options(member, s, vote))[0];
+        var read = $"{s.Url}/documents/{document}/read-confirmation";
+        var ballot = $"{s.Url}/votes/{vote}/ballots";
+        static StringContent Plain() => new("{}", Encoding.UTF8, "text/plain");
+        static StringContent Huge() => new(new string(' ', 65 * 1024) + "{}", Encoding.UTF8, "application/json");
+        static StringContent Broken() => new("{", Encoding.UTF8, "application/json");
+
+        // The document is still unread, which alone would answer 409 MSG252: the body is judged first.
+        await Code(await member.PostAsync(ballot, Plain()), 415, "MSG34");
+        await Code(await member.PostAsync(ballot, Huge()), 413, "MSG87");
+        await Code(await member.PostAsync(ballot, Broken()), 400, "MSG222");
+
+        // The Secretary is not on the voter list (409 MSG224), yet still gets the parse error.
+        await Code(await secretary.PostAsync(read, Plain()), 415, "MSG34");
+        await Code(await secretary.PostAsync(ballot, Broken()), 400, "MSG222");
+
+        // Already confirmed would answer 200: a malformed body never reads as a success.
+        await Code(await Confirm(member, s, document), 200, "MSG253");
+        await Code(await member.PostAsync(read, Plain()), 415, "MSG34");
+        await Code(await member.PostAsync(read, Huge()), 413, "MSG87");
+        await Code(await member.PostAsync(read, Broken()), 400, "MSG254");
+
+        // Already voted would answer 409 MSG226.
+        await Code(await Ballot(member, s, vote, option), 200, "MSG227");
+        await Code(await member.PostAsync(ballot, Plain()), 415, "MSG34");
+        await Code(await member.PostAsync(ballot, Broken()), 400, "MSG222");
+        await Code(await Ballot(member, s, vote, option), 409, "MSG226");
+    }
 }

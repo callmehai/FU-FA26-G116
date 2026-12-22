@@ -170,9 +170,20 @@ public static class RecordingEndpoints
                     contentType = MediaTypeHeaderValue.TryParse(section.ContentType, out var media) ? media.MediaType.Value : null;
                     if (contentType is null || !RecordingRules.Extensions.TryGetValue(contentType, out var extension))
                         return Error(415, Msg292UnsupportedAudio, "Định dạng âm thanh không được hỗ trợ. Dùng mp3, m4a, wav, webm hoặc ogg.");
+                    // The declared type is only the file's extension: its first bytes must be that container. An empty
+                    // file has none and is refused as empty further on.
+                    var header = new byte[RecordingRules.SignatureBytes];
+                    var headerLength = 0;
+                    while (headerLength < header.Length
+                        && await section.Body.ReadAsync(header.AsMemory(headerLength), ct) is var got and > 0)
+                        headerLength += got;
+                    if (headerLength > 0 && !RecordingRules.HasAudioSignature(contentType, header.AsSpan(0, headerLength)))
+                        return Error(415, Msg292UnsupportedAudio,
+                            "Nội dung tệp không đúng định dạng âm thanh. Dùng mp3, m4a, wav, webm hoặc ogg.");
                     fileName = Path.GetFileName(HeaderUtilities.RemoveQuotes(disposition.FileNameStar.HasValue
                         ? disposition.FileNameStar : disposition.FileName).Value ?? "").Trim();
-                    (stored, size) = await storage.SaveAsync(section.Body, extension, maxBytes, ct);
+                    await using var body = new PrefixedStream(header.AsMemory(0, headerLength), section.Body);
+                    (stored, size) = await storage.SaveAsync(body, extension, maxBytes, ct);
                 }
                 else
                 {
@@ -217,6 +228,36 @@ public static class RecordingEndpoints
         // The service deletes the stored file itself whenever it refuses to keep it.
         var result = await service.AddAsync(meetingId, actor, upload, ct);
         return Map(result, Msg290Uploaded, meetingId);
+    }
+
+    /// <summary>The bytes already read to check the file's signature, then the rest of the part: read-only, forward only.</summary>
+    private sealed class PrefixedStream(ReadOnlyMemory<byte> prefix, Stream rest) : Stream
+    {
+        private ReadOnlyMemory<byte> pending = prefix;
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (pending.IsEmpty) return await rest.ReadAsync(buffer, cancellationToken);
+            var count = Math.Min(buffer.Length, pending.Length);
+            pending[..count].CopyTo(buffer);
+            pending = pending[count..];
+            return count;
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            => ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override int Read(byte[] buffer, int offset, int count) => ReadAsync(buffer, offset, count).GetAwaiter().GetResult();
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     private static IResult Invalid(string? stored, IRecordingStorage storage, string message)

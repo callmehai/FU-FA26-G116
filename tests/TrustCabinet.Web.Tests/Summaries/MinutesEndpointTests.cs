@@ -76,6 +76,31 @@ public sealed class MinutesEndpointTests(SummaryFixture f) : IClassFixture<Summa
     }
 
     [Fact]
+    public async Task Minutes_that_would_be_built_past_the_content_limit_are_refused_with_the_save_code()
+    {
+        f.Model.Reset();
+        var s = await f.Seed(MeetingStatus.Ended);
+        using var secretary = f.Client(s.Secretary);
+        await AssertCode(await secretary.PostAsync(s.Summary, null), 202, "MSG384");
+        await f.ProcessAll();
+        // An AI draft longer than the minutes may hold, written straight to the row: once built, such minutes could never
+        // be saved again (MSG402 on every save).
+        await using (var db = f.Db())
+        {
+            var summary = await db.MeetingSummaries.SingleAsync(m => m.MeetingId == s.MeetingId);
+            var draft = System.Text.Json.Nodes.JsonNode.Parse(summary.Content)!;
+            draft["discussion"] = new string('x', MinutesLimits.Content);
+            summary.Content = draft.ToJsonString();
+            await db.SaveChangesAsync();
+        }
+
+        var refused = await AssertCode(await secretary.PostAsJsonAsync(s.Minutes, new { rebuild = false }), 400, "MSG402");
+        Assert.True(refused.GetProperty("errors").TryGetProperty("content", out _));
+        await using var check = f.Db();
+        Assert.False(await check.MeetingMinutes.AnyAsync(m => m.MeetingId == s.MeetingId));
+    }
+
+    [Fact]
     public async Task The_ai_draft_fills_sections_one_to_three_whether_reviewed_or_not()
     {
         f.Model.Reset();

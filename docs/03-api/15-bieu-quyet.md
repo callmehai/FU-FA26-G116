@@ -79,7 +79,8 @@ trừ khi BE và FE thống nhất lại trong cùng PR.
 ```
 
 - `title` trim 1–300; `description` mặc định `""`, tối đa 4000.
-- `options`: ≥ 2 chuỗi khác nhau sau trim, mỗi chuỗi 1–200; không nhận `id` từ client khi tạo.
+- `options`: 2–20 chuỗi khác nhau sau trim, mỗi chuỗi 1–200; không nhận `id` từ client khi tạo. Quá 20 phương án →
+  `400/MSG209`, `errors.options` (audit validation 22/12/2026); form ẩn nút "Thêm phương án" khi đủ 20.
 - `isAnonymous` bắt buộc bool; `eligibleRoles` ≥ 1 giá trị trong `Chair|Secretary|Member|Guest`.
 - PUT thay toàn bộ trường cấu hình; chỉ khi Vote còn `Draft`. PUT cũng nhận `openImmediately` (mở từ form sửa).
 - `openImmediately: true`: chỉ Chair + Meeting `InProgress`; thành công → status `Open`, không
@@ -91,7 +92,9 @@ trừ khi BE và FE thống nhất lại trong cùng PR.
 { "optionId": "<guid>" }
 ```
 
-Một lựa chọn; không đổi/rút sau khi ghi (BR-092, BR-093). Mọi phiếu ghi `VoteReceipt` có voter và tăng bộ đếm của phương án.
+Một lựa chọn; không đổi/rút sau khi ghi (BR-092, BR-093). Body sai Content-Type (`415/MSG34`), quá 64 KiB (`413/MSG87`) hoặc
+không đọc được (`400/MSG222`) bị từ chối **trước** mọi kiểm tra nghiệp vụ (không trong danh sách, đã đóng, đã bỏ phiếu, chưa
+đọc tài liệu), sau bước không thấy cuộc họp / biểu quyết (`404`). Mọi phiếu ghi `VoteReceipt` có voter và tăng bộ đếm của phương án.
 Phiếu công khai thêm một dòng `VoteChoice` ghi người chọn; phiếu kín **không ghi `VoteChoice`** (§7).
 
 ### Kết luận
@@ -123,8 +126,8 @@ nếu áp dụng cùng lần). Tất cả hoặc không (UC-36b). Gỡ Vote khô
 { "lastPageReached": true }
 ```
 
-Client chỉ gửi khi đã cuộn tới trang cuối trong viewer (UC-42). Server kiểm tra đã-xác-nhận
-trước (khớp §8 bước 4): đã xác nhận rồi → `200/MSG253`, `alreadyConfirmed: true` kể cả khi lần này gửi
+Client chỉ gửi khi đã cuộn tới trang cuối trong viewer (UC-42). Body sai định dạng bị từ chối trước mọi kiểm tra nghiệp vụ
+(§8 bước 2). Server kiểm tra đã-xác-nhận trước (khớp §8 bước 5): đã xác nhận rồi → `200/MSG253`, `alreadyConfirmed: true` kể cả khi lần này gửi
 `lastPageReached: false`; chưa xác nhận mà `lastPageReached !== true` → `400/MSG254`. Xác nhận theo (actor, MeetingDocument); dùng chung mọi
 Vote cùng tài liệu (UC-42); không rút; không liên kết với `VoteChoice` (BR-096, BR-097).
 
@@ -350,14 +353,16 @@ Guest dùng được (phiên khách còn hiệu lực). Response có `Cache-Cont
 - Thứ tự kiểm tra:
   1. không thấy cuộc họp, tài liệu đã gỡ / của cuộc họp khác, hoặc tài liệu không gắn biểu quyết nào mà người gọi được
      thấy → `404/MSG156`;
-  2. người gọi không có trong danh sách bỏ phiếu đã chốt của biểu quyết nào gắn tài liệu này → `409/MSG224` (kể cả Chủ
+  2. body sai Content-Type → `415/MSG34`, quá 64 KiB → `413/MSG87`, không đọc được → `400/MSG254` (audit validation
+     22/12/2026: trước đó các lỗi này đứng sau bước 5, nên body hỏng vẫn được `200` hay `409`);
+  3. người gọi không có trong danh sách bỏ phiếu đã chốt của biểu quyết nào gắn tài liệu này → `409/MSG224` (kể cả Chủ
      toạ / Thư ký khi tài liệu chỉ gắn với nháp: nháp chưa có ai được bỏ phiếu);
-  3. không biểu quyết nào trong số đó còn Open, hoặc cuộc họp không InProgress → `409/MSG225`;
-  4. **đã xác nhận rồi → `200/MSG253`, `alreadyConfirmed: true`, giữ `confirmedAt` cũ** (AF-1, kể cả khi lần này gửi
+  4. không biểu quyết nào trong số đó còn Open, hoặc cuộc họp không InProgress → `409/MSG225`;
+  5. **đã xác nhận rồi → `200/MSG253`, `alreadyConfirmed: true`, giữ `confirmedAt` cũ** (AF-1, kể cả khi lần này gửi
      `lastPageReached: false`);
-  5. `lastPageReached` khác `true` hoặc body không đọc được → `400/MSG254`; lưu lỗi → `503/MSG255`.
+  6. `lastPageReached` khác `true` → `400/MSG254`; lưu lỗi → `503/MSG255`.
 
-  Bước 2–3 dùng lại mã của UC-65 cho cùng tình huống, để chỉ người đang chờ bỏ phiếu mới tạo được bản ghi đã đọc
+  Bước 3–4 dùng lại mã của UC-65 cho cùng tình huống, để chỉ người đang chờ bỏ phiếu mới tạo được bản ghi đã đọc
   (review PR #202). Chạy trong một transaction, chia sẻ khoá dòng `meetings` như khi bỏ phiếu. Hai lần bấm cùng lúc:
   unique index giữ lần đầu, lần sau nhận `alreadyConfirmed: true`.
 - "Biểu quyết người gọi được thấy": Chủ toạ / Thư ký — mọi biểu quyết; người khác — chỉ biểu quyết Open / Closed. Tài liệu
@@ -367,7 +372,8 @@ Guest dùng được (phiên khách còn hiệu lực). Response có `Cache-Cont
 
 ### Bỏ phiếu khi biểu quyết có tài liệu (UC-65 EX-8)
 
-- Sau `MSG224` / `MSG225` / `MSG226`, trước `MSG222` / `MSG223` (sequence UC-65): còn tài liệu của biểu quyết (chưa bị gỡ
+- Sau `MSG224` / `MSG225` / `MSG226`, trước `MSG222` (thiếu `optionId`) / `MSG223` (sequence UC-65); body sai định dạng
+  (`415/MSG34`, `413/MSG87`, `400/MSG222` khi không đọc được) bị từ chối trước cả `MSG224`: còn tài liệu của biểu quyết (chưa bị gỡ
   khỏi cuộc họp) mà người gọi chưa xác nhận → `409/MSG252`, body kèm `documents` là danh sách chưa đọc (cùng dạng
   `documents` của chi tiết). Tài liệu bị gỡ khỏi cuộc họp khi biểu quyết đang Open thì không còn tính (UC-65).
 - Chi tiết (`GET …/votes/{voteId}`) có thêm `documents: [{ id, fileName, contentType, byteSize, pageCount,
@@ -375,7 +381,7 @@ Guest dùng được (phiên khách còn hiệu lực). Response có `Cache-Cont
   (danh sách và chi tiết) chỉ đếm tài liệu còn trong cuộc họp.
 - `actions.canCast` chỉ tính trạng thái + vai trò, **không** tính việc đọc tài liệu. Hai lớp bảo vệ song
   song (PO chốt 16/11/2026, note 52): FE tự khoá nút "Gửi phiếu" khi còn `readConfirmedAt: null`; gọi thẳng
-  mà chưa đọc hết tài liệu vẫn bị server chặn `409/MSG252` (thứ tự kiểm tra ở §8 bước 4 và UC-65 EX-8).
+  mà chưa đọc hết tài liệu vẫn bị server chặn `409/MSG252` (thứ tự kiểm tra ở §8 và UC-65 EX-8).
 
 ### Tài liệu của biểu quyết ở tab Tài liệu
 

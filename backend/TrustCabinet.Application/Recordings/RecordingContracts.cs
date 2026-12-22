@@ -1,3 +1,4 @@
+using TrustCabinet.Domain.Documents;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Meetings;
@@ -255,6 +256,39 @@ public static class RecordingRules
         ["audio/wave"] = ".wav", ["audio/webm"] = ".webm", ["audio/ogg"] = ".ogg", ["video/webm"] = ".webm",
     };
 
+    /// <summary>How many leading bytes <see cref="HasAudioSignature"/> reads: enough for <c>ftyp</c> at offset 4 and WAVE at 8.</summary>
+    public const int SignatureBytes = 12;
+
+    /// <summary>
+    /// Whether a file's leading bytes are those of the container its declared type names. The browser's type is only the
+    /// file's extension, so a renamed document would otherwise be stored, kept for months and sent to the worker as audio.
+    /// MP3 opens with an ID3 tag or an MPEG frame sync; AAC with an ADTS sync, ADIF or an ID3 tag (an MP4 box too, as
+    /// some recorders save .aac); M4A with an MP4 <c>ftyp</c> box; WAV with <c>RIFF…WAVE</c>; WebM with the EBML magic;
+    /// Ogg with <c>OggS</c>.
+    /// </summary>
+    public static bool HasAudioSignature(string contentType, ReadOnlySpan<byte> header)
+    {
+        if (!Extensions.TryGetValue(contentType, out var extension)) return false;
+        static bool At(ReadOnlySpan<byte> bytes, int offset, string tag)
+            => bytes.Length >= offset + tag.Length && bytes.Slice(offset, tag.Length).SequenceEqual(System.Text.Encoding.ASCII.GetBytes(tag));
+        var id3 = At(header, 0, "ID3");
+        var frameSync = header.Length >= 2 && header[0] == 0xFF && (header[1] & 0xE0) == 0xE0;
+        var mp4 = At(header, 4, "ftyp");
+        return extension switch
+        {
+            ".mp3" => id3 || frameSync,
+            ".aac" => id3 || (header.Length >= 2 && header[0] == 0xFF && (header[1] & 0xF6) == 0xF0) || At(header, 0, "ADIF") || mp4,
+            ".m4a" => mp4,
+            ".wav" => At(header, 0, "RIFF") && At(header, 8, "WAVE"),
+            ".webm" => header.Length >= 4 && header[0] == 0x1A && header[1] == 0x45 && header[2] == 0xDF && header[3] == 0xA3,
+            ".ogg" => At(header, 0, "OggS"),
+            _ => false,
+        };
+    }
+
+    /// <summary>A day: no meeting recording runs longer, and a larger figure is a client's mistake.</summary>
+    public const long MaxDurationMs = 24L * 60 * 60 * 1000;
+
     /// <summary>ADR-0069: a file stored as MP3 is downloaded as it is; any other is converted on the way out.</summary>
     public static bool IsMp3(string contentType) => Extensions.TryGetValue(contentType, out var extension) && extension == ".mp3";
 
@@ -343,9 +377,14 @@ public static class RecordingRules
         if (!upload.ConsentConfirmed)
             errors["consentConfirmed"] = ["Phải xác nhận đã thông báo cho người dự và không ai phản đối trước khi lưu bản ghi."];
         if (upload.ConsentPurpose?.Length > 1000) errors["consentPurpose"] = ["Mục đích không quá 1000 ký tự."];
-        if (upload.FileName.Length is 0 or > 300) errors["file"] = ["Tên tệp phải có từ 1 đến 300 ký tự."];
+        // A control or format character (U+202E right-to-left override) would show the name as something else, as in a
+        // document's name.
+        if (upload.FileName.Length is 0 or > 300 || upload.FileName.Any(DocumentFileRules.IsInvisible))
+            errors["file"] = ["Tên tệp phải có từ 1 đến 300 ký tự, không chứa ký tự điều khiển hoặc ký tự ẩn."];
         if (upload.ByteSize == 0) errors["file"] = ["Tệp ghi âm rỗng."];
-        if (upload.DurationMs is < 0) errors["durationMs"] = ["Thời lượng không hợp lệ."];
+        // Optional: a browser that cannot read the length sends none, and the worker measures it.
+        if (upload.DurationMs is { } ms && ms is <= 0 or > MaxDurationMs)
+            errors["durationMs"] = ["Thời lượng phải lớn hơn 0 và không quá 24 giờ."];
         return errors;
     }
 }

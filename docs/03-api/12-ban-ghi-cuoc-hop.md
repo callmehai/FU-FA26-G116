@@ -95,13 +95,14 @@ dài từ số byte. Không trả đường dẫn lưu trữ.
 
 | Trường | Bắt buộc | Ghi chú |
 |---|---|---|
-| `file` | ✓ | Một tệp. `Content-Type` của phần tệp: `audio/mpeg`, `audio/mp4`, `audio/x-m4a`, `audio/aac`, `audio/wav`, `audio/webm`, `audio/ogg` (tham số codec như `;codecs=opus` được bỏ qua) |
+| `file` | ✓ | Một tệp. `Content-Type` của phần tệp: `audio/mpeg`, `audio/mp4`, `audio/x-m4a`, `audio/aac`, `audio/wav`, `audio/webm`, `audio/ogg` (tham số codec như `;codecs=opus` được bỏ qua). Mấy byte đầu của tệp phải đúng định dạng đã khai, không thì `415 MSG292`: MP3 mở bằng `ID3` hoặc khung MPEG (`0xFF 0xEx`), AAC bằng ADTS, `ADIF`, `ID3` hoặc hộp `ftyp`, M4A bằng `ftyp` ở byte 4, WAV bằng `RIFF…WAVE`, WebM bằng `1A 45 DF A3`, Ogg bằng `OggS`. Tên tệp 1–300 ký tự, không có ký tự điều khiển hay ký tự ẩn (như tên tài liệu), không thì `400 MSG291` với `errors.file` |
 | `consentConfirmed` | ✓ | Đúng chữ `true` — Thư ký xác nhận đã thông báo cho người dự và không ai phản đối |
 | `consentPurpose` | | ≤ 1000 ký tự; bỏ trống thì dùng mục đích mặc định |
 | `source` | | Chỉ `Upload` (mặc định). Mic phòng đi đường riêng bên dưới, `BrowserCapture` ở đây bị từ chối (`400 MSG291`) |
-| `durationMs` | | Số nguyên ≥ 0, trình duyệt đo được |
+| `durationMs` | | Số nguyên từ 1 đến 86.400.000 (24 giờ), trình duyệt đo được; ngoài khoảng đó → `400 MSG291` với `errors.durationMs`. Trình duyệt không đo được thì không gửi |
 
-Quyền và trạng thái cuộc họp được kiểm **trước** khi nhận byte đầu tiên. Tệp được ghi thẳng xuống
+Quyền và trạng thái cuộc họp được kiểm **trước** khi nhận byte đầu tiên. Trước khi mở hộp xác nhận đồng ý, FE từ chối
+tệp rỗng, đuôi ngoài danh sách trên, tên quá 300 ký tự hoặc có ký tự ẩn (audit validation 22/12/2026). Tệp được ghi thẳng xuống
 đĩa (không giữ cả form trong RAM), tên tệp trên đĩa là id mới, không dùng tên người dùng gửi. Bất cứ
 lý do gì khiến bản ghi không được giữ (thiếu đồng ý, lỗi database…), tệp đã ghi bị xoá ngay.
 

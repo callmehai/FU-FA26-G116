@@ -48,6 +48,17 @@ const RECORDINGS_CHANGED = ['recordingsChanged'] as const
  */
 const WAIT_FOR_TRANSCRIPT = 'Đợi chuyển chữ xong'
 
+/** MinutesLimits.Content on the server: characters of HTML, as sent. Past it a save answers 400 MSG402. */
+const MINUTES_CONTENT_MAX = 300_000
+const MINUTES_TOO_LONG = `Biên bản vượt quá ${MINUTES_CONTENT_MAX.toLocaleString('vi-VN')} ký tự`
+
+/** MSG402 names the reason under `errors.content` (too long, or empty); any other failure keeps its own message. */
+function minutesError(error: unknown): string {
+  const reason = isApiError(error, 400, 'MSG402') ? error.body?.errors?.content : undefined
+  if (reason) return Array.isArray(reason) ? reason.join(' ') : String(reason)
+  return errorMessage(error)
+}
+
 type Load<T> = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: T }
 
 /**
@@ -623,7 +634,8 @@ function MinutesCard({
       setDraft(null)
       toast.show(result.message, 'success')
     } catch (error) {
-      toast.show(errorMessage(error), 'error')
+      // The server builds the text, so only it can tell the template came out too long (MSG402 with its reason).
+      toast.show(minutesError(error), 'error')
       if (isApiError(error, 409, 'MSG399')) onRetry()
       throw error
     } finally {
@@ -633,6 +645,10 @@ function MinutesCard({
 
   const save = async () => {
     if (!minutes || draft === null) return
+    if (draft.text.length > MINUTES_CONTENT_MAX) {
+      toast.show(`${MINUTES_TOO_LONG}. Rút gọn rồi lưu lại.`, 'error')
+      return
+    }
     setBusy(true)
     try {
       const result = await saveMinutes(minutes.id, draft.text, draft.base ?? minutes.updatedAt)
@@ -640,7 +656,7 @@ function MinutesCard({
       setDraft(null)
       toast.show(result.message, 'success')
     } catch (error) {
-      toast.show(errorMessage(error), 'error')
+      toast.show(minutesError(error), 'error')
       // Someone saved in between: keep the text on screen, reload the card so the next save goes over the newer one.
       if (isApiError(error, 409, 'MSG401')) {
         setDraft((d) => d && { ...d, base: null })
@@ -867,7 +883,10 @@ function MinutesCard({
                     type="submit"
                     className="btn btn-primary btn-sm"
                     disabled={busy}
-                    blocked={!draft.hasText && 'Biên bản chưa có nội dung'}
+                    blocked={
+                      (!draft.hasText && 'Biên bản chưa có nội dung') ||
+                      (draft.text.length > MINUTES_CONTENT_MAX && MINUTES_TOO_LONG)
+                    }
                   >
                     {busy ? 'Đang lưu…' : 'Lưu'}
                   </BlockedButton>

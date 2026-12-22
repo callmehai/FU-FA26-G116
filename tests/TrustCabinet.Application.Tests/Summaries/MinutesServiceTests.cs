@@ -8,6 +8,7 @@ using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Participants;
+using TrustCabinet.Domain.Summaries;
 
 namespace TrustCabinet.Application.Tests.Summaries;
 
@@ -25,6 +26,7 @@ public sealed class MinutesServiceTests
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly FakeMeetingRepository _meetings = new();
     private readonly FakeEmailMessageRepository _emails = new();
+    private readonly FakeMinutesRenderer _renderer = new();
     private readonly Guid _secretary = Guid.CreateVersion7();
     private readonly Guid _chair = Guid.CreateVersion7();
     private readonly Guid _member = Guid.CreateVersion7();
@@ -49,7 +51,7 @@ public sealed class MinutesServiceTests
         _meetings.ActiveUsers.UnionWith([_secretary, _chair, _member]);
     }
 
-    private MinutesService Service() => new(_minutes, _sources, _summarySources, _summaries, new FakeMinutesRenderer(),
+    private MinutesService Service() => new(_minutes, _sources, _summarySources, _summaries, _renderer,
         _notifications, _audit, _unitOfWork, _meetings, new FixedClock(Now), NullLogger<MinutesService>.Instance, _emails,
         Options.Create(new EmailDeliveryOptions { ApplicationBaseUrl = "https://hop.example.vn" }), _auditService);
 
@@ -76,6 +78,32 @@ public sealed class MinutesServiceTests
         Assert.Equal([_meeting], _meetings.Locked);
         Assert.Equal(TransactionMode.ReadCommitted, _unitOfWork.Modes[0]);
         Assert.Equal((1, 0, 1), (_unitOfWork.Commits, _unitOfWork.Rollbacks, _unitOfWork.Saves));
+    }
+
+    [Fact]
+    public async Task Minutes_built_past_the_content_limit_are_refused_and_nothing_is_stored()
+    {
+        _renderer.Padding = new string('x', MinutesLimits.Content);
+
+        var outcome = await Service().CreateAsync(_meeting, _secretary, rebuild: false);
+
+        Assert.Equal(MinutesFailure.Invalid, outcome.Failure);
+        Assert.True(outcome.Errors!.ContainsKey("content"));
+        Assert.Empty(_minutes.Rows);
+        Assert.Equal(0, _unitOfWork.Saves);
+    }
+
+    [Fact]
+    public async Task A_rebuild_past_the_content_limit_keeps_the_text_already_saved()
+    {
+        var row = Revision(MinutesStatus.Draft);
+        _renderer.Padding = new string('x', MinutesLimits.Content);
+
+        var outcome = await Service().CreateAsync(_meeting, _secretary, rebuild: true);
+
+        Assert.Equal(MinutesFailure.Invalid, outcome.Failure);
+        Assert.Equal("<p>Biên bản</p>", row.Content);
+        Assert.Equal(0, _unitOfWork.Saves);
     }
 
     [Fact]

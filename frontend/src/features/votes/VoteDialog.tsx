@@ -11,6 +11,8 @@ import { VOTE_ROLE_LABEL, VOTE_ROLES, type VoteInput, type VoteMutationResponse,
 const TITLE_MAX = 300
 const DESCRIPTION_MAX = 4000
 const OPTION_MAX = 200
+/** VoteRules.OptionsMax on the server. */
+const OPTIONS_MAX = 20
 const DEFAULT_OPTIONS = ['Đồng ý', 'Không đồng ý', 'Không ý kiến']
 
 interface Values {
@@ -38,6 +40,7 @@ function validate(values: Values): Record<string, string> {
   const distinct = new Set(options.map((o) => o.toLocaleLowerCase('vi')))
   if (options.length < 2 || options.some((o) => !o) || distinct.size !== options.length)
     errors.options = 'Cần ít nhất 2 phương án khác nhau, không để trống.'
+  else if (options.length > OPTIONS_MAX) errors.options = `Tối đa ${OPTIONS_MAX} phương án.`
   if (values.roles.length === 0) errors.eligibleRoles = 'Chọn ít nhất một vai trò.'
   return errors
 }
@@ -253,15 +256,19 @@ export function VoteDialog({
                 </li>
               ))}
             </ol>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm vote-option-add"
-              onClick={() => set('options', [...values.options, ''])}
-              disabled={!initial}
-            >
-              <Icon name="plus" size={16} />
-              Thêm phương án
-            </button>
+            {values.options.length < OPTIONS_MAX ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm vote-option-add"
+                onClick={() => set('options', [...values.options, ''])}
+                disabled={!initial}
+              >
+                <Icon name="plus" size={16} />
+                Thêm phương án
+              </button>
+            ) : (
+              !fieldErrors.options && <small className="field-hint">Tối đa {OPTIONS_MAX} phương án.</small>
+            )}
             {fieldErrors.options && <small className="field-error">{fieldErrors.options}</small>}
           </fieldset>
 

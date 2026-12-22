@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  AUDIO_ACCEPT,
   explainUploadFailure,
+  fileProblem,
   isTooLarge,
   limitHint,
   tooLargeMessage,
@@ -43,4 +45,22 @@ test('any other failure is left as it is', () => {
   assert.equal(explainUploadFailure(network, LIMIT + 1, undefined), network)
   const refused = new Error('Chỉ Thư ký cuộc họp được quản lý bản ghi.')
   assert.equal(explainUploadFailure(refused, LIMIT + 1, LIMIT), refused)
+})
+
+test('a supported audio file passes, whatever the case of its extension', () => {
+  for (const name of ['phien-hop.mp3', 'Họp giao ban.M4A', 'a.aac', 'b.wav', 'c.webm', 'd.ogg']) assert.equal(fileProblem(name, 10), null)
+})
+
+test('an empty file, another extension, a long name or a hidden character is refused before the consent dialog', () => {
+  assert.equal(fileProblem('phien-hop.wav', 0), 'Tệp ghi âm rỗng.')
+  assert.match(fileProblem('bao-cao.pdf', 10)!, /không được hỗ trợ/)
+  assert.match(fileProblem('khong-duoi', 10)!, /không được hỗ trợ/)
+  assert.match(fileProblem(`${'a'.repeat(297)}.mp3`, 10)!, /300 ký tự/)
+  assert.equal(fileProblem(`${'a'.repeat(296)}.mp3`, 10), null)
+  assert.match(fileProblem('hop\u202Evaw.mp3', 10)!, /ký tự ẩn/)
+})
+
+test('the picker no longer offers every audio type', () => {
+  assert.equal(AUDIO_ACCEPT.includes('audio/*'), false)
+  assert.equal(AUDIO_ACCEPT.split(',').includes('.m4a'), true)
 })
