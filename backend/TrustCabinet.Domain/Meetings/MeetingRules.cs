@@ -31,6 +31,8 @@ public static partial class MeetingRules
 
     public const int MaxCancellationReasonLength = 1000;
 
+    public const string StartTimePassedError = "Thời gian bắt đầu phải sau thời điểm hiện tại.";
+
     /// <summary>UC-14 AF-1: once Published, only the schedule, place and link may move (BR-014, BR-015).</summary>
     public static bool IsReschedulable(MeetingStatus status)
         => status == MeetingStatus.Published;
@@ -76,7 +78,7 @@ public static partial class MeetingRules
         if (start is { } plannedStart && plannedStart <= startsAfter
             && !fieldErrors.ContainsKey("plannedStartTime"))
         {
-            fieldErrors["plannedStartTime"] = "Thời gian bắt đầu phải sau thời điểm hiện tại.";
+            fieldErrors["plannedStartTime"] = StartTimePassedError;
         }
 
         errors = fieldErrors;
@@ -163,6 +165,10 @@ public static partial class MeetingRules
         {
             errors["onlineLink"] = "Link họp trực tuyến không được vượt quá 1.000 ký tự.";
         }
+        else if (!string.IsNullOrWhiteSpace(onlineLink) && !IsWebLink(onlineLink))
+        {
+            errors["onlineLink"] = "Link họp trực tuyến phải là địa chỉ http hoặc https.";
+        }
 
         if ((description?.Length ?? 0) > MaxDescriptionLength)
         {
@@ -171,6 +177,14 @@ public static partial class MeetingRules
 
         return errors;
     }
+
+    /// <summary>
+    /// An online link is shown as a clickable link, so only an absolute http or https address is kept: a
+    /// <c>javascript:</c> or <c>data:</c> link would run in the reader's page when clicked.
+    /// </summary>
+    public static bool IsWebLink(string? value)
+        => Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
     private static void MergeErrors(
         IDictionary<string, string> target,

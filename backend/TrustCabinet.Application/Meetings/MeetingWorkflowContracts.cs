@@ -72,6 +72,8 @@ public enum MeetingWorkflowOutcome
     // The organizer still reads the meeting but no longer holds MeetingCreator (403 MSG46).
     // A caller who is not the organizer gets Forbidden instead (403 MSG85).
     PublisherLostCapability,
+    // Approve or Publish of a meeting whose planned start has already passed (409 MSG496).
+    StartTimePassed,
     StatusConflict,
     ReadFailed,
     SaveFailed,

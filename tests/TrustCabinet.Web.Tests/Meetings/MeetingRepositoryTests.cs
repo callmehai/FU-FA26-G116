@@ -428,8 +428,9 @@ public sealed class MeetingRepositoryTests : IAsyncLifetime
         var newApprover = NewUser("Replacement for self assignment", _approverRoleId);
         _db.Users.Add(newApprover);
         Guid? legacyApproverId = selfAssignment ? _creatorId : null;
+        // Resubmission refuses a start that has passed, so the meeting sits in the future.
         var meeting = ListMeeting("Legacy self assignment", MeetingStatus.WaitingApproval,
-            new DateTimeOffset(2026, 10, 1, 2, 0, 0, TimeSpan.Zero), approverId: legacyApproverId);
+            FutureStart, approverId: legacyApproverId);
         meeting.AgendaItems.Add(new AgendaItem { Title = "Báo cáo", Position = 1 });
         _db.Meetings.Add(meeting);
         var originalHistory = new MeetingStatusHistory
@@ -917,6 +918,8 @@ public sealed class MeetingRepositoryTests : IAsyncLifetime
             Sensitivity = Sensitivity.Internal,
             Mode = MeetingMode.InPerson,
             Location = "Phòng A",
+            PlannedStartTime = FutureStart,
+            PlannedEndTime = FutureStart.AddHours(1),
             CreatedById = _creatorId,
             AssignedApproverId = approver.Id,
         };

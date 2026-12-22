@@ -37,11 +37,11 @@ public sealed class SlotDraftEndpointTests(CalendarSharingFixture f) : IClassFix
     }
 
     private static object Draft(Guid[] userIds, int hour = 9, Guid[]? accepted = null, bool includeMe = false,
-        string? title = "Họp triển khai quý IV", DateOnly? day = null, int buffer = 30)
+        string? title = "Họp triển khai quý IV", DateOnly? day = null, int buffer = 30, string? onlineLink = null)
         => new
         {
             title, plannedStartTime = Iso(At(day ?? Monday, hour)), plannedEndTime = Iso(At(day ?? Monday, hour + 1)),
-            mode = "InPerson", location = "Phòng 301", sensitivity = "Normal", description = "",
+            mode = "InPerson", location = "Phòng 301", onlineLink, sensitivity = "Normal", description = "",
             userIds, includeMe, bufferMinutes = buffer, acceptedBusyUserIds = accepted ?? [],
         };
 
@@ -285,6 +285,12 @@ public sealed class SlotDraftEndpointTests(CalendarSharingFixture f) : IClassFix
         var badBuffer = await AssertCode(await organizer.PostAsJsonAsync("/api/calendar/slots/draft",
             Draft([p.Owner], buffer: 7)), 400, "MSG31");
         Assert.True(badBuffer.GetProperty("errors").TryGetProperty("bufferMinutes", out _));
+
+        // The draft goes through the same UC-13 rules: an online link is http or https only.
+        var script = await AssertCode(await organizer.PostAsJsonAsync("/api/calendar/slots/draft",
+            Draft([p.Owner], onlineLink: "javascript:alert(1)")), 400, "MSG31");
+        Assert.Equal("Link họp trực tuyến phải là địa chỉ http hoặc https.",
+            script.GetProperty("errors").GetProperty("onlineLink").GetString());
         Assert.Equal(0, await MeetingsCreatedBy(p.Organizer));
     }
 
@@ -357,6 +363,27 @@ public sealed class SlotDraftEndpointTests(CalendarSharingFixture f) : IClassFix
         {
             f.Failures.FailSave = false;
         }
+
+        Assert.Equal(0, await MeetingsCreatedBy(p.Organizer));
+    }
+
+    [Theory]
+    [InlineData("/api/calendar/slots", "MSG444")]
+    [InlineData("/api/calendar/slots/draft", "MSG31")]
+    public async Task Both_routes_read_json_only_and_at_most_64_KiB(string url, string malformedCode)
+    {
+        var p = await f.Seed();
+        using var organizer = f.Client(p.Organizer);
+
+        using var oversized = new ByteArrayContent(new byte[64 * 1024 + 1]);
+        oversized.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+        await AssertCode(await organizer.PostAsync(url, oversized), 413, "MSG87");
+
+        using var text = new StringContent("{}", System.Text.Encoding.UTF8, "text/plain");
+        await AssertCode(await organizer.PostAsync(url, text), 415, "MSG34");
+
+        using var broken = new StringContent("{ \"title\": ", System.Text.Encoding.UTF8, "application/json");
+        await AssertCode(await organizer.PostAsync(url, broken), 400, malformedCode);
 
         Assert.Equal(0, await MeetingsCreatedBy(p.Organizer));
     }

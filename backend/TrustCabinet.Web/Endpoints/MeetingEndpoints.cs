@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using HttpJsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
 using System.Security.Claims;
 using System.Text.Json;
@@ -64,6 +63,7 @@ public static class MeetingEndpoints
     private const string Msg263CancelConflict = "MSG263";
     private const string Msg264CancelFailed = "MSG264";
     private const string Msg345CancellationReasonTooLong = "MSG345";
+    private const string Msg496StartTimePassed = "MSG496";
 
     public static IEndpointRouteBuilder MapMeetingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -229,6 +229,10 @@ public static class MeetingEndpoints
                 StatusCodes.Status400BadRequest, Msg262CancellationReasonRequired, "Cần nhập lý do huỷ cuộc họp."),
             MeetingWorkflowOutcome.CancellationReasonTooLong => WorkflowError(
                 StatusCodes.Status400BadRequest, Msg345CancellationReasonTooLong, "Lý do huỷ không được vượt quá 1.000 ký tự."),
+            MeetingWorkflowOutcome.StartTimePassed => WorkflowError(
+                StatusCodes.Status409Conflict,
+                Msg496StartTimePassed,
+                "Cuộc họp đã qua giờ bắt đầu, không thể duyệt hoặc công bố."),
             MeetingWorkflowOutcome.PublicationRosterNotReady => WorkflowError(
                 StatusCodes.Status409Conflict,
                 Msg137PublishRosterNotReady,
@@ -442,11 +446,29 @@ public static class MeetingEndpoints
         => Results.Json(new MeetingErrorResponse(code, message, errors), statusCode: statusCode);
 
     private static async Task<IResult> CreateAsync(
-        [FromBody] CreateMeetingRequest? request,
+        HttpRequest httpRequest,
         ClaimsPrincipal principal,
         IMeetingService service,
+        IOptions<HttpJsonOptions> jsonOptions,
         CancellationToken ct)
     {
+        // Read under the same 64 KiB bound as PUT and transitions, never Kestrel's 30 MB default.
+        var body = await ReadJsonBodyAsync<CreateMeetingRequest>(httpRequest, jsonOptions.Value.SerializerOptions, ct);
+        switch (body.Status)
+        {
+            case JsonBodyStatus.UnsupportedContentType:
+                return Results.Json(
+                    new MeetingErrorResponse(Msg34UnsupportedContentType, "Content-Type phải là application/json."),
+                    statusCode: StatusCodes.Status415UnsupportedMediaType);
+            case JsonBodyStatus.TooLarge:
+                return BodyTooLarge();
+            case JsonBodyStatus.Malformed:
+                return Results.Json(
+                    new MeetingErrorResponse(Msg31InvalidInformation, "Nội dung JSON không hợp lệ."),
+                    statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var request = body.Value;
         var result = await service.CreateAsync(
             request?.ToInput() ?? EmptyInput,
             CapabilityGate.GatedUserId(principal),
@@ -606,6 +628,43 @@ public static class MeetingEndpoints
                 statusCode: StatusCodes.Status409Conflict),
             _ => ServerError(Msg37LoadFailed, "Không thể tải thông tin cuộc họp. Vui lòng thử lại."),
         };
+
+    internal enum JsonBodyStatus { Read, UnsupportedContentType, TooLarge, Malformed }
+
+    internal readonly record struct JsonBody<T>(JsonBodyStatus Status, T? Value = default);
+
+    /// <summary>
+    /// Reads a JSON body of at most 64 KiB. An empty body reads as <c>null</c>, as a nullable <c>[FromBody]</c> did.
+    /// Shared with the slot endpoints, which create a meeting too.
+    /// </summary>
+    internal static async Task<JsonBody<T>> ReadJsonBodyAsync<T>(
+        HttpRequest request, JsonSerializerOptions options, CancellationToken ct)
+    {
+        if (!request.HasJsonContentType())
+        {
+            return new(JsonBodyStatus.UnsupportedContentType);
+        }
+
+        using var buffer = await ReadBoundedBodyAsync(request, ct);
+        if (buffer is null)
+        {
+            return new(JsonBodyStatus.TooLarge);
+        }
+
+        if (buffer.Length == 0)
+        {
+            return new(JsonBodyStatus.Read);
+        }
+
+        try
+        {
+            return new(JsonBodyStatus.Read, await JsonSerializer.DeserializeAsync<T>(buffer, options, ct));
+        }
+        catch (JsonException)
+        {
+            return new(JsonBodyStatus.Malformed);
+        }
+    }
 
     private static async Task<MemoryStream?> ReadBoundedBodyAsync(HttpRequest request, CancellationToken ct)
     {

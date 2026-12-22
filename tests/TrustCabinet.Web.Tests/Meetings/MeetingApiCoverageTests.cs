@@ -182,18 +182,15 @@ public sealed class MeetingApiCoverageTests(MeetingLifecycleFixture fixture) : I
         Assert.Equal(0, await db.Meetings.CountAsync(m => m.Title == "Họp giao ban"));
     }
 
-    // A body that is not valid JSON is refused with 400.
-    // The framework rejects the malformed JSON before the endpoint runs, so the
-    // answer is an empty 400, not the MSG31 the PUT path builds by hand.
+    // A body that is not valid JSON is refused with 400 MSG31, as PUT does: POST reads its own bounded body.
     [Fact]
     public async Task Post_rejects_a_body_that_is_not_valid_json()
     {
         var (client, _) = await OrganizerClientAsync();
         using var content = new StringContent("{ \"title\": \"Họp giao ban\", ", Encoding.UTF8, "application/json");
 
-        var response = await client.PostAsync("/api/meetings", content);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(string.Empty, await response.Content.ReadAsStringAsync());
+        var body = await Expect(await client.PostAsync("/api/meetings", content), HttpStatusCode.BadRequest, "MSG31");
+        Assert.Equal("Nội dung JSON không hợp lệ.", body.GetProperty("message").GetString());
 
         await using var db = fixture.Db();
         Assert.Equal(0, await db.Meetings.CountAsync(m => m.Title == "Họp giao ban"));
@@ -591,5 +588,132 @@ public sealed class MeetingApiCoverageTests(MeetingLifecycleFixture fixture) : I
 
         Assert.Equal(HttpStatusCode.OK,
             (await client.GetAsync($"/api/meetings/{meeting.Id}/history")).StatusCode);
+    }
+
+    // POST reads at most 64 KiB, like PUT and transitions, and only JSON (M6).
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Post_refuses_a_body_over_64_KiB_and_one_that_is_not_json(bool unknownLength)
+    {
+        var (client, organizer) = await OrganizerClientAsync();
+        using HttpContent oversized = unknownLength
+            ? new UnknownLengthContent(new byte[64 * 1024 + 1])
+            : new ByteArrayContent(new byte[64 * 1024 + 1]);
+        oversized.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+        var tooLarge = await Expect(await client.PostAsync("/api/meetings", oversized),
+            HttpStatusCode.RequestEntityTooLarge, "MSG87");
+        Assert.Equal("Nội dung JSON vượt quá 64 KiB.", tooLarge.GetProperty("message").GetString());
+
+        using var text = new StringContent("{}", Encoding.UTF8, "text/plain");
+        await Expect(await client.PostAsync("/api/meetings", text), HttpStatusCode.UnsupportedMediaType, "MSG34");
+
+        await using var db = fixture.Db();
+        Assert.Equal(0, await db.Meetings.CountAsync(m => m.CreatedById == organizer.Id));
+    }
+
+    // An online link is rendered as a link, so only http and https are kept (M1).
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("data:text/html,<script>alert(1)</script>")]
+    [InlineData("meet.google.com/abc-defg-hij")]
+    public async Task Post_refuses_an_online_link_that_is_not_http_or_https(string link)
+    {
+        var (client, organizer) = await OrganizerClientAsync();
+        var chair = await NewUserAsync("Chủ toạ link");
+        var now = fixture.Clock.Now;
+
+        var body = await Expect(await client.PostAsJsonAsync("/api/meetings",
+            CreateBody(chair.Id, "Họp link", now.AddDays(7), now.AddDays(7).AddHours(1), onlineLink: link)),
+            HttpStatusCode.BadRequest, "MSG31");
+
+        Assert.Equal("Link họp trực tuyến phải là địa chỉ http hoặc https.",
+            body.GetProperty("errors").GetProperty("onlineLink").GetString());
+        await using var db = fixture.Db();
+        Assert.Equal(0, await db.Meetings.CountAsync(m => m.CreatedById == organizer.Id));
+    }
+
+    // H1: a Draft whose start has passed is not ready and submitting it answers MSG81 naming the start.
+    [Fact]
+    public async Task Submit_of_a_draft_whose_start_has_passed_answers_MSG81_with_the_start_error()
+    {
+        var organizer = await UserWithCapabilityAsync("Tổ chức H1", Capability.MeetingCreator);
+        var approver = await UserWithCapabilityAsync("Duyệt H1", Capability.MeetingApprover);
+        var now = fixture.Clock.Now;
+        var meeting = await InsertMeetingAsync(organizer.Id, "Họp đã qua giờ", now.AddMinutes(-1), now.AddHours(1));
+        using var client = fixture.Client(organizer.Id);
+
+        var readiness = await client.GetFromJsonAsync<JsonElement>($"/api/meetings/{meeting.Id}/submission-readiness");
+        Assert.False(readiness.GetProperty("ready").GetBoolean());
+        Assert.Equal("Thời gian bắt đầu phải sau thời điểm hiện tại.",
+            readiness.GetProperty("errors").GetProperty("plannedStartTime").GetString());
+
+        var submit = await Expect(await client.PostAsJsonAsync($"/api/meetings/{meeting.Id}/transitions",
+            new { action = "SubmitForApproval", assignedApproverId = approver.Id }), HttpStatusCode.BadRequest, "MSG81");
+        Assert.Equal("Thời gian bắt đầu phải sau thời điểm hiện tại.",
+            submit.GetProperty("errors").GetProperty("plannedStartTime").GetString());
+        await AssertStatusAsync(meeting.Id, MeetingStatus.Draft);
+    }
+
+    // H1: approving or publishing a meeting whose start has passed answers 409 MSG496 and changes nothing.
+    [Theory]
+    [InlineData(MeetingStatus.WaitingApproval, "Approve")]
+    [InlineData(MeetingStatus.Approved, "Publish")]
+    public async Task Approve_or_publish_after_the_start_answers_MSG496(MeetingStatus status, string action)
+    {
+        var organizer = await UserWithCapabilityAsync("Tổ chức H1b", Capability.MeetingCreator);
+        var approver = await UserWithCapabilityAsync("Duyệt H1b", Capability.MeetingApprover);
+        var now = fixture.Clock.Now;
+        var meeting = await InsertMeetingAsync(organizer.Id, "Họp quá giờ", now.AddMinutes(-5), now.AddHours(1), status);
+        var chair = await NewUserAsync("Chủ toạ H1b");
+        var secretary = await NewUserAsync("Thư ký H1b");
+        await using (var db = fixture.Db())
+        {
+            var stored = await db.Meetings.SingleAsync(m => m.Id == meeting.Id);
+            stored.AssignedApproverId = approver.Id;
+            db.MeetingParticipants.AddRange(
+                new MeetingParticipant { MeetingId = meeting.Id, UserId = chair.Id, Role = MeetingRole.Chair },
+                new MeetingParticipant { MeetingId = meeting.Id, UserId = secretary.Id, Role = MeetingRole.Secretary });
+            await db.SaveChangesAsync();
+        }
+
+        var actor = action == "Approve" ? approver.Id : organizer.Id;
+        var body = await Expect(await fixture.Client(actor).PostAsJsonAsync(
+            $"/api/meetings/{meeting.Id}/transitions", new { action }), HttpStatusCode.Conflict, "MSG496");
+
+        Assert.Equal("Cuộc họp đã qua giờ bắt đầu, không thể duyệt hoặc công bố.", body.GetProperty("message").GetString());
+        await AssertStatusAsync(meeting.Id, status);
+        await using var verify = fixture.Db();
+        Assert.False(await verify.MeetingStatusHistory.AnyAsync(h => h.MeetingId == meeting.Id));
+    }
+
+    private async Task<User> UserWithCapabilityAsync(string fullName, Capability capability)
+    {
+        await using var db = fixture.Db();
+        var role = new Role { Name = $"{capability} {Guid.CreateVersion7():N}", IsBuiltIn = false };
+        db.Roles.Add(role);
+        db.RoleCapabilities.Add(new RoleCapability { RoleId = role.Id, Capability = capability });
+        var user = new User
+        {
+            FullName = fullName, Email = $"{Guid.CreateVersion7():N}@meet.test", PasswordHash = "test-only", Role = role,
+        };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user;
+    }
+
+    private async Task AssertStatusAsync(Guid meetingId, MeetingStatus expected)
+    {
+        await using var db = fixture.Db();
+        Assert.Equal(expected, (await db.Meetings.AsNoTracking().SingleAsync(m => m.Id == meetingId)).Status);
+    }
+
+    private sealed class UnknownLengthContent(byte[] bytes) : HttpContent
+    {
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
+            => stream.WriteAsync(bytes).AsTask();
     }
 }

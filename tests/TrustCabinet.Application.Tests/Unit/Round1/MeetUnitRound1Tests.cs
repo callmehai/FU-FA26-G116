@@ -616,10 +616,11 @@ public sealed class MeetUnitRound1Tests
         private readonly FakeMeetingRepository _inner = new();
         private readonly Round1Meetings _meetings;
         private readonly Round1Logger<MeetingService> _logger = new();
+        private readonly FixedClock _clock = new(Round1Data.Now);
 
         public MeetReadinessRound1Tests() => _meetings = new Round1Meetings(_inner);
 
-        private MeetingService Service() => new(_meetings, new FakeMeetingInvitationStager(), _unitOfWork, _logger);
+        private MeetingService Service() => new(_meetings, new FakeMeetingInvitationStager(), _unitOfWork, _logger, _clock);
 
         [Fact(DisplayName = "MeetingService.GetSubmissionReadinessAsync/UTC001 reports a complete draft ready")]
         [Trait("UTC", "MeetingService.GetSubmissionReadinessAsync/UTC001")]
