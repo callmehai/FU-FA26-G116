@@ -49,10 +49,10 @@ validate nội dung. Trạng thái khác `Draft`/`Rejected`/`Published` trả `4
 
 | Hành vi | Quan hệ/capability bắt buộc | Chair có tự được phép không? |
 |---|---|---|
-| SubmitForApproval | Meeting Organizer (`CreatedById`) + `MeetingCreator`; meeting Draft hoặc Rejected và ready | Không |
+| SubmitForApproval | Meeting Organizer (`CreatedById`) + `MeetingCreator`; meeting Draft hoặc Rejected và ready (gồm giờ bắt đầu chưa qua) | Không |
 | ReturnToDraft | Meeting Organizer active + `MeetingCreator`; Rejected hoặc WaitingApproval có assignment không hợp lệ (thiếu người duyệt, trỏ về Organizer, inactive hoặc mất `MeetingApprover`) | Không |
-| Approve/Reject | Current `AssignedApproverId` + capability `MeetingApprover`, khác Organizer; meeting WaitingApproval | Không; chỉ được nếu Chair đồng thời là current Assigned Approver và không phải Organizer |
-| Publish | Meeting Organizer + `MeetingCreator`; meeting Approved; đúng một Chair active và ít nhất một Secretary active. Invitation response không ảnh hưởng readiness | Không; chỉ được nếu Chair đồng thời là Organizer |
+| Approve/Reject | Current `AssignedApproverId` + capability `MeetingApprover`, khác Organizer; meeting WaitingApproval; Approve thêm điều kiện giờ bắt đầu chưa qua (`409 MSG496`) | Không; chỉ được nếu Chair đồng thời là current Assigned Approver và không phải Organizer |
+| Publish | Meeting Organizer + `MeetingCreator`; meeting Approved; giờ bắt đầu chưa qua (`409 MSG496`, kiểm tra trước roster); đúng một Chair active và ít nhất một Secretary active. Invitation response không ảnh hưởng readiness | Không; chỉ được nếu Chair đồng thời là Organizer |
 | TransferOrganizer | Actor active có `AdminUsers`; meeting Approved và Organizer hiện tại inactive; Organizer mới active có `MeetingCreator`, khác người cũ và current Assigned Approver | Không |
 | Start | Active current Chair **hoặc Secretary** (PO 20/11/2026); Published; đúng một active current Chair và ít nhất một active current Secretary | Có; không cần system capability |
 | End | Active current Chair; InProgress; không gate Secretary/Vote/attendance/agenda Pending | Có; không cần system capability |
@@ -168,8 +168,9 @@ và có giây; backend chuẩn hóa về UTC:
 ```
 
 `title`, `plannedStartTime`, `plannedEndTime` là bắt buộc theo BR-013. Khi tạo, giờ bắt đầu phải
-sau thời điểm hiện tại (BR-013). `onlineLink` tùy chọn, tối đa 1.000 ký tự; rỗng hoặc chỉ khoảng trắng
-lưu `null`, nghĩa là dùng phòng họp trực tuyến TrustCabinet (UC-13). Người duyệt được chọn và gán trong UC-17 trước khi chuyển meeting sang
+sau thời điểm hiện tại (BR-013). `onlineLink` tùy chọn, tối đa 1.000 ký tự, phải là địa chỉ tuyệt đối
+`http://` hoặc `https://` (link được hiện thành liên kết bấm được, nên `javascript:`, `data:`… bị từ chối với
+`errors.onlineLink`); rỗng hoặc chỉ khoảng trắng lưu `null`, nghĩa là dùng phòng họp trực tuyến TrustCabinet (UC-13). Người duyệt được chọn và gán trong UC-17 trước khi chuyển meeting sang
 `WaitingApproval`. Nếu `mode` hoặc
 `sensitivity` bị bỏ qua, service dùng giá trị khởi tạo của form (`InPerson`, `Normal`).
 
@@ -356,7 +357,9 @@ agenda, participant, assignment hay history đã thao tác. Không tự tái t�
 
 Đọc readiness từ cùng validator mà SubmitForApproval gọi lại trong transaction. Meeting chỉ ready
 khi thông tin bắt buộc ở cấp meeting, gồm lịch dự kiến hợp lệ, đầy đủ (UC-17). Không thêm
-Agenda-required rule vì UC-17 chưa yêu cầu. Readiness không đòi giờ bắt đầu ở tương lai. Endpoint chỉ đọc,
+Agenda-required rule vì UC-17 chưa yêu cầu. Từ 22/12/2026 readiness đòi giờ bắt đầu sau thời điểm hiện tại,
+như mọi lần lưu (BR-013): nháp hoặc meeting bị từ chối đã qua giờ bắt đầu trả `ready: false` với
+`errors.plannedStartTime`, và Submit trả `400 MSG81` cùng lỗi đó. Endpoint chỉ đọc,
 không đổi status/assignment hoặc tạo history/notification. `200 OK`
 trả `{ meetingId, status, ready, errors }`; dữ liệu chưa ready là `ready: false` cùng map lỗi, không
 phải HTTP error. Chỉ Organizer có `MeetingCreator` được gọi khi meeting ở `Draft` hoặc `Rejected`.
@@ -368,10 +371,10 @@ Readiness áp dụng rule hiện tại trên dữ liệu đã persist; validator
 | Entity.field | Điều kiện khi submit | Schema/rule |
 |---|---|---|
 | `Meeting.Title` | Bắt buộc sau trim, 1–300 ký tự | `required`, EF `IsRequired`, max 300 |
-| `Meeting.PlannedStartTime`, `Meeting.PlannedEndTime` | Bắt buộc; kết thúc sau bắt đầu (BR-013) | Non-null |
+| `Meeting.PlannedStartTime`, `Meeting.PlannedEndTime` | Bắt buộc; bắt đầu sau thời điểm hiện tại; kết thúc sau bắt đầu (BR-013) | Non-null |
 | `Meeting.Mode`, `Meeting.Sensitivity` | Phải là enum đã định nghĩa | Non-null, lưu chuỗi |
 | `Meeting.Location` | Không bắt buộc; tối đa 300 ký tự | Không thêm yêu cầu theo mode |
-| `Meeting.OnlineLink` | Không bắt buộc; tối đa 1.000 ký tự | Nullable |
+| `Meeting.OnlineLink` | Không bắt buộc; tối đa 1.000 ký tự; địa chỉ `http`/`https` | Nullable |
 | `Meeting.Description` | Không bắt buộc; tối đa 4.000 ký tự | Chuỗi optional về nghiệp vụ |
 | Agenda | Không bắt buộc khi submit hoặc Publish | Validation thuộc story quản lý agenda |
 | Actual times, documents, voting sessions | Không bắt buộc | Phát sinh trong phiên họp hoặc thuộc flow khác |
@@ -405,6 +408,7 @@ khoảng trắng bao quanh hoặc tên khác chữ hoa/chữ thường. Request 
 | 403 | `MSG46` | Organizer còn đọc được meeting nhưng đã mất `MeetingCreator`; không công bố hoặc tạo history/jobs |
 | 409 | `MSG41`, `MSG46`, `MSG132`, `MSG133` | Submit, Publish, quyết định duyệt hoặc ReturnToDraft không còn hợp lệ do trạng thái; không ghi history/jobs |
 | 409 | `MSG137` | Publish thiếu đúng một Chair active hoặc thiếu Secretary active; không ghi history, notification hoặc email job |
+| 409 | `MSG496` | Approve hoặc Publish khi giờ bắt đầu dự kiến đã qua (bằng hoặc trước lúc này); không đổi trạng thái, không ghi history, notification hoặc email job. Organizer sửa giờ được ở `Draft`/`Rejected`; meeting `WaitingApproval`/`Approved` đã quá giờ chỉ còn huỷ, hoặc tự huỷ sau `Meetings:AutoCancelAfterHours` |
 | 200/400/409 | `MSG89` / `MSG134` / `MSG135` | TransferOrganizer thành công / đích không hợp lệ / trạng thái hoặc Organizer cũ không cho transfer |
 | 413 | `MSG87` | JSON request vượt 64 KiB |
 | 415 | `MSG34` | POST không dùng `application/json`; dùng chung code với PUT |
@@ -450,7 +454,7 @@ trong `meeting_status_history`; trigger append-only chỉ được tắt quanh �
 | `plannedStartTime` | Bắt buộc; ISO 8601 có giây và offset; luôn phải ở tương lai: tạo mới, sửa nháp/bị từ chối và dời lịch (BR-013, BR-015) |
 | `plannedEndTime` | Bắt buộc; cùng định dạng; sau `plannedStartTime` (BR-013) |
 | `location` | Tùy chọn; trim; tối đa 300 ký tự |
-| `onlineLink` | Tùy chọn; trim, rỗng thành `null`; tối đa 1.000 ký tự (UC-13) |
+| `onlineLink` | Tùy chọn; trim, rỗng thành `null`; tối đa 1.000 ký tự; địa chỉ tuyệt đối `http`/`https` (UC-13) |
 | `description` | Tùy chọn; tối đa 4.000 ký tự; giữ xuống dòng |
 
 Từ 22/12/2026 sửa nháp hoặc meeting bị từ chối cũng đòi giờ bắt đầu ở tương lai như tạo mới và dời lịch
@@ -474,7 +478,9 @@ trạng thái trước khi parse JSON: nếu meeting không còn sửa được 
 sai cú pháp hoặc sai kiểu. Request PUT có Content-Type thiếu hoặc không hỗ trợ trả `415` với code
 `MSG34`. Với meeting còn sửa được và Content-Type hợp lệ, JSON sai cú
 pháp/sai kiểu trả `400` và code `MSG31` không có `errors`. Body PUT lớn hơn
-64 KiB trả `413 MSG87`. POST JSON lỗi cũng trả `400`.
+64 KiB trả `413 MSG87`. POST đọc body cùng giới hạn đó (từ 22/12/2026, trước đó nhận tới giới hạn ~30 MB
+của Kestrel): không phải JSON trả `415 MSG34`, quá 64 KiB (kể cả không có `Content-Length`) trả
+`413 MSG87`, JSON sai cú pháp/sai kiểu trả `400 MSG31` không có `errors`.
 
 ## Mã phản hồi
 
@@ -489,8 +495,8 @@ pháp/sai kiểu trả `400` và code `MSG31` không có `errors`. Body PUT lớ
 | 403 | — | Không có `MeetingCreator` theo gate hai lớp |
 | 404 | — | GET: không tồn tại hoặc caller không có quan hệ; PUT: không tồn tại hoặc caller không phải người tạo; body rỗng |
 | 409 | `MSG33` | Trạng thái hiện tại không cho sửa (khác `Draft`, `Rejected`, `Published`) |
-| 413 | `MSG87` | Body PUT vượt quá 64 KiB |
-| 415 | `MSG34` | PUT không gửi JSON hoặc Content-Type không hỗ trợ |
+| 413 | `MSG87` | Body POST/PUT vượt quá 64 KiB |
+| 415 | `MSG34` | POST/PUT không gửi JSON hoặc Content-Type không hỗ trợ |
 | 500 | `MSG35` | Không thể lưu khi tạo; thử lại |
 | 500 | `MSG36` | Không thể lưu khi sửa; thử lại |
 | 500 | `MSG37` | Không tải được chi tiết; thử lại |

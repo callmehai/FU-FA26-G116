@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { matchPath, Navigate, useLocation } from 'react-router-dom'
 import { BrandMark } from '../../components/BrandMark'
 import { errorMessage, isApiError } from '../../lib/errors'
+import { MAX_PASSWORD_LENGTH } from '../../lib/password'
 import { JUST_SIGNED_IN, routes } from '../../lib/routes'
 import { GoogleSignInButton } from './GoogleSignInButton'
 import { useAuth } from './useAuth'
@@ -36,6 +37,8 @@ function googleSignInError(error: unknown): LoginError {
 
 /** A shape check only, to save a round trip; the backend decides whether the account exists. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** No account can have a longer email: the column holds 256 (UserConfiguration). */
+const MAX_EMAIL_LENGTH = 256
 
 type FieldErrors = { email?: string; password?: string }
 
@@ -84,7 +87,9 @@ export function LoginPage() {
     // Under each field, the first one focused — as on the reset-password page (frontend-ui-design §2).
     const errors: FieldErrors = {}
     if (!email.trim()) errors.email = 'Vui lòng nhập email.'
-    else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Email không hợp lệ.'
+    else if (email.trim().length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email.trim())) {
+      errors.email = 'Email không hợp lệ.'
+    }
     if (!password) errors.password = 'Vui lòng nhập mật khẩu.'
     setFieldErrors(errors)
     if (errors.email || errors.password) {
@@ -158,6 +163,7 @@ export function LoginPage() {
               aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
               autoComplete="username"
               autoFocus
+              maxLength={MAX_EMAIL_LENGTH}
             />
             {fieldErrors.email && (
               <small id="login-email-error" className="field-error">
@@ -184,6 +190,7 @@ export function LoginPage() {
                 aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                 autoComplete="current-password"
                 spellCheck={false}
+                maxLength={MAX_PASSWORD_LENGTH}
               />
               <RevealToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
             </div>

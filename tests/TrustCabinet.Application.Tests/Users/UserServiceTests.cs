@@ -179,4 +179,69 @@ public sealed class UserServiceTests
         Assert.Equal(1, _unitOfWork.Saves);
         Assert.Equal([user.Id, user.Id], _refreshTokens.RevokedAll);
     }
+
+    public static TheoryData<string, string> BrokenPasswords => new()
+    {
+        { new string(' ', 12), "Mật khẩu không được chỉ gồm khoảng trắng." },
+        { " \t\n \t\n \t\n \t\n", "Mật khẩu không được chỉ gồm khoảng trắng." },
+        { "", "Mật khẩu phải có ít nhất 12 ký tự." },
+        { "ngan", "Mật khẩu phải có ít nhất 12 ký tự." },
+        { new string('a', 129), "Mật khẩu không được vượt quá 128 ký tự." },
+        { new string('a', 100_000), "Mật khẩu không được vượt quá 128 ký tự." },
+    };
+
+    [Theory]
+    [MemberData(nameof(BrokenPasswords))]
+    public async Task Create_refuses_a_blank_or_out_of_range_password_on_its_field(string password, string expected)
+    {
+        // Twelve spaces used to pass the length rule, and sign-in refuses a blank password before
+        // looking at the account: an account nobody could ever sign in to.
+        var result = await Service().CreateAsync(
+            new NewUser("Nguyễn Thành Viên", "thanhvien@trustcabinet.local", password, BuiltInRoles.Member), _actorId);
+
+        Assert.Equal(UserOutcome.InvalidInformation, result.Outcome);
+        Assert.Equal(expected, result.Errors!["password"]);
+        Assert.Empty(_users.Added);
+    }
+
+    [Theory]
+    [InlineData(12)]
+    [InlineData(128)]
+    public async Task Create_accepts_a_password_at_either_end_of_the_range(int length)
+    {
+        var result = await Service().CreateAsync(
+            new NewUser("Nguyễn Thành Viên", "thanhvien@trustcabinet.local", new string('x', length), BuiltInRoles.Member),
+            _actorId);
+
+        Assert.True(result.Succeeded);
+    }
+
+    [Fact]
+    public async Task Create_keeps_the_spaces_inside_a_password_that_has_other_characters()
+    {
+        // Not trimmed: a passphrase with leading or inner spaces is the person's own choice.
+        var result = await Service().CreateAsync(
+            new NewUser("Nguyễn Thành Viên", "thanhvien@trustcabinet.local", "  hai  muoi  ", BuiltInRoles.Member),
+            _actorId);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("hash:  hai  muoi  ", Assert.Single(_users.Added).PasswordHash);
+    }
+
+    [Theory]
+    [MemberData(nameof(BrokenPasswords))]
+    public async Task Resetting_refuses_a_blank_or_out_of_range_password_and_keeps_the_link(string password, string expected)
+    {
+        var user = _users.Add("thanhvien@trustcabinet.local", BuiltInRoles.Member);
+        var before = user.PasswordHash;
+        await Service().RequestPasswordResetAsync(user.Id, _actorId);
+        var token = Assert.Single(_resetTokens.Live).Key;
+
+        var result = await Service().ResetPasswordAsync(token, password);
+
+        Assert.Equal(UserOutcome.InvalidInformation, result.Outcome);
+        Assert.Equal(expected, result.Errors!["newPassword"]);
+        Assert.Equal(before, user.PasswordHash);
+        Assert.Single(_resetTokens.Live);
+    }
 }

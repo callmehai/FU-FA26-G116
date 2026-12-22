@@ -274,6 +274,9 @@ public sealed class VoteService(IVoteRepository votes, IParticipantRepository pa
                 if (failure != VoteFailure.None
                     || !await votes.IsVisibleVoteDocumentAsync(meetingId, meetingDocumentId, VoteRules.IsManager(s!.Meeting, viewer!), token))
                     return new VoteOutcome(VoteFailure.DocumentUnavailable);
+                // A body that cannot be read is refused before any business answer, so a malformed request never reads
+                // as "already confirmed" or "not eligible".
+                if (input.ParseFailure != VoteFailure.None) return new VoteOutcome(input.ParseFailure);
                 // Only a voter of an Open vote that links the document confirms it, in UC-65's order: not on the fixed list,
                 // then no longer accepting ballots. A confirmation nobody's ballot waits for is not recorded.
                 var (eligible, open) = await votes.ReadRequirementAsync(meetingDocumentId, viewer!, token);
@@ -282,7 +285,6 @@ public sealed class VoteService(IVoteRepository votes, IParticipantRepository pa
                 // Confirmed once, for every vote that links the document, and never withdrawn (UC-42 AF-1).
                 if (await votes.FindReadConfirmationAsync(meetingDocumentId, viewer!, token) is { } existing)
                     return new VoteOutcome(Data: new DocumentReadView(meetingDocumentId, existing.ConfirmedAt, true));
-                if (input.ParseFailure is VoteFailure.UnsupportedMedia or VoteFailure.TooLarge) return new VoteOutcome(input.ParseFailure);
                 // The server records the reader's word, nothing more: only the viewer knows the last page was reached, and
                 // nothing here can prove the document was read (UC-42). It is not a security check.
                 if (input.LastPageReached != true) return new VoteOutcome(VoteFailure.LastPageNotReached);
@@ -479,6 +481,8 @@ public sealed class VoteService(IVoteRepository votes, IParticipantRepository pa
     private async Task<VoteOutcome> CastAsync(Meeting meeting, VoteViewer viewer, VotingSession vote, VoteInput input,
         DateTimeOffset now, CancellationToken ct)
     {
+        // A body that cannot be read is refused before any business answer (not eligible, closed, already cast, unread).
+        if (input.ParseFailure != VoteFailure.None) return new(input.ParseFailure);
         if (!await votes.IsEligibleAsync(vote.Id, viewer, ct)) return new(VoteFailure.NotEligible);
         if (vote.Status != VotingStatus.Open || meeting.Status != MeetingStatus.InProgress) return new(VoteFailure.NotAccepting);
         if (await votes.HasVotedAsync(vote.Id, viewer, ct)) return new(VoteFailure.AlreadyCast);
@@ -486,7 +490,6 @@ public sealed class VoteService(IVoteRepository votes, IParticipantRepository pa
         // (BR-094, BR-095, UC-65). Removal takes the meeting lock this ballot shares, so the list cannot change under it.
         var unread = (await votes.DocumentsAsync(vote.Id, viewer, ct)).Where(d => d.ReadConfirmedAt is null).ToArray();
         if (unread.Length != 0) return new(VoteFailure.DocumentsUnread, Data: unread);
-        if (input.ParseFailure != VoteFailure.None) return new(input.ParseFailure);
         if (input.OptionId is not { } optionId || optionId == Guid.Empty) return new(VoteFailure.OptionMissing);
         if (vote.Options.All(o => o.Id != optionId)) return new(VoteFailure.OptionUnavailable);
         votes.Add(new VoteReceipt

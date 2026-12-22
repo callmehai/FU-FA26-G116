@@ -14,7 +14,17 @@ public sealed class MeetingWorkflowServiceTests
     private readonly Guid _organizerId = Guid.CreateVersion7();
     private readonly Guid _approverId = Guid.CreateVersion7();
 
-    private MeetingService NewService() => new(_repository, _repository, new FakeMeetingUnitOfWork(_repository), NullLogger<MeetingService>.Instance);
+    // Approve, Publish and submission refuse a start that has passed, so the clock sits before the meetings below.
+    private static readonly DateTimeOffset Now = new(2026, 9, 1, 2, 0, 0, TimeSpan.Zero);
+
+    private MeetingService NewService() => new(
+        _repository, _repository, new FakeMeetingUnitOfWork(_repository), NullLogger<MeetingService>.Instance,
+        new FixedClock(Now));
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 
     private Meeting GivenMeeting(MeetingStatus status = MeetingStatus.Draft)
     {

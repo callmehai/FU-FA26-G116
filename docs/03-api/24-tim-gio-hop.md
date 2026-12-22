@@ -90,7 +90,9 @@ từ giờ bắt đầu đầu tiên **trên lưới bước** của buổi đó
 | HTTP | Mã | Khi |
 |---|---|---|
 | 400 | `MSG444` | Tham số sai (bảng 2.1), kèm `errors` (UC-81a EX-1) |
-| 400 | — | JSON hỏng hoặc sai kiểu (framework) |
+| 400 | `MSG444` | JSON hỏng hoặc sai kiểu, không kèm `errors` |
+| 413 | `MSG87` | Body vượt 64 KiB, kể cả khi không có `Content-Length` (như `POST /api/meetings`) |
+| 415 | `MSG34` | Body không phải `application/json` |
 | 401 | — | Không đăng nhập |
 | 403 | `MSG448` | Không có quyền tạo cuộc họp (UC-81a EX-2) |
 | 500 | `MSG453` | Lỗi database khi đọc tài khoản, chia sẻ hoặc cuộc họp (UC-81a EX-3) |
@@ -142,11 +144,13 @@ từ giờ bắt đầu đầu tiên **trên lưới bước** của buổi đó
 
 | HTTP | Mã | Khi |
 |---|---|---|
-| 400 | `MSG31` | Giá trị cuộc họp sai (thiếu tiêu đề, giờ bắt đầu đã qua kể từ lúc tìm…) hoặc giờ/đệm/`acceptedBusyUserIds` sai, kèm `errors` |
+| 400 | `MSG31` | Giá trị cuộc họp sai (thiếu tiêu đề, giờ bắt đầu đã qua kể từ lúc tìm, `onlineLink` không phải địa chỉ `http`/`https`…) hoặc giờ/đệm/`acceptedBusyUserIds` sai, kèm `errors`; JSON hỏng hoặc sai kiểu thì không kèm `errors` |
 | 400 | `MSG277` | Danh sách người mời sai, hoặc có người không tồn tại / bị vô hiệu hoá, kèm `errors`. Key luôn theo body đã gửi: `userIds` (cả danh sách), `userIds[i]` (người thứ `i` trong `userIds`) hoặc `roles` — không bao giờ `participants[…]` |
 | 401 | — | Không đăng nhập |
 | 403 | `MSG448` | Không có quyền tạo cuộc họp (UC-81b EX-2) |
 | 409 | `MSG446` | Khung không còn trống (UC-81b EX-1) — câu giống nhau dù có họp không được tiết lộ hay không |
+| 413 | `MSG87` | Body vượt 64 KiB |
+| 415 | `MSG34` | Body không phải `application/json` |
 | 500 | `MSG453` | Lỗi database khi kiểm lại khung (UC-81b EX-3) |
 | 500 | `MSG35` | Không lưu được cuộc họp (UC-81b EX-4) |
 

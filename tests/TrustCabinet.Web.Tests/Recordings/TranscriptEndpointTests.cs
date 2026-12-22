@@ -11,7 +11,7 @@ namespace TrustCabinet.Web.Tests.Recordings;
 
 public sealed class TranscriptEndpointTests(RecordingFixture fixture) : IClassFixture<RecordingFixture>
 {
-    private static readonly byte[] Audio = [.. "RIFF"u8, .. new byte[4096]];
+    private static readonly byte[] Audio = [.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[4088]];
 
     private static async Task<JsonElement> AssertCode(HttpResponseMessage response, int status, string code)
     {

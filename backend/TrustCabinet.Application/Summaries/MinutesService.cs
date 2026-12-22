@@ -78,6 +78,13 @@ public sealed class MinutesService(IMeetingMinutesRepository minutes, IMinutesSo
 
                 var (draft, draftAt) = await DraftAsync(meetingId, token);
                 var content = renderer.FromLines(MinutesTemplate.Build(await RecordsAsync(meeting, token), draft, Hanoi));
+                // Stored over the limit, the minutes could never be saved again (MSG402 on every save): refuse the build
+                // with the same answer, before anything is staged.
+                if (content.Length > MinutesLimits.Content)
+                    return new(MinutesFailure.Invalid, Errors: new Dictionary<string, string[]>
+                    {
+                        ["content"] = [$"Biên bản dựng từ mẫu vượt quá {MinutesLimits.Content:N0} ký tự. Rút gọn dự thảo AI hoặc ghi chú rồi tạo lại."],
+                    });
                 var now = clock.GetUtcNow();
                 if (current is null)
                 {

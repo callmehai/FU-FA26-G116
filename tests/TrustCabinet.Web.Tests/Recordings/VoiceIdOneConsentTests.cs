@@ -227,7 +227,7 @@ public sealed class VoiceIdOneConsentTests(RecordingFixture fixture) : IClassFix
             if (!await scope.ServiceProvider.GetRequiredService<ITranscriptionService>().ProcessNextAsync()) break;
         }
         var form = new MultipartFormDataContent { { new StringContent("true"), "consentConfirmed" } };
-        var file = new ByteArrayContent([.. "RIFF"u8, .. new byte[256]]);
+        var file = new ByteArrayContent([.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[248]]);
         file.Headers.ContentType = MediaTypeHeaderValue.Parse("audio/wav");
         form.Add(file, "file", "hop.wav");
         using var uploader = fixture.Client(s.Secretary);

@@ -6,6 +6,7 @@ using TrustCabinet.Application.Audit;
 using TrustCabinet.Application.Authentication;
 using TrustCabinet.Application.CalendarSharing;
 using TrustCabinet.Application.VoiceId;
+using TrustCabinet.Domain.Access;
 using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
@@ -33,13 +34,6 @@ public sealed partial class UserService(
     ICalendarShareStopper calendarShares,
     ILogger<UserService> logger) : IUserService
 {
-    /// <summary>
-    /// Minimum password length for an account an administrator creates. Long rather than
-    /// complicated: length is what makes a password hard to guess, while a character-class rule
-    /// mostly produces "Password@1".
-    /// </summary>
-    private const int MinimumPasswordLength = 12;
-
     /// <summary>
     /// How long a UC-07 reset link works. Long enough to find the email and act on it, short
     /// enough that a link left in an inbox is not a standing way into the account.
@@ -76,9 +70,9 @@ public sealed partial class UserService(
         var errors = Validate(fullName, email);
         var role = await FindRoleAsync(request.RoleId, errors, ct);
 
-        if (password.Length < MinimumPasswordLength)
+        if (PasswordRules.Problem(password) is { } passwordProblem)
         {
-            errors["password"] = $"Mật khẩu phải có ít nhất {MinimumPasswordLength} ký tự.";
+            errors["password"] = passwordProblem;
         }
 
         if (role is null || errors.Count > 0)
@@ -483,11 +477,11 @@ public sealed partial class UserService(
         // corrected attempt.
         var password = newPassword ?? "";
 
-        if (password.Length < MinimumPasswordLength)
+        if (PasswordRules.Problem(password) is { } passwordProblem)
         {
             return UserResult.Invalid(new Dictionary<string, string>
             {
-                ["newPassword"] = $"Mật khẩu phải có ít nhất {MinimumPasswordLength} ký tự.",
+                ["newPassword"] = passwordProblem,
             });
         }
 

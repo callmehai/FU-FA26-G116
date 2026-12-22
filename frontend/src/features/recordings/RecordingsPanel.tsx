@@ -19,7 +19,7 @@ import { PlayerBar } from './PlayerBar'
 import { rememberSpeed, storedSpeed } from './playerSpeed'
 import { formatSpan, processingTime } from './transcribeTime'
 import { TranscriptView } from './TranscriptView'
-import { isTooLarge, limitHint, tooLargeMessage } from './uploadLimit'
+import { AUDIO_ACCEPT, fileProblem, isTooLarge, limitHint, tooLargeMessage } from './uploadLimit'
 import { DEFAULT_PURPOSE, recordingsTarget, useRecordingSave } from './useRecordingSave'
 import { RECORDINGS_EVENTS } from './useRoomRecordings'
 
@@ -33,7 +33,6 @@ import { RECORDINGS_EVENTS } from './useRoomRecordings'
  * confirm is stored with the file, and every row says when it will be erased.
  */
 
-const ACCEPT = '.mp3,.m4a,.aac,.wav,.webm,.ogg,audio/*'
 /** Same pace as an open transcript (TranscriptView). */
 const TRANSCRIPT_POLL_MS = 4000
 /** How often an open recording asks whether its light copy (ADR-0094) is ready; an hour of WAV takes the server seconds. */
@@ -136,7 +135,7 @@ export function RecordingsPanel({
             <input
               ref={fileInput}
               type="file"
-              accept={ACCEPT}
+              accept={AUDIO_ACCEPT}
               hidden
               onChange={(event) => {
                 const file = event.target.files?.[0]
@@ -144,7 +143,9 @@ export function RecordingsPanel({
                 if (!file) return
                 // MSG293 before a byte is sent: past the limit the server drops the connection mid-way, which the
                 // browser would only report as a network error.
-                if (isTooLarge(file.size, maxUploadBytes)) toast.show(tooLargeMessage(maxUploadBytes!), 'error')
+                const problem = fileProblem(file.name, file.size)
+                if (problem) toast.show(problem, 'error')
+                else if (isTooLarge(file.size, maxUploadBytes)) toast.show(tooLargeMessage(maxUploadBytes!), 'error')
                 else setUpload(file)
               }}
             />

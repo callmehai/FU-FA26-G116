@@ -48,6 +48,46 @@ public sealed class AuthenticationServiceTests
         Assert.Empty(_refreshTokens.Live);
     }
 
+    [Theory]
+    [InlineData(129)]
+    [InlineData(1_000_000)]
+    public async Task A_password_longer_than_any_that_can_be_set_is_refused_without_hashing(int length)
+    {
+        // Even when it is right: no password this long can be set any more, and hashing one would let a
+        // single request buy seconds of PBKDF2. Answered as a wrong password, so it reveals nothing.
+        var password = new string('a', length);
+        _users.Add("admin@trustcabinet.local", BuiltInRoles.Admin, passwordHash: "hash:" + password);
+        var hasher = new FakePasswordHasher();
+        var service = new AuthenticationService(
+            _users, _unitOfWork, hasher, new FakeTokenIssuer(), _refreshTokens, _google, _audit,
+            NullLogger<AuthenticationService>.Instance);
+
+        var result = await service.SignInAsync("admin@trustcabinet.local", password);
+
+        Assert.Equal(SignInOutcome.InvalidCredentials, result.Outcome);
+        Assert.Equal(0, hasher.Verified);
+        Assert.Empty(_refreshTokens.Live);
+    }
+
+    [Fact]
+    public async Task A_password_of_exactly_the_maximum_length_still_signs_in()
+    {
+        var password = new string('a', PasswordRules.MaximumLength);
+        _users.Add("admin@trustcabinet.local", BuiltInRoles.Admin, passwordHash: "hash:" + password);
+
+        Assert.True((await Service().SignInAsync("admin@trustcabinet.local", password)).Succeeded);
+    }
+
+    [Fact]
+    public async Task A_password_of_only_spaces_is_refused_like_a_wrong_one()
+    {
+        _users.Add("admin@trustcabinet.local", BuiltInRoles.Admin, passwordHash: "hash:            ");
+
+        var result = await Service().SignInAsync("admin@trustcabinet.local", "            ");
+
+        Assert.Equal(SignInOutcome.InvalidCredentials, result.Outcome);
+    }
+
     [Fact]
     public async Task A_storage_failure_during_refresh_reaches_the_caller_and_leaves_the_token_usable()
     {

@@ -18,6 +18,9 @@ import { api } from './client'
 
 export const listRecordings = (meetingId: string) => api.get<RecordingList>(`/api/meetings/${meetingId}/recordings`)
 
+/** RecordingRules.MaxDurationMs: a day. */
+const MAX_DURATION_MS = 24 * 60 * 60 * 1000
+
 /** `consentConfirmed` is always sent as true: the dialog does not let the Secretary get here without it. */
 export function uploadRecording(
   meetingId: string,
@@ -28,7 +31,9 @@ export function uploadRecording(
   form.append('consentConfirmed', 'true')
   form.append('consentPurpose', input.consentPurpose)
   form.append('source', input.source)
-  if (input.durationMs !== undefined) form.append('durationMs', String(Math.round(input.durationMs)))
+  // The server takes 1 ms to 24 h; a length the browser misread (0, or beyond a day) is left for the worker to measure.
+  const durationMs = input.durationMs === undefined ? 0 : Math.round(input.durationMs)
+  if (durationMs > 0 && durationMs <= MAX_DURATION_MS) form.append('durationMs', String(durationMs))
   form.append('file', input.file, input.fileName)
   return api.upload<RecordingMutationResponse>(`/api/meetings/${meetingId}/recordings`, form, options)
 }

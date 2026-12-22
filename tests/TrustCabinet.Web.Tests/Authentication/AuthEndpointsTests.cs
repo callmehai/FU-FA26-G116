@@ -149,6 +149,7 @@ public class AuthEndpointsTests : IDisposable
     [InlineData("khong-ton-tai@trustcabinet.local", Password)]
     [InlineData(Email, "SaiMatKhau@2026")]
     [InlineData("", "")]
+    [InlineData(Email, "            ")]
     public async Task Login_answers_MSG01_for_bad_credentials(string email, string password)
     {
         var client = NewClient();
@@ -160,6 +161,16 @@ public class AuthEndpointsTests : IDisposable
         var body = await response.Content.ReadFromJsonAsync<AuthErrorBody>();
         // One code for every kind of bad credential — the response must not say which part failed.
         Assert.Equal("MSG01", body!.Code);
+    }
+
+    [Fact]
+    public async Task Login_answers_MSG01_for_a_password_longer_than_any_that_can_be_set()
+    {
+        // Refused before PBKDF2 runs on it, with the wrong-password answer so the limit says nothing about the account.
+        var response = await PostLogin(NewClient(), Email, Password + new string('x', 129));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("MSG01", (await response.Content.ReadFromJsonAsync<AuthErrorBody>())!.Code);
     }
 
     [Fact]

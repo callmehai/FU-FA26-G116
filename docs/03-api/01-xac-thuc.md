@@ -115,7 +115,7 @@ Các nhánh lỗi đều trả `401` kèm mã thông báo trong [danh mục mã]
 
 | `code` | Khi nào | `message` |
 |---|---|---|
-| `MSG01` | Email không tồn tại, **hoặc** sai mật khẩu, **hoặc** bỏ trống | `Email hoặc mật khẩu không đúng.` |
+| `MSG01` | Email không tồn tại, **hoặc** sai mật khẩu, **hoặc** bỏ trống / chỉ gồm khoảng trắng, **hoặc** mật khẩu dài quá 128 ký tự | `Email hoặc mật khẩu không đúng.` |
 | `MSG02` | Tài khoản đã bị vô hiệu hoá (`users.is_active = false`) | `Tài khoản không khả dụng. Vui lòng liên hệ quản trị viên.` |
 | `MSG414` | **429**, vượt giới hạn số lần thử (SCRUM-132) — xem [Giới hạn số lần thử](#giới-hạn-số-lần-thử) | `Bạn đã thử quá nhiều lần. Vui lòng thử lại sau ít phút.` |
 
@@ -484,6 +484,12 @@ cho từng mật khẩu. Thuật toán và tham số nằm **trong** chuỗi has
 khi default thay đổi — vì vậy bảng `users` không có cột salt riêng.
 
 Không tự lắp bằng `SHA256` hay `HMACSHA256`: đó là cách một dự án kết thúc với SHA-256 không salt.
+
+**Trần 128 ký tự.** Băm chậm có chủ đích, nên một mật khẩu dài tuỳ ý là cách rẻ để bắt server tính hàng giây
+cho một request. Đặt mật khẩu (UC-06a, UC-07) quá 128 ký tự bị từ chối (`MSG09` / `MSG94`); đăng nhập với mật
+khẩu quá 128 ký tự trả `MSG01` **mà không băm** — không mật khẩu nào như thế đặt được, và câu trả lời giống hệt
+sai mật khẩu nên không lộ gì về tài khoản. Luật nằm ở
+[`PasswordRules`](../../backend/TrustCabinet.Domain/Access/PasswordRules.cs).
 
 Hash cùng một mật khẩu hai lần ra hai kết quả khác nhau (salt ngẫu nhiên). Nếu không có salt, hai
 người đặt trùng mật khẩu sẽ có hash giống nhau và một lần lộ bảng `users` là lộ cả hai.

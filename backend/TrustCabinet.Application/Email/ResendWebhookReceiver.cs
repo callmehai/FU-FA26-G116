@@ -58,7 +58,12 @@ internal sealed class ResendWebhookReceiver(
         {
             report = Parse(body);
         }
-        catch (Exception exception) when (exception is JsonException or FormatException or InvalidOperationException)
+        // Every way a signed body can be the wrong shape: not JSON (JsonException), a required key missing
+        // (KeyNotFoundException), a value of the wrong JSON type (InvalidOperationException), an unreadable date
+        // (FormatException). Each is the sender's fault, so 400; letting one escape would answer 500 and Resend
+        // would retry the same broken body for days.
+        catch (Exception exception) when (exception is JsonException or KeyNotFoundException
+                                              or FormatException or InvalidOperationException)
         {
             logger.LogWarning(exception, "A signed Resend webhook {WebhookId} could not be read.", id);
             return EmailWebhookOutcome.Malformed;

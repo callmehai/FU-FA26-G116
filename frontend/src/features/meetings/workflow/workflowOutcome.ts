@@ -9,7 +9,10 @@ import type { MeetingTransitionResponse } from '../../../types/meeting'
  */
 export type WorkflowOutcome =
   | { kind: 'done'; response: MeetingTransitionResponse }
-  /** 409 — the meeting moved on meanwhile. Nothing was written. */
+  /**
+   * 409 — the meeting moved on meanwhile, or its start passed before it was approved or published
+   * (MSG496). Nothing was written; the page toasts the server's sentence and reloads.
+   */
   | { kind: 'conflict'; message: string }
   /**
    * 403 MSG85, or MSG46 on publish — the caller is no longer the one who may take this action
