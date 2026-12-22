@@ -235,7 +235,7 @@ public sealed class MeetingService(
 
                 var input = await inputFactory(token);
                 var now = UtcNow;
-                if (!MeetingRules.TryValidate(input, reschedules ? now : null, out var valid, out var errors))
+                if (!MeetingRules.TryValidate(input, startsAfter: now, out var valid, out var errors))
                 {
                     return MeetingResult.Invalid(errors);
                 }

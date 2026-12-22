@@ -36,12 +36,12 @@ public static partial class MeetingRules
         => status == MeetingStatus.Published;
 
     /// <param name="startsAfter">
-    /// When set, the planned start must be later than this instant: on create (BR-013) and on
-    /// reschedule (BR-015). Editing a Draft or Rejected meeting does not re-check it.
+    /// The planned start must be later than this instant on every save: create (BR-013), reschedule (BR-015) and
+    /// editing a Draft or Rejected meeting, so no save can move a meeting into the past.
     /// </param>
     public static bool TryValidate(
         MeetingInput input,
-        DateTimeOffset? startsAfter,
+        DateTimeOffset startsAfter,
         out ValidatedMeetingInput? validated,
         out IReadOnlyDictionary<string, string> errors)
     {
@@ -73,7 +73,7 @@ public static partial class MeetingRules
             fieldErrors,
             ValidateInformation(title, start, end, mode, location, onlineLink, sensitivity, description));
 
-        if (start is { } plannedStart && startsAfter is { } now && plannedStart <= now
+        if (start is { } plannedStart && plannedStart <= startsAfter
             && !fieldErrors.ContainsKey("plannedStartTime"))
         {
             fieldErrors["plannedStartTime"] = "Thời gian bắt đầu phải sau thời điểm hiện tại.";

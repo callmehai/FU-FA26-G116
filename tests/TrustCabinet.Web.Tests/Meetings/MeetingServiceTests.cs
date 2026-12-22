@@ -216,16 +216,17 @@ public class MeetingServiceTests
     }
 
     [Fact]
-    public async Task Update_of_a_draft_keeps_a_start_that_has_already_passed()
+    public async Task Update_of_a_draft_refuses_a_start_that_has_already_passed()
     {
         var meeting = GivenMeeting();
+        var previous = meeting.PlannedStartTime;
         var past = DateTimeOffset.UtcNow.AddDays(-1);
 
         var result = await NewService().UpdateAsync(meeting.Id, ValidInput(start: past), _actorId);
 
-        Assert.True(result.Succeeded);
-        Assert.False(result.Rescheduled);
-        Assert.Equal(past.ToUnixTimeSeconds(), meeting.PlannedStartTime.ToUnixTimeSeconds());
+        Assert.Equal(MeetingOutcome.InvalidInformation, result.Outcome);
+        Assert.True(result.Errors!.ContainsKey("plannedStartTime"));
+        Assert.Equal(previous, meeting.PlannedStartTime);
     }
 
     [Fact]

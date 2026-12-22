@@ -543,6 +543,30 @@ public sealed class MeetUnitRound1Tests
             Assert.Empty(_logger.Entries);
         }
 
+        [Fact(DisplayName = "MeetingService.UpdateAsync/UTC005 rejects moving a draft's start into the past")]
+        [Trait("UTC", "MeetingService.UpdateAsync/UTC005")]
+        [Trait("Trait", "UTC")]
+        public async Task Update_draft_rejects_past_start()
+        {
+            var actor = Guid.CreateVersion7();
+            var meeting = Round1Data.NewMeeting(MeetingStatus.Draft, actor);
+            _inner.Meetings.Add(meeting);
+            var previous = meeting.PlannedStartTime;
+            var input = Round1Data.InputOf(meeting) with
+            {
+                PlannedStartTime = Round1Data.Stamp(Round1Data.Now.AddHours(-1)),
+                PlannedEndTime = Round1Data.Stamp(Round1Data.Now.AddHours(1)),
+            };
+
+            var result = await Service().UpdateAsync(meeting.Id, input, actor);
+
+            Assert.Equal(MeetingOutcome.InvalidInformation, result.Outcome);
+            Assert.Equal("Thời gian bắt đầu phải sau thời điểm hiện tại.", result.Errors!["plannedStartTime"]);
+            Assert.Equal(previous, meeting.PlannedStartTime);
+            Assert.Equal(0, _unitOfWork.Saves);
+            Assert.Empty(_logger.Entries);
+        }
+
         [Fact(DisplayName = "MeetingService.UpdateAsync/UTC004 reschedules a published meeting")]
         [Trait("UTC", "MeetingService.UpdateAsync/UTC004")]
         [Trait("Trait", "UTC")]
