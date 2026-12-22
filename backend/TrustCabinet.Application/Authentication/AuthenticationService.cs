@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Audit;
+using TrustCabinet.Domain.Access;
 using TrustCabinet.Domain.Audit;
 using TrustCabinet.Domain.Entities;
 using TrustCabinet.Domain.Enums;
@@ -52,8 +53,10 @@ public sealed class AuthenticationService(
     public async Task<SignInResult> SignInAsync(string email, string password, CancellationToken ct = default)
     {
         // The endpoint rejects blank input before this point; this is the service's own guard, so
-        // the rule holds no matter who calls it.
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        // the rule holds no matter who calls it. A password longer than any that can be set is
+        // refused here too, before PBKDF2 spends 210 000 iterations on it — answered as MSG01, like
+        // a wrong password, so the length rule says nothing about the account.
+        if (string.IsNullOrWhiteSpace(email) || !PasswordRules.IsWorthVerifying(password))
         {
             return SignInResult.Failure(SignInOutcome.InvalidCredentials);
         }

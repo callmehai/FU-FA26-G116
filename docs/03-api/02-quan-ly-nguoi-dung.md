@@ -193,6 +193,19 @@ Vài điểm cố ý:
 Tài khoản tạo ra **luôn ở trạng thái active** — diagram ghi rõ "Create active user account". Muốn
 tắt thì dùng UC-06c.
 
+**Luật từng field** (sai thì `MSG09`, lỗi ở đúng key; FE có `maxLength` và kiểm trước cùng các giới hạn này):
+
+| Field | Luật | `errors.<field>` khi sai |
+|---|---|---|
+| `fullName` | trim, không trống, tối đa 200 ký tự | `Họ tên không được để trống.` / `Họ tên không được vượt quá 200 ký tự.` |
+| `email` | trim, không trống, đúng định dạng, tối đa 256 ký tự | `Email không được để trống.` / `Email không hợp lệ.` |
+| `password` | 12–128 ký tự, **không trim**, không được chỉ gồm khoảng trắng | `Mật khẩu phải có ít nhất 12 ký tự.` / `Mật khẩu không được vượt quá 128 ký tự.` / `Mật khẩu không được chỉ gồm khoảng trắng.` |
+
+Mật khẩu toàn khoảng trắng bị chặn vì đăng nhập từ chối mật khẩu trống trước khi so — nhận nó thì tạo ra
+một tài khoản không ai đăng nhập được. Trần 128 ký tự vì mỗi lần đăng nhập băm bằng PBKDF2 210 000 vòng: không
+có trần thì một request gửi mật khẩu vài MB là đủ ngốn CPU nhiều giây. Cùng một luật cho UC-07
+([`PasswordRules`](../../backend/TrustCabinet.Domain/Access/PasswordRules.cs)).
+
 `roleId` là id một dòng của `roles` — vai trò mặc định hoặc vai trò tự tạo. Thiếu, không phải Guid,
 hoặc không tồn tại (ví dụ vừa bị quản trị viên khác xoá) thì trả `MSG09` với lỗi ở key `roleId`
 (`Vai trò không tồn tại.`) chứ không phải `400` từ model binder — diagram cần "Display invalid
@@ -395,7 +408,7 @@ mật khẩu không có phiên nào để gửi; token chính là bằng chứng
 |---|---|---|
 | Đổi mật khẩu thành công | `200` | `MSG92` |
 | Liên kết không hợp lệ, hết hạn, đã dùng, đã bị liên kết mới thay thế, hoặc tài khoản đã bị vô hiệu hoá / không có mật khẩu | `400` | `MSG93` |
-| Mật khẩu mới dưới 12 ký tự — kèm `errors.newPassword` | `400` | `MSG94` |
+| Mật khẩu mới sai luật (dưới 12 hoặc quá 128 ký tự, hoặc chỉ gồm khoảng trắng) — kèm `errors.newPassword` | `400` | `MSG94` |
 
 ```json
 { "code": "MSG94", "message": "Mật khẩu mới không hợp lệ.", "errors": { "newPassword": "Mật khẩu phải có ít nhất 12 ký tự." } }
@@ -418,7 +431,7 @@ mật khẩu không có phiên nào để gửi; token chính là bằng chứng
   thu hồi được, và phần kiểm lại người gọi của `/api/users` chỉ xem `is_active` và capability, không
   xem mật khẩu có vừa đổi hay không. Đóng hẳn cửa sổ này cần một "security stamp" trên `users` (cần
   migration); xem [Còn nợ](#còn-nợ).
-- Luật mật khẩu giống UC-06a: tối thiểu 12 ký tự.
+- Luật mật khẩu giống UC-06a: 12–128 ký tự, không được chỉ gồm khoảng trắng.
 
 ## UC-08 · Gán / đổi vai trò hệ thống — dùng `PUT /api/users/{id}`
 

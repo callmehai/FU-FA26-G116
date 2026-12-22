@@ -61,6 +61,28 @@ public sealed class EmailEndpointsTests
     }
 
     [Fact]
+    public async Task A_signed_body_missing_a_required_key_is_400_so_resend_stops_retrying()
+    {
+        // The real receiver this time: the payload names no data.email_id, and the lookup that misses it throws
+        // KeyNotFoundException, which used to escape as a 500.
+        using var factory = new TrustCabinetApiFactory().WithWebHostBuilder(builder =>
+            builder.UseSetting("Email:Resend:WebhookSecret", ResendWebhookReceiverTests.Secret));
+        var body = Encoding.UTF8.GetBytes("""{"type":"email.delivered","created_at":"2026-12-22T08:00:00Z"}""");
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        using var request = new HttpRequestMessage(HttpMethod.Post, WebhookPath)
+        {
+            Content = new ByteArrayContent(body),
+        };
+        request.Headers.Add("svix-id", "msg_1");
+        request.Headers.Add("svix-timestamp", timestamp.ToString());
+        request.Headers.Add("svix-signature", ResendWebhookReceiverTests.Sign(ResendWebhookReceiverTests.Secret, "msg_1", timestamp, body));
+
+        var response = await factory.CreateClient().SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task A_receiver_error_is_500_so_resend_retries()
     {
         using var factory = WithReceiver(new RecordingReceiver(EmailWebhookOutcome.Recorded) { Throws = true });

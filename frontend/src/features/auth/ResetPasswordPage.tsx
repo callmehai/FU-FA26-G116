@@ -6,11 +6,9 @@ import { Icon } from '../../components/Icon'
 import { RevealToggle } from '../../components/RevealToggle'
 import { useToast } from '../../components/toastContext'
 import { errorMessage, isApiError } from '../../lib/errors'
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, passwordProblem } from '../../lib/password'
 import { routes } from '../../lib/routes'
 import { useAuth } from './useAuth'
-
-/** The backend's own minimum, as for UC-06a. Checked here only to save a round trip. */
-const MIN_PASSWORD_LENGTH = 12
 
 /**
  * MSG129, the FE's own: the page has no token. Not MSG93 — the usual cause is a reload or a restored
@@ -23,9 +21,9 @@ type FieldErrors = Partial<Record<Field, string>>
 
 function validate(newPassword: string, confirmPassword: string): FieldErrors {
   const errors: FieldErrors = {}
-  if (newPassword.length < MIN_PASSWORD_LENGTH) {
-    errors.newPassword = `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`
-  }
+  // The backend's rule, as for UC-06a. Checked here only to save a round trip.
+  const problem = passwordProblem(newPassword)
+  if (problem) errors.newPassword = problem
   if (confirmPassword !== newPassword) errors.confirmPassword = 'Mật khẩu nhập lại không khớp.'
   return errors
 }
@@ -196,6 +194,7 @@ export function ResetPasswordPage() {
                   aria-describedby="reset-new-password-note"
                   autoComplete="new-password"
                   spellCheck={false}
+                  maxLength={MAX_PASSWORD_LENGTH}
                   autoFocus
                 />
                 <RevealToggle shown={showNew} onToggle={() => setShowNew((v) => !v)} />
@@ -229,6 +228,7 @@ export function ResetPasswordPage() {
                   aria-describedby="reset-confirm-password-note"
                   autoComplete="new-password"
                   spellCheck={false}
+                  maxLength={MAX_PASSWORD_LENGTH}
                 />
                 <RevealToggle shown={showConfirm} onToggle={() => setShowConfirm((v) => !v)} />
               </div>

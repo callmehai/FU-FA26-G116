@@ -187,7 +187,7 @@ Backend không bao giờ trả `passwordHash` hay `googleSubjectId` — đừng 
 
 - **`POST` trả `201`**, không phải `200` — nếu check `res.status === 200` thì sẽ trượt. Header
   `Location` có sẵn đường dẫn tài khoản mới.
-- **Mật khẩu tối thiểu 12 ký tự.** Validate ở FE cho đỡ round trip, nhưng backend vẫn kiểm lại.
+- **Mật khẩu 12–128 ký tự, không được chỉ gồm khoảng trắng.** Validate ở FE cho đỡ round trip (`passwordProblem` trong `lib/password.ts`, cùng câu chữ với backend), nhưng backend vẫn kiểm lại. Họ tên tối đa 200 ký tự, email tối đa 256 — ô nhập có `maxLength` tương ứng.
 - **`PUT /api/users/{id}` không nhận `password`.** Gửi lên cũng bị bỏ qua. Đổi mật khẩu là UC-07,
   và quản trị viên không bao giờ tự đặt mật khẩu cho người khác — chỉ gửi liên kết (mục 8).
 - **`PUT /api/users/{id}` không nhận `isActive`.** Gửi lên cũng bị bỏ qua — đổi trạng thái phải
@@ -249,7 +249,7 @@ http://localhost:5173/reset-password#token=AbC…xyz
   `new URLSearchParams(location.hash.slice(1)).get('token')`. Fragment không bao giờ được gửi lên
   server, nên đừng "chuyển" nó sang query string khi điều hướng. Đọc xong thì có thể xoá khỏi thanh
   địa chỉ bằng `history.replaceState`.
-- Form: mật khẩu mới + nhập lại (so khớp ở FE), tối thiểu 12 ký tự. Gửi:
+- Form: mật khẩu mới + nhập lại (so khớp ở FE), 12–128 ký tự, không được chỉ gồm khoảng trắng. Gửi:
 
 ```json
 POST /api/auth/password-reset
@@ -275,7 +275,7 @@ Hai mã `400` khác nhau hoàn toàn về cách xử lý — khớp theo `code`.
 
 > **FE đã làm:** trang nằm ngoài `RequireAuth` và `AppShell`, dùng khung của trang đăng nhập. Token
 > đọc từ fragment rồi xoá khỏi thanh địa chỉ (`navigate(..., { replace: true })`); dán một liên kết mới
-> vào **cùng tab** (chỉ đổi fragment, không tải lại trang) cũng nhận token mới. FE kiểm ≥ 12 ký tự và
+> vào **cùng tab** (chỉ đổi fragment, không tải lại trang) cũng nhận token mới. FE kiểm luật mật khẩu (12–128 ký tự, không chỉ khoảng trắng) và
 > "nhập lại khớp" trước khi gửi. `MSG92` → toast thông điệp của backend rồi chuyển tới `/login`;
 > nếu trình duyệt này đang giữ một phiên đăng nhập thì đăng xuất phiên đó trước, không thì `/login`
 > sẽ đưa thẳng vào ứng dụng; đăng xuất không tới được server thì vẫn báo `MSG92`, kèm toast lỗi `MSG06`

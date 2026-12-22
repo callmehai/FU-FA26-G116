@@ -340,6 +340,42 @@ public class RolePermissionEndpointsTests : IDisposable
         Assert.Contains("DeleteEverything", message!, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1")]
+    [InlineData("99")]
+    [InlineData(" AdminUsers")]
+    public async Task Put_answers_MSG17_for_a_number_rather_than_granting_the_capability_it_counts_to(string sent)
+    {
+        // Enum.TryParse reads "0" as the first capability and "1" as the second; a name is the only spelling.
+        var before = _factory.Roles.CapabilitiesOf(BuiltInRoles.Member).ToArray();
+
+        var response = await AdminClient().PutAsJsonAsync(
+            "/api/roles/capabilities",
+            new { roleId = BuiltInRoles.Member, capabilities = new[] { sent } });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var json = await JsonOf(response);
+        Assert.Equal("MSG17", json.GetProperty("code").GetString());
+        Assert.Equal(
+            $"Quyền không hợp lệ: {sent}.",
+            json.GetProperty("errors").GetProperty("capabilities").GetString());
+        Assert.Equal(before, _factory.Roles.CapabilitiesOf(BuiltInRoles.Member));
+    }
+
+    [Fact]
+    public async Task Put_names_a_null_capability_as_null_instead_of_an_empty_string()
+    {
+        var response = await AdminClient().PutAsJsonAsync(
+            "/api/roles/capabilities",
+            new { roleId = BuiltInRoles.Member, capabilities = new string?[] { "MeetingCreator", null } });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            "Quyền không hợp lệ: null.",
+            (await JsonOf(response)).GetProperty("errors").GetProperty("capabilities").GetString());
+    }
+
     [Fact]
     public async Task Put_names_every_unknown_capability_not_just_the_first()
     {

@@ -7,12 +7,13 @@ import { InfoTip } from '../../components/InfoTip'
 import { Select } from '../../components/Select'
 import { useToast } from '../../components/toastContext'
 import { errorMessage, isApiError } from '../../lib/errors'
-import { generatePassword } from '../../lib/password'
+import { generatePassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, passwordProblem } from '../../lib/password'
 import type { RoleRecord } from '../../types/role'
 import type { UserAccount, UserMutationResponse } from '../../types/user'
 
-/** The backend's own minimum. Checked here only to save a round trip; the backend checks again. */
-const MIN_PASSWORD_LENGTH = 12
+/** The backend's limits (UserConfiguration's column sizes). Checked here only to save a round trip. */
+const MAX_FULL_NAME_LENGTH = 200
+const MAX_EMAIL_LENGTH = 256
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type Field = 'fullName' | 'email' | 'password' | 'roleId'
@@ -130,11 +131,15 @@ export function UserFormDialog({
   function validate(): FieldErrors {
     const errors: FieldErrors = {}
     if (!fullName.trim()) errors.fullName = 'Họ tên không được để trống.'
-    if (!email.trim()) errors.email = 'Email không được để trống.'
-    else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Email không hợp lệ.'
-    if (!editing && password.length < MIN_PASSWORD_LENGTH) {
-      errors.password = `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`
+    else if (fullName.trim().length > MAX_FULL_NAME_LENGTH) {
+      errors.fullName = `Họ tên không được vượt quá ${MAX_FULL_NAME_LENGTH} ký tự.`
     }
+    if (!email.trim()) errors.email = 'Email không được để trống.'
+    else if (email.trim().length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email.trim())) {
+      errors.email = 'Email không hợp lệ.'
+    }
+    const passwordError = editing ? null : passwordProblem(password)
+    if (passwordError) errors.password = passwordError
     if (!roles.some((role) => role.id === roleId)) errors.roleId = 'Vui lòng chọn vai trò.'
     return errors
   }
@@ -257,6 +262,7 @@ export function UserFormDialog({
               }}
               aria-invalid={!!fieldErrors.fullName}
               data-field="fullName"
+              maxLength={MAX_FULL_NAME_LENGTH}
               autoFocus
             />
             {fieldErrors.fullName && <small className="field-error">{fieldErrors.fullName}</small>}
@@ -286,6 +292,7 @@ export function UserFormDialog({
               aria-invalid={!!fieldErrors.email}
               data-field="email"
               autoComplete="off"
+              maxLength={MAX_EMAIL_LENGTH}
             />
             {fieldErrors.email && <small className="field-error">{fieldErrors.email}</small>}
           </div>
@@ -308,6 +315,7 @@ export function UserFormDialog({
                   data-field="password"
                   autoComplete="new-password"
                   spellCheck={false}
+                  maxLength={MAX_PASSWORD_LENGTH}
                 />
                 <button
                   type="button"

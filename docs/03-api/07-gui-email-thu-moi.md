@@ -147,7 +147,7 @@ tối đa 5 phút). Body tối đa 256 KB. Câu trả lời chỉ có mã trạn
 | Mã | Khi nào |
 |---|---|
 | `200` | Đã ghi, hoặc là sự kiện app không theo dõi (`email.sent`, `opened`, `clicked`…), hoặc thư không có dòng trong `email_messages` (email đặt lại mật khẩu) |
-| `400` | Chữ ký đúng nhưng body không đọc được; gửi lại cũng vậy |
+| `400` | Chữ ký đúng nhưng body không đọc được: không phải JSON, thiếu trường bắt buộc (`type`, `created_at`, `data.email_id`) hoặc sai kiểu; gửi lại cũng vậy |
 | `401` | Thiếu hoặc sai chữ ký, hoặc quá 5 phút |
 | `413` | Body quá 256 KB |
 | `500` | Lỗi khi ghi; Resend sẽ gửi lại |

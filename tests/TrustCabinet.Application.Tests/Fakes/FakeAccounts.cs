@@ -87,7 +87,14 @@ public sealed class FakeAccounts : IUserRepository, IUserAccountRepository
 public sealed class FakePasswordHasher : IPasswordHasher
 {
     public string Hash(string password) => "hash:" + password;
-    public bool Verify(string passwordHash, string providedPassword) => passwordHash == Hash(providedPassword);
+    /// <summary>How many times a password was checked — the slow step a refused-up-front password must skip.</summary>
+    public int Verified { get; private set; }
+
+    public bool Verify(string passwordHash, string providedPassword)
+    {
+        Verified++;
+        return passwordHash == Hash(providedPassword);
+    }
 }
 
 public sealed class FakeTokenIssuer : ITokenIssuer
