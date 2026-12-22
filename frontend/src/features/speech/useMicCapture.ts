@@ -5,6 +5,7 @@ import { isApiError } from '../../lib/errors'
 import { ClipCutter, SAMPLE_RATE } from './clipCutter'
 import { clipStore, type StoredClip } from './clipStore'
 import { MIC_PROCESSING } from '../../lib/micProcessing'
+import { readMicInWorker, type MicTap } from '../recordings/micWorkerReader'
 import { encodeWav, Resampler } from './wav'
 // Always a file of our own origin: Vite would inline a file this small as a data: URL, which the test server's CSP
 // (script-src 'self') refuses to run as a worklet.
@@ -228,6 +229,7 @@ export function useMicCapture(
     let stopped = false
     let stream: MediaStream | undefined
     let context: AudioContext | undefined
+    let reader: MicTap | null = null
     const cutter = new ClipCutter()
     // Samples fed to the cutter so far. A sentence is dated back from the newest sample, which is "now", not forward
     // from when capture began: a machine that drops audio frames (busy CPU, a tab in the background) would otherwise
@@ -281,8 +283,28 @@ export function useMicCapture(
       window.removeEventListener('touchend', wake, true)
       // Whatever was being said when the mic went off is still a sentence.
       enqueue(cutter.flush())
+      reader?.release()
       stream?.getTracks().forEach((track) => track.stop())
       void context?.close()
+    }
+
+    /** 16 kHz samples from the mic, from the worker or the AudioContext alike. */
+    const feed = (chunk: Float32Array) => {
+      fed += chunk.length
+      enqueue(cutter.push(chunk))
+      const now = performance.now()
+      if (now - lastLevelAt > 120) {
+        lastLevelAt = now
+        setLevel(Math.max(0, Math.min(1, (cutter.lastDb + 60) / 50)))
+        setState(cutter.speaking ? 'speaking' : 'listening')
+      }
+    }
+    /** The worker lost the mic after it had started (unplugged, or the browser took it): say so, as a failed open does. */
+    const micLost = () => {
+      if (closed) return
+      close()
+      setError('Micro đã bị ngắt.')
+      setState('error')
     }
 
     async function start() {
@@ -297,23 +319,26 @@ export function useMicCapture(
           return
         }
         stream = opened
+        // ADR-0116 — read in a worker where the browser can: on the call room's AudioContext a busy laptop dropped
+        // whole 10 ms frames, and every sentence crackled (team meeting 22/12/2026). Elsewhere, the AudioContext below.
+        const track = opened.getAudioTracks()[0]
+        const inWorker = track ? await readMicInWorker(track, feed, micLost, 'mic cá nhân') : null
+        if (closed) {
+          inWorker?.release()
+          return
+        }
+        if (inWorker) {
+          reader = inWorker
+          setState('listening')
+          return
+        }
         context = new AudioContext()
         await context.audioWorklet.addModule(speechTapUrl)
         if (closed) return
         const source = context.createMediaStreamSource(stream)
         const tap = new AudioWorkletNode(context, 'speech-tap')
         const resampler = new Resampler(context.sampleRate, SAMPLE_RATE)
-        tap.port.onmessage = (event: MessageEvent<Float32Array>) => {
-          const chunk = resampler.push(event.data)
-          fed += chunk.length
-          enqueue(cutter.push(chunk))
-          const now = performance.now()
-          if (now - lastLevelAt > 120) {
-            lastLevelAt = now
-            setLevel(Math.max(0, Math.min(1, (cutter.lastDb + 60) / 50)))
-            setState(cutter.speaking ? 'speaking' : 'listening')
-          }
-        }
+        tap.port.onmessage = (event: MessageEvent<Float32Array>) => feed(resampler.push(event.data))
         source.connect(tap)
         // WebKit only runs the nodes that lead to the speakers: the tap goes on to them through a silent gain.
         const silent = context.createGain()
