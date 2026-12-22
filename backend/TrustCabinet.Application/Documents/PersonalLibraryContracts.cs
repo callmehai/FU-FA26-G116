@@ -125,6 +125,12 @@ public interface IPersonalLibraryRepository
     /// <summary>Stages the folder; written by the next <c>IUnitOfWork.SaveChangesAsync</c>.</summary>
     void AddFolder(Folder folder);
 
+    /// <summary>The names of the owner's folders directly under the parent (the root when null).</summary>
+    Task<IReadOnlyList<string>> ListFolderNamesAsync(Guid ownerId, Guid? parentId, CancellationToken ct);
+
+    /// <summary>The names of the owner's documents directly in the folder (the root when null).</summary>
+    Task<IReadOnlyList<string>> ListDocumentNamesAsync(Guid ownerId, Guid? folderId, CancellationToken ct);
+
     /// <summary>Deletes the folder. Runs immediately, not staged.</summary>
     Task<int> DeleteFolderAsync(Guid folderId, CancellationToken ct);
 

@@ -76,6 +76,22 @@ không phải nạp hàng trăm MB vào RAM), ZIP64 → không hợp lệ. Serve
 `Document` và `MeetingDocument` trỏ **cùng một** `StoredFile` (BR-072, BR-073). Tải lại cùng tên hoặc cùng nội
 dung vẫn là tài liệu mới (BR-068).
 
+**Trùng tên thì tự đánh số** (Lộc 22/12/2026): tên đã có thì tệp vẫn được thêm, dưới tên `tên (n)` với `n` nhỏ nhất còn
+trống, từ 1, chèn trước phần đuôi: `bao-cao.pdf` → `bao-cao (1).pdf` → `bao-cao (2).pdf`. Chỉ phần đuôi cuối được tách
+(`a.tar.gz` → `a.tar (1).gz`). Số có sẵn trong tên không được đọc lại: tải `bao-cao (1).pdf` khi tên đó đã có thì thành
+`bao-cao (1) (1).pdf`, như trình duyệt lưu tệp tải về. Hai tên là trùng khi giống nhau không phân biệt hoa thường (so ở
+dạng Unicode NFC, vì macOS gửi tên tiếng Việt dạng tách dấu); tên mới giữ nguyên chữ hoa thường của tệp gửi lên.
+
+- Một tên dùng cho cả `MeetingDocument` và `Document`, nên phải còn trống ở **cả hai** nơi: các tài liệu còn trong
+  cuộc họp (tài liệu đã gỡ không tính) và các tài liệu trong thư mục tải lên của người tải. Hai tệp cùng tên trong một
+  lần tải cũng được đánh số với nhau. Áp dụng cho mọi đường tải từ máy vào cuộc họp: nhóm chung (UC-36a AF-1), mục nghị
+  sự (UC-36b AF-1) và biểu quyết (UC-68a AF-1). Thêm từ kho (UC-36a, UC-36b AF-2) **không** đánh số: tên chép từ kho.
+- Thư mục tải lên tạo mới ở gốc kho cũng được đánh số nếu gốc kho đã có thư mục cùng tên.
+- Vượt 255 ký tự thì cắt bớt cuối phần tên, giữ phần đuôi và số.
+- `documents[].fileName` trong `201` là tên đã lưu. `StoredFile.OriginalFileName` vẫn giữ tên gửi lên.
+- Hai lần tải cùng lúc vào cùng cuộc họp chạy tuần tự dưới khoá cuộc họp và khoá kho của người tải, nên không ra hai tên
+  giống nhau.
+
 ### Lỗi
 
 | HTTP | Mã | Khi nào |

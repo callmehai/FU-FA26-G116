@@ -153,6 +153,26 @@ public sealed class PersonalLibraryEndpointsTests(DocumentFixture fixture) : IAs
     }
 
     [Fact]
+    public async Task A_folder_name_its_parent_already_has_is_numbered()
+    {
+        // Lộc 22/12/2026: still created, as "(1)", "(2)"…; another parent's folders do not count.
+        var owner = await NewUser(fixture);
+        using var client = fixture.Client(owner);
+        async Task<string?> Create(string name, Guid? parentId = null)
+        {
+            var (status, _, body) = await Read(await client.PostAsJsonAsync("/api/folders", new { name, parentId }));
+            Assert.Equal(201, status);
+            return body.GetProperty("folder").GetProperty("name").GetString();
+        }
+
+        Assert.Equal("Họp tháng 12", await Create("Họp tháng 12"));
+        Assert.Equal("họp tháng 12 (1)", await Create(" họp tháng 12 "));
+        Assert.Equal("Họp tháng 12 (2)", await Create("Họp tháng 12"));
+        var parent = await AddFolder(fixture, owner, "Năm 2026");
+        Assert.Equal("Họp tháng 12", await Create("Họp tháng 12", parent));
+    }
+
+    [Fact]
     public async Task Folder_name_must_not_be_blank_or_too_long()
     {
         using var client = fixture.Client(await NewUser(fixture));
@@ -326,6 +346,29 @@ public sealed class PersonalLibraryEndpointsTests(DocumentFixture fixture) : IAs
         var stored = await db.Documents.Where(d => d.OwnerId == owner).Select(d => d.StoredFile.StorageKey).ToListAsync();
         Assert.All(stored, key => Assert.True(fixture.Storage.Objects.ContainsKey(key)));
         Assert.False(await db.MeetingDocuments.AnyAsync(d => d.AddedById == owner));
+    }
+
+    [Fact]
+    public async Task The_same_file_name_uploaded_again_into_a_folder_is_numbered()
+    {
+        // Lộc 22/12/2026: still added, as "(1)", "(2)"…; another folder's documents do not count.
+        var owner = await NewUser(fixture);
+        var folder = await AddFolder(fixture, owner, "Hồ sơ");
+        using var client = fixture.Client(owner);
+        async Task<string[]> Upload(Guid? at)
+        {
+            var (status, _, body) = await Read(await client.PostAsync(at is null ? "/api/documents/upload" : $"/api/documents/upload?folderId={at}",
+                DocumentFixture.Form(("Tờ trình.pdf", SampleFiles.Pdf("kho"), null))));
+            Assert.Equal(201, status);
+            return [.. body.GetProperty("documents").EnumerateArray().Select(d => d.GetProperty("fileName").GetString()!)];
+        }
+
+        Assert.Equal(["Tờ trình.pdf"], await Upload(folder));
+        Assert.Equal(["Tờ trình (1).pdf"], await Upload(folder));
+        Assert.Equal(["Tờ trình.pdf"], await Upload(null));
+        await using var db = fixture.Db();
+        Assert.Equal(["Tờ trình (1).pdf", "Tờ trình.pdf"], (await db.Documents
+            .Where(d => d.OwnerId == owner && d.FolderId == folder).Select(d => d.FileName).ToListAsync()).Order(StringComparer.Ordinal));
     }
 
     [Fact]

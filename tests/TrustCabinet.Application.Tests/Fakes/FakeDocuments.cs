@@ -66,6 +66,10 @@ public sealed class FakeMeetingDocumentRepository : IMeetingDocumentRepository
         MeetingDocuments.Add(meetingDocument);
     }
 
+    public Task<IReadOnlyList<string>> ListFileNamesAsync(Guid meetingId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<string>>(Read("file-names", () => MeetingDocuments
+            .Where(d => d.MeetingId == meetingId && d.RemovedAt == null).Select(d => d.FileName).ToList()));
+
     public Task<MeetingDocumentList> ListAsync(Guid meetingId, CancellationToken ct)
         => Task.FromResult(Read("list",
             () => List ?? new MeetingDocumentList(meetingId, null, [], [], [])));
@@ -214,6 +218,14 @@ public sealed class FakePersonalLibraryRepository : IPersonalLibraryRepository
         Calls.Add("add-folder");
         Folders[folder.Id] = folder;
     }
+
+    public Task<IReadOnlyList<string>> ListFolderNamesAsync(Guid ownerId, Guid? parentId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<string>>(Read("folder-names", () => Folders.Values
+            .Where(f => f.OwnerId == ownerId && f.ParentId == parentId).Select(f => f.Name).ToList()));
+
+    public Task<IReadOnlyList<string>> ListDocumentNamesAsync(Guid ownerId, Guid? folderId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<string>>(Read("document-names", () => Documents
+            .Where(d => d.OwnerId == ownerId && d.FolderId == folderId).Select(d => d.FileName).ToList()));
 
     public Task<int> DeleteFolderAsync(Guid folderId, CancellationToken ct)
         => Task.FromResult(Read("delete-folder", () =>

@@ -112,9 +112,10 @@ public sealed class PersonalLibraryService(IPersonalLibraryRepository library, S
             var (failure, value) = FolderName(name);
             if (failure != LibraryFailure.None) return new(failure);
             if (Depth(folders, parentId) + 1 > DocumentFileRules.MaxFolderDepth) return new(LibraryFailure.TooDeep);
-            // Duplicate names are allowed (UC-41a, UC-41b).
+            // A name already used under the parent is still allowed, numbered "(1)", "(2)"… (Lộc 22/12/2026).
+            var unique = DocumentNameRules.UniqueFolderName(value!, await library.ListFolderNamesAsync(ownerId, parentId, token));
             var now = clock.GetUtcNow();
-            var folder = new Folder { OwnerId = ownerId, ParentId = parentId, Name = value!, CreatedAt = now, UpdatedAt = now };
+            var folder = new Folder { OwnerId = ownerId, ParentId = parentId, Name = unique, CreatedAt = now, UpdatedAt = now };
             library.AddFolder(folder);
             await unitOfWork.SaveChangesAsync(token);
             return new(Value: ToRow(folder));
@@ -192,9 +193,12 @@ public sealed class PersonalLibraryService(IPersonalLibraryRepository library, S
                 await library.LockLibraryAsync(ownerId, token);
                 if (folderId is { } id && !await library.FolderExistsAsync(ownerId, id, token))
                     return new(LibraryFailure.DestinationNotFound);
-                // Original names; the same name or bytes twice is still two documents (BR-068).
-                var added = stored.Select(file => new Document { OwnerId = ownerId, FolderId = folderId,
-                    StoredFileId = file.Id, FileName = file.OriginalFileName, CreatedAt = now, UpdatedAt = now }).ToList();
+                // The same name or bytes twice is still two documents (BR-068); a name already in the folder is
+                // numbered "(1)", "(2)"… (Lộc 22/12/2026).
+                var names = DocumentNameRules.UniqueFileNames(stored.Select(f => f.OriginalFileName).ToList(),
+                    await library.ListDocumentNamesAsync(ownerId, folderId, token));
+                var added = stored.Select((file, i) => new Document { OwnerId = ownerId, FolderId = folderId,
+                    StoredFileId = file.Id, FileName = names[i], CreatedAt = now, UpdatedAt = now }).ToList();
                 library.AddDocuments(added);
                 await unitOfWork.SaveChangesAsync(token);
                 return new(Value: added.Zip(stored, (d, f) => new LibraryDocument(d.Id, d.FileName, f.ContentType,
@@ -313,7 +317,7 @@ public sealed class PersonalLibraryService(IPersonalLibraryRepository library, S
     private static (LibraryFailure Failure, string? Value) FolderName(string? name)
     {
         var value = name?.Trim();
-        // Not unique (UC-41a, UC-41b), only not blank (UC-41a, UC-41b).
+        // Not unique (UC-41a, UC-41b; a new folder is numbered instead), only not blank (UC-41a, UC-41b).
         if (string.IsNullOrEmpty(value)) return (LibraryFailure.NameRequired, null);
         return value.Length > DocumentFileRules.MaxFolderNameLength ? (LibraryFailure.NameTooLong, null) : (LibraryFailure.None, value);
     }
