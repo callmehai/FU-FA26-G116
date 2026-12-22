@@ -59,7 +59,7 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
         await ProcessAll();
         using var client = fixture.Client(s.Secretary);
         var form = new MultipartFormDataContent { { new StringContent("true"), "consentConfirmed" } };
-        var file = new ByteArrayContent([.. "RIFF"u8, .. new byte[256]]);
+        var file = new ByteArrayContent([.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[248]]);
         file.Headers.ContentType = MediaTypeHeaderValue.Parse("audio/wav");
         form.Add(file, "file", "hop.wav");
         var id = (await (await client.PostAsync(s.Url, form)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("recordingId").GetGuid();
@@ -202,7 +202,7 @@ public sealed class VoiceIdEndpointTests(RecordingFixture fixture) : IClassFixtu
     {
         await ProcessAll();
         var form = new MultipartFormDataContent { { new StringContent("true"), "consentConfirmed" } };
-        var file = new ByteArrayContent([.. "RIFF"u8, .. new byte[256]]);
+        var file = new ByteArrayContent([.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[248]]);
         file.Headers.ContentType = MediaTypeHeaderValue.Parse("audio/wav");
         form.Add(file, "file", "hop.wav");
         var id = (await (await secretary.PostAsync(s.Url, form)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("recordingId").GetGuid();

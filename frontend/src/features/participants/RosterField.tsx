@@ -171,6 +171,8 @@ export function RosterField({
           aria-autocomplete="list"
           aria-invalid={!!error}
           value={query}
+          // The candidate search answers 400 MSG276 past 200 characters.
+          maxLength={200}
           placeholder="Tìm tên hoặc email để thêm"
           onChange={(e) => {
             setQuery(e.target.value)

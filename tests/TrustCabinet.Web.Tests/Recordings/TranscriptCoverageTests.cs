@@ -17,8 +17,8 @@ namespace TrustCabinet.Web.Tests.Recordings;
 /// who may not see it, plus the Voice ID quality checks and limits.</summary>
 public sealed class TranscriptCoverageTests(RecordingFixture fixture) : IClassFixture<RecordingFixture>
 {
-    private static readonly byte[] Audio = [.. "RIFF"u8, .. new byte[4096]];
-    private static readonly byte[] Wav = [.. "RIFF"u8, .. new byte[2048]];
+    private static readonly byte[] Audio = [.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[4088]];
+    private static readonly byte[] Wav = [.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[2040]];
 
     private static async Task<JsonElement> AssertCode(HttpResponseMessage response, int status, string code)
     {

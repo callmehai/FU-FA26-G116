@@ -201,7 +201,9 @@ public sealed class FakeMinutesSourceQuery : IMinutesSourceQuery
 /// <summary>Leaves the content as it is: the allow-list itself is tested against AngleSharp in the web tests.</summary>
 public sealed class FakeMinutesRenderer : IMinutesRenderer
 {
-    public string FromLines(string lineText) => $"<p>{lineText}</p>";
+    /// <summary>Appended to every built document, to grow it past a limit.</summary>
+    public string Padding { get; set; } = "";
+    public string FromLines(string lineText) => $"<p>{lineText}</p>{Padding}";
     public bool TooDeep(string html) => false;
     public string Sanitize(string html) => html;
     public bool HasText(string html) => html.Replace("<p>", "").Replace("</p>", "").Trim().Length > 0;

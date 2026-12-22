@@ -96,6 +96,7 @@ public sealed class VoteEndpointTests(ParticipantFixture f) : IClassFixture<Part
     [InlineData("""{"title":"T","options":["A","B"],"isAnonymous":false,"eligibleRoles":["Member"],"kind":"Open"}""")]
     [InlineData("""{"title":"T","title":"U","options":["A","B"],"isAnonymous":false,"eligibleRoles":["Member"]}""")]
     [InlineData("[]")]
+    [InlineData("""{"title":"T","options":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21"],"isAnonymous":false,"eligibleRoles":["Member"]}""")]
     public async Task Invalid_configuration_is_rejected_and_saves_nothing(string body)
     {
         var s = await f.Seed(MeetingStatus.Approved); using var secretary = f.Client(s.Secretary);

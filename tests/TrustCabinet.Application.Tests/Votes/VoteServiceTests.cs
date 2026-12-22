@@ -305,4 +305,31 @@ public sealed class VoteServiceTests
         Assert.Equal(VoteFailure.Inactive, outcome.Failure);
         Assert.Empty(_votes.Added);
     }
+
+    [Fact]
+    public async Task A_malformed_ballot_answers_its_parse_error_even_from_a_voter_who_already_voted()
+    {
+        var vote = SeedVote(VotingStatus.Open);
+        _votes.EligibleIn.Add(vote.Id);
+        _votes.VotedIn.Add(vote.Id);
+
+        var outcome = await Service().MutateAsync(_meeting, vote.Id, new ParticipantActor(_member), VoteOperation.Cast,
+            new VoteInput(ParseFailure: VoteFailure.UnsupportedMedia));
+
+        Assert.Equal(VoteFailure.UnsupportedMedia, outcome.Failure);
+        Assert.Empty(_votes.Added);
+    }
+
+    [Fact]
+    public async Task A_malformed_read_confirmation_is_refused_even_when_already_confirmed()
+    {
+        var document = Guid.CreateVersion7();
+        _votes.ReadConfirmations.Enqueue(new DocumentReadConfirmation { MeetingDocumentId = document, UserId = _member, ConfirmedAt = Now });
+
+        var outcome = await Service().ConfirmReadAsync(_meeting, document, new ParticipantActor(_member),
+            new VoteInput(ParseFailure: VoteFailure.TooLarge));
+
+        Assert.Equal(VoteFailure.TooLarge, outcome.Failure);
+        Assert.Null(outcome.Data);
+    }
 }

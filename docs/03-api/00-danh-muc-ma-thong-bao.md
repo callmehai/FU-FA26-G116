@@ -262,7 +262,7 @@ cuộc họp, hoặc không chọn tài liệu nào), 400/`MSG164`, 400/`MSG288`
 | `MSG205` | 404 | Không đọc được cuộc họp, biểu quyết không tồn tại / của cuộc họp khác, hoặc nháp mà người gọi không được thấy | Không truy cập được biểu quyết của cuộc họp này. |
 | `MSG206` | 500 | GET danh sách lỗi đọc DB | Không tải được danh sách biểu quyết. Vui lòng thử lại. |
 | `MSG208` | 500 | GET chi tiết lỗi đọc DB | Không tải được trạng thái hoặc kết quả biểu quyết. Vui lòng thử lại. |
-| `MSG209` | 400 | POST/PUT cấu hình sai (`errors` theo trường) hoặc body không đọc được | Thông tin biểu quyết không hợp lệ. Kiểm tra các trường được đánh dấu. |
+| `MSG209` | 400 | POST/PUT cấu hình sai (`errors` theo trường; phương án 2–20) hoặc body không đọc được | Thông tin biểu quyết không hợp lệ. Kiểm tra các trường được đánh dấu. |
 | `MSG210` | 201 | Tạo nháp | Tạo biểu quyết nháp thành công. |
 | `MSG211` | 200 | Sửa nháp | Cập nhật biểu quyết nháp thành công. |
 | `MSG212` | 200 | Xoá nháp | Xoá biểu quyết nháp thành công. |
@@ -517,8 +517,8 @@ hoặc hết hạn cũng là `404` không body.
 | Mã | HTTP | Endpoint | Tình huống | `message` | Trạng thái |
 |---|---|---|---|---|---|
 | `MSG290` | 201 | `POST …/recordings` | Thư ký lưu bản ghi (đã xác nhận đồng ý, có mục đích và hạn lưu trữ) | `Đã lưu bản ghi.` | BE |
-| `MSG291` | 400 | `POST …/recordings`, `POST …/recordings/takes` | Không phải multipart, thiếu tệp, chưa xác nhận đồng ý (với mic phòng: chỉ hỏi trước lượt đầu của cuộc họp), nguồn/thời lượng sai, trường lặp | `Thông tin bản ghi không hợp lệ.` (hoặc câu cụ thể hơn) | BE |
-| `MSG292` | 415 | `POST …/recordings` | Tệp không phải mp3, m4a, aac, wav, webm, ogg | `Định dạng âm thanh không được hỗ trợ. Dùng mp3, m4a, wav, webm hoặc ogg.` | BE |
+| `MSG291` | 400 | `POST …/recordings`, `POST …/recordings/takes` | Không phải multipart, thiếu tệp, chưa xác nhận đồng ý (với mic phòng: chỉ hỏi trước lượt đầu của cuộc họp), nguồn sai, thời lượng ngoài 1 ms–24 giờ, tên tệp rỗng/quá 300 ký tự/có ký tự ẩn, trường lặp | `Thông tin bản ghi không hợp lệ.` (hoặc câu cụ thể hơn) | BE |
+| `MSG292` | 415 | `POST …/recordings` | Tệp không phải mp3, m4a, aac, wav, webm, ogg, hoặc mấy byte đầu không đúng định dạng đã khai (tệp khác đổi đuôi) | `Định dạng âm thanh không được hỗ trợ. Dùng mp3, m4a, wav, webm hoặc ogg.` (byte đầu sai: `Nội dung tệp không đúng định dạng âm thanh. Dùng mp3, m4a, wav, webm hoặc ogg.`) | BE |
 | `MSG293` | 413 | `POST …/recordings`, `PUT /api/recordings/{id}/parts/{n}` | Tệp, hoặc lượt ghi của mic phòng, vượt giới hạn (`Recordings:MaxUploadMegabytes`, mặc định 300 MB). FE kiểm trước khi gửi theo `maxUploadBytes` của danh sách bản ghi và hiện cùng câu | `Bản ghi vượt quá 300 MB.` | BE, FE |
 | `MSG294` | 409 | `POST …/recordings` | Cuộc họp chưa diễn ra (khác `InProgress`, `Ended`) | `Chỉ lưu bản ghi khi cuộc họp đang diễn ra hoặc đã kết thúc.` | BE |
 | `MSG358` | 409 | `POST …/recordings` | Cuộc họp trực tuyến (`Online`): ghi theo micro từng người, không có bản ghi phòng (ADR-0040) | `Cuộc họp trực tuyến ghi theo micro từng người, không có bản ghi phòng.` | BE |
@@ -666,7 +666,7 @@ cho cùng tình huống: `MSG295` (sửa chữ mà không phải Thư ký), `MSG
 | `MSG399` | 409 | `POST …/minutes` | Đã có bản nháp mà không gửi `rebuild: true` | `Cuộc họp đã có bản nháp biên bản.` | BE |
 | `MSG400` | 409 | `POST …/minutes`, `PUT /api/minutes/{id}`, `POST /api/minutes/{id}/submit` | Biên bản đã gửi duyệt hoặc đã ban hành (SCRUM-33); bản bị trả lại thì sửa và gửi lại được | `Biên bản đã gửi duyệt hoặc đã ban hành, không sửa được nữa.` | BE |
 | `MSG401` | 409 | `PUT /api/minutes/{id}`, `POST /api/minutes/{id}/submit`, `…/approve`, `…/reject` | `updatedAt` gửi lên khác bản trên server: có người vừa lưu hoặc vừa đổi trạng thái | `Biên bản vừa được người khác sửa. Tải lại để xem bản mới nhất.` | BE |
-| `MSG402` | 400 | `PUT /api/minutes/{id}` | Nội dung trống (không còn chữ sau khi lọc HTML), quá 300.000 ký tự, hoặc thẻ lồng sâu quá 64 tầng | `Nội dung biên bản không hợp lệ.` | BE |
+| `MSG402` | 400 | `PUT /api/minutes/{id}`, `POST /api/meetings/{id}/minutes` | Nội dung trống (không còn chữ sau khi lọc HTML), quá 300.000 ký tự (kể cả bản dựng từ mẫu khi tạo), hoặc thẻ lồng sâu quá 64 tầng | `Nội dung biên bản không hợp lệ.` | BE |
 | `MSG403` | 500 | `GET …/minutes`, `GET /api/minutes/{id}`, `GET /api/minutes/{id}/export` | Lỗi database khi đọc hoặc dựng file, hoặc không ghi được nhật ký `minutes.downloaded` của cuộc họp `Internal` (SCRUM-282) | `Không tải được biên bản.` | BE |
 | `MSG404` | 503 | `POST …/minutes`, `PUT /api/minutes/{id}`, `POST /api/minutes/{id}/submit`, `…/approve`, `…/reject`, `…/corrections` | Lỗi database khi lưu; trạng thái không đổi, không ai nhận thông báo | `Không lưu được biên bản. Vui lòng thử lại.` | BE |
 | `MSG405` | 403 | `GET /api/minutes/{id}/export` | Cuộc họp Mật: biên bản chỉ xem trên màn hình, kể cả Chủ toạ, Thư ký | `Biên bản của cuộc họp Mật không được tải về.` | BE |

@@ -104,7 +104,7 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
 | Method | Đường dẫn | Kết quả |
 |---|---|---|
 | `GET` | `/api/meetings/{id}/minutes` | `200` `{ minutes, canManage, draftChangedAt, history, canSubmit, canApprove, canIssue }` |
-| `POST` | `/api/meetings/{id}/minutes` | `201` `MSG395`. Body `{ rebuild: false }`; đã có bản nháp thì `409` `MSG399`, gửi `rebuild: true` để thay. Bản mới nhất là bản đính chính thì `rebuild: true` trả `409` `MSG456`. Cuộc họp chưa kết thúc: `409` `MSG398` |
+| `POST` | `/api/meetings/{id}/minutes` | `201` `MSG395`. Body `{ rebuild: false }`; đã có bản nháp thì `409` `MSG399`, gửi `rebuild: true` để thay. Bản mới nhất là bản đính chính thì `rebuild: true` trả `409` `MSG456`. Cuộc họp chưa kết thúc: `409` `MSG398`. Bản dựng từ mẫu dài quá 300.000 ký tự: `400` `MSG402` kèm `errors.content`, không lưu gì (audit validation 22/12/2026: trước đó bản quá dài vẫn được lưu rồi không bao giờ lưu lại được) |
 | `GET` | `/api/minutes/{minutesId}` | `200` cùng dạng `GET …/minutes`, `minutes` là đúng bản `minutesId`: để mở một bản trong `history` |
 | `PUT` | `/api/minutes/{minutesId}` | `200` `MSG396`. Body `{ content, updatedAt }`; `content` là HTML, server lọc rồi lưu và trả lại bản đã lọc |
 | `GET` | `/api/minutes/{minutesId}/export` | `200` file `Biên bản - <tên cuộc họp>.docx` |
@@ -144,7 +144,8 @@ Mã thông báo: `MSG384`–`MSG406`, và `MSG424`–`MSG434`, `MSG456` cho duy�
   - `403` `MSG397` khi người đọc được bản đã ban hành gửi `POST …/minutes` hay `PUT`; bản nháp, chờ duyệt thì `404`.
     Tải về bản đã ban hành không bị chặn bằng mã này nữa.
   - `400` `MSG402` khi nội dung trống hoặc quá 300.000 ký tự (tính cả HTML gửi lên lẫn HTML sau khi lọc). Chỉ có đoạn
-    trống, `<br>` hay đường kẻ cũng là trống; bảng có chữ thì không.
+    trống, `<br>` hay đường kẻ cũng là trống; bảng có chữ thì không. `POST …/minutes` cũng trả mã này khi bản dựng từ mẫu
+    quá 300.000 ký tự. FE kiểm độ dài trước khi lưu (nút Lưu bị khoá kèm lý do) và hiện `errors.content` của mã này.
     Thẻ lồng sâu quá 64 tầng cũng bị từ chối (trình soạn thảo không bao giờ lồng sâu như vậy); bảng tối đa 63 cột như Word,
     ô vượt quá bị bỏ khi xuất file. Trong PDF, bảng lồng quá 3 tầng in phần chữ của các ô nối tiếp nhau, không kẻ lưới.
   - `403` `MSG405` khi tải biên bản của cuộc họp Mật, `400` `MSG406` khi `format` không phải `docx` hay `pdf`.

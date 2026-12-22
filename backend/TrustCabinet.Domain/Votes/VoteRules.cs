@@ -10,6 +10,9 @@ public static class VoteRules
     public const int TitleMax = 300;
     public const int DescriptionMax = 4000;
     public const int OptionMax = 200;
+    public const int OptionsMin = 2;
+    /// <summary>The most options one vote may offer; the dialog stops adding at the same number.</summary>
+    public const int OptionsMax = 20;
     /// <summary>The conclusion note: the API contract, this check and the column all say 2000.</summary>
     public const int NoteMax = 2000;
 
@@ -65,9 +68,10 @@ public static class VoteRules
             errors["title"] = [$"Nội dung biểu quyết phải có từ 1 đến {TitleMax} ký tự."];
         if (input.Description?.Length > DescriptionMax)
             errors["description"] = [$"Mô tả không quá {DescriptionMax} ký tự."];
-        if (input.Options is not { Count: >= 2 } options || options.Any(o => o is not { Length: > 0 and <= OptionMax })
+        if (input.Options is not { Count: >= OptionsMin and <= OptionsMax } options
+            || options.Any(o => o is not { Length: > 0 and <= OptionMax })
             || options.Distinct(StringComparer.OrdinalIgnoreCase).Count() != options.Count)
-            errors["options"] = [$"Cần ít nhất 2 phương án khác nhau, mỗi phương án từ 1 đến {OptionMax} ký tự."];
+            errors["options"] = [$"Cần từ {OptionsMin} đến {OptionsMax} phương án khác nhau, mỗi phương án từ 1 đến {OptionMax} ký tự."];
         if (input.IsAnonymous is null)
             errors["isAnonymous"] = ["Chọn biểu quyết công khai hoặc kín."];
         foreach (var value in input.EligibleRoles ?? [])

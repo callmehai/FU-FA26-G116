@@ -23,9 +23,9 @@ public sealed class RecordingRound1Tests(RecordingFixture fixture) : IClassFixtu
 {
     private const int Part = RecordingFixture.RoomPartBytes;
 
-    private static readonly byte[] Audio = [.. "RIFF"u8, .. new byte[2048]];
+    private static readonly byte[] Audio = [.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[2040]];
 
-    private static readonly byte[] Wav = [.. "RIFF"u8, .. new byte[2048]];
+    private static readonly byte[] Wav = [.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[2040]];
 
     private static readonly SpeechTranscription OneSentence = new(2400, "vi", "gipformer-1.5-68m-int8@abc123def456", "",
         [new(0, 1200, null, "Tôi đồng ý với dự thảo.", -24.5), new(1300, 2400, null, "Đề nghị biểu quyết.", -25.0)], []);

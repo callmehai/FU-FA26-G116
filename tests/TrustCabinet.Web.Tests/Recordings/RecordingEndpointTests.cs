@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -12,7 +13,8 @@ namespace TrustCabinet.Web.Tests.Recordings;
 
 public sealed class RecordingEndpointTests(RecordingFixture fixture) : IClassFixture<RecordingFixture>
 {
-    private static readonly byte[] Audio = [.. "RIFF"u8, .. new byte[2048]];
+    private static readonly byte[] Audio = [.. "RIFF"u8, 0, 0, 0, 0, .. "WAVE"u8, .. new byte[2040]];
+    private static readonly byte[] Webm = [0x1A, 0x45, 0xDF, 0xA3, .. new byte[2044]];
 
     private static MultipartFormDataContent Form(byte[]? audio = null, string type = "audio/wav", bool consent = true,
         string? source = null, string? duration = "65000", string fileName = "phien-hop.wav")
@@ -85,7 +87,7 @@ public sealed class RecordingEndpointTests(RecordingFixture fixture) : IClassFix
         using var client = fixture.Client(s.Secretary);
         // The room mic streams its takes (ADR-0041): a form never claims to be one.
         await AssertCode(await client.PostAsync(s.Url, Form(source: "BrowserCapture")), 400, "MSG291");
-        await AssertCode(await client.PostAsync(s.Url, Form(type: "audio/webm;codecs=opus", fileName: "ghi-ngoai.webm",
+        await AssertCode(await client.PostAsync(s.Url, Form(audio: Webm, type: "audio/webm;codecs=opus", fileName: "ghi-ngoai.webm",
             duration: null)), 201, "MSG290");
         var item = (await client.GetFromJsonAsync<JsonElement>(s.Url)).GetProperty("items")[0];
         Assert.Equal("Upload", item.GetProperty("source").GetString());
@@ -108,11 +110,25 @@ public sealed class RecordingEndpointTests(RecordingFixture fixture) : IClassFix
         await AssertCode(await client.PostAsync(s.Url, Form(audio: [])), 400, "MSG291");
         await AssertCode(await client.PostAsync(s.Url, JsonContent.Create(new { file = "x" })), 400, "MSG291");
         await AssertCode(await client.PostAsync(s.Url, Form(type: "text/plain")), 415, "MSG292");
+        // The declared type is only the extension: the bytes must be that container (a renamed PDF, an Ogg file as WAV).
+        await AssertCode(await client.PostAsync(s.Url, Form(audio: [.. "%PDF-1.7"u8, .. new byte[2040]], type: "audio/mpeg",
+            fileName: "bao-cao.mp3")), 415, "MSG292");
+        await AssertCode(await client.PostAsync(s.Url, Form(audio: [.. "OggS"u8, .. new byte[2044]])), 415, "MSG292");
+        await AssertCode(await client.PostAsync(s.Url, Form(audio: Webm)), 415, "MSG292");
+        // A name that shows as something else, and a length no recording has.
+        var hiddenName = await AssertCode(await client.PostAsync(s.Url, Form(fileName: "hop\u202Evaw.mp3")), 400, "MSG291");
+        Assert.True(hiddenName.GetProperty("errors").TryGetProperty("file", out _));
+        foreach (var duration in new[] { "0", (RecordingRules.MaxDurationMs + 1).ToString(CultureInfo.InvariantCulture) })
+        {
+            var refused = await AssertCode(await client.PostAsync(s.Url, Form(duration: duration)), 400, "MSG291");
+            Assert.True(refused.GetProperty("errors").TryGetProperty("durationMs", out _));
+        }
         // The list says the limit, so a browser refuses a bigger file before sending it: past the limit the server
         // drops the connection mid-body and the browser only sees a network error, not this 413.
         var limit = (await client.GetFromJsonAsync<JsonElement>(s.Url)).GetProperty("maxUploadBytes").GetInt64();
         Assert.Equal(RecordingFixture.MaxUploadMegabytes * 1024L * 1024, limit);
         var big = new byte[limit + 1];
+        Audio.AsSpan(0, 12).CopyTo(big);
         await AssertCode(await client.PostAsync(s.Url, Form(audio: big)), 413, "MSG293");
 
         Assert.Equal(before, fixture.StoredFileCount());

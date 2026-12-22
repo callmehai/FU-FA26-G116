@@ -70,7 +70,17 @@ public sealed class VoteRulesTests
     {
         var errors = VoteRules.Validate(Draft(options: ["Hà Nội"]), out _);
 
-        Assert.Equal(["Cần ít nhất 2 phương án khác nhau, mỗi phương án từ 1 đến 200 ký tự."], errors["options"]);
+        Assert.Equal(["Cần từ 2 đến 20 phương án khác nhau, mỗi phương án từ 1 đến 200 ký tự."], errors["options"]);
+    }
+
+    [Fact]
+    public void Twenty_one_options_are_rejected_while_twenty_pass()
+    {
+        var tooMany = VoteRules.Validate(Draft(options: [.. Enumerable.Range(1, 21).Select(i => $"Phương án {i}")]), out _);
+        var atLimit = VoteRules.Validate(Draft(options: [.. Enumerable.Range(1, 20).Select(i => $"Phương án {i}")]), out _);
+
+        Assert.Equal(["Cần từ 2 đến 20 phương án khác nhau, mỗi phương án từ 1 đến 200 ký tự."], tooMany["options"]);
+        Assert.False(atLimit.ContainsKey("options"));
     }
 
     [Fact]
