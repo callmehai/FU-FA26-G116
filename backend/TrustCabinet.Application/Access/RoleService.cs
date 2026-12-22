@@ -317,28 +317,25 @@ public sealed partial class RoleService(
 
     /// <summary>
     /// The capability names the client sent, as enum values; an unknown one is reported by name
-    /// in <paramref name="errors"/>, like MSG17 does.
-    ///
-    /// Matched against the enum's names, not with <see cref="Enum.TryParse{TEnum}(string?, bool, out TEnum)"/>:
-    /// that also accepts "1" or "99" and turns them into a capability — or into a value no
-    /// capability has, which would be stored as a grant nothing ever checks.
+    /// in <paramref name="errors"/>, like MSG17 does. Names only — see <see cref="CapabilityNames"/>.
     /// </summary>
     private static Capability[] ParseCapabilities(
         IReadOnlyCollection<string?> requested, Dictionary<string, string> errors)
     {
-        var known = Enum.GetValues<Capability>()
-            .ToDictionary(c => c.ToString(), StringComparer.OrdinalIgnoreCase);
-
-        var unknown = requested.Where(c => c is null || !known.ContainsKey(c)).ToArray();
+        var unknown = CapabilityNames.Unknown(requested);
 
         if (unknown.Length > 0)
         {
-            errors["capabilities"] = $"Quyền không hợp lệ: {string.Join(", ", unknown.Select(c => c ?? "null"))}.";
+            errors["capabilities"] = $"Quyền không hợp lệ: {string.Join(", ", unknown)}.";
             return [];
         }
 
         // Distinct: a repeated name would break role_capabilities' composite primary key.
-        return [.. requested.Select(c => known[c!]).Distinct().Order()];
+        return [.. requested.Select(Parse).Distinct().Order()];
+
+        static Capability Parse(string? name) => CapabilityNames.TryParse(name, out var capability)
+            ? capability
+            : throw new InvalidOperationException("Unknown names were reported above.");
     }
 
     /// <summary>

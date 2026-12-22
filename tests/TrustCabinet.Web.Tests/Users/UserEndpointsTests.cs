@@ -697,4 +697,47 @@ public class UserEndpointsTests : IDisposable
         Assert.Equal("MSG94", body.GetProperty("code").GetString());
         Assert.True(body.GetProperty("errors").TryGetProperty("newPassword", out _));
     }
+
+    public static TheoryData<string, string> BlankOrTooLongPasswords => new()
+    {
+        { "            ", "Mật khẩu không được chỉ gồm khoảng trắng." },
+        { new string('a', 129), "Mật khẩu không được vượt quá 128 ký tự." },
+    };
+
+    [Theory]
+    [MemberData(nameof(BlankOrTooLongPasswords))]
+    public async Task Create_answers_MSG09_on_password_for_one_of_only_spaces_or_too_long(string password, string expected)
+    {
+        var response = await AdminClient().PostAsJsonAsync("/api/users", new
+        {
+            fullName = "Tên hợp lệ",
+            email = "hople@trustcabinet.local",
+            password,
+            roleId = BuiltInRoles.Member,
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await JsonOf(response);
+        Assert.Equal("MSG09", body.GetProperty("code").GetString());
+        Assert.Equal(expected, body.GetProperty("errors").GetProperty("password").GetString());
+    }
+
+    [Theory]
+    [MemberData(nameof(BlankOrTooLongPasswords))]
+    public async Task Reset_answers_MSG94_on_the_field_for_a_password_of_only_spaces_or_too_long(
+        string password, string expected)
+    {
+        var target = GivenUser();
+        await AdminClient().PostAsync($"/api/users/{target.Id}/password-reset", null);
+        var token = Assert.Single(_factory.ResetEmail.Sent).Token;
+
+        var response = await _factory.CreateClient().PostAsJsonAsync(
+            "/api/auth/password-reset",
+            new { token, newPassword = password });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await JsonOf(response);
+        Assert.Equal("MSG94", body.GetProperty("code").GetString());
+        Assert.Equal(expected, body.GetProperty("errors").GetProperty("newPassword").GetString());
+    }
 }

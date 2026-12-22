@@ -70,6 +70,24 @@ public sealed class ResendWebhookReceiverTests
         Assert.Empty(_messages.Reports);
     }
 
+    [Theory]
+    [InlineData("""{"created_at":"2026-11-16T08:59:00Z","data":{"email_id":"re_1"}}""")]
+    [InlineData("""{"type":"email.delivered","created_at":"2026-11-16T08:59:00Z"}""")]
+    [InlineData("""{"type":"email.delivered","created_at":"2026-11-16T08:59:00Z","data":{}}""")]
+    [InlineData("""{"type":"email.delivered","data":{"email_id":"re_1"}}""")]
+    [InlineData("""{"type":1,"created_at":"2026-11-16T08:59:00Z","data":{"email_id":"re_1"}}""")]
+    [InlineData("""{"type":"email.delivered","created_at":"hôm qua","data":{"email_id":"re_1"}}""")]
+    [InlineData("""["email.delivered"]""")]
+    [InlineData("""not json""")]
+    public async Task A_signed_body_missing_a_key_or_of_the_wrong_shape_is_malformed_not_an_error(string body)
+    {
+        // An exception here would be a 500, and Resend retries a 500 for days with the same broken body.
+        Assert.Equal(EmailWebhookOutcome.Malformed, await Receive(Encoding.UTF8.GetBytes(body)));
+
+        Assert.Empty(_messages.Reports);
+        Assert.Empty(_unitOfWork.Modes);
+    }
+
     [Fact]
     public async Task A_storage_failure_escapes_so_the_endpoint_answers_500_and_resend_retries()
     {

@@ -24,3 +24,19 @@ export function generatePassword(length = DEFAULT_LENGTH) {
   }
   return chars.join('')
 }
+
+/**
+ * The backend's password rule (PasswordRules.cs), checked here only to save a round trip — the backend checks
+ * again and answers with the same words. 128 at most because every sign-in hashes the password slowly; the
+ * input's maxLength stops typing past it, and this catches what a paste or autofill slips in.
+ */
+export const MIN_PASSWORD_LENGTH = 12
+export const MAX_PASSWORD_LENGTH = 128
+
+/** Null when the password may be set; otherwise the message for its field, worded like the backend's. */
+export function passwordProblem(password: string): string | null {
+  if (password.length > 0 && !password.trim()) return 'Mật khẩu không được chỉ gồm khoảng trắng.'
+  if (password.length < MIN_PASSWORD_LENGTH) return `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`
+  if (password.length > MAX_PASSWORD_LENGTH) return `Mật khẩu không được vượt quá ${MAX_PASSWORD_LENGTH} ký tự.`
+  return null
+}

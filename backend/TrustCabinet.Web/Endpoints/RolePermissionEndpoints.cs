@@ -71,9 +71,8 @@ public static class RolePermissionEndpoints
         // Unknown names are reported here rather than inside the service: once parsed they are
         // all the same out-of-range value, so the service could only say "something was wrong"
         // while the administrator needs to know which code to correct.
-        var unknown = request.Capabilities
-            .Where(c => !Enum.TryParse<Capability>(c, ignoreCase: true, out _))
-            .ToArray();
+        // By name only (CapabilityNames): Enum.TryParse would read "0" or "1" as a real capability and grant it.
+        var unknown = CapabilityNames.Unknown(request.Capabilities);
 
         if (unknown.Length > 0)
         {
@@ -123,7 +122,7 @@ public static class RolePermissionEndpoints
     /// endpoint has already reported unknown names above, so this is the second lock.
     /// </summary>
     private static Capability ParseCapability(string? capability)
-        => Enum.TryParse<Capability>(capability, ignoreCase: true, out var parsed)
+        => CapabilityNames.TryParse(capability, out var parsed)
             ? parsed
             : (Capability)(-1);
 }
@@ -135,7 +134,7 @@ public static class RolePermissionEndpoints
 /// a 400 from the model binder. <paramref name="Capabilities"/> is nullable so a missing list is a
 /// validation message rather than a silent revocation of everything the role had.
 /// </summary>
-public sealed record UpdateRolePermissionsRequest(string? RoleId, IReadOnlyCollection<string>? Capabilities);
+public sealed record UpdateRolePermissionsRequest(string? RoleId, IReadOnlyCollection<string?>? Capabilities);
 
 /// <summary>
 /// The matrix on the wire — UC-09's answer, and what a successful UC-10 returns so the screen does

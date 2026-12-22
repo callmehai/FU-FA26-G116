@@ -114,7 +114,7 @@ Thành công trả `200` kèm ma trận mới, nên màn hình không cần gọ
 | Key | Nguyên nhân | Message mẫu |
 |---|---|---|
 | `roleId` | Không có vai trò nào mang id này (thiếu, không phải Guid, hoặc đã bị xoá) | `Vai trò không hợp lệ.` |
-| `capabilities` | Có mã quyền không tồn tại, hoặc thiếu hẳn field `capabilities` | `Quyền không hợp lệ: DeleteEverything.` — **có nêu tên mã sai**, kể cả khi sai nhiều mã |
+| `capabilities` | Có mã quyền không tồn tại, hoặc thiếu hẳn field `capabilities`. Chỉ nhận **tên** quyền (không phân biệt hoa thường, không trim): số như `"0"`, `"1"` bị từ chối chứ không bị đọc thành quyền thứ 0, thứ 1; phần tử `null` được nêu là `null` | `Quyền không hợp lệ: DeleteEverything.` — **có nêu tên mã sai**, kể cả khi sai nhiều mã |
 | `adminUsers` | Vi phạm luật chống tự khoá bên dưới | `Không thể lưu cấu hình này: sau khi lưu sẽ không còn tài khoản đang hoạt động nào giữ quyền quản trị người dùng…` |
 
 `adminUsers` tách riêng khỏi `capabilities` là có chủ đích: "bạn gõ sai tên quyền" và "thao tác này
