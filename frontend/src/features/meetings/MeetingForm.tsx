@@ -144,24 +144,8 @@ const startOf = (values: Values) => (values.date && values.start ? fromDateTimeI
 const endOf = (values: Values) =>
   values.date && values.end ? fromDateTimeInput(`${addDays(values.date, values.endDays)}T${values.end}`) : null
 
-/** BR-029: a meeting not started 24 hours after its planned start is cancelled by the system. */
-// ponytail: mirrors the server's default Meetings:AutoCancelAfterHours (24); read it from an endpoint if it is ever changed.
-const OVERDUE_MS = 24 * 3_600_000
-const OVERDUE_MESSAGE = 'Giờ bắt đầu đã qua hơn 24 giờ nên cuộc họp sẽ bị tự huỷ. Chọn giờ khác.'
 /** MSG154, shown by the form itself: saving an edit that changes nothing. */
 const NO_CHANGES = 'Không có thay đổi cần lưu.'
-
-/**
- * A Draft or Rejected meeting may be saved with a start already past (it is not announced yet), but
- * once the start is 24 hours past the system cancels it within minutes (BR-029, SCRUM-149): warn
- * while the start is past, refuse past 24 hours. Create and reschedule refuse any past start already.
- */
-function pastStart(values: Values): 'past' | 'overdue' | null {
-  const start = startOf(values)
-  if (!start) return null
-  const ago = Date.now() - new Date(start).getTime()
-  return ago > OVERDUE_MS ? 'overdue' : ago > 0 ? 'past' : null
-}
 
 /** BR-013: checked as soon as both times are known rather than only on submit. */
 function endError(values: Values): string | undefined {
@@ -172,10 +156,10 @@ function endError(values: Values): string | undefined {
 }
 
 /**
- * BR-013 and — on create (BR-013) and reschedule (BR-015) — a start in the future: the same
- * rules the backend applies, so the commonest mistakes never cost a round trip.
+ * BR-013 and a start in the future on every save — create, reschedule (BR-015) and editing a Draft or
+ * Rejected meeting: the same rules the backend applies, so the commonest mistakes never cost a round trip.
  */
-function validate(values: Values, needsFutureStart: boolean): FieldErrors {
+function validate(values: Values): FieldErrors {
   const errors: FieldErrors = {}
   if (!values.title.trim()) errors.title = 'Tên cuộc họp không được để trống.'
   if (!values.date) errors.date = 'Vui lòng chọn ngày họp.'
@@ -184,10 +168,8 @@ function validate(values: Values, needsFutureStart: boolean): FieldErrors {
   const end = endError(values)
   if (end) errors.plannedEndTime = end
   const start = startOf(values)
-  if (needsFutureStart && start && new Date(start).getTime() <= Date.now()) {
+  if (start && new Date(start).getTime() <= Date.now()) {
     errors.plannedStartTime = 'Thời gian bắt đầu phải sau thời điểm hiện tại.'
-  } else if (!needsFutureStart && pastStart(values) === 'overdue') {
-    errors.plannedStartTime = OVERDUE_MESSAGE
   }
   if (values.mode !== 'InPerson' && values.onlineLink.trim().length > ONLINE_LINK_MAX) {
     errors.onlineLink = 'Link họp trực tuyến không được vượt quá 1.000 ký tự.'
@@ -290,7 +272,6 @@ export function MeetingForm({
 }) {
   const { user } = useAuth()
   const reschedule = !!meeting && RESCHEDULABLE_STATUSES.includes(meeting.status)
-  const needsFutureStart = !meeting || reschedule
   const [initial] = useState(() => initialValues(meeting, day))
   const [values, setValues] = useState(initial)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -384,7 +365,7 @@ export function MeetingForm({
       setFormNotice(NO_CHANGES)
       return
     }
-    const errors = validate(values, needsFutureStart)
+    const errors = validate(values)
     const rosterProblem = meeting ? undefined : rosterError(roster)
     if (rosterProblem) errors.participants = rosterProblem
     setFieldErrors(errors)
@@ -644,16 +625,7 @@ export function MeetingForm({
                 {multiDay && duration && <span className="form-length-note">{duration}</span>}
               </div>
               {errorOf('date') ??
-                errorOf(
-                  'plannedStartTime',
-                  needsFutureStart
-                    ? undefined
-                    : pastStart(values) === 'past'
-                      ? 'Giờ bắt đầu đã qua. Quá 24 giờ mà chưa họp, cuộc họp sẽ bị tự huỷ.'
-                      : pastStart(values) === 'overdue'
-                        ? OVERDUE_MESSAGE
-                        : undefined,
-                )}
+                errorOf('plannedStartTime')}
               {errorOf('plannedEndTime')}
             </fieldset>
 

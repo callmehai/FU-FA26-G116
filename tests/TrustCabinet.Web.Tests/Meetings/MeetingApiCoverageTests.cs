@@ -233,9 +233,9 @@ public sealed class MeetingApiCoverageTests(MeetingLifecycleFixture fixture) : I
         Assert.Equal(organizer.Id, again.GetProperty("createdById").GetGuid());
     }
 
-    // A Draft start that is already past is allowed on update.
+    // A Draft cannot be moved to a start that is already past, the same as on create.
     [Fact]
-    public async Task Put_allows_a_draft_start_that_is_already_past()
+    public async Task Put_rejects_moving_a_draft_start_into_the_past()
     {
         var (client, _) = await OrganizerClientAsync();
         var chair = await NewUserAsync("Chủ toạ IT27");
@@ -245,7 +245,7 @@ public sealed class MeetingApiCoverageTests(MeetingLifecycleFixture fixture) : I
             HttpStatusCode.Created, "MSG29");
         var id = created.GetProperty("meeting").GetProperty("id").GetGuid();
 
-        var moved = await Expect(await client.PutAsJsonAsync($"/api/meetings/{id}", new
+        var refused = await Expect(await client.PutAsJsonAsync($"/api/meetings/{id}", new
         {
             title = "Họp dời sớm",
             plannedStartTime = Iso(now.AddHours(-1)),
@@ -255,9 +255,12 @@ public sealed class MeetingApiCoverageTests(MeetingLifecycleFixture fixture) : I
             onlineLink = (string?)null,
             sensitivity = "Internal",
             description = "Thảo luận kế hoạch tuần.",
-        }), HttpStatusCode.OK, "MSG30");
+        }), HttpStatusCode.BadRequest, "MSG31");
 
-        Assert.Equal(now.AddHours(-1), moved.GetProperty("meeting").GetProperty("plannedStartTime").GetDateTimeOffset());
+        Assert.Equal("Thời gian bắt đầu phải sau thời điểm hiện tại.",
+            refused.GetProperty("errors").GetProperty("plannedStartTime").GetString());
+        var detail = await client.GetFromJsonAsync<JsonElement>($"/api/meetings/{id}");
+        Assert.True(detail.GetProperty("plannedStartTime").GetDateTimeOffset() > now);
     }
 
     // Search ignores case and accents; % and _ match literally.

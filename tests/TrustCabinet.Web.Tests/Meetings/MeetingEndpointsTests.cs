@@ -1986,8 +1986,8 @@ public sealed class MeetingEndpointsTests : IDisposable
         var update = await client.PutAsJsonAsync($"/api/meetings/{id}", new
         {
             title = "Đã cập nhật",
-            plannedStartTime = "2026-10-01T09:30:00+07:00",
-            plannedEndTime = "2026-10-01T10:30:00+07:00",
+            plannedStartTime = "2099-10-01T09:30:00+07:00",
+            plannedEndTime = "2099-10-01T10:30:00+07:00",
             mode = "Hybrid",
             location = "Phòng họp B",
             sensitivity = "Secret",
@@ -2032,8 +2032,8 @@ public sealed class MeetingEndpointsTests : IDisposable
         var response = await client.PutAsJsonAsync($"/api/meetings/{meeting.Id}", new
         {
             title = "Đã bổ sung số liệu",
-            plannedStartTime = "2026-10-01T09:30:00+07:00",
-            plannedEndTime = "2026-10-01T10:30:00+07:00",
+            plannedStartTime = "2099-10-01T09:30:00+07:00",
+            plannedEndTime = "2099-10-01T10:30:00+07:00",
             mode = "Hybrid",
             location = "Phòng họp B",
             sensitivity = "Secret",

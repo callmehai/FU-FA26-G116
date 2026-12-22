@@ -447,13 +447,14 @@ trong `meeting_status_history`; trigger append-only chỉ được tắt quanh �
 | `title` | Bắt buộc sau trim; tối đa 300 ký tự |
 | `mode` | Một trong `InPerson`, `Online`, `Hybrid`; mặc định `InPerson` nếu bỏ qua |
 | `sensitivity` | Một trong `Normal`, `Internal`, `Secret`; mặc định `Normal` nếu bỏ qua |
-| `plannedStartTime` | Bắt buộc; ISO 8601 có giây và offset; tạo mới và dời lịch phải ở tương lai (BR-013, BR-015) |
+| `plannedStartTime` | Bắt buộc; ISO 8601 có giây và offset; luôn phải ở tương lai: tạo mới, sửa nháp/bị từ chối và dời lịch (BR-013, BR-015) |
 | `plannedEndTime` | Bắt buộc; cùng định dạng; sau `plannedStartTime` (BR-013) |
 | `location` | Tùy chọn; trim; tối đa 300 ký tự |
 | `onlineLink` | Tùy chọn; trim, rỗng thành `null`; tối đa 1.000 ký tự (UC-13) |
 | `description` | Tùy chọn; tối đa 4.000 ký tự; giữ xuống dòng |
 
-Sửa nháp hoặc meeting bị từ chối không đòi giờ bắt đầu ở tương lai; chỉ tạo mới và dời lịch đòi.
+Từ 22/12/2026 sửa nháp hoặc meeting bị từ chối cũng đòi giờ bắt đầu ở tương lai như tạo mới và dời lịch
+(trước đó được lùi giờ, chỉ chặn khi quá 24 giờ). Nháp đã qua giờ bắt đầu phải chọn giờ mới mới lưu được.
 Không kiểm tra trùng tên vì yêu cầu hiện tại chưa quy định luật này.
 
 Lỗi validation trả `400`:
