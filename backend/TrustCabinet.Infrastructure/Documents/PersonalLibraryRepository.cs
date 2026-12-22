@@ -32,6 +32,13 @@ public sealed class PersonalLibraryRepository(TrustCabinetDbContext db) : IPerso
 
     public void AddFolder(Folder folder) => db.Folders.Add(folder);
 
+    public async Task<IReadOnlyList<string>> ListFolderNamesAsync(Guid ownerId, Guid? parentId, CancellationToken ct)
+        => await db.Folders.Where(f => f.OwnerId == ownerId && f.ParentId == parentId).Select(f => f.Name).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<string>> ListDocumentNamesAsync(Guid ownerId, Guid? folderId, CancellationToken ct)
+        => await db.Documents.Where(d => d.OwnerId == ownerId && d.FolderId == folderId).Select(d => d.FileName)
+            .ToListAsync(ct);
+
     public Task<int> DeleteFolderAsync(Guid folderId, CancellationToken ct)
         => db.Folders.Where(f => f.Id == folderId).ExecuteDeleteAsync(ct);
 

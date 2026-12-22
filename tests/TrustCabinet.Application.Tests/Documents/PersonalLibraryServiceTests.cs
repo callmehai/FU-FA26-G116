@@ -4,6 +4,7 @@ using TrustCabinet.Application.Abstractions;
 using TrustCabinet.Application.Documents;
 using TrustCabinet.Application.Participants;
 using TrustCabinet.Application.Tests.Fakes;
+using TrustCabinet.Domain.Documents;
 using TrustCabinet.Domain.Enums;
 using TrustCabinet.Domain.Entities;
 
@@ -73,6 +74,41 @@ public sealed class PersonalLibraryServiceTests
         Assert.Equal(1, _unitOfWork.Commits);
         Assert.Equal([TransactionMode.ReadCommitted], _unitOfWork.Modes);
         Assert.Equal([_owner], _library.Locks);
+    }
+
+    [Fact]
+    public async Task Creating_a_folder_with_a_name_its_parent_already_has_numbers_it()
+    {
+        // Lộc 22/12/2026: still created, as "(1)", "(2)"…; only siblings count.
+        var parent = new Folder { OwnerId = _owner, Name = "Năm 2026", CreatedAt = Now, UpdatedAt = Now };
+        _library.Folders[parent.Id] = parent;
+        foreach (var name in new[] { "Kế hoạch", "kế hoạch (1)" })
+        {
+            var sibling = new Folder { OwnerId = _owner, ParentId = parent.Id, Name = name, CreatedAt = Now, UpdatedAt = Now };
+            _library.Folders[sibling.Id] = sibling;
+        }
+
+        var nested = await Service().CreateFolderAsync(_owner, parent.Id, "  Kế hoạch ");
+        var atRoot = await Service().CreateFolderAsync(_owner, null, "Kế hoạch");
+
+        Assert.Equal("Kế hoạch (2)", nested.Value!.Name);
+        Assert.Equal("Kế hoạch", atRoot.Value!.Name);
+    }
+
+    [Fact]
+    public async Task Uploading_a_name_the_folder_already_has_numbers_it()
+    {
+        var folder = new Folder { OwnerId = _owner, Name = "Kế hoạch", CreatedAt = Now, UpdatedAt = Now };
+        _library.Folders[folder.Id] = folder;
+        _library.Documents.Add(new Document { OwnerId = _owner, FolderId = folder.Id, FileName = "a.pdf" });
+        _library.Documents.Add(new Document { OwnerId = _owner, FolderId = null, FileName = "b.pdf" });
+        DocumentUploadFile File(string name) => new(name, "application/pdf", 3, new string('a', 64), 1,
+            () => new MemoryStream([1, 2, 3]));
+
+        var outcome = await Service().UploadAsync(_owner, folder.Id, [File("a.pdf"), File("b.pdf"), File("b.pdf")]);
+
+        Assert.Equal(LibraryFailure.None, outcome.Failure);
+        Assert.Equal(["a (1).pdf", "b.pdf", "b (1).pdf"], outcome.Value!.Select(d => d.FileName));
     }
 
     [Fact]

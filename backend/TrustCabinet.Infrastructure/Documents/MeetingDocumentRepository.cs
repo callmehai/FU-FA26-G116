@@ -24,6 +24,10 @@ public sealed class MeetingDocumentRepository(TrustCabinetDbContext db) : IMeeti
     public void AddMeetingDocument(MeetingDocument meetingDocument)
         => db.MeetingDocuments.Add(meetingDocument);
 
+    public async Task<IReadOnlyList<string>> ListFileNamesAsync(Guid meetingId, CancellationToken ct)
+        => await db.MeetingDocuments.Where(d => d.MeetingId == meetingId && d.RemovedAt == null).Select(d => d.FileName)
+            .ToListAsync(ct);
+
     public async Task<MeetingDocumentList> ListAsync(Guid meetingId, CancellationToken ct)
     {
         var items = await db.AgendaItems.AsNoTracking().Where(i => i.MeetingId == meetingId)

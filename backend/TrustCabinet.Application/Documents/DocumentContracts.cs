@@ -168,6 +168,9 @@ public interface IMeetingDocumentRepository
     /// <summary>Removed documents excluded (BR-074–BR-076); <see cref="MeetingDocumentList.Votes"/> left empty.</summary>
     Task<MeetingDocumentList> ListAsync(Guid meetingId, CancellationToken ct);
 
+    /// <summary>The names of the documents still in the meeting (BR-074–BR-076).</summary>
+    Task<IReadOnlyList<string>> ListFileNamesAsync(Guid meetingId, CancellationToken ct);
+
     /// <summary>
     /// UC-35a AF-1: the votes that link a document still in the meeting — drafts only with
     /// <paramref name="includeDrafts"/> (BR-086, BR-087) — each with the reader's own read confirmations (UC-42).

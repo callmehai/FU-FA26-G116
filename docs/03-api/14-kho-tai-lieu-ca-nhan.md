@@ -91,6 +91,13 @@ Multipart giống hệt `POST /api/meetings/{id}/documents/upload` (part `files`
 
 `documents[]` cùng dạng với `documents[]` của `GET /api/documents`. Tải trùng tên hoặc trùng nội dung vẫn là tài liệu mới (BR-068).
 
+**Trùng tên thì tự đánh số** (Lộc 22/12/2026): tên đã có trong **cùng thư mục đích** (hay cùng gốc kho) thì tệp vẫn được
+thêm, dưới tên `tên (n)` với `n` nhỏ nhất còn trống, từ 1, chèn trước phần đuôi cuối: `bao-cao.pdf` → `bao-cao (1).pdf` →
+`bao-cao (2).pdf`; `bao-cao (1).pdf` tải lại thành `bao-cao (1) (1).pdf`. So không phân biệt hoa thường (dạng Unicode
+NFC); hai tệp cùng tên trong một lần tải cũng được đánh số với nhau; vượt 255 ký tự thì cắt cuối phần tên, giữ đuôi và
+số. Thư mục khác không tính. `documents[].fileName` là tên đã lưu. Quy tắc giống hệt khi tải vào cuộc họp
+([11-tai-lieu-cuoc-hop.md](11-tai-lieu-cuoc-hop.md#kết-quả-thành-công--201)).
+
 ## Mở tệp trong kho — `GET /api/documents/{documentId}/content[?download=true]`
 
 Như `GET …/meetings/{id}/documents/{meetingDocumentId}/content` (UC-35b): đúng byte gốc, luôn `attachment`,
@@ -131,7 +138,11 @@ dòng kho nào và không còn cuộc họp nào đang dùng (BR-077).
 
 `folder` = `{ "id", "name", "parentId", "meetingId", "createdAt" }`, cùng dạng phần tử `folders` của `GET /api/documents`.
 
-- Tên được cắt khoảng trắng hai đầu; **được trùng** tên (UC-41a, UC-41b).
+- Tên được cắt khoảng trắng hai đầu; **được trùng** tên (UC-41a, UC-41b). Khi **tạo** thư mục mà thư mục cha (hay gốc
+  kho) đã có thư mục cùng tên, thư mục mới vẫn được tạo nhưng tên tự thêm số: `Họp tháng 12` → `Họp tháng 12 (1)` →
+  `Họp tháng 12 (2)` (Lộc 22/12/2026). Thư mục không có phần đuôi (`Họp 12.2026` → `Họp 12.2026 (1)`); so không phân biệt
+  hoa thường; quá 400 ký tự thì cắt cuối tên, giữ số; `folder.name` trong `201` là tên đã lưu. **Đổi tên** và **chuyển**
+  (thư mục hay tài liệu) không đánh số: vẫn được trùng như trước.
 - Cấp: thư mục ở gốc là cấp 1, tối đa cấp 5 (UC-37, UC-40b, UC-40c, UC-41a, UC-41b, UC-41c, UC-41d). Khi chuyển, cả cây con đi theo, nên kiểm **thư mục con sâu nhất**
   sau khi chuyển, không chỉ thư mục được chuyển.
 - Thứ tự kiểm khi chuyển theo UC-41c: thư mục → thư mục đích → vào chính nó / con cháu → độ sâu.
@@ -184,7 +195,8 @@ không đăng nhập được nên không tự đọc. Đặc tả: UC-37a (BA v
 ## Kiểm thử
 
 `tests/TrustCabinet.Web.Tests/Documents/PersonalLibraryEndpointsTests.cs` (PostgreSQL thật, kho tệp trong bộ nhớ): tạo
-thư mục lồng nhau trùng tên; tên trống / quá dài; thư mục, tài liệu của người khác ở mọi endpoint → `MSG175`/`MSG179`;
+thư mục lồng nhau trùng tên; tạo thư mục và tải tệp trùng tên cùng chỗ được đánh số `(1)`, `(2)`, khác chỗ thì giữ
+tên; tên trống / quá dài; thư mục, tài liệu của người khác ở mọi endpoint → `MSG175`/`MSG179`;
 cấp 6 khi tạo và khi chuyển cây con; chuyển vào chính nó / cháu, về gốc; đổi tên giữ nội dung; chỉ xoá thư mục rỗng; lỗi
 DB → `MSG190`/`MSG192`/`MSG195`/`MSG198`/`MSG176`; tải lên vào thư mục (không đụng cuộc họp, object có trên kho,
 `storageUsedBytes`); thư mục đích của người khác, ảnh đổi đuôi, 11 tệp; bộ nhớ hệ thống đầy → `MSG346`, không object hay

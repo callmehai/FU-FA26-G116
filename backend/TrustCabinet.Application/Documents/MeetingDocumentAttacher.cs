@@ -64,27 +64,35 @@ public sealed class MeetingDocumentAttacher(IMeetingDocumentRepository documents
         // The upload folder must not be deleted or moved away while it is being filled.
         await library.LockLibraryAsync(actorId, ct);
         var folder = await documents.FindUploadFolderAsync(actorId, meeting.Id, ct);
+        // A name already used is still allowed, numbered "(1)", "(2)"… (Lộc 22/12/2026). One name serves both rows, so
+        // it must be free among the meeting's documents and in the upload folder alike.
+        var siblings = (await documents.ListFileNamesAsync(meeting.Id, ct)).ToList();
         if (folder is null)
         {
             // UC-36a first upload, UC-36a recreated at the root once the old one is deleted.
             folder = new Folder { OwnerId = actorId, MeetingId = meeting.Id,
-                Name = DocumentFileRules.UploadFolderName(meeting), CreatedAt = now, UpdatedAt = now };
+                Name = DocumentNameRules.UniqueFolderName(DocumentFileRules.UploadFolderName(meeting),
+                    await library.ListFolderNamesAsync(actorId, null, ct)),
+                CreatedAt = now, UpdatedAt = now };
             documents.AddFolder(folder);
         }
+        else siblings.AddRange(await library.ListDocumentNamesAsync(actorId, folder.Id, ct));
+        var names = DocumentNameRules.UniqueFileNames(stored.Select(f => f.OriginalFileName).ToList(), siblings);
 
         var added = new List<UploadedMeetingDocument>();
-        foreach (var file in stored)
+        for (var i = 0; i < stored.Length; i++)
         {
             // Two uploads of the same name or bytes are still two documents (BR-068).
+            var file = stored[i];
             var document = new Document { OwnerId = actorId, FolderId = folder.Id, StoredFileId = file.Id,
-                FileName = file.OriginalFileName, CreatedAt = now, UpdatedAt = now };
+                FileName = names[i], CreatedAt = now, UpdatedAt = now };
             var meetingDocument = new MeetingDocument { MeetingId = meeting.Id, StoredFileId = file.Id,
-                DocumentId = document.Id, FileName = file.OriginalFileName, AddedById = actorId, AddedAt = now,
+                DocumentId = document.Id, FileName = names[i], AddedById = actorId, AddedAt = now,
                 CreatedAt = now, UpdatedAt = now };
             if (agendaItemId is { } item) meetingDocument.AgendaItemLinks.Add(new() { AgendaItemId = item });
             if (voteId is { } vote) meetingDocument.VoteLinks.Add(new() { VotingSessionId = vote });
             documents.AddUpload(document, meetingDocument);
-            added.Add(new(meetingDocument.Id, file.OriginalFileName, file.ContentType, file.ByteSize, file.PageCount));
+            added.Add(new(meetingDocument.Id, names[i], file.ContentType, file.ByteSize, file.PageCount));
         }
         return added;
     }

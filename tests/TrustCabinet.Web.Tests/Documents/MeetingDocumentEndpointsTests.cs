@@ -92,6 +92,28 @@ public sealed class MeetingDocumentEndpointsTests(DocumentFixture fixture) : IAs
         await AssertCode(await client.PostAsync(s.Url, DocumentFixture.Form(("a.pdf", SampleFiles.Pdf(), "1"))), 201, "MSG161");
     }
 
+    [Fact]
+    public async Task The_same_name_uploaded_again_is_numbered_in_the_meeting_and_the_library()
+    {
+        // Lộc 22/12/2026: still added, as "(1)", "(2)"…, never two documents of one name.
+        var s = await fixture.Seed();
+        using var client = fixture.Client(s.Secretary);
+        await AssertCode(await client.PostAsync(s.Url, DocumentFixture.Form(("Báo cáo.pdf", SampleFiles.Pdf("a"), null))), 201, "MSG161");
+
+        var body = await AssertCode(await client.PostAsync(s.Url, DocumentFixture.Form(
+            ("báo cáo.pdf", SampleFiles.Pdf("a"), null), ("Báo cáo.pdf", SampleFiles.Pdf("b"), null))), 201, "MSG161");
+
+        Assert.Equal(["báo cáo (1).pdf", "Báo cáo (2).pdf"],
+            body.GetProperty("documents").EnumerateArray().Select(d => d.GetProperty("fileName").GetString()));
+        await using var db = fixture.Db();
+        var rows = await db.MeetingDocuments.Include(d => d.Document).Include(d => d.StoredFile)
+            .Where(d => d.MeetingId == s.MeetingId).ToListAsync();
+        Assert.Equal(["Báo cáo (2).pdf", "Báo cáo.pdf", "báo cáo (1).pdf"], rows.Select(d => d.FileName).Order(StringComparer.Ordinal));
+        // The library copy carries the same name; the stored file keeps the one it was sent under.
+        Assert.All(rows, d => Assert.Equal(d.FileName, d.Document!.FileName));
+        Assert.Equal(2, rows.Count(d => d.StoredFile.OriginalFileName == "Báo cáo.pdf"));
+    }
+
     [Theory]
     [InlineData("anh.pdf")]       // a PNG renamed to .pdf
     [InlineData("macro.docx")]    // a macro-enabled document renamed to .docx

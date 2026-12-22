@@ -94,4 +94,44 @@ public sealed class MeetingDocumentAttacherTests
         Assert.Equal(document.Id, meetingDocument.DocumentId);
         Assert.Equal([_actor], _library.Locks);
     }
+
+    private static StoredFile Upload(string name) => new()
+    {
+        Id = Guid.CreateVersion7(),
+        StorageKey = "stored-files/x",
+        ContentSha256 = new string('a', 64),
+        ContentType = "application/pdf",
+        ByteSize = 3,
+        PageCount = 1,
+        OriginalFileName = name,
+    };
+
+    [Fact]
+    public async Task Adding_uploads_numbers_a_name_the_meeting_or_its_upload_folder_already_has()
+    {
+        // Lộc 22/12/2026: still added, as "(1)", "(2)"…, the same name in the meeting and in the library.
+        var folder = new Folder { OwnerId = _actor, MeetingId = _meetingId, Name = "Họp giao ban – 24/10/2026" };
+        _documents.Folders.Add(folder);
+        _documents.MeetingDocuments.Add(new MeetingDocument { MeetingId = _meetingId, FileName = "a.pdf" });
+        _documents.MeetingDocuments.Add(new MeetingDocument { MeetingId = _meetingId, FileName = "b.pdf", RemovedAt = Now });
+        _library.Documents.Add(new Document { OwnerId = _actor, FolderId = folder.Id, FileName = "c.pdf" });
+
+        var added = await Attacher().AddUploadsAsync(Meeting(_meetingId), _actor,
+            [Upload("a.pdf"), Upload("a.pdf"), Upload("b.pdf"), Upload("c.pdf")], Now, null, null, default);
+
+        string[] expected = ["a (1).pdf", "a (2).pdf", "b.pdf", "c (1).pdf"];
+        Assert.Equal(expected, added.Select(d => d.FileName));
+        Assert.Equal(expected, _documents.LibraryDocuments.Select(d => d.FileName));
+        Assert.Equal(expected, _documents.MeetingDocuments.Skip(2).Select(d => d.FileName));
+    }
+
+    [Fact]
+    public async Task A_new_upload_folder_is_numbered_when_the_root_has_its_name()
+    {
+        _library.Folders[Guid.CreateVersion7()] = new Folder { OwnerId = _actor, Name = "Họp giao ban – 24/10/2026" };
+
+        await Attacher().AddUploadsAsync(Meeting(_meetingId), _actor, [Upload("a.pdf")], Now, null, null, default);
+
+        Assert.Equal("Họp giao ban – 24/10/2026 (1)", Assert.Single(_documents.Folders).Name);
+    }
 }
