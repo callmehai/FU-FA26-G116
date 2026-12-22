@@ -15,7 +15,7 @@ import { usePhone } from '../calendar/usePhone'
 import { NewShareDialog } from '../calendarSharing/ShareDialogs'
 import type { ShareOutcome } from '../calendarSharing/shareOutcome'
 import { SharedWeek } from '../calendarSharing/SharedWeek'
-import { vietnamToday } from '../calendarSharing/shareFormat'
+import { readWeekDay, vietnamToday } from '../calendarSharing/shareFormat'
 import { useNotificationRefresh } from '../notifications/useNotificationRefresh'
 import { InviteePicker, type Invitee, type ShareState } from './InviteePicker'
 import { SlotDraftDialog } from './SlotDraftDialog'
@@ -33,7 +33,6 @@ import {
 } from './slotRules'
 
 type Tab = 'find' | 'shared'
-const DAY = /^\d{4}-\d{2}-\d{2}$/
 const SETTINGS_FIELDS: SettingsField[] = [
   'durationMinutes',
   'fromDate',
@@ -70,7 +69,7 @@ export function FindTimePage() {
   const [sharedOpened, setSharedOpened] = useState(tab === 'shared')
   if (tab === 'shared' && !sharedOpened) setSharedOpened(true)
   const weekParam = params.get('week')
-  const week = weekParam && DAY.test(weekParam) ? weekParam : vietnamToday()
+  const week = readWeekDay(weekParam, vietnamToday())
 
   const [settings, setSettings] = useState<SlotSettings>(() => defaultSettings(vietnamToday()))
   const [settingsErrors, setSettingsErrors] = useState<SettingsErrors>({})

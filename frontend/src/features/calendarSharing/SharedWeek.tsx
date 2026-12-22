@@ -7,7 +7,7 @@ import { errorMessage } from '../../lib/errors'
 import type { SharedWeek as Week, SharedWeekPerson } from '../../types/calendarSharing'
 import { usePhone } from '../calendar/usePhone'
 import { useNotifications } from '../notifications/notificationsContext'
-import { LEVEL_LABEL, MSG439_STOPPED, addDaysTo, periodText, vietnamToday } from './shareFormat'
+import { LEVEL_LABEL, MSG439_STOPPED, addDaysTo, clampWeekDay, periodText, vietnamToday } from './shareFormat'
 
 /** One colour per person, kept off red (danger) and away from the brand blue of buttons. */
 const PERSON_COLOURS = [
@@ -168,7 +168,7 @@ export function SharedWeek({
           className="btn btn-outline"
           aria-label="Tuần trước"
           data-tooltip="Tuần trước"
-          onClick={() => onWeek(addDaysTo(monday, -7))}
+          onClick={() => onWeek(clampWeekDay(addDaysTo(monday, -7)))}
         >
           <Icon name="chevronLeft" size={18} />
         </button>
@@ -177,7 +177,7 @@ export function SharedWeek({
           className="btn btn-outline"
           aria-label="Tuần sau"
           data-tooltip="Tuần sau"
-          onClick={() => onWeek(addDaysTo(monday, 7))}
+          onClick={() => onWeek(clampWeekDay(addDaysTo(monday, 7)))}
         >
           <Icon name="chevronRight" size={18} />
         </button>

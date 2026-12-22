@@ -27,6 +27,7 @@ public static class CalendarSharingEndpoints
     private const string Msg455CannotReceive = "MSG455";
     private const string Msg467CandidatesReadFailed = "MSG467";
     private const string Msg468SenderDeactivated = "MSG468";
+    private const string Msg498WeekOutOfRange = "MSG498";
 
     internal sealed record RequestBody(Guid? OwnerId, string? Level, DateOnly? StartDate, DateOnly? EndDate);
 
@@ -157,6 +158,8 @@ public static class CalendarSharingEndpoints
         CalendarShareFailure.SenderDeactivated => Error(409, Msg468SenderDeactivated,
             "Tài khoản người gửi đã bị vô hiệu hoá nên không chấp nhận được."),
         CalendarShareFailure.CandidatesReadFailed => Error(500, Msg467CandidatesReadFailed, "Không tải được danh sách người."),
+        CalendarShareFailure.WeekOutOfRange => Error(400, Msg498WeekOutOfRange,
+            "Tuần cần xem phải nằm trong khoảng 01/01/2000 – 31/12/2100."),
         CalendarShareFailure.BadQuery => Results.BadRequest(),
         CalendarShareFailure.ReadFailed => Error(500, Msg453ReadFailed,
             "Không tải được dữ liệu chia sẻ lịch. Vui lòng thử lại."),

@@ -64,4 +64,26 @@ public sealed class SharedCalendarServiceTests
 
         Assert.Equal(CalendarShareFailure.ReadFailed, (await Service().ReadWeekAsync(_viewer, null)).Failure);
     }
+
+    [Theory]
+    [InlineData(1, 1, 1)]
+    [InlineData(1999, 12, 31)]
+    [InlineData(2101, 1, 1)]
+    [InlineData(9999, 12, 31)]
+    public async Task A_week_outside_the_allowed_range_is_refused_before_any_read(int year, int month, int day)
+    {
+        var result = await Service().ReadWeekAsync(_viewer, new DateOnly(year, month, day));
+
+        Assert.Equal(CalendarShareFailure.WeekOutOfRange, result.Failure);
+        Assert.Empty(_busy.Ranges);
+    }
+
+    [Fact]
+    public async Task The_last_allowed_day_reads_its_week()
+    {
+        var week = (await Service().ReadWeekAsync(_viewer, new DateOnly(2100, 12, 31))).Value!;
+
+        Assert.Equal(new DateOnly(2100, 12, 27), week.WeekStart);
+        Assert.Equal(new DateOnly(2101, 1, 2), week.WeekEnd);
+    }
 }

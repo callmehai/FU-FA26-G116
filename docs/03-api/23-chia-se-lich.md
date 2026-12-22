@@ -133,7 +133,9 @@ Một trong hai bên ngừng chia sẻ `Effective` → `200 MSG451` (`Ended`), b
 ### `GET /api/calendar/shared-week?week=YYYY-MM-DD` — UC-81c
 
 Cần `MeetingCreator` (`403 MSG448`). `week` là một ngày bất kỳ của tuần (vắng = tuần hiện tại theo giờ Việt Nam; Chủ nhật thuộc tuần bắt đầu
-thứ Hai trước đó); sai định dạng → `400` không body. Đọc lỗi → `500 MSG453`.
+thứ Hai trước đó); sai định dạng → `400` không body; đúng định dạng nhưng ngoài khoảng 01/01/2000 – 31/12/2100 → `400 MSG498`
+(kiểm sau quyền, nên người không có quyền vẫn nhận `403 MSG448`). Khoảng cố định để FE chặn đúng như server và để phép tính tuần không
+chạm hai đầu lịch (`0001-01-01`, `9999-12-31` từng làm server lỗi `500`). Đọc lỗi → `500 MSG453`.
 
 ```json
 {
@@ -198,14 +200,16 @@ cho mọi tài khoản (PO chốt L8 ngày 10/11/2026).
 - **Đồng ý** (UC-80c): yêu cầu UC-80a cho chủ lịch hạ mức và thu hẹp khoảng **trong** khoảng đã xin (gửi `level`, `startDate`, `endDate`); chia sẻ
   UC-80b và thay đổi đang chờ chỉ hiện lại giá trị rồi gửi body rỗng.
 - **Ngày.** "Hôm nay" theo giờ Việt Nam; FE kiểm UC-80a trước khi gửi (bắt đầu từ hôm nay, kết thúc không trước bắt đầu, tối đa 365 ngày, khoảng
-  đã xin khi thu hẹp); chọn nhanh 1 tuần / 1 tháng / 3 tháng; mặc định 30 ngày từ hôm nay.
+  đã xin khi thu hẹp); chọn nhanh 1 tuần / 1 tháng / 3 tháng (tính từ ngày bắt đầu; ô bắt đầu đang trống thì tính từ hôm nay và điền luôn ô đó); mặc định 30 ngày từ hôm nay.
 - **Lỗi.** `400` (`MSG443`, `MSG455`) và `5xx` hiện trong hộp thoại, giữ nguyên dữ liệu đã nhập. `404`, `403`, `409 MSG449` / `MSG450` /
   `MSG468` nghĩa là danh sách đã cũ: đóng hộp thoại, báo bằng toast (404 không body → "Chia sẻ này không còn.") rồi tải lại. `500 MSG453`
   khi đọc danh sách: câu của server kèm *Thử lại*.
 - **Tab Lịch được chia sẻ** (`?tab=week&week=YYYY-MM-DD`, UC-81c): bảy cột thứ Hai → Chủ nhật, cột giờ 00:00–24:00 có vạch mỗi giờ, cuộn
   trong khung và mở sẵn ở 08:00 (cuộn lên xem giờ sớm, xuống xem buổi tối); giờ bận
   tô màu của người đó, ngày `known = false` gạch chéo "Chưa biết" (không bao giờ vẽ như rảnh), người `Stopped` hiện "Đã dừng" và "Không còn xem
-  được". Trên điện thoại chọn từng ngày, giờ bận viết ra dưới thanh vì chạm không mở được tooltip.
+  được". Trên điện thoại chọn từng ngày, giờ bận viết ra dưới thanh vì chạm không mở được tooltip. `week` không phải ngày có thật
+  (`2026-02-31`, `2026-13-99`) → mở tuần hiện tại; ngày ngoài 01/01/2000 – 31/12/2100 → kéo về đầu gần nhất, và nút tuần trước / tuần sau
+  dừng ở đó, nên FE không bao giờ gửi tuần mà server trả `MSG498`. Màn Tìm giờ họp (tab Lịch được chia sẻ) đọc `week` cùng cách.
 - **Thông báo.** `?share={id}` (link BE dựng) cuộn tới dòng đó và tô nền trong giây lát; trỏ tới chia sẻ đã kết thúc thì nhóm "Chia sẻ đã kết thúc"
   tự mở trước khi cuộn. Đang mở màn này mà có thông báo `CalendarShare*` mới thì danh sách tự tải lại; link tới một chia sẻ chưa có trong danh sách
   đang hiện thì tải lại một lần trước khi báo "không còn". Mười loại `CalendarShare*` có icon riêng trong bảng thông báo. Màn Nhật

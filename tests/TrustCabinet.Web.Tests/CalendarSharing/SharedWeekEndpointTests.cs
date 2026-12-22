@@ -182,4 +182,33 @@ public sealed class SharedWeekEndpointTests(CalendarSharingFixture f) : IClassFi
             f.Failures.FailShareRead = false;
         }
     }
+
+    [Theory]
+    [InlineData("0001-01-01")] // midnight at +07:00 would fall before DateTimeOffset.MinValue
+    [InlineData("1999-12-31")]
+    [InlineData("2101-01-01")]
+    [InlineData("9999-12-31")] // Sunday of that week would overflow DateOnly
+    public async Task A_week_outside_2000_to_2100_answers_MSG498_not_a_server_error(string week)
+    {
+        var p = await f.Seed();
+        using var organizer = f.Client(p.Organizer);
+        var body = await AssertCode(await organizer.GetAsync($"/api/calendar/shared-week?week={week}"), 400, "MSG498");
+        Assert.Equal("Tuần cần xem phải nằm trong khoảng 01/01/2000 – 31/12/2100.", body.GetProperty("message").GetString());
+
+        // Who may look is answered first: a non-organizer still gets MSG448 for the same week.
+        using var member = f.Client(p.Owner);
+        await AssertCode(await member.GetAsync($"/api/calendar/shared-week?week={week}"), 403, "MSG448");
+    }
+
+    [Theory]
+    [InlineData("2000-01-01", "1999-12-27", "2000-01-02")]
+    [InlineData("2100-12-31", "2100-12-27", "2101-01-02")]
+    public async Task The_first_and_last_allowed_days_show_their_whole_week(string week, string start, string end)
+    {
+        var p = await f.Seed();
+        using var organizer = f.Client(p.Organizer);
+        var shown = await organizer.GetFromJsonAsync<JsonElement>($"/api/calendar/shared-week?week={week}");
+        Assert.Equal(start, shown.GetProperty("weekStart").GetString());
+        Assert.Equal(end, shown.GetProperty("weekEnd").GetString());
+    }
 }

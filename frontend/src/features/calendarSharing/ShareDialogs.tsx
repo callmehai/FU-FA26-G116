@@ -15,6 +15,7 @@ import {
   addDaysTo,
   dayText,
   periodText,
+  presetRange,
   rangeError,
   vietnamToday,
   type RangeRules,
@@ -91,8 +92,8 @@ function RangePick({
             key={preset.days}
             type="button"
             className="chip-toggle"
-            aria-pressed={value.from === from && value.to === addDaysTo(from, preset.days - 1)}
-            onClick={() => onChange({ from, to: addDaysTo(from, preset.days - 1) })}
+            aria-pressed={!!from && value.from === from && value.to === addDaysTo(from, preset.days - 1)}
+            onClick={() => onChange(presetRange(from, preset.days, vietnamToday()))}
           >
             {preset.label}
           </button>
