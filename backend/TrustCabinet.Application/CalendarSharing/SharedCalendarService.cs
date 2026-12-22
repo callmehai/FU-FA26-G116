@@ -34,6 +34,8 @@ public sealed class SharedCalendarService(
             {
                 if (!await calendarShares.IsOrganizerAsync(actorId, token))
                     return new(null, CalendarShareFailure.NotOrganizer);
+                if (week is { } asked && !CalendarShareRules.ValidWeekDay(asked))
+                    return new(null, CalendarShareFailure.WeekOutOfRange);
 
                 var today = VietnamTime.Today(clock.GetUtcNow());
                 var monday = VietnamTime.Monday(week ?? today);

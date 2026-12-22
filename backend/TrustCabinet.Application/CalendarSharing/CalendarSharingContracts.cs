@@ -59,6 +59,8 @@ public enum CalendarShareFailure
     ReadFailed,
     /// <summary>MSG467: the list of people to choose could not be read (UC-80a, UC-80b EX-6).</summary>
     CandidatesReadFailed,
+    /// <summary>MSG498: <c>?week=</c> names a day outside <see cref="CalendarShareRules.FirstWeekDay"/> … <see cref="CalendarShareRules.LastWeekDay"/> (UC-81c).</summary>
+    WeekOutOfRange,
     /// <summary>A query string the endpoint does not understand (unknown purpose, bad paging): 400 without a code.</summary>
     BadQuery,
 }

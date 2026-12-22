@@ -1,4 +1,6 @@
 import type { Share, ShareLevel, ShareStatus } from '../../types/calendarSharing'
+// The `.ts` extension lets `node --test` (tests/unit) load this module without a bundler.
+import { isCalendarDay } from '../../lib/calendarDay.ts'
 
 /** UC-80a: a share lasts at most 365 days, both ends counted. */
 export const MAX_DAYS = 365
@@ -46,7 +48,24 @@ export function vietnamToday(now = new Date()): string {
 const toUtc = (day: string) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)))
 const fromUtc = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
-export const addDaysTo = (day: string, n: number) => fromUtc(toUtc(day) + n * 86_400_000)
+/** `day` moved by `n` days; '' when `day` is empty or not a real date, never a date in 1899. */
+export const addDaysTo = (day: string, n: number) => (isCalendarDay(day) ? fromUtc(toUtc(day) + n * 86_400_000) : '')
+
+/**
+ * UC-81c: the days `?week=` may name, the same fixed range the server accepts (CalendarShareRules.FirstWeekDay and
+ * LastWeekDay); outside it the server answers 400 MSG498.
+ */
+export const WEEK_MIN = '2000-01-01'
+export const WEEK_MAX = '2100-12-31'
+
+/** `day` pulled into WEEK_MIN … WEEK_MAX. */
+export const clampWeekDay = (day: string) => (day < WEEK_MIN ? WEEK_MIN : day > WEEK_MAX ? WEEK_MAX : day)
+
+/**
+ * The day of `?week=` to show: a real date, pulled into the range the server accepts; anything else (missing,
+ * 2026-02-31, 2026-13-99, text) is `today`, so a hand-edited link opens this week instead of a blank page.
+ */
+export const readWeekDay = (value: string | null, today: string) => (isCalendarDay(value) ? clampWeekDay(value) : today)
 
 /** Days from `from` to `to`, both counted: the same day is 1. */
 export const spanDays = (from: string, to: string) => Math.round((toUtc(to) - toUtc(from)) / 86_400_000) + 1
@@ -91,6 +110,15 @@ export const PRESETS = [
   { label: '1 tháng', days: 30 },
   { label: '3 tháng', days: 90 },
 ] as const
+
+/**
+ * The range a quick-length button picks: `days` days counted from `from`, or from `today` when the start is empty or
+ * unreadable — the start is then filled too, so the two ends always agree (it once gave an end date in 1899).
+ */
+export function presetRange(from: string, days: number, today: string) {
+  const start = isCalendarDay(from) ? from : today
+  return { from: start, to: addDaysTo(start, days - 1) }
+}
 
 /** The other side of a share, from the caller's point of view. */
 export const otherSide = (share: Share, me: string) => (share.owner.id === me ? share.viewer : share.owner)

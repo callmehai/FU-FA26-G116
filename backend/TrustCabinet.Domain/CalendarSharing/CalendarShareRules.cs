@@ -24,6 +24,19 @@ public static class CalendarShareRules
     /// <summary>Pending and Effective block a second share of the same pair (BR-142, BR-143); nothing else does.</summary>
     public static bool IsOpen(CalendarShareStatus status) => status is CalendarShareStatus.Pending or CalendarShareStatus.Effective;
 
+    /// <summary>
+    /// UC-81c: the first and last day <c>?week=</c> may name. A fixed range, mirrored by the FE (<c>WEEK_MIN</c>,
+    /// <c>WEEK_MAX</c> in <c>shareFormat.ts</c>), so the page never asks for a week the server refuses. It keeps the
+    /// week's arithmetic (Monday, Sunday, midnight at +07:00) clear of the ends of the calendar, where it would overflow.
+    /// </summary>
+    public static readonly DateOnly FirstWeekDay = new(2000, 1, 1);
+
+    /// <inheritdoc cref="FirstWeekDay"/>
+    public static readonly DateOnly LastWeekDay = new(2100, 12, 31);
+
+    /// <summary>Whether <paramref name="day"/> may name the shared week (UC-81c, MSG498).</summary>
+    public static bool ValidWeekDay(DateOnly day) => day >= FirstWeekDay && day <= LastWeekDay;
+
     /// <summary>Days covered, counting both ends.</summary>
     public static int Length(DateOnly start, DateOnly end) => end.DayNumber - start.DayNumber + 1;
 

@@ -14,16 +14,13 @@ import { AcceptShareDialog, ChangeShareDialog, NewShareDialog } from './ShareDia
 import { isStale, type ShareOutcome } from './shareOutcome'
 import { ShareRow, type RowIntent } from './ShareRow'
 import { SharedWeek } from './SharedWeek'
-import { MSG439_STOPPED, isClosed, vietnamToday } from './shareFormat'
+import { MSG439_STOPPED, isClosed, readWeekDay, vietnamToday } from './shareFormat'
 
 type Tab = 'list' | 'week'
 type Open = RowIntent | { kind: 'new'; mode: 'request' | 'direct' } | null
 
 /** Open shares first, then the closed ones; the server already sends each group newest first. */
 const ordered = (shares: Share[]) => [...shares.filter((s) => !isClosed(s)), ...shares.filter(isClosed)]
-
-/** `?week=` holds any day of the week shown; anything else falls back to this week. */
-const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /**
  * SCRUM-142 — Chia sẻ lịch (UC-80a → UC-80f) and the week of busy hours shared with the caller (UC-81c), on one page so
@@ -40,7 +37,7 @@ export function CalendarSharingPage() {
   const [params, setParams] = useSearchParams()
   const tab: Tab = organizer && params.get('tab') === 'week' ? 'week' : 'list'
   const weekParam = params.get('week')
-  const week = weekParam && DAY.test(weekParam) ? weekParam : vietnamToday()
+  const week = readWeekDay(weekParam, vietnamToday())
   const focusId = params.get('share')
   // A new key for every link followed, the same URL included: opening the notification of the row already in focus
   // brings it into view again.

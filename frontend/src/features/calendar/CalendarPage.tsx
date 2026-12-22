@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon'
 import { RoomLink } from '../calls/TabLinks'
 import { Select } from '../../components/Select'
 import { backState } from '../../lib/backTarget'
+import { isCalendarDay } from '../../lib/calendarDay'
 import { routes } from '../../lib/routes'
 import { useAuth } from '../auth/useAuth'
 import { isMeetingNotification, useNotificationRefresh } from '../notifications/useNotificationRefresh'
@@ -84,7 +85,6 @@ const SPAN_OPTIONS: { value: Span; label: string }[] = [
 
 type Mode = 'calendar' | 'list'
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/
 const MONTH = /^\d{4}-\d{2}$/
 
 /**
@@ -1036,11 +1036,9 @@ function readMonth(value: string | null, now: Date) {
 
 /** The Monday of the week in `?week=`, or of this week when it is missing or unreadable. */
 function readMonday(value: string | null, now: Date) {
-  if (value && DATE.test(value)) {
+  if (isCalendarDay(value)) {
     const [y, m, d] = value.split('-').map(Number)
-    const date = new Date(y, m - 1, d)
-    // Rejects 31/02 and two-digit years, which Date would roll over or map to 19xx.
-    if (date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d) return startOfWeek(date)
+    return startOfWeek(new Date(y, m - 1, d))
   }
   return startOfWeek(now)
 }
