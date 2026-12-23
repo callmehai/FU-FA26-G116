@@ -27,13 +27,17 @@ REPO = "unsloth/Qwen4-35B-A3B-GGUF"
 QUANT = "UD-Q4_K_XL"  # Unsloth's pick for 32 GB of RAM + VRAM: 24.7 GB of model, plus an 11.5 GB n-gram table on disk
 SERVED_NAME = "qwen4-35b-a3b"
 LLAMA_CPP_IMAGE = "ghcr.io/ggml-org/llama.cpp:server-cuda12-v1.2.0"  # Qwen4 support landed in ggml-org/llama.cpp#33626
-GPU = "L4"
+GPU = ["L4", "A10", "L40S"]  # L4 first; on 23/12/2026 Modal had no L4 free for 10 minutes, so A10 or L40S rather than wait
 CPU_MOE_LAYERS = 20  # of 40: their experts stay in RAM, so the card holds about 15 GB, as a 16 GB card would
 CORES = 8
 RAM_MIB = 32 * 1024
 CONTEXT = 32768  # one agenda item of a long meeting is cut to 9,000 characters, far below this
 SCALEDOWN_MINUTES = 5
 MODELS = "/models"
+# No Chinese, Japanese or Korean characters, nor their full-width punctuation: at temperature 0 the 35B model still wrote
+# "nhóm选用 mô hình" into a Vietnamese draft (23/12/2026). A grammar every answer must match removes those tokens from
+# the choice, so they cannot come out at all; a rule in the prompt only makes them rarer.
+NO_CJK = r"root ::= [^\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]*"
 
 weights = modal.Volume.from_name("trustcabinet-gguf-cache", create_if_missing=True)
 app = modal.App("trustcabinet-llm-moe")
@@ -96,5 +100,6 @@ def serve():
         # The app sends no reasoning switch: answer directly, as qwen2.5 does. Qwen's non-thinking sampling; the app's
         # temperature 0 still wins for the temperature itself.
         "--jinja", "--reasoning", "off",
+        "--grammar", NO_CJK,
         "--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5",
     ])

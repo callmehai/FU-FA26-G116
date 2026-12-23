@@ -313,4 +313,71 @@ public sealed class SummaryWriterTests
         Assert.Equal("Tóm tắt lại, nhóm đồng ý phương án 2.",
             SummaryWriter.Paragraph("Tóm tắt lại, nhóm đồng ý phương án 2.", keepIssues: false));
     }
+
+    [Fact]
+    public void Section_two_is_shared_out_in_characters_within_its_limit()
+    {
+        // Three items with talk: each may write up to the ceiling, far below the section's 12,000 characters.
+        var three = new[] { ("Báo cáo", true), ("Kế hoạch", true), ("Ngân sách", true) };
+        Assert.Equal(SummaryWriter.PartCeiling, SummaryWriter.PartBudget(three, noAgenda: false));
+
+        // Eight items with talk and two without: the shares, the headings and the "nothing said" lines fit in 12,000.
+        var ten = Enumerable.Range(1, 10).Select(i => ($"Nội dung số {i} của chương trình", i <= 8)).ToList();
+        var share = SummaryWriter.PartBudget(ten, noAgenda: false);
+        var used = 8 * share + ten.Select((p, i) => $"{i + 1}. {p.Item1}\n".Length + (p.Item2 ? 1 : SummaryWriter.NoDiscussion.Length + 1)).Sum();
+        Assert.InRange(share, SummaryWriter.PartFloor, SummaryWriter.PartCeiling - 1);
+        // Three quarters of what is left, as the model overshoots: a quarter of the section stays free for that.
+        Assert.InRange(used, 8000, TrustCabinet.Domain.Summaries.SummaryLimits.Discussion * 4 / 5);
+
+        // Without an agenda the one part holds every issue: more than one item's ceiling, less than one call's token budget.
+        Assert.Equal(SummaryWriter.NoAgendaCeiling, SummaryWriter.PartBudget([("Nội dung thảo luận", true)], noAgenda: true));
+
+        // However many items, a part is never told to write next to nothing.
+        var many = Enumerable.Range(1, 200).Select(i => ($"Mục {i}", true)).ToList();
+        Assert.Equal(SummaryWriter.PartFloor, SummaryWriter.PartBudget(many, noAgenda: false));
+    }
+
+    [Fact]
+    public async Task Every_call_is_told_its_length_in_characters_even_with_an_administrators_wording()
+    {
+        var prompts = new PromptSet("QUY TẮC RIÊNG.", "TÓM TẮT RIÊNG.", "GỘP RIÊNG.", "VIẾT RIÊNG.\nMỤC TIÊU:\nKẾT LUẬN:\nNHIỆM VỤ:");
+        var model = new RecordingModel(p => p.Contains("VIẾT RIÊNG.") ? "MỤC TIÊU:\nM.\nKẾT LUẬN:\nK.\nNHIỆM VỤ:\nKhông có." :
+            "Một đoạn tóm tắt đủ dài để không bị coi là không có thảo luận gì cả trong phần này.");
+        var first = new AgendaFacts(Guid.NewGuid(), "Báo cáo", null, null, Start, Start.AddMinutes(10));
+        var second = new AgendaFacts(Guid.NewGuid(), "Kế hoạch", null, null, Start.AddMinutes(10), Start.AddMinutes(20));
+        var facts = new MeetingFacts("Họp", [first, second], ["Chọn phương án: Đồng ý 3 phiếu. Kết luận: Thông qua."],
+        [
+            new TranscriptLine("c:1", Start.AddMinutes(1), "Lộc", "Nội dung báo cáo."),
+            new TranscriptLine("c:2", Start.AddMinutes(11), "Huy", "Nội dung kế hoạch."),
+        ]);
+
+        await new SummaryWriter(model, prompts: prompts).WriteAsync(facts, CancellationToken.None);
+
+        var parts = model.Calls.Where(c => c.User.Contains("TÓM TẮT RIÊNG.")).ToList();
+        Assert.Equal(2, parts.Count);
+        Assert.All(parts, c => Assert.Contains("Độ dài: TỐI ĐA 2.000 ký tự (khoảng 400 chữ)", c.User));
+        var overview = Assert.Single(model.Calls, c => c.User.Contains("VIẾT RIÊNG."));
+        Assert.Contains("phần MỤC TIÊU TỐI ĐA 1.500 ký tự", overview.User);
+        Assert.Matches(@"KẾT LUẬN và NHIỆM VỤ cộng lại TỐI ĐA 5\.\d{3} ký tự", overview.User);
+        Assert.DoesNotContain(model.Calls, c => c.User.Contains("250 chữ") || c.User.Contains("350 chữ"));
+    }
+
+    [Fact]
+    public async Task Pieces_of_a_long_part_share_its_length_so_kept_unmerged_they_still_fit()
+    {
+        // Without an agenda, about 15,000 characters of talk: two pieces, then a merge that is cut off (23/12/2026).
+        var lines = Enumerable.Range(0, 30).Select(i => new TranscriptLine($"c:{i}", Start.AddMinutes(i), "Lộc",
+            $"Ý kiến số {i} " + new string('a', 480))).ToList();
+        var facts = new MeetingFacts("Họp", [], [], lines);
+        var model = new RecordingModel(p => p.Contains("MỤC TIÊU:") ? "MỤC TIÊU:\nM.\nKẾT LUẬN:\nK.\nNHIỆM VỤ:\nKhông có." :
+            "1. Vấn đề\nMột đoạn tóm tắt đủ dài để không bị coi là không có thảo luận gì cả trong phần này.");
+
+        await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
+
+        var pieces = model.Calls.Where(c => c.User.Contains("(Đây là phần")).ToList();
+        Assert.Equal(2, pieces.Count);
+        Assert.All(pieces, c => Assert.Contains($"TỐI ĐA {SummaryWriter.NoAgendaCeiling / 2:#,0} ký tự".Replace(',', '.'), c.User));
+        var merge = Assert.Single(model.Calls, c => c.User.Contains("CÁC ĐOẠN TÓM TẮT"));
+        Assert.Contains($"TỐI ĐA {SummaryWriter.NoAgendaCeiling:#,0} ký tự".Replace(',', '.'), merge.User);
+    }
 }

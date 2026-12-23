@@ -30,13 +30,13 @@ public static class AiPromptCatalog
             "Gửi kèm mọi lần gọi AI. Hệ thống tự thêm từ điển tên riêng và nhãn người nói chưa biết tên vào sau.",
             SummaryWriter.DefaultRules.Trim(), []),
         new(Part, "Tóm tắt từng nội dung",
-            "Quy tắc khi viết mục II cho từng nội dung chương trình, sau câu nêu người trình bày. Hệ thống tự thêm quy tắc viết thành một đoạn văn.",
+            "Quy tắc khi viết mục II cho từng nội dung chương trình, sau câu nêu người trình bày. Hệ thống tự thêm quy tắc viết thành một đoạn văn và giới hạn số ký tự.",
             SummaryWriter.DefaultPart, []),
         new(Merge, "Gộp các đoạn",
-            "Quy tắc khi một nội dung dài phải tóm tắt thành nhiều đoạn rồi gộp lại.",
+            "Quy tắc khi một nội dung dài phải tóm tắt thành nhiều đoạn rồi gộp lại. Hệ thống tự thêm giới hạn số ký tự.",
             SummaryWriter.DefaultMerge, []),
         new(Overview, "Mục tiêu, kết luận, nhiệm vụ",
-            "Quy tắc khi viết mục I và III. Phải giữ ba nhãn MỤC TIÊU:, KẾT LUẬN:, NHIỆM VỤ: vì hệ thống cắt câu trả lời theo chúng.",
+            "Quy tắc khi viết mục I và III. Phải giữ ba nhãn MỤC TIÊU:, KẾT LUẬN:, NHIỆM VỤ: vì hệ thống cắt câu trả lời theo chúng. Hệ thống tự thêm giới hạn số ký tự.",
             SummaryWriter.DefaultOverview, ["MỤC TIÊU:", "KẾT LUẬN:", "NHIỆM VỤ:"]),
     ];
 
