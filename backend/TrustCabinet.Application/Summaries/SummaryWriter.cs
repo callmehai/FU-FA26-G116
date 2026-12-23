@@ -276,6 +276,9 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
     {
         var noAgenda = facts.Agenda.Count == 0;
         var chunks = Chunk(part.Lines);
+        // A piece gets its share of the part, so the pieces stay within it even when the merge is cut off and they are
+        // kept one after the other (Unmerged): on 23/12/2026 four pieces of about 3,300 characters each became 13,200.
+        var pieceBudget = Math.Max(PartFloor, budget / chunks.Count);
         var pieces = new List<string>();
         foreach (var chunk in chunks)
         {
@@ -290,7 +293,7 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
                 (part.Presenter is null
                     ? "Viết phần tóm tắt nội dung này: "
                     : $"Viết phần tóm tắt nội dung này, câu đầu nêu {part.Presenter} trình bày (người trình bày lấy từ dòng NGƯỜI TRÌNH BÀY, KHÔNG lấy người nói trong bản ghi); ")
-                + said.Part.Trim() + " " + ParagraphRule(noAgenda) + " " + LengthRule(budget) + " ")
+                + said.Part.Trim() + " " + ParagraphRule(noAgenda) + " " + LengthRule(pieceBudget) + " ")
                 .AppendLine(noAgenda ? IssueRule
                     : chunk.Sum(l => l.Text.Length) < FewWords ? $"Nếu bản ghi không nói gì về nội dung này, chỉ trả lời đúng câu: {NoDiscussion}"
                     : "");
@@ -411,9 +414,16 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
 
     /// <summary>
     /// The most one part of section II is told it may write, in characters: about 400 words, a little more than the merge
-    /// used to ask for in words. A meeting without an agenda is one part holding every issue, so it may take the section.
+    /// used to ask for in words.
     /// </summary>
     internal const int PartCeiling = 2000;
+
+    /// <summary>
+    /// The most the one part of a meeting without an agenda, which holds every issue, is told it may write. Its merge
+    /// must fit the token budget of a call (<c>Ai:MaxTokens</c>, 2,048, about 8,000 characters of Vietnamese), and the 35B
+    /// model writes up to twice what it is told: told 6,000, the merge of 23/12/2026 ran into the budget and was cut off.
+    /// </summary>
+    internal const int NoAgendaCeiling = 3500;
 
     /// <summary>Never told less than this, however many parts share the section.</summary>
     internal const int PartFloor = 300;
@@ -431,7 +441,7 @@ public sealed partial class SummaryWriter(ILanguageModel model, TimeProvider? cl
         var fixedChars = parts.Select((p, i) => $"{i + 1}. {p.Title}\n".Length + (p.HasTalk ? 1 : NoDiscussion.Length + 1)).Sum();
         var talking = Math.Max(1, parts.Count(p => p.HasTalk));
         var share = Math.Max(0, SummaryLimits.Discussion - fixedChars) / talking * 3 / 4;
-        return Math.Max(PartFloor, noAgenda ? share : Math.Min(PartCeiling, share));
+        return Math.Max(PartFloor, Math.Min(noAgenda ? NoAgendaCeiling : PartCeiling, share));
     }
 
     /// <summary>The length a part is told, in characters and roughly in words: a model judges words better.</summary>

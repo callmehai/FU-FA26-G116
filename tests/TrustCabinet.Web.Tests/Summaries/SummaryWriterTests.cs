@@ -329,8 +329,8 @@ public sealed class SummaryWriterTests
         // Three quarters of what is left, as the model overshoots: a quarter of the section stays free for that.
         Assert.InRange(used, 8000, TrustCabinet.Domain.Summaries.SummaryLimits.Discussion * 4 / 5);
 
-        // Without an agenda the one part holds every issue, so it is not held to one item's ceiling.
-        Assert.InRange(SummaryWriter.PartBudget([("Nội dung thảo luận", true)], noAgenda: true), 8000, 9000);
+        // Without an agenda the one part holds every issue: more than one item's ceiling, less than one call's token budget.
+        Assert.Equal(SummaryWriter.NoAgendaCeiling, SummaryWriter.PartBudget([("Nội dung thảo luận", true)], noAgenda: true));
 
         // However many items, a part is never told to write next to nothing.
         var many = Enumerable.Range(1, 200).Select(i => ($"Mục {i}", true)).ToList();
@@ -360,5 +360,24 @@ public sealed class SummaryWriterTests
         Assert.Contains("phần MỤC TIÊU TỐI ĐA 1.500 ký tự", overview.User);
         Assert.Matches(@"KẾT LUẬN và NHIỆM VỤ cộng lại TỐI ĐA 5\.\d{3} ký tự", overview.User);
         Assert.DoesNotContain(model.Calls, c => c.User.Contains("250 chữ") || c.User.Contains("350 chữ"));
+    }
+
+    [Fact]
+    public async Task Pieces_of_a_long_part_share_its_length_so_kept_unmerged_they_still_fit()
+    {
+        // Without an agenda, about 15,000 characters of talk: two pieces, then a merge that is cut off (23/12/2026).
+        var lines = Enumerable.Range(0, 30).Select(i => new TranscriptLine($"c:{i}", Start.AddMinutes(i), "Lộc",
+            $"Ý kiến số {i} " + new string('a', 480))).ToList();
+        var facts = new MeetingFacts("Họp", [], [], lines);
+        var model = new RecordingModel(p => p.Contains("MỤC TIÊU:") ? "MỤC TIÊU:\nM.\nKẾT LUẬN:\nK.\nNHIỆM VỤ:\nKhông có." :
+            "1. Vấn đề\nMột đoạn tóm tắt đủ dài để không bị coi là không có thảo luận gì cả trong phần này.");
+
+        await new SummaryWriter(model).WriteAsync(facts, CancellationToken.None);
+
+        var pieces = model.Calls.Where(c => c.User.Contains("(Đây là phần")).ToList();
+        Assert.Equal(2, pieces.Count);
+        Assert.All(pieces, c => Assert.Contains($"TỐI ĐA {SummaryWriter.NoAgendaCeiling / 2:#,0} ký tự".Replace(',', '.'), c.User));
+        var merge = Assert.Single(model.Calls, c => c.User.Contains("CÁC ĐOẠN TÓM TẮT"));
+        Assert.Contains($"TỐI ĐA {SummaryWriter.NoAgendaCeiling:#,0} ký tự".Replace(',', '.'), merge.User);
     }
 }
